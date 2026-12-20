@@ -866,8 +866,9 @@ Relation precision, lenient @0.5 & 7.33 & 15.07 & \textbf{28.54} & $+21.21$ & $+
   \item \Ctrl\ left \textbf{40 of 62} videos with no relations. Yet it has the
     \textbf{highest object recall}: going through all 7 bins means it \emph{sees} more
     objects. But its relations fall apart. The documents blame the bins (actions cut in
-    half, causing orphaned relations). They do not show a count of relations that were
-    actually lost this way.
+    half, causing orphaned relations). The saved outputs point elsewhere: in 22 of the 40
+    empty videos the final answer step failed to write valid JSON
+    (Section~\ref{sec:cross}).
   \item \React\ cut empty videos from 40 to 13. Strict relation precision went up about
     2.5$\times$ (6.85 to 17.53). Object recall went down (49 to 36): fewer, bigger looks
     meant fewer objects noticed.
@@ -924,9 +925,120 @@ Relation precision, lenient @0.5 & 20.67 & 19.07 & \textbf{34.70} & $+15.63$ \\
 \end{itemize}
 
 \begin{warn}
-The three columns use \emph{different} sets of videos (22, 49 and 51). \Ctrl's 22 videos
-might be the easiest ones, so this table is not a fair like-for-like comparison. The
-report says the same: the full 62-video table is the fair one.
+The three columns use \emph{different} sets of videos (22, 49 and 51), so this is not a
+like-for-like comparison. The worry was that \Ctrl's 22 videos are the easy ones. I checked
+this (Section~\ref{sec:cross}): they are \textbf{not} easier, and on the same 15 videos
+\Ctrl\ still has the best recall.
+\end{warn}
+
+\subsection{Cross-analysis: main table vs active table vs the same 15 videos}\label{sec:cross}
+The report shows only some measures. I re-scored every video from the saved outputs in
+Aditi's repository (\texttt{output/pvsg\_val\_benchmark*}, file
+\texttt{evaluation.json} per video). My numbers match the report's tables exactly, so the
+extra rows below come from the same scoring. New here: recall @0.3 and @0.5, object
+scores for active videos, and a \textbf{fair table}: the 15 videos that \emph{all three}
+runs answered. All numbers are lenient, @0.1 unless stated.
+
+{\small
+\begin{center}
+\begin{tabularx}{\textwidth}{X r r r}
+\toprule
+\textbf{Measure} & \textbf{\textcolor{ctrl}{Ctrl.}} & \textbf{\textcolor{react}{ReAct}}
+  & \textbf{\textcolor{anch}{Anch.}} \\
+\midrule
+\multicolumn{4}{l}{\textbf{Main table: all 62 videos}} \\
+Object precision / recall & 68.6 / \textbf{60.1} & 76.6 / 43.4 & \textbf{92.2} / 46.3 \\
+Relation precision / recall & 13.7 / 14.0 & 26.9 / 19.9 & \textbf{44.6} / \textbf{26.2} \\
+Relation recall @0.3 / @0.5 & 10.4 / 7.9 & 14.6 / 10.7 & \textbf{21.0} / \textbf{16.3} \\
+\midrule
+\multicolumn{4}{l}{\textbf{Active videos (22 / 49 / 51)}} \\
+Object precision / recall & 71.9 / \textbf{69.6} & 82.3 / 47.4 & \textbf{93.1} / 47.6 \\
+Relation precision / recall & 38.5 / \textbf{39.3} & 34.0 / 25.2 & \textbf{54.2} / 31.8 \\
+Relation recall @0.3 / @0.5 & \textbf{29.3} / \textbf{22.1} & 18.5 / 13.6 & 25.5 / 19.9 \\
+Relation recall, strict @0.1 / @0.3 & \textbf{17.2} / \textbf{14.8} & 16.5 / 12.0 & 14.1 / 11.0 \\
+Objects / relations listed per video & 21.1 / 18.5 & 10.4 / 11.5 & 8.5 / 9.0 \\
+\midrule
+\multicolumn{4}{l}{\textbf{Fair table: the same 15 videos (all three answered)}} \\
+Object precision / recall & 70.8 / \textbf{67.2} & 86.9 / 45.6 & \textbf{90.9} / 50.8 \\
+Relation precision / recall & 37.3 / \textbf{36.3} & 35.8 / 26.2 & \textbf{57.1} / 29.9 \\
+Relation recall @0.3 / @0.5 & \textbf{27.2} / \textbf{21.0} & 20.0 / 14.6 & 24.4 / 18.3 \\
+\midrule
+\multicolumn{4}{l}{\textbf{Videos with no relations (40 / 13 / 11)}} \\
+Object recall on these videos & \textbf{54.9} & 28.6 & 39.9 \\
+\bottomrule
+\end{tabularx}
+\end{center}}
+
+\begin{simple}
+\textbf{Why the main and active tables differ.}
+\begin{itemize}
+  \item \textbf{Relations:} in the main table an empty video counts as 0. So
+    main = active $\times$ (active videos $\div$ 62). \Ctrl\ has 40 empty videos, so it
+    is pulled down the most.
+  \item \textbf{Objects:} empty videos still have their \emph{object list} saved, and it
+    gets a real score. So object numbers are a mix of active and empty videos, not a
+    simple $\times 0$.
+  \item \textbf{The main table mostly measures ``did it crash?''}. The active and fair
+    tables measure ``how good is the answer when there is one?''.
+\end{itemize}
+\end{simple}
+
+\paragraph{What the tables say, point by point.}
+\begin{enumerate}
+  \item \textbf{\React\ has higher object precision but finds fewer objects than \Ctrl.}
+    True in every table. \React\ lists about 10 objects per video, \Ctrl\ 18--23.
+  \item \textbf{\Anch\ gives the best precision for objects and relations.} True in every
+    table, including the fair one (objects 90.9, relations 57.1).
+  \item \textbf{Better object names go together with better relation precision.} Likely,
+    but this is a correlation, not proof. \Anch's relation precision rises much more
+    (+21 points over \React\ on the fair set) than its object precision (+4).
+  \item \textbf{Skimming the whole video closely gives better relation recall.} \Ctrl\ has
+    the best relation recall in the active and fair tables. Two cautions:
+    \begin{itemize}
+      \item part of the reason is that it simply \textbf{predicts more relations}
+        (18.5 per video vs 11.5 and 9.0);
+      \item this cannot be compared directly with the TRASER paper: Aditi's recall is
+        computed differently from the SVG2 paper's, and TRASER
+        was given the human object tracks. Strict recall is still only about 17\%.
+    \end{itemize}
+  \item \textbf{More objects found $\rightarrow$ more relations found.} A good hypothesis
+    that the data supports: the run with the highest object recall (\Ctrl) also has the
+    highest relation recall, in every table except the main one.
+  \item \textbf{Anchoring keeps names consistent but does not make the agent see more.}
+    The catalog is built from the overview (low fps, whole video). After that, a new
+    object is added only if a skim's text contains trigger words such as ``newly
+    appearing'', ``picks up'' or ``takes out''. \Anch\ lists the fewest objects (8.7 per
+    video).
+  \item \textbf{Combine the two.} Use \Ctrl-style short skims to \emph{find} objects, and
+    anchoring to \emph{keep their names consistent}; add to the catalog after every skim,
+    without trigger words.
+  \item \textbf{The pattern holds at stricter timing.} \Ctrl's recall lead stays at @0.3
+    and @0.5 in the active and fair tables, and for strict matching on active videos.
+  \item \textbf{\Ctrl's 22 videos are not the easy ones.} \React\ scores the same on
+    \Ctrl's 22 answered videos and on its 40 empty ones (lenient recall 25.9 vs 24.9).
+    So \Ctrl's lead in the active table is real, not a choice of easy videos.
+  \item \textbf{The ranking flips between tables.} In the main table: \Anch\ $>$ \React\
+    $>$ \Ctrl\ on everything. In the active and fair tables: \Ctrl\ wins recall, \Anch\
+    wins precision, and \React\ wins nothing.
+  \item \textbf{\Ctrl's empty videos still found objects} (object recall 54.9), while
+    \React's empty videos found few (28.6). So \Ctrl\ \emph{saw} the video and then lost
+    its relations at the last step (next point); \React's empty videos look like it
+    really missed things.
+  \item \textbf{Why \Ctrl\ was empty so often.} In 22 of its 40 empty videos, the saved
+    \texttt{error.txt} says the final \textbf{answer} step did not return valid JSON:
+    the model started writing its reasoning in prose, so the program kept the objects and
+    no relations. The skims in those videos \emph{had} found relations. The other 18
+    empty videos have no error file, and the raw answer was overwritten, so their cause
+    cannot be seen. \React\ and \Anch\ have no such errors. So the main problem is the last
+    step, not the fixed bins (the report blames the bins).
+  \item \textbf{\React\ is the weakest design on the fair set.} The real choice is
+    \Ctrl\ (sees more) vs \Anch\ (names things right), which is point 7.
+\end{enumerate}
+
+\begin{warn}[: these are my checks, not the report's]
+Points 9 to 13 come from my own analysis of the saved outputs, not from the
+documents. The fair table rests on 15 videos and one run, so small differences
+(for example 37.3 vs 35.8) are not meaningful.
 \end{warn}
 
 \subsection{Results for each source of video}
@@ -1099,7 +1211,9 @@ The remaining step is always the one answer call (for example, $5.3 = 1 + 1.9 + 
 %=====================================================================
 
 \textbf{Dropped: the fixed schedule (\Ctrl).} Fixed bins cut events into pieces and cause
-orphaned relations.
+orphaned relations. (My check, Section~\ref{sec:cross}: most of \Ctrl's empty videos come
+from the final JSON step failing, and \Ctrl\ has the best recall when it does answer. So
+dropping it may be premature.)
 
 \textbf{Next experiment: paired skim--focus.}
 \begin{itemize}
@@ -1326,8 +1440,9 @@ different pipeline (SAM2 and TRASER).
   \item \textbf{``Gain'' numbers marked ``\%'' are percentage points.}
   \item \textbf{Empty videos are scored as 0\%.} That is a choice, and it is most of why
     \Ctrl\ looks so bad.
-  \item \textbf{Why \Ctrl\ gave empty answers was not measured.} A count of relations lost
-    as orphans would confirm or reject the explanation.
+  \item \textbf{Why \Ctrl\ gave empty answers was not measured in the report.} The saved
+    outputs show 22 of 40 were a failed JSON answer step; the other 18 cannot be seen
+    (Section~\ref{sec:cross}).
   \item \textbf{One run, no error bars}, and the per-source numbers rest on 11 videos each.
   \item \textbf{Missing settings}: maximum steps, frames per tool, prompts, temperature.
   \item The next experiment's padded window can be \textbf{longer than focus's 4\,s limit}.
