@@ -1,0 +1,1379 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,decorations.pathreplacing,calc}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlist{itemsep=2pt,topsep=3pt}
+\renewcommand{\arraystretch}{1.2}
+
+% One colour per run, used everywhere
+\definecolor{ctrl}{HTML}{C4661F}
+\definecolor{react}{HTML}{2B6CB0}
+\definecolor{anch}{HTML}{2F855A}
+\definecolor{soft}{HTML}{F4F6F8}
+
+\newcommand{\Ctrl}{\textcolor{ctrl}{\textbf{Controlled}}}
+\newcommand{\React}{\textcolor{react}{\textbf{Pure ReAct}}}
+\newcommand{\Anch}{\textcolor{anch}{\textbf{Entity-anchored}}}
+
+\newtcolorbox{simple}{colback=blue!4,colframe=blue!40!black,boxrule=0.6pt,arc=2pt,
+  fonttitle=\bfseries,title=In simple words,breakable}
+\newtcolorbox{example}[1][]{colback=green!4,colframe=green!35!black,boxrule=0.6pt,arc=2pt,
+  fonttitle=\bfseries,title={Example#1},breakable}
+\newtcolorbox{warn}[1][]{colback=orange!6,colframe=orange!60!black,boxrule=0.6pt,arc=2pt,
+  fonttitle=\bfseries,title={Watch out#1},breakable}
+\newtcolorbox{guess}{colback=gray!7,colframe=gray!55!black,boxrule=0.6pt,arc=2pt,
+  fonttitle=\bfseries,title=A guess (this is not stated in the documents),breakable}
+
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,frame=single,
+  framerule=0.4pt,rulecolor=\color{gray!50},backgroundcolor=\color{soft},
+  xleftmargin=4pt,xrightmargin=4pt,aboveskip=8pt,belowskip=8pt,breaklines=true}
+
+\title{\textbf{VideoSeek for Video Scene Graphs}\\[6pt]
+  \large A simple guide to the \emph{IP Work Report} and the\\
+  \emph{VideoSeek Adaptation \& Experimental Summary}}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-1.5em}
+
+\begin{center}
+\begin{minipage}{0.9\textwidth}
+\small
+\textbf{How to read this.} Each section starts from zero and builds up. Blue boxes
+say the idea in the simplest words. Green boxes are worked examples (the numbers in them
+are made up unless the text says they come from the documents). Orange boxes are
+warnings. Grey boxes are my own guesses and are \emph{not} in the documents.
+Everything else comes from the two PDFs. The three runs always have the same colours:
+\Ctrl, \React\ and \Anch.
+\end{minipage}
+\end{center}
+
+\tableofcontents
+\newpage
+
+%=====================================================================
+\section{The big picture}
+%=====================================================================
+
+\begin{simple}
+A big AI model that can see pictures is asked to ``watch'' a video. It cannot look at the
+whole video at once, so it looks at it bit by bit. Each time, it decides \emph{which part}
+to look at and \emph{how closely}. At the end it writes down a list of:
+\begin{itemize}
+  \item the \textbf{things} in the video (a child, a ball, a dog, \dots),
+  \item what the things \textbf{do to each other} (the child \emph{kicks} the ball),
+  \item and \textbf{when} each of those happens (from 5.2\,s to 5.9\,s).
+\end{itemize}
+That list is called a \textbf{scene graph}. The project tried three different ways of
+organising the watching and measured which one gives the best list.
+\end{simple}
+
+\textbf{The two documents.}
+\begin{itemize}
+  \item \textbf{IP Work Report (Aditi).} The whole story: background reading, a first
+    experiment with tools on geometry questions, then the video agent and its results.
+  \item \textbf{VideoSeek Adaptation \& Experimental Summary.} The detailed write-up of
+    the video agent experiments. It has the same numbers as Sections 6 and 7 of the report.
+\end{itemize}
+
+\textbf{The main question of the project.}
+If we force the AI to keep the \emph{same name and ID number for the same object} through
+the whole video, does it get better at finding relationships and saying when they happen?
+
+\textbf{The short answer.} Yes, for \emph{precision}: what it says became correct much
+more often. It did not find many more relationships overall, and its timing is still rough.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.2cm} X X}
+\toprule
+\textbf{Run} & \textbf{Idea in one line} & \textbf{What happened} \\
+\midrule
+\Ctrl & A fixed 10-step plan that covers the whole video in 7 equal pieces. &
+  Failed: \emph{no relationships at all} for 40 of the 62 videos. Dropped. \\
+\React & The model chooses freely what to look at next. &
+  Much better: only 13 empty videos, about 2.5$\times$ the precision. \\
+\Anch & Free choice, plus a fixed list of object IDs the model must keep using. &
+  Best precision on every measure. Fewest empty videos (11). \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+%=====================================================================
+\section{What is an AI agent?}
+%=====================================================================
+
+\subsection{The model: a VLM}
+A \textbf{vision-language model (VLM)} is an AI model that takes \emph{pictures and text} as
+input and writes \emph{text} as output. You can show it a photo, ask ``what is the child
+holding?'', and it answers in words. Think of ChatGPT that can see pictures.
+
+\subsection{Why it cannot just watch the whole video}
+A video is a stack of pictures called \textbf{frames}. A 73-second video at 30 frames per
+second has about 2{,}200 frames. A VLM can only take in a limited number of pictures at a
+time, far fewer than that. So something has to choose \emph{which} frames the model sees.
+In this project the model itself helps make that choice, and that is what makes it an
+\emph{agent}.
+
+\subsection{An agent is a model inside a loop}
+\begin{itemize}
+  \item \textbf{Normal use of a model:} you ask once, it answers once, done.
+  \item \textbf{An agent:} a small program calls the model again and again. Each time,
+    the model either asks for a \textbf{tool} to be used (``show me the frames from 10\,s
+    to 30\,s''), or says ``I'm done'' and gives the final answer.
+\end{itemize}
+The \emph{program} (not the model) does the real work: cutting frames out of the video and
+sending them to the model. It puts the result back into the conversation, then asks the
+model again.
+
+\begin{center}
+\begin{tikzpicture}[
+  box/.style={draw,rounded corners=3pt,align=center,minimum width=3.3cm,
+              minimum height=1.15cm,font=\small,fill=#1},
+  box/.default=white,
+  arr/.style={-{Stealth[length=2.5mm]},thick}]
+\node[box=blue!8] (model) {\textbf{Model}\\thinks, then asks\\for a tool};
+\node[box=orange!12, right=2.0cm of model] (prog) {\textbf{Program}\\runs the tool\\(cuts frames, etc.)};
+\node[box=green!10, below=1.2cm of $(model)!0.5!(prog)$] (obs)
+     {\textbf{Observation}\\the tool's result is added\\to the conversation};
+\node[box=gray!12, left=1.6cm of model] (out) {\textbf{Final answer}\\(the scene graph)};
+\draw[arr] (model) -- node[above,font=\scriptsize]{action} (prog);
+\draw[arr] (prog) |- (obs);
+\draw[arr] (obs) -| (model);
+\draw[arr] (model) -- node[above,font=\scriptsize]{done} (out);
+\end{tikzpicture}
+\end{center}
+
+\begin{simple}
+Think of a detective locked in a room with an assistant. The detective cannot leave, but
+can say ``bring me the camera footage from 10:00 to 10:30''. The assistant fetches it.
+The detective reads it, then decides what to ask for next.
+The detective is the \textbf{model}, the assistant is the \textbf{program}, and the
+footage is the \textbf{tool result}.
+\end{simple}
+
+\subsection{Tools and tool calls}
+A \textbf{tool} is just a function the program can run. The model asks for one by writing
+a small, structured message, usually in a format called JSON:
+\begin{lstlisting}
+{"tool": "skim", "start": 10.0, "end": 30.0}
+\end{lstlisting}
+The program reads this message, runs the tool, and gives back the result. The result is
+called an \textbf{observation}.
+
+If the model writes the message wrongly (broken JSON), the program cannot run it. It must
+ask again (a \textbf{retry}) or give up. This happens more often than you might think
+(see Section~\ref{sec:avsd}).
+
+\subsection{ReAct: think, act, look}
+\textbf{ReAct} (``Reason + Act'') is the most common way to organise the loop. Every step
+has three parts:
+\begin{enumerate}
+  \item \textbf{Thought}: the model writes what it knows and what is still missing.
+  \item \textbf{Action}: it picks a tool and what to give it (for example, a time window).
+  \item \textbf{Observation}: the tool's result is added to the conversation.
+\end{enumerate}
+This repeats until the model chooses \texttt{answer}.
+
+\begin{example}[: a ReAct trace (made up)]
+\begin{lstlisting}
+Thought 1: I know nothing about this video yet.
+Action 1:  overview()
+Obs 1:     Things: adult, child, dog, ball.
+           Scenes: 0-30 s garden, 30-73 s kitchen.
+Thought 2: The garden part probably has child-ball and dog-ball actions.
+Action 2:  skim(0, 30)
+Obs 2:     child kicks ball around 5-7 s; dog chases ball 7-15 s;
+           adult holds child 20-28 s.
+Thought 3: "kicks" is very short and my timing is a guess. Look closely.
+Action 3:  focus(4.5, 8.0)
+Obs 3:     the child's foot touches the ball from 5.2 to 5.9 s.
+Thought 4: I have not looked at the kitchen part yet.
+Action 4:  skim(30, 73)
+...
+Action 6:  answer()
+\end{lstlisting}
+\end{example}
+
+\textbf{Three more words you will see:}
+\begin{itemize}
+  \item \textbf{Step}: one round of the loop (one tool call).
+  \item \textbf{Trajectory}: the full history of thoughts, actions and observations so far.
+  \item \textbf{Step budget / maximum steps}: an upper limit on the number of steps, so the
+    agent cannot loop forever. When it is reached, the program forces the model to answer.
+\end{itemize}
+
+%=====================================================================
+\section{What is a scene graph?}
+%=====================================================================
+
+A scene graph is a structured summary of a video: \emph{who} is there, \emph{what} they do
+to each other, and \emph{when}.
+
+\begin{center}
+\begin{tikzpicture}[
+  ent/.style={draw,circle,minimum size=1.55cm,align=center,fill=#1,font=\small},
+  rel/.style={-{Stealth[length=2.5mm]},thick}]
+\node[ent=blue!10]  (a) at (0,0)  {adult\\\textbf{ID 1}};
+\node[ent=blue!10]  (c) at (4.5,0)  {child\\\textbf{ID 2}};
+\node[ent=green!12] (b) at (9,0)  {ball\\\textbf{ID 3}};
+\node[ent=blue!10]  (d) at (9,-3) {dog\\\textbf{ID 4}};
+\draw[rel] (a) -- node[above,font=\small]{holding} node[below,font=\scriptsize]{20--28\,s} (c);
+\draw[rel] (c) -- node[above,font=\small]{kicking} node[below,font=\scriptsize]{5.2--5.9\,s} (b);
+\draw[rel] (d) -- node[right,font=\small,align=left]{chasing\\[-2pt]\scriptsize 7--15\,s} (b);
+\end{tikzpicture}
+\end{center}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.4cm} X >{\raggedright\arraybackslash}p{3.4cm}}
+\toprule
+\textbf{Part} & \textbf{What it is} & \textbf{Example} \\
+\midrule
+\textbf{Entity} (object) & A thing in the video. It gets an \textbf{ID number} and a
+  \textbf{category}. The ID must stay the same for the whole video. & ID 2, child \\
+\textbf{Relation} (triplet) & \textbf{Subject -- predicate -- object}: who does what to whom. &
+  child -- kicking -- ball \\
+\textbf{Time interval} & When the relation is true. A relation can have several intervals. &
+  5.2\,s to 5.9\,s \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Because the graph also records \emph{time}, it is called a \textbf{spatio-temporal} or
+\textbf{video} scene graph.
+
+\begin{example}[: what the final answer looks like (shape only, made up)]
+\begin{lstlisting}
+{
+  "objects":   [ {"object_id": 1, "category": "adult"},
+                 {"object_id": 2, "category": "child"},
+                 {"object_id": 3, "category": "ball"} ],
+  "relations": [ {"subject": 2, "predicate": "kicking", "object": 3,
+                  "spans": [[5.2, 5.9]]},
+                 {"subject": 1, "predicate": "holding", "object": 2,
+                  "spans": [[20.0, 28.0]]} ]
+}
+\end{lstlisting}
+Notice that the relations do \emph{not} say ``child'' or ``ball''. They point at the
+objects by their \textbf{ID numbers} (2 and 3).
+\end{example}
+
+\begin{warn}[: orphaned relations and duplicate objects]
+Relations point at objects by ID. If a relation says ``subject 7'' but there is no object 7
+in the list, nobody knows who did it. This is an \textbf{orphaned relation}, and it is
+wasted.
+
+A related problem: if the same child is listed twice under two IDs (2 and 5), the list
+has a \textbf{duplicate object}, and the child's relations are split between two IDs.
+This whole project is about stopping these two problems.
+\end{warn}
+
+\textbf{Seconds vs.\ frames.} The model talks in seconds. The human labels (the
+``ground truth'' used for scoring) are attached to frame numbers. So at the end the times
+are converted.
+
+\begin{example}
+Suppose the labels were made at 5 frames per second (a made-up number). Then 2.0--4.0\,s
+becomes frames 10 to 20. ``Inclusive'' means frame 10 \emph{and} frame 20 both count.
+\end{example}
+
+%=====================================================================
+\section{The videos used}
+%=====================================================================
+
+\subsection{PVSG validation set: 62 videos}
+\begin{center}
+\begin{tabularx}{\textwidth}{l c X c}
+\toprule
+\textbf{Source} & \textbf{Videos} & \textbf{What kind of video} & \textbf{Average length}$^*$ \\
+\midrule
+VidOR & 40 & Third-person everyday videos (filmed by someone watching): people,
+  kids, pets, outdoors. & about 53\,s \\
+Epic Kitchens & 11 & First-person cooking: the camera is on the cook's head, so you see
+  hands and many small objects. & about 97\,s \\
+Ego4D & 11 & First-person everyday activities. & about 122\,s \\
+\midrule
+\textbf{All} & \textbf{62} & & \textbf{73.2\,s} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+{\small $^*$The 73.2\,s overall average is from the report. The per-source averages are
+from this repository's TRASER benchmark notes (\texttt{results/traser\_bench/README.md}),
+not from the PDFs. They agree with the 73.2\,s.}
+
+\subsection{SVG2 test set: 100 videos}
+Much shorter videos: about \textbf{13.7\,s} on average. They are scored by a different
+script with different columns (Section~\ref{sec:svg2cols}).
+
+\begin{warn}[: these are not official PVSG scores]
+PVSG stands for \textbf{Panoptic} Video Scene Graph. The official PVSG test also checks
+\emph{where} each object is in every frame, as a pixel mask. This agent does not say where
+things are, only their names and times. So these numbers cannot be compared with official
+PVSG results.
+\end{warn}
+
+%=====================================================================
+\section{VideoSeek: from answering questions to making scene graphs}
+%=====================================================================
+
+\subsection{What VideoSeek was made for}
+VideoSeek is an existing agent for \textbf{video question answering (VideoQA)}. You ask a
+question such as ``What does the chef add to the pan?'', and the agent searches the video
+for the one moment that answers it. It works like Ctrl+F on a video.
+
+\subsection{What changes for scene graphs}
+A scene graph has \emph{no question}. The agent must find \emph{everything}, across the
+\emph{whole} timeline, and remember who is who.
+
+\begin{simple}
+VideoQA is like answering one question about a meeting. A scene graph is like writing the
+full minutes of the whole meeting, with everyone's name kept the same throughout.
+\end{simple}
+
+So the adaptation focuses on three needs:
+\begin{enumerate}
+  \item collect evidence across the \textbf{whole} video;
+  \item keep the \textbf{same ID for the same object} all the way through;
+  \item \textbf{merge} all observations into one clean, structured graph.
+\end{enumerate}
+
+\subsection{The four tools}
+\begin{center}
+\begin{tabularx}{\textwidth}{>{\bfseries}l >{\raggedright\arraybackslash}p{2.6cm} X >{\raggedright\arraybackslash}p{2.5cm}}
+\toprule
+\textbf{Tool} & \textbf{Looks at} & \textbf{Its job} & \textbf{Like\dots} \\
+\midrule
+overview & The whole video, a few evenly spaced frames &
+  List every visible thing, and roughly where the scene changes. & Flipping through a book \\
+skim & A window \textbf{longer than 4.0\,s}, many frames &
+  Find ongoing things: positions (``on'', ``next to''), handling (``holding''),
+  moving (``walking''). & Reading a chapter \\
+focus & A window of \textbf{4.0\,s or less}, very many frames &
+  Check very short events: ``touching'', ``releasing'', ``kicking''. & A magnifying glass \\
+answer & No new frames; uses everything seen so far &
+  Write the final scene graph (JSON). & Writing the report \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{center}
+\begin{tikzpicture}[x=0.163cm,y=0.85cm]
+\draw[thick,-{Stealth}] (0,0) -- (77,0) node[right,font=\small]{time (s)};
+\foreach \t in {0,10,...,70} {\draw (\t,0.1)--(\t,-0.1) node[below,font=\scriptsize]{\t};}
+\node[anchor=east,font=\small\bfseries] at (-1,3) {overview};
+\fill[gray!12] (0,2.72) rectangle (73.2,3.28);
+\foreach \t in {4,12,...,68} {\fill[react] (\t,3) circle (2pt);}
+\node[anchor=east,font=\small\bfseries] at (-1,2) {skim};
+\fill[gray!12] (10,1.72) rectangle (40,2.28);
+\foreach \t in {10,12,...,40} {\fill[react] (\t,2) circle (1.5pt);}
+\node[anchor=east,font=\small\bfseries] at (-1,1) {focus};
+\fill[gray!12] (20,0.72) rectangle (23.5,1.28);
+\foreach \t in {20,20.5,...,23.5} {\fill[react] (\t,1) circle (0.9pt);}
+\end{tikzpicture}
+
+{\small Each dot is a frame shown to the model. Overview: few frames over everything.
+Skim: more frames over one long window. Focus: many frames packed into a few seconds.}
+\end{center}
+
+\textbf{Why have both skim and focus?} Each tool call can only show the model a limited
+number of frames (the documents do not say how many).
+
+\begin{example}[: why short events need focus (made-up numbers)]
+Say each call can show 16 frames.
+\begin{itemize}
+  \item A skim over 32\,s shows one frame every 2\,s. A kick that lasts half a second can
+    fall \emph{between} two frames and be missed completely.
+  \item A focus over 4\,s shows one frame every 0.25\,s. The kick will be seen.
+\end{itemize}
+That is why there is a wide tool (skim, more than 4\,s) and a narrow tool (focus,
+4\,s or less).
+\end{example}
+
+\subsection{What the answer step does}
+\begin{enumerate}
+  \item Writes the final scene graph as JSON (instead of a normal written answer).
+  \item \textbf{Merges} pieces of the same relation if the gap between them is
+    \textbf{1.5\,s or less}.
+  \item Links every relation to the entity IDs.
+  \item Converts seconds into inclusive frame ranges.
+\end{enumerate}
+
+\begin{center}
+\begin{tikzpicture}[x=0.42cm,y=0.75cm]
+\node[anchor=east,font=\small] at (5.6,2) {gap 1.0\,s:};
+\fill[react!65] (7,1.8) rectangle (10,2.2);
+\fill[react!65] (11,1.8) rectangle (15,2.2);
+\node[font=\tiny] at (8.5,1.5) {7--10};
+\node[font=\tiny] at (13,1.5) {11--15};
+\draw[-{Stealth},thick] (16,2) -- (18,2);
+\fill[anch!70] (19,1.8) rectangle (27,2.2);
+\node[anchor=west,font=\small] at (27.4,2) {merged: 7--15\,s};
+\node[anchor=east,font=\small] at (5.6,0.6) {gap 2.0\,s:};
+\fill[react!65] (7,0.4) rectangle (10,0.8);
+\fill[react!65] (12,0.4) rectangle (15,0.8);
+\node[font=\tiny] at (8.5,0.1) {7--10};
+\node[font=\tiny] at (13.5,0.1) {12--15};
+\draw[-{Stealth},thick] (16,0.6) -- (18,0.6);
+\fill[react!65] (19,0.4) rectangle (22,0.8);
+\fill[react!65] (24,0.4) rectangle (27,0.8);
+\node[anchor=west,font=\small] at (27.4,0.6) {kept as two pieces};
+\end{tikzpicture}
+
+{\small ``Dog chasing ball'' seen in two pieces. A gap of 1.5\,s or less is joined; a
+bigger gap is not.}
+\end{center}
+
+\textbf{Why merge?} Humans label one continuous action as \emph{one} interval. If the
+agent reports it in pieces, each piece overlaps the human interval less, and it scores
+worse (see tIoU in Section~\ref{sec:tiou}).
+
+%=====================================================================
+\section{The two AI models used}
+%=====================================================================
+
+\subsection{The main model (does all the work)}
+\texttt{openai/nvidia/nemotron-3.5-super-vl-120b-a12b}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{>{\ttfamily}l X}
+\toprule
+\textrm{\textbf{Part of the name}} & \textbf{Meaning} \\
+\midrule
+openai/ & It is called through an ``OpenAI-style'' web API (most likely NVIDIA's hosted
+  service, which the earlier runs used). It is \emph{not} a model made by OpenAI. \\
+nvidia & The company that made the model. \\
+nemotron-3.5-super & The model family and size. \\
+vl & Vision-language: it can see images. \\
+120b & 120 billion parameters (internal numbers) in total. \\
+a12b & Only about 12 billion are \textbf{active} for each word it processes. This
+  design is called a \textbf{mixture of experts}. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{simple}
+Mixture of experts: think of a hospital with many specialist doctors, where each patient
+sees only a few of them. You get the knowledge of a big hospital, but each visit only
+costs a few doctors' time.
+\end{simple}
+
+This one model looks at the frames, thinks, chooses the tools and writes the final answer.
+
+\subsection{The judge model (only for scoring)}
+\texttt{openai/meta/muse-glimmer-30b} is used \emph{only when scoring}, for ``lenient''
+matching (Section~\ref{sec:strict}). It never sees the video. It gets two words or
+phrases, for example ``carrying'' and ``holding'', and decides whether they mean the same
+thing.
+
+%=====================================================================
+\section{The three runs (the main experiment)}
+%=====================================================================
+
+\subsection{What is the same in all three runs}
+\begin{itemize}
+  \item the same 62 PVSG videos;
+  \item the same main model and the same judge;
+  \item the same four tools (overview, skim, focus, answer), built the same way;
+  \item the same answer step (merging, ID linking, frame conversion);
+  \item the same scoring.
+\end{itemize}
+\textbf{What changes:} (1) \emph{who decides} which tool to use and which part of the
+video to look at, and (2) whether there is a \emph{fixed list of object IDs}.
+
+%---------------------------------------------------------------------
+\subsection{Run 1: \Ctrl\ (also called ``Controlled Tools'' or ``Base'')}
+
+\textbf{The idea.} For VideoQA you only need one moment. For a scene graph you need the
+whole video. So this run \emph{guarantees} that 100\% of the timeline is looked at.
+
+\textbf{How it works: exactly 10 fixed steps.}
+\begin{enumerate}
+  \item \textbf{Step 1:} overview of the whole video (forced). Finds the things and the
+    scene changes.
+  \item \textbf{Steps 2--8:} 7 skims over 7 equal, back-to-back pieces (``bins'') from
+    start to end, with no gaps. For a 73\,s video each bin is about 10.5\,s.
+  \item \textbf{Step 9:} the \emph{only} free choice. The model may use focus on
+    something unclear, or answer early.
+  \item \textbf{Step 10:} answer (forced).
+\end{enumerate}
+
+\begin{center}
+\begin{tikzpicture}[x=0.18cm,y=0.7cm]
+\pgfmathsetmacro{\binw}{73.2/7}
+\fill[gray!15] (0,3.7) rectangle (73.2,4.3);
+\node[font=\scriptsize] at (36.6,4) {step 1: overview of the whole video};
+\foreach \i in {0,...,6} {
+  \pgfmathsetmacro{\xa}{\i*\binw}
+  \pgfmathsetmacro{\xb}{(\i+1)*\binw}
+  \pgfmathsetmacro{\xm}{(\i+0.5)*\binw}
+  \pgfmathtruncatemacro{\stepn}{\i+2}
+  \fill[ctrl!30] (\xa,2.7) rectangle (\xb,3.3);
+  \draw[white,line width=1.2pt] (\xb,2.7) -- (\xb,3.3);
+  \node[font=\scriptsize] at (\xm,3) {step \stepn};
+}
+\fill[anch!70] (9,1.55) rectangle (13,1.95);
+\draw[red!70!black,dashed,thick] (\binw,1.2) -- (\binw,3.4);
+\node[font=\scriptsize,anchor=west] at (13.6,1.75)
+  {child holds cup, 9--13\,s: the fixed boundary at 10.5\,s (red) cuts it in two};
+\draw[thick,-{Stealth}] (0,0) -- (77,0) node[right,font=\small]{time (s)};
+\foreach \t in {0,10,...,70} {\draw (\t,0.12)--(\t,-0.12) node[below,font=\scriptsize]{\t};}
+\end{tikzpicture}
+
+{\small Then step 9 (optional focus, or answer early) and step 10 (answer).}
+\end{center}
+
+\textbf{The problem: the fixed bins cut actions in half.} In the picture, a child picks up
+a cup at 9\,s and puts it down at 13\,s.
+\begin{itemize}
+  \item Bin 1 (0--10.5\,s) sees ``child picks up cup''.
+  \item Bin 2 (10.5--21\,s) is a \emph{separate} call to the model. It sees ``a boy
+    holding a cup, puts it down''.
+\end{itemize}
+Nothing connects ``child'' with ``boy''. The result is a new ID, a broken time interval,
+and possibly orphaned relations.
+
+\textbf{Result.} 40 of the 62 videos ended with \emph{no relations at all}. This run was
+dropped (``Experiments to Prune'').
+
+%---------------------------------------------------------------------
+\subsection{Run 2: \React\ (free exploration)}
+
+\textbf{The idea.} Fixed bins cut actions. So let the model decide \emph{where} and
+\emph{when} to look. It can then follow an action across any point in time and spend more
+effort on the busy parts.
+
+\textbf{How it works.} A loop with no fixed plan. At every step the model writes a thought
+(what it has seen, what is missing) and then picks \emph{any} tool with \emph{any} time
+window. The only rule is a safety net: when the maximum number of steps is reached, it
+must answer. (The documents do not say what the maximum is.)
+
+\begin{center}
+\begin{tikzpicture}[x=0.163cm,y=0.6cm]
+\draw[thick,-{Stealth}] (0,0) -- (77,0) node[right,font=\small]{time (s)};
+\foreach \t in {0,10,...,70} {\draw (\t,0.15)--(\t,-0.15) node[below,font=\scriptsize]{\t};}
+\fill[gray!20]   (0,4.7) rectangle (73.2,5.3);  \node[anchor=east,font=\scriptsize] at (-1,5) {1: overview};
+\fill[react!35]  (0,3.7) rectangle (45,4.3);    \node[anchor=east,font=\scriptsize] at (-1,4) {2: skim};
+\fill[react!35]  (40,2.7) rectangle (73.2,3.3); \node[anchor=east,font=\scriptsize] at (-1,3) {3: skim};
+\fill[react!80]  (5,1.7) rectangle (8,2.3);     \node[anchor=east,font=\scriptsize] at (-1,2) {4: focus};
+\fill[react!80]  (52,0.7) rectangle (55,1.3);   \node[anchor=east,font=\scriptsize] at (-1,1) {5: focus};
+\node[font=\scriptsize,anchor=west] at (56,1) {6: answer};
+\end{tikzpicture}
+
+{\small A typical pattern (example): one overview, about two big skims chosen by the
+model, one or two close-ups, then answer.}
+\end{center}
+
+\textbf{What it actually did} (report, Section 7): on PVSG, about \textbf{5.3 steps} per
+video: 1 overview, 1.9 skims, 1.4 focus calls and 1 answer. The average skim covered
+\textbf{48.8\,s} of a 73.2\,s video, about two-thirds of it. So in practice the model
+mostly took a couple of \emph{big, natural} chunks plus one or two close-ups. It did not
+jump around much, and it still looked at about 100\% of the video.
+
+\textbf{What is still broken.} Each skim is still a separate call that writes its own
+description in its own words. Nothing forces the model to reuse the names and IDs it used
+before. So ``child'' in one skim can become ``boy'' in the next.
+
+%---------------------------------------------------------------------
+\subsection{Run 3: \Anch\ (ReAct + a fixed list of IDs)}
+
+This is \textbf{exactly Run 2, plus an entity register (a ``catalog'')}.
+
+\textbf{The idea: stop ``identity drift''.} The model sometimes called someone ``child''
+in one piece of the video and ``boy'', with a new ID, in another. That causes duplicate
+objects and orphaned relations (Section 3).
+
+\textbf{How it works, in two phases.}
+\begin{enumerate}
+  \item \textbf{Catalog is created.} Right after the overview, the \emph{program} reads the
+    overview's list of things and builds an official catalog with \textbf{permanent ID
+    numbers}, for example:
+\begin{lstlisting}
+[{"object_id": 1, "category": "person"}, ...]
+\end{lstlisting}
+  \item \textbf{Catalog is shown every time.} In every later skim and focus call, the
+    current catalog is pasted into the prompt, with an instruction: describe actions using
+    \emph{these} IDs only. A new ID is added \emph{only} when a genuinely new thing enters
+    the scene. The catalog only grows; existing IDs never change.
+\end{enumerate}
+In the \textbf{final answer}, these IDs must be kept, so every time interval is tied to a
+stable object.
+
+\begin{example}[: what a skim prompt might contain (made up)]
+\begin{lstlisting}
+Known entities (use these IDs):
+  1: adult   2: child   3: ball   4: dog
+Describe interactions between 2.0 s and 40.0 s as
+(subject_id, predicate, object_id, start, end).
+Only create a new ID if a thing not in this list appears.
+\end{lstlisting}
+Now the second skim says ``2 kicks 3'' instead of ``boy kicks football''.
+\end{example}
+
+\begin{center}
+\begin{tikzpicture}[
+  b/.style={draw,rounded corners=3pt,align=center,font=\small,minimum height=0.95cm,fill=#1},
+  b/.default=white,
+  arr/.style={-{Stealth[length=2.2mm]},thick},
+  cat/.style={-{Stealth[length=2.2mm]},thick,dashed,anch}]
+\node[b=gray!15] (ov) at (0,0) {overview};
+\node[b=anch!12, text width=3.5cm, right=2.4cm of ov] (catalog)
+  {\textbf{Catalog}\\1: adult \quad 2: child\\3: ball \quad\;\, 4: dog};
+\node[font=\scriptsize,text=anch!80!black,align=left,right=0.3cm of catalog]
+  {pasted into every later prompt;\\grows only when a new thing\\appears; IDs never change};
+\node[b=react!10] (s1) at (0,-2.6) {skim\\0--45\,s};
+\node[b=react!10, right=0.7cm of s1] (s2) {skim\\40--73\,s};
+\node[b=react!10, right=0.7cm of s2] (f1) {focus\\5--8\,s};
+\node[b=gray!15, right=0.7cm of f1] (ans) {answer};
+\draw[arr] (ov) -- node[above,font=\scriptsize]{program builds} (catalog);
+\draw[arr] (ov) -- (s1);
+\draw[arr] (s1) -- (s2); \draw[arr] (s2) -- (f1); \draw[arr] (f1) -- (ans);
+\foreach \n in {s1,s2,f1,ans} {\draw[cat] (catalog.south) -- (\n.north);}
+\end{tikzpicture}
+\end{center}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{l X X}
+\toprule
+ & \textbf{Without catalog (\React)} & \textbf{With catalog (\Anch)} \\
+\midrule
+Skim 1 & ``child (ID 2) holds ball (ID 3)'' & ``2 holds 3'' \\
+Skim 2 & ``boy (ID 5) kicks football (ID 6)'' & ``2 kicks 3'' \\
+Focus  & ``kid (ID 7) drops ball'' & ``2 drops 3'' \\
+\midrule
+Result & three ``people'' for one child; relations split up; some orphaned &
+  one child, one ball; all relations connected \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{simple}
+The catalog is a \textbf{memory}. Instead of hoping the model remembers what it called
+everyone earlier, the program keeps the list and shows it to the model every time.
+\end{simple}
+
+%---------------------------------------------------------------------
+\subsection{The three runs side by side}
+\begin{center}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.3cm} X X X}
+\toprule
+ & \Ctrl & \React & \Anch \\
+\midrule
+Who picks the next tool & The fixed plan (only step 9 is free) & The model & The model \\
+Who picks the time windows & Fixed: 7 equal bins & The model & The model \\
+100\% coverage guaranteed? & Yes, by design & No (about 100\% in practice) &
+  No (about 99\% in practice) \\
+Number of steps & 10 (or 9 if it answers early) & Varies; about 5.3 on PVSG &
+  Varies; about 5.5 on PVSG \\
+Object IDs & Free in each piece (no catalog, as far as the documents say) &
+  Free in each piece & One fixed catalog, reused everywhere \\
+How it ends & Forced answer at step 10 & Model answers, or forced at max steps &
+  Same as \React \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+%=====================================================================
+\section{How the answers are scored}
+%=====================================================================
+
+\subsection{When is a predicted relation ``right''?}
+All three parts (subject, predicate, object) must match a relation in the human labels,
+\textbf{and} the timing must overlap enough.
+
+\subsection{Strict and lenient matching}\label{sec:strict}
+\begin{center}
+\begin{tabularx}{\textwidth}{l X X}
+\toprule
+ & \textbf{How words are compared} & \textbf{Examples} \\
+\midrule
+\textbf{Strict} & The text must be exactly the same (capital letters are ignored). &
+  ``Holding'' = ``holding'' \checkmark\newline ``carrying'' $\neq$ ``holding''
+  \newline ``person'' $\neq$ ``adult'' \\
+\textbf{Lenient} & The judge model decides. It accepts synonyms, broader or narrower
+  words, and words with a big overlap in meaning. &
+  ``carrying'' $\approx$ ``holding'' \checkmark\newline ``person'' $\approx$ ``adult''
+  \checkmark \\
+\bottomrule
+\end{tabularx}
+\end{center}
+In both cases \emph{all three} parts must match and the timing must pass.
+
+\subsection{tIoU: does the timing match?}\label{sec:tiou}
+\textbf{tIoU} (temporal intersection over union) measures how well two time intervals
+overlap:
+\[
+  \text{tIoU} = \frac{\text{length of the overlap}}{\text{length of the two intervals
+  together (the union)}}
+\]
+
+\begin{center}
+\begin{tikzpicture}[x=0.95cm,y=0.75cm]
+\draw[-{Stealth}] (0,0) -- (12,0) node[right,font=\small]{s};
+\foreach \t in {0,2,...,10} {\draw (\t,0.1)--(\t,-0.1) node[below,font=\scriptsize]{\t};}
+\fill[react!55] (2,1.6) rectangle (8,2.0);
+\node[anchor=east,font=\small] at (1.8,1.8) {predicted};
+\fill[anch!55] (4,0.8) rectangle (10,1.2);
+\node[anchor=east,font=\small] at (3.8,1.0) {true (human)};
+\fill[orange!45,opacity=0.5] (4,0.6) rectangle (8,2.2);
+\draw[decorate,decoration={brace,amplitude=5pt}] (4,2.35) -- (8,2.35)
+  node[midway,above=5pt,font=\small]{overlap = 4\,s};
+\draw[decorate,decoration={brace,amplitude=5pt,mirror}] (2,-0.8) -- (10,-0.8)
+  node[midway,below=5pt,font=\small]{union = 8\,s};
+\end{tikzpicture}
+\end{center}
+
+\begin{example}[s: tIoU]
+\begin{itemize}
+  \item Predicted 2--8\,s, true 4--10\,s. Overlap 4\,s, union 8\,s, so
+    \textbf{tIoU = 0.5}. It passes at thresholds 0.1, 0.3 and 0.5.
+  \item Predicted 0--20\,s (a rough guess from a skim), true 4--6\,s. Overlap 2\,s,
+    union 20\,s, so \textbf{tIoU = 0.1}. It passes \emph{only} at 0.1.
+\end{itemize}
+\end{example}
+
+``\textbf{@0.1}'' means ``scored with a tIoU threshold of 0.1'' (about the right time).
+``\textbf{@0.5}'' is much stricter about timing. A relation counts if its tIoU is equal to
+or bigger than the threshold.
+
+\subsection{Precision and recall}
+\begin{example}
+The humans labelled \textbf{10} relations. The agent wrote \textbf{8}. Of those 8,
+\textbf{4} are right.
+\begin{itemize}
+  \item \textbf{Precision} = 4 / 8 = \textbf{50\%}: of what it \emph{said}, how much was true.
+  \item \textbf{Recall} = 4 / 10 = \textbf{40\%}: of what was \emph{true}, how much it found.
+\end{itemize}
+\end{example}
+\begin{simple}
+Saying little but carefully gives high precision and low recall. Saying a lot gives
+higher recall but lower precision. Object precision and recall work the same way for the
+list of objects: are the names right, and were all the objects found?
+\end{simple}
+
+\subsection{Averaging per video (``macro average'')}
+Every score is first computed \textbf{for each video}, then averaged over the videos. A
+10-second clip and a 2-minute video count equally.
+
+\subsection{``Zero-prediction videos'' and why there are two PVSG tables}
+A \textbf{zero-prediction video} is a video where the agent wrote \textbf{no relations}
+(it may still have listed objects).
+
+I checked the numbers. The ``all 62 videos'' scores are exactly the ``active videos only''
+scores multiplied by (number of active videos $\div$ 62):
+\begin{center}
+\begin{tabular}{l l}
+\Anch & $54.20\% \times 51/62 = 44.59\%$ \\
+\React & $34.01\% \times 49/62 = 26.88\%$ \\
+\Ctrl & $38.49\% \times 22/62 = 13.66\%$ \\
+\end{tabular}
+\end{center}
+So in the main table, \textbf{every empty video counts as 0\% precision and 0\% recall}.
+That is why the main table punishes \Ctrl\ so hard. The ``active only'' table removes that
+penalty and shows how good the answers are \emph{when there are answers}.
+
+\subsection{The ``Gain'' columns are percentage points}
+``+11.23\%'' means $69.08 - 57.85 = 11.23$ \textbf{percentage points}. It does \emph{not}
+mean ``11\% better than before''. ``Base'' means \Ctrl. For empty videos, a
+\emph{negative} gain is good (fewer empty videos).
+
+\subsection{The SVG2 table's columns}\label{sec:svg2cols}
+\begin{center}
+\begin{tabularx}{\textwidth}{>{\ttfamily}l X}
+\toprule
+\textrm{\textbf{Column}} & \textbf{Meaning} \\
+\midrule
+criterion & strict or lenient. \\
+tIoU & the timing threshold (0.1, 0.3 or 0.5). \\
+videos & \textbf{99} videos were scored, although the tool-use table says 100 were run. \\
+triplet\_R, relation\_R & Two kinds of relation recall. The documents do not define them
+  (see the warning below). \\
+obj\_acc & Probably: how many of the objects the agent named are named correctly. \\
+obj\_rec & Probably: how many of the human-labelled objects the agent found. \\
+attr\_R & Attribute recall. SVG2 also labels attributes such as ``red'' or ``wooden''. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{warn}[: triplet\_R is bigger than relation\_R]
+In the SVG2 paper, as implemented in this repository's \texttt{tools/bench\_eval.py}:
+\begin{itemize}
+  \item \emph{relation recall} needs the right pair of objects, the right predicate and
+    the right timing;
+  \item \emph{triplet recall} needs all of that \textbf{and} both object names right.
+\end{itemize}
+So triplet recall can never be bigger than relation recall. Here, though,
+\texttt{triplet\_R} (32.4\%) is bigger than \texttt{relation\_R} (18.3\%). This
+evaluator must define them differently, and the documents do not say how. Ask before
+comparing these numbers with the SVG2 paper.
+\end{warn}
+
+%=====================================================================
+\section{The results, explained}
+%=====================================================================
+
+All numbers are percentages. The best value in each row is in bold. In the ``vs'' columns, the number is \Anch\ minus that run, in percentage points (Section 8.7).
+
+\subsection{Main PVSG table (all 62 videos)}
+{\small
+\begin{center}
+\begin{tabularx}{\textwidth}{X r r r r r}
+\toprule
+\textbf{Measure} & \textbf{\textcolor{ctrl}{Ctrl.}} & \textbf{\textcolor{react}{ReAct}}
+  & \textbf{\textcolor{anch}{Anch.}} & \textbf{vs Ctrl.} & \textbf{vs ReAct} \\
+\midrule
+Videos with no relations (lower is better) & 40 (64.5) & 13 (21.0) & \textbf{11 (17.7)}
+  & $-46.8$ & $-3.3$ \\
+\midrule
+Object precision, strict & 57.85 & 64.57 & \textbf{69.08} & $+11.23$ & $+4.51$ \\
+Object recall, strict & \textbf{49.01} & 35.82 & 33.31 & $-15.70$ & $-2.51$ \\
+Object precision, lenient & 68.59 & 76.59 & \textbf{92.19} & $+23.60$ & $+15.60$ \\
+Object recall, lenient & \textbf{60.13} & 43.44 & 46.26 & $-13.87$ & $+2.82$ \\
+\midrule
+Relation precision, strict @0.1 & 6.85 & 17.53 & \textbf{20.77} & $+13.92$ & $+3.24$ \\
+Relation recall, strict @0.1 & 6.12 & \textbf{13.03} & 11.63 & $+5.51$ & $-1.40$ \\
+Relation precision, strict @0.3 & 5.96 & 12.51 & \textbf{16.88} & $+10.92$ & $+4.37$ \\
+Relation precision, strict @0.5 & 4.61 & 9.70 & \textbf{12.31} & $+7.70$ & $+2.61$ \\
+\midrule
+Relation precision, lenient @0.1 & 13.66 & 26.88 & \textbf{44.59} & $+30.93$ & $+17.71$ \\
+Relation recall, lenient @0.1 & 13.96 & 19.94 & \textbf{26.16} & $+12.20$ & $+6.22$ \\
+Relation precision, lenient @0.3 & 10.10 & 19.51 & \textbf{35.80} & $+25.70$ & $+14.89$ \\
+Relation precision, lenient @0.5 & 7.33 & 15.07 & \textbf{28.54} & $+21.21$ & $+13.47$ \\
+\bottomrule
+\end{tabularx}
+\end{center}}
+
+\textbf{How to read it.}
+\begin{enumerate}
+  \item \Ctrl\ left \textbf{40 of 62} videos with no relations. Yet it has the
+    \textbf{highest object recall}: going through all 7 bins means it \emph{sees} more
+    objects. But its relations fall apart. The documents blame the bins (actions cut in
+    half, causing orphaned relations). They do not show a count of relations that were
+    actually lost this way.
+  \item \React\ cut empty videos from 40 to 13. Strict relation precision went up about
+    2.5$\times$ (6.85 to 17.53). Object recall went down (49 to 36): fewer, bigger looks
+    meant fewer objects noticed.
+  \item \Anch\ has the \textbf{best precision in every row}: 92\% lenient object
+    precision, and lenient relation precision @0.1 up from 26.88 to 44.59. Lenient recall
+    also went up (19.94 to 26.16). But strict relation recall went \emph{down}
+    (13.03 to 11.63), and so did strict object recall (35.82 to 33.31).
+    \begin{itemize}
+      \item \emph{Why precision went up:} the catalog makes the model careful. It invents
+        fewer duplicate objects. The downside is that things it did not notice early can
+        be missed.
+    \end{itemize}
+  \item \textbf{Precision drops as the timing threshold rises} (\Anch, lenient: 44.59,
+    then 35.80, then 28.54). Many relations are right, but their timing is rough. This is
+    the reason for the next experiment (Section~\ref{sec:next}).
+  \item \textbf{Strict is far below lenient} everywhere. The model uses its own words;
+    the human labels use a fixed list of words.
+  \item Relation recall is only given @0.1. Object scores do not use timing at all.
+\end{enumerate}
+
+\begin{guess}
+Why are the lenient gains much bigger than the strict ones? Anchoring fixes \emph{who}
+something is, not \emph{which word} is used. The catalog example uses ``person''. If the
+human labels say ``adult'' or ``child'', that fails strict matching but passes lenient
+matching. You could check this by comparing the catalog's categories with the labels.
+\end{guess}
+
+\subsection{Only the videos that had answers (``active'' videos)}
+{\small
+\begin{center}
+\begin{tabularx}{\textwidth}{X r r r r}
+\toprule
+\textbf{Measure} & \textbf{\textcolor{ctrl}{Ctrl.} (22)} & \textbf{\textcolor{react}{ReAct} (49)}
+  & \textbf{\textcolor{anch}{Anch.} (51)} & \textbf{vs ReAct} \\
+\midrule
+Active videos & 22 of 62 (35.5) & 49 of 62 (79.0) & \textbf{51 of 62 (82.3)} & $+2$ videos \\
+Relation precision, strict @0.1 & 19.31 & 22.18 & \textbf{25.25} & $+3.07$ \\
+Relation recall, strict @0.1 & \textbf{17.23} & 16.49 & 14.14 & $-2.35$ \\
+Relation precision, lenient @0.1 & 38.49 & 34.01 & \textbf{54.20} & $+20.19$ \\
+Relation recall, lenient @0.1 & \textbf{39.33} & 25.23 & 31.80 & $+6.57$ \\
+Relation precision, lenient @0.3 & 28.46 & 24.69 & \textbf{43.52} & $+18.83$ \\
+Relation precision, lenient @0.5 & 20.67 & 19.07 & \textbf{34.70} & $+15.63$ \\
+\bottomrule
+\end{tabularx}
+\end{center}}
+
+\begin{itemize}
+  \item \textbf{The surprise:} when \Ctrl\ \emph{does} give answers, it beats \React. Its
+    lenient precision is higher (38.49 vs 34.01) and its lenient recall is much higher
+    (39.33 vs 25.23). So \React's win in the main table came mostly from \emph{failing on
+    fewer videos}, not from being more accurate on each video. Looking at the whole video
+    \emph{does} find more relations; the fixed plan just breaks too often.
+  \item \Anch\ has by far the best precision (54.20) and sits in the middle for recall.
+\end{itemize}
+
+\begin{warn}
+The three columns use \emph{different} sets of videos (22, 49 and 51). \Ctrl's 22 videos
+might be the easiest ones, so this table is not a fair like-for-like comparison. The
+report says the same: the full 62-video table is the fair one.
+\end{warn}
+
+\subsection{Results for each source of video}
+{\small
+\begin{center}
+\begin{tabularx}{\textwidth}{X r r r}
+\toprule
+\textbf{Source and measure} & \textbf{\textcolor{ctrl}{Controlled}} &
+  \textbf{\textcolor{react}{Pure ReAct}} & \textbf{\textcolor{anch}{Entity-anchored}} \\
+\midrule
+\textbf{VidOR (40 videos)} & & & \\
+\quad videos with no relations & 24 (60.0) & 7 (17.5) & \textbf{5 (12.5)} \\
+\quad object precision, lenient & 65.65 & 76.75 & \textbf{91.44} \\
+\quad relation precision, lenient @0.1 & 15.75 & 33.74 & \textbf{50.94} \\
+\quad relation precision, lenient @0.3 & 11.98 & 25.46 & \textbf{43.74} \\
+\quad relation precision, lenient @0.5 & 9.50 & 19.84 & \textbf{35.66} \\
+\midrule
+\textbf{Epic Kitchens (11 videos)} & & & \\
+\quad videos with no relations & 9 (81.8) & \textbf{1 (9.1)} & 3 (27.3) \\
+\quad object precision, lenient & 78.48 & 77.85 & \textbf{100.00} \\
+\quad relation precision, lenient @0.1 & 2.74 & 16.48 & \textbf{24.98} \\
+\quad relation precision, lenient @0.3 & 2.33 & 10.61 & \textbf{19.17} \\
+\quad relation precision, lenient @0.5 & 1.97 & 7.40 & \textbf{14.56} \\
+\midrule
+\textbf{Ego4D (11 videos)} & & & \\
+\quad videos with no relations & 7 (63.6) & 5 (45.5) & \textbf{3 (27.3)} \\
+\quad object precision, lenient & 69.40 & 74.73 & \textbf{87.11} \\
+\quad relation precision, lenient @0.1 & 16.98 & 12.32 & \textbf{41.07} \\
+\quad relation precision, lenient @0.3 & 11.02 & 6.76 & \textbf{23.57} \\
+\quad relation precision, lenient @0.5 & 4.82 & 5.42 & \textbf{16.62} \\
+\bottomrule
+\end{tabularx}
+\end{center}}
+
+\begin{itemize}
+  \item \textbf{VidOR} gets better at every step. These are the shortest videos with the
+    clearest, third-person view.
+  \item \textbf{Epic Kitchens} is the hardest. \Anch\ had \emph{more} empty videos than
+    \React\ (3 vs 1), but better precision on the rest. Its object precision is
+    \textbf{100\%}: every object it named was right. That says nothing about how many it
+    \emph{missed}, because recall is not given per source.
+  \item \textbf{Ego4D}: \React\ was actually \emph{worse} than \Ctrl\ here (12.32 vs
+    16.98). \Anch\ jumped to 41.07, the biggest gain anywhere.
+\end{itemize}
+
+\begin{guess}
+Ego4D videos are the longest (about 2 minutes), so there are the most chances for names
+to drift. That would fit with anchoring helping most there.
+\end{guess}
+
+\begin{warn}[: small numbers]
+With only 11 videos, one video is 9.1 percentage points of the ``no relations'' rate. Also,
+each run was done once, with no error bars.
+\end{warn}
+
+\subsection{SVG2 results}
+Only \React\ really has SVG2 scores. This is the table from the documents:
+
+{\small
+\begin{center}
+\begin{tabular}{l c c r r r r r}
+\toprule
+\textbf{criterion} & \textbf{tIoU} & \textbf{videos} & \textbf{triplet\_R} &
+  \textbf{relation\_R} & \textbf{obj\_acc} & \textbf{obj\_rec} & \textbf{attr\_R} \\
+\midrule
+lenient & 0.1 & 99 & 32.4 & 18.3 & 95.3 & 25.5 & 0.0 \\
+lenient & 0.3 & 99 & 29.9 & 16.6 & 95.3 & 25.5 & 0.0 \\
+lenient & 0.5 & 99 & 28.2 & 15.6 & 95.3 & 25.5 & 0.0 \\
+strict  & 0.1 & 99 & 1.8  & 1.5  & 45.4 & 12.0 & 0.0 \\
+strict  & 0.3 & 99 & 1.7  & 1.3  & 45.4 & 12.0 & 0.0 \\
+strict  & 0.5 & 99 & 1.6  & 1.3  & 45.4 & 12.0 & 0.0 \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\begin{warn}[: the ``Entity Anchored'' SVG2 table is a copy]
+The summary also shows a table called ``Entity Anchored React Loop'' for SVG2. It is
+\emph{identical, digit for digit}, to the Pure ReAct one, so it is almost certainly the
+same screenshot pasted twice. The report shows only Pure ReAct for SVG2. Treat the
+entity-anchored SVG2 scores as \textbf{missing}.
+\end{warn}
+
+\begin{itemize}
+  \item Lenient \texttt{triplet\_R} is 32.4\% @0.1 and still 28.2\% @0.5, so
+    \textbf{timing hardly matters here}.
+  \item Strict scores are about \textbf{1--2\%}: the agent almost never uses SVG2's exact
+    words.
+  \item \texttt{obj\_acc} 95.3\% vs \texttt{obj\_rec} 25.5\% (lenient): the objects it
+    names are almost always right, but it finds only about a \emph{quarter} of the labelled
+    objects. It lists the obvious things and skips the rest.
+  \item \texttt{attr\_R} is \textbf{0\%} because the agent never writes attributes at all.
+\end{itemize}
+
+\begin{guess}
+Timing hardly matters on SVG2 because the videos are only about 14\,s long. An interval
+that covers most of the clip overlaps most human intervals well.
+\end{guess}
+
+\subsection{How the agent used its tools (report, Section 7)}
+{\small
+\begin{center}
+\begin{tabular}{l r r r r}
+\toprule
+ & \textbf{PVSG, ReAct} & \textbf{PVSG, Anch.} & \textbf{SVG2, ReAct} & \textbf{SVG2, Anch.} \\
+\midrule
+Videos & 62 & 62 & 100 & 100 \\
+Average video length & 73.2\,s & 73.2\,s & 13.7\,s & 13.7\,s \\
+Steps per video & 5.3 & 5.5 & 4.4 & 4.6 \\
+Overview calls (share of steps) & 1.0 (21\%) & 1.0 (20\%) & 1.0 (25\%) & 1.0 (23\%) \\
+Skim calls (share) & 1.9 (37\%) & 2.0 (38\%) & 1.1 (26\%) & 1.1 (24\%) \\
+Focus calls (share) & 1.4 (21\%) & 1.5 (22\%) & 1.3 (24\%) & 1.5 (29\%) \\
+Average skim window & 48.8\,s & 46.8\,s & 13.4\,s & 13.2\,s \\
+Coverage & 100.0\% & 99.2\% & 99.8\% & 98.6\% \\
+Redundancy & 14.6\% & 15.5\% & 34.2\% & 39.1\% \\
+Calls per minute & 4.3 & 4.5 & 12.4 & 13.4 \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+The remaining step is always the one answer call (for example, $5.3 = 1 + 1.9 + 1.4 + 1$).
+
+\textbf{What the measures mean:}
+\begin{itemize}
+  \item \textbf{Coverage}: how much of the video was looked at (by skim or focus), with
+    overlaps counted once, divided by the video's length. It can't go above 100\%.
+  \item \textbf{Redundancy}: how much looking was \emph{repeated}:
+    (total time looked at $-$ unique time) $\div$ unique time $\times$ 100.
+  \item \textbf{Calls per minute}: (skim + focus calls) $\div$ video length in minutes.
+    It is averaged per video, so it won't equal ``average calls $\div$ average length''.
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[x=0.2cm,y=0.6cm]
+\draw[thick,-{Stealth}] (0,0) -- (64,0) node[right,font=\small]{s};
+\foreach \t in {0,10,...,60} {\draw (\t,0.15)--(\t,-0.15) node[below,font=\scriptsize]{\t};}
+\fill[react!35] (0,3.7) rectangle (40,4.3);  \node[anchor=east,font=\scriptsize] at (-1,4) {skim 0--40};
+\fill[react!35] (30,2.7) rectangle (60,3.3); \node[anchor=east,font=\scriptsize] at (-1,3) {skim 30--60};
+\fill[react!75] (35,1.7) rectangle (38,2.3); \node[anchor=east,font=\scriptsize] at (-1,2) {focus 35--38};
+\fill[anch!45]  (0,0.7) rectangle (60,1.3);  \node[anchor=east,font=\scriptsize] at (-1,1) {covered (once)};
+\fill[orange!50,opacity=0.55] (30,1.6) rectangle (40,4.4);
+\node[font=\scriptsize,text=orange!60!black,anchor=south] at (35,4.4) {looked at more than once};
+\end{tikzpicture}
+\end{center}
+
+\begin{example}[: coverage and redundancy for the picture above (60\,s video)]
+\begin{itemize}
+  \item Time looked at in total: $40 + 30 + 3 = 73$\,s. Unique time: 0--60\,s $= 60$\,s.
+  \item Coverage $= 60 / 60 =$ \textbf{100\%}.
+  \item Redundancy $= (73 - 60) / 60 =$ \textbf{21.7\%}.
+  \item Calls per minute $= 3$ calls $/$ 1 minute $=$ \textbf{3}.
+\end{itemize}
+\end{example}
+
+\textbf{What this table shows.}
+\begin{itemize}
+  \item \React\ and \Anch\ \textbf{look at the video in almost the same way}. Anchoring
+    did not make the agent look at more: coverage even dipped (100\% to 99.2\%) and
+    redundancy rose slightly. So the \textbf{precision gain did not come from looking more}.
+    It came from the consistent IDs. This is the strongest evidence for the project's
+    main idea.
+  \item On SVG2, one skim (13.4\,s) already covers almost the whole 13.7\,s video, so
+    every focus call re-watches something. That is why redundancy is 34--39\%.
+    Anchoring added a few more focus calls (1.3 to 1.5 per video).
+  \item Calls per minute are higher on SVG2 only because the videos are short: a similar
+    number of calls is spread over 14\,s instead of 73\,s.
+\end{itemize}
+
+%=====================================================================
+\section{What they concluded, and what comes next}\label{sec:next}
+%=====================================================================
+
+\textbf{Dropped: the fixed schedule (\Ctrl).} Fixed bins cut events into pieces and cause
+orphaned relations.
+
+\textbf{Next experiment: paired skim--focus.}
+\begin{itemize}
+  \item \textbf{The problem:} the relations are often right, but their timing is rough,
+    because skim frames are far apart. That is why scores drop @0.3 and @0.5.
+  \item \textbf{The fix:} whenever a skim reports an interaction at
+    [$t_\text{start}$, $t_\text{end}$], the \emph{program automatically} runs a focus on
+    [$t_\text{start} - 1$\,s, $t_\text{end} + 1$\,s] to find the exact start and end.
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[x=0.3cm,y=0.75cm]
+\draw[thick,-{Stealth}] (0,0) -- (42,0) node[right,font=\small]{s};
+\foreach \t in {0,5,...,40} {\draw (\t,0.12)--(\t,-0.12) node[below,font=\scriptsize]{\t};}
+\fill[react!25] (0,2.7) rectangle (40,3.3);
+\node[anchor=east,font=\scriptsize] at (-0.5,3) {1. skim 0--40\,s};
+\fill[ctrl!65] (12,2.75) rectangle (15,3.25);
+\node[font=\scriptsize,anchor=south] at (13.5,3.3) {finds ``holds cup'' at roughly 12--15\,s};
+\fill[react!55] (11,1.7) rectangle (16,2.3);
+\node[anchor=east,font=\scriptsize] at (-0.5,2) {2. automatic focus};
+\node[font=\scriptsize,anchor=west] at (16.5,2) {window $= [12-1,\ 15+1] = $ 11--16\,s};
+\fill[anch!75] (12.6,0.75) rectangle (14.2,1.25);
+\node[anchor=east,font=\scriptsize] at (-0.5,1) {3. exact result};
+\node[font=\scriptsize,anchor=west] at (16.5,1) {for example 12.6--14.2\,s};
+\end{tikzpicture}
+\end{center}
+
+\begin{warn}[: a detail still to decide]
+Focus is defined as \textbf{4.0\,s or less}. But the new window is the interaction's
+length plus 2\,s. So any interaction longer than 2\,s gives a window longer than 4\,s.
+There needs to be a rule for this: for example, split it into several focus calls, or
+allow longer focus windows. It also adds one extra model call per interaction found.
+\end{warn}
+
+%=====================================================================
+\section{The rest of the report: how the work got here}
+%=====================================================================
+
+\subsection{Background reading on hazard detection}
+\textbf{Fast-ThinkAct}: how a model can plan without writing a long explanation each time.
+\begin{itemize}
+  \item A \textbf{teacher} model (Qwen2.5-VL 3B) writes 5 reasoning attempts. A
+    \textbf{student} model learns from the good (preferred) and bad (rejected) ones.
+  \item The student squeezes its reasoning into \textbf{6 ``latent tokens''}. These are
+    internal number vectors, not words, so they are much faster than writing sentences.
+  \item During training only, a \textbf{verbaliser} turns those tokens back into text, to
+    make sure they really contain the reasoning.
+  \item Another \textbf{5 spatial tokens} predict 2D \textbf{waypoints}: the points a robot
+    should move through.
+\end{itemize}
+
+\textbf{LAVIDA}: finds unusual events (anomalies) in time and space \emph{without training
+on real anomaly videos}.
+\begin{itemize}
+  \item It makes its own training examples by mixing a target object with distractors.
+  \item It throws away repetitive background parts of the image to save space.
+  \item It uses a decoder based on \textbf{SAM2} (a segmentation model) to draw masks.
+  \item Two weaknesses noted: squeezing the input can erase small clues in low-resolution
+    video, and it can miss anomalies that the prompt doesn't hint at.
+\end{itemize}
+
+\textbf{VAND 3.0 Challenge} (a visual anomaly detection competition), two tracks:
+\begin{itemize}
+  \item \textbf{Adapt \& Detect.} The model learns from normal images only, then must find
+    physical defects when the \emph{lighting changes}. It used 8 industrial categories from
+    \textbf{MVTec AD 2}. The score was \textbf{SegF1} (the harmonic mean of pixel precision
+    and pixel recall), averaged over normal and unseen lighting.
+  \item \textbf{Few-shot.} ``Logical'' anomalies on \textbf{MVTec LOCO AD}: each part looks
+    fine on its own but is in the wrong place. Models got 1, 2, 4 or 8 normal images per
+    category. The score was \textbf{F1max} (image-level F1 at the best threshold), averaged
+    over the 4 settings and 3 random seeds. Each entry had a 5-hour limit on one RTX 3090
+    GPU.
+\end{itemize}
+These led to the question behind everything that follows: \emph{when should a model use a
+tool to look at something more closely?}
+
+\subsection{Papers on tool calling (one line each)}
+\begin{itemize}
+  \item \textbf{ReAct}: alternate thinking, actions and observations.
+  \item \textbf{Toolformer}: models learn when to call APIs.
+  \item \textbf{ViperGPT}: writes Python programs that call vision tools.
+  \item \textbf{HuggingGPT}: a controller model hands subtasks to other models.
+  \item \textbf{LLoVi}: writes captions for frames, then reasons over the captions.
+  \item \textbf{LAVAD}: cleans up captions and scores time windows.
+  \item \textbf{Follow the Rules}: checks video descriptions against safety rules.
+  \item \textbf{VideoAgent}: fetches more frames when the evidence isn't enough.
+  \item \textbf{Thinking with Videos}: when should an agent call frame tools?
+\end{itemize}
+
+\subsection{The AVSD geometry experiment (first tool-calling test)}\label{sec:avsd}
+\textbf{Setup.}
+\begin{itemize}
+  \item AVSD tests \textbf{36 visual skills} (the report doesn't spell out the name).
+    25 questions per skill, random seed 0: 900 questions from \textbf{AVSD-s} (synthetic)
+    and 900 from \textbf{AVSD-h} (handcrafted). The AVSD-h sample is balanced by skill only.
+  \item The \textbf{same questions} were used in both runs, so the comparison is fair.
+  \item Model: \textbf{Qwen3-VL-4B-Instruct}, running on Kaggle's own GPU (an RTX PRO 6000),
+    not through an online API. A separate small text model (\textbf{Qwen3 4B}) read each
+    answer and checked it against the correct one.
+\end{itemize}
+
+\textbf{The two runs.}
+\begin{itemize}
+  \item \textbf{H0 (no tools):} image + question, one call to the model. Looking at its
+    mistakes: the model often picked the wrong label or region and then gave a
+    \emph{convincing explanation for its wrong answer}.
+  \item \textbf{H1 (with tools):} tools to find grid neighbours, measure angles and lengths,
+    check intersections, sample colours, read diagrams, draw a coordinate grid on top, and
+    zoom into a crop. The model wrote one JSON action per turn. \textbf{Only one tool call
+    could actually run per question.} Questions left unanswered counted as wrong.
+\end{itemize}
+
+\begin{center}
+\begin{tabular}{l c c c c}
+\toprule
+\textbf{Subset} & \textbf{Questions} & \textbf{H0} & \textbf{H1} & \textbf{Change} \\
+\midrule
+AVSD-s & 900 & 53.11\% & 49.44\% & $-3.67$ points \\
+AVSD-h & 900 & 50.67\% & 50.00\% & $-0.67$ points \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Overall, accuracy went \emph{down}, but some skills jumped:
+\begin{itemize}
+  \item Adjacency: 12\% to 56\% (AVSD-s) and 44\% to 64\% (AVSD-h).
+  \item Relative position: 32\% to 56\% (AVSD-h).
+\end{itemize}
+With 25 questions per skill, each question is worth 4 points. For example, 12\% to 56\% means
+3 right answers became 14.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{l c c X}
+\toprule
+\textbf{Tool use} & \textbf{AVSD-s} & \textbf{AVSD-h} & \textbf{What it means} \\
+\midrule
+Failed tool calls & 349 & 368 & The tool was called but failed. \\
+Malformed action retries & 38 & 54 & The model's JSON was broken, so it had to try again. \\
+Budget hits & 230 & 267 & The model wanted another tool after using its one allowed call. \\
+Average tool calls & 1.23 & 1.26 & Attempts, including retries. \\
+Average executed calls & 0.92 & 0.92 & Calls that actually ran. \\
+No-answer cases & 9 & 10 & No final answer at all. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Lessons.}
+\begin{itemize}
+  \item The one-call limit stopped the model from \emph{chaining} steps, such as drawing a
+    grid and \emph{then} measuring.
+  \item Most tools needed the model to give the right coordinates, so they couldn't fix
+    the model's own seeing mistakes.
+  \item This pushed the work towards tools that simply mean ``look again, more closely'',
+    which is exactly what video search tools do.
+\end{itemize}
+
+\subsection{Video search methods}
+\textbf{VideoAgent}:
+\begin{enumerate}
+  \item Starts from captions of evenly spaced frames.
+  \item GPT-4 suggests an answer and rates its confidence from 1 to 3.
+  \item If confidence is low, it picks a part of the video and writes a search query.
+  \item \textbf{EVA-CLIP-8B-Plus} (a model that matches pictures with text) finds the best
+    matching frame in that part.
+  \item That frame's caption is added to the evidence, and it tries again.
+\end{enumerate}
+\textbf{VideoSeek}: overview, then skim, then focus, where each observation decides the
+next call. This is the agent that was adapted (Section 5).
+
+\subsection{The first scene graph prototype}
+\begin{itemize}
+  \item A ReAct loop using \textbf{Llama-3.2-11B-Vision-Instruct} through NVIDIA NIM (an
+    online model service), tested on the VidOR part of PVSG.
+  \item Overview put \textbf{4 evenly spaced frames into one image} (a ``contact sheet'').
+  \item Skim sampled frames inside an interval. Focus looked at \textbf{1--3\,s} clips
+    (later raised to up to 4\,s). Answer wrote an open-vocabulary scene graph in JSON.
+  \item The strict/lenient and tIoU scoring (Section 8) was defined at this stage.
+  \item Its results (a 10-video summary for Llama and one example for Kimi K3) are only
+    \emph{linked} in the PDF, not included.
+\end{itemize}
+
+%=====================================================================
+\section{What you would need to run these yourself}
+%=====================================================================
+
+\textbf{Ingredients.}
+\begin{enumerate}
+  \item \textbf{Videos and human labels}: PVSG validation (62 videos) and SVG2 test (100).
+  \item \textbf{Frame cutting}: code that pulls frames from any time window at a chosen speed.
+  \item \textbf{Access to the two models} through an online API.
+  \item \textbf{The agent loop}: a prompt for each tool, reading the model's JSON, retrying
+    broken output, the step limit, and either the fixed plan (\Ctrl) or the catalog logic
+    (\Anch).
+  \item \textbf{The answer step}: the 1.5\,s merge, linking to IDs, seconds to frames.
+  \item \textbf{The scorer}: strict and lenient matching, tIoU at 0.1, 0.3 and 0.5,
+    per-video averaging, and a log of every tool call (for the coverage table).
+\end{enumerate}
+
+\textbf{Not written in either document} (you need the code, or to ask Aditi):
+\begin{itemize}
+  \item how many frames each tool shows, at what speed, and at what image size;
+  \item the maximum number of steps;
+  \item the exact prompts, including the catalog instruction;
+  \item the model's temperature (randomness) and whether there was more than one run;
+  \item how the agent's objects are matched to the human-labelled objects;
+  \item what actually happened in each empty video;
+  \item how the SVG2 columns are defined.
+\end{itemize}
+The VideoSeek code is not in this repository (\texttt{svg2-implementation}), which holds a
+different pipeline (SAM2 and TRASER).
+
+%=====================================================================
+\section{Things to check or ask about}
+%=====================================================================
+\begin{enumerate}
+  \item The \textbf{SVG2 entity-anchored table is a copy} of the Pure ReAct table, so there
+    are no real SVG2 scores for anchoring in these documents.
+  \item \textbf{99 vs 100 SVG2 videos}: which one was not scored, and why?
+  \item \textbf{triplet\_R is bigger than relation\_R} on SVG2: the definitions differ from
+    the SVG2 paper. Also, the paper's model (TRASER) is \emph{given} the human object
+    tracks, while this agent must find the objects itself, so they are not directly
+    comparable anyway.
+  \item \textbf{No masks or boxes are checked}, so these are not official PVSG scores.
+  \item \textbf{``Gain'' numbers marked ``\%'' are percentage points.}
+  \item \textbf{Empty videos are scored as 0\%.} That is a choice, and it is most of why
+    \Ctrl\ looks so bad.
+  \item \textbf{Why \Ctrl\ gave empty answers was not measured.} A count of relations lost
+    as orphans would confirm or reject the explanation.
+  \item \textbf{One run, no error bars}, and the per-source numbers rest on 11 videos each.
+  \item \textbf{Missing settings}: maximum steps, frames per tool, prompts, temperature.
+  \item The next experiment's padded window can be \textbf{longer than focus's 4\,s limit}.
+\end{enumerate}
+
+%=====================================================================
+\section{Glossary}
+%=====================================================================
+\begin{center}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{3.6cm} X}
+\toprule
+\textrm{\textbf{Word}} & \textbf{Meaning} \\
+\midrule
+Agent & A program that calls an AI model in a loop and lets it use tools. \\
+VLM & Vision-language model: takes pictures and text, writes text. \\
+Tool & A function the program runs when the model asks (overview, skim, focus, answer). \\
+Tool call / action & The model's request to use a tool, written as JSON. \\
+Observation & The result of a tool, added back into the conversation. \\
+ReAct & Think $\rightarrow$ act $\rightarrow$ look, repeated. \\
+Step & One round of the loop. \\
+Trajectory & The full history of thoughts, actions and observations. \\
+Step budget & The maximum number of steps allowed. \\
+Frame & One picture from the video. \\
+fps & Frames per second. \\
+Scene graph & A list of things, what they do to each other, and when. \\
+Entity / object & A thing in the video, with an ID and a category. \\
+Relation / triplet & Subject -- predicate -- object, such as child -- kicking -- ball. \\
+Interval / span & A start time and an end time. \\
+Orphaned relation & A relation pointing at an ID that is not in the object list. \\
+Identity drift & The same object getting different names or IDs in different parts of the video. \\
+Catalog / registry & The fixed list of object IDs used in the \Anch\ run. \\
+Coverage & How much of the video was looked at. \\
+Redundancy & How much looking was repeated. \\
+Ground truth & The human labels used for scoring. \\
+Precision & Of what the agent said, how much was right. \\
+Recall & Of what was true, how much the agent found. \\
+tIoU & Overlap $\div$ union of two time intervals. \\
+@0.1, @0.3, @0.5 & The tIoU needed for the timing to count as right. \\
+Strict & Words must match exactly. \\
+Lenient & A judge model accepts words with the same or similar meaning. \\
+Macro average & Score each video, then average over videos. \\
+Zero-prediction video & A video where the agent wrote no relations. \\
+Percentage points & The plain difference between two percentages ($50\% - 40\% = 10$ points). \\
+Mixture of experts & A big model where only part of it is used for each word. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\end{document}
