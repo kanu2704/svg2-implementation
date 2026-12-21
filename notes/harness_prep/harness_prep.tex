@@ -1,0 +1,806 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlist{itemsep=2pt,topsep=3pt}
+\renewcommand{\arraystretch}{1.22}
+\definecolor{soft}{HTML}{F4F6F8}
+
+\newtcolorbox{simple}{colback=blue!4,colframe=blue!40!black,boxrule=0.6pt,arc=2pt,
+  fonttitle=\bfseries,title=In simple words,breakable}
+\newtcolorbox{example}[1][]{colback=green!4,colframe=green!35!black,boxrule=0.6pt,arc=2pt,
+  fonttitle=\bfseries,title={Example#1},breakable}
+\newtcolorbox{warn}[1][]{colback=orange!6,colframe=orange!60!black,boxrule=0.6pt,arc=2pt,
+  fonttitle=\bfseries,title={Watch out#1},breakable}
+\newtcolorbox{todo}[1][]{colback=red!3,colframe=red!50!black,boxrule=0.7pt,arc=2pt,
+  fonttitle=\bfseries,title={What you do#1},breakable}
+
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,frame=single,
+  framerule=0.4pt,rulecolor=\color{gray!50},backgroundcolor=\color{soft},
+  xleftmargin=4pt,xrightmargin=4pt,aboveskip=8pt,belowskip=8pt,breaklines=true}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\title{\textbf{Preparing the video-agent harness}\\[6pt]
+  \large What the supervisor is asking, the papers and repos you need to understand,\\
+  and exactly what to build first}
+\date{December 2026}
+
+\begin{document}
+\sloppy
+\maketitle
+\vspace{-1.2em}
+
+\begin{center}
+\begin{minipage}{0.92\textwidth}
+\small
+\textbf{How to read this.} Section~\ref{sec:ask} decodes the supervisor's messages line by
+line. Sections~\ref{sec:words}--\ref{sec:repos} give the background you need: what a
+harness is, MemEye, VideoHarness-RSI and the other repos. Sections~\ref{sec:lit} and
+\ref{sec:bench} are the literature and benchmark lists he asked for.
+Section~\ref{sec:gaps} is the gap analysis. Sections~\ref{sec:build}--\ref{sec:plan} say
+exactly what to build and in which order. If you only have 20 minutes, read
+Sections~\ref{sec:ask} and \ref{sec:plan}.
+\end{minipage}
+\end{center}
+
+\tableofcontents
+\newpage
+
+%=====================================================================
+\section{What the supervisor is asking}\label{sec:ask}
+%=====================================================================
+
+The messages, split into single requests:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{L{4.6cm} Y L{3.6cm}}
+\toprule
+\textbf{He wrote} & \textbf{What it means} & \textbf{Deliverable} \\
+\midrule
+``MemEye (ICLR 2027). Check out this paper'' &
+  Read MemEye. It is a \emph{benchmark and evaluation method} for agent \emph{memory}
+  with images. He wants you to learn how it tests memory (two axes, shortcut checks,
+  oracle checks) and borrow that for video. &
+  A short summary + ``what we take from it'' (Section~\ref{sec:memeye}). \\
+``Play-around video-analytics harness: memory, tools, system prompt (not a lot of
+focus), compaction methods'' &
+  Build one codebase where each part of the agent can be \emph{swapped by a config
+  switch}, so you can try many combinations (``play around''). Four parts: memory,
+  tools, system prompt, compaction. &
+  Harness v1 (Section~\ref{sec:build}). \\
+``Find literature around each of these components'' &
+  For each of the four parts, list the known methods (papers + code), so the harness
+  can implement the main ones as options. &
+  Literature table (Section~\ref{sec:lit}). \\
+``Keeping SGG as one of the benchmarks'' &
+  Scene-graph generation (PVSG, SVG2) stays as one task. &
+  SGG evaluation inside the harness. \\
+``Find other benchmarks on video understanding, it can be VQA as well'' &
+  Add 1--3 video question-answering benchmarks, so the harness is not tuned to SGG only. &
+  Benchmark table + choice (Section~\ref{sec:bench}). \\
+``Create first version of this and share'' &
+  A first working version (code + short write-up), not a perfect one. &
+  Repo/branch + 2--3 page note. \\
+The VideoHarness-RSI link + ``Tell me the gaps in these'' &
+  Read this repo (and the other repos he sent earlier: NVIDIA VSS, megvii
+  video\_analyst) and say what they do \emph{not} cover that we need. &
+  Gap table (Section~\ref{sec:gaps}). \\
+``Evaluate an agent in this. Let's see how well these models perform in harness for
+SGG'' &
+  Put an agent (and several VLMs) inside the harness and measure them on SGG (and the
+  VQA benchmarks). ``These models'' most likely means the VLMs you are already using or
+  considering. &
+  Results table: model $\times$ harness setting $\times$ benchmark. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{simple}
+He wants a \textbf{lab bench for video agents}: one program where you can switch the
+memory type, the tools, the prompt and the compaction method, run it on SGG and on a few
+video-QA benchmarks, and compare models. Before building it, read MemEye (how to test
+memory) and VideoHarness-RSI (a very similar ``harness'' idea), find related papers for
+each part, and write down what existing repos are missing.
+\end{simple}
+
+\begin{warn}[: three things to confirm with him]
+\begin{itemize}
+  \item MemEye is on arXiv (2605.15128, May 2026). ``ICLR 2027'' may mean it is under
+        review there; it does not change anything for us.
+  \item The megvii \texttt{video\_analyst} repo is an old (2020--2022) object-tracking
+        toolkit (SiamFC++, SAT), not an agent. Either he meant it as a \emph{tool}
+        (tracking for object IDs) or the link is wrong. Ask in one line.
+  \item ``These models'': ask which VLMs he wants compared (the ones on NIM you can call
+        reliably, or open models you host).
+\end{itemize}
+\end{warn}
+
+The earlier process rule still holds: \textbf{iterate on train only}; val/test are used
+once, at the end.
+
+%=====================================================================
+\section{The words you need}\label{sec:words}
+%=====================================================================
+
+\subsection{Agent, harness, model}
+
+\begin{itemize}
+  \item \textbf{Model (VLM):} the neural network that looks at frames and writes text
+        (e.g.\ Nemotron VL, Qwen VL). We do not train it. It is \emph{frozen}.
+  \item \textbf{Agent:} a loop where a model decides what to do next (call a tool, or
+        answer), sees the result, and decides again. Aditi's VideoSeek agent is one:
+        \texttt{overview} $\rightarrow$ \texttt{skim} $\rightarrow$ \texttt{focus}
+        $\rightarrow$ \texttt{answer}.
+  \item \textbf{Harness:} \emph{all the code around the model}: what frames are
+        sampled, what tools exist, what is remembered, how the prompt is built, how the
+        history is shortened, how the answer is checked. Same model + better harness =
+        better score. That is the whole idea of VideoHarness-RSI.
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.9,transform shape,node distance=5mm and 6mm,
+  box/.style={draw,rounded corners=2pt,align=center,minimum height=8mm,font=\small,fill=soft},
+  arr/.style={-{Stealth[length=2mm]},thick}]
+\node[box,fill=blue!8] (vid) {Video};
+\node[box,right=of vid] (tools) {\textbf{Tools}\\overview / skim / focus\\tracker, retrieval};
+\node[box,fill=yellow!15,right=of tools] (vlm) {\textbf{Frozen VLM}};
+\node[box,below=of tools] (mem) {\textbf{Memory}\\notes, catalog, frames,\\graph so far};
+\node[box,below=of vlm] (plan) {\textbf{Planner}\\(LLM + system prompt)};
+\node[box,right=of plan] (out) {Answer:\\scene graph / QA};
+\node[box,below=of mem] (comp) {\textbf{Compaction}\\shorten history};
+\draw[arr] (vid) -- (tools); \draw[arr] (tools) -- (vlm);
+\draw[arr] (vlm) -- node[right,font=\scriptsize]{reply} (plan);
+\draw[arr] (plan) -- (mem);
+\draw[arr] (mem) -- (tools);
+\draw[arr] (comp) -- (mem);
+\draw[arr] (plan) -- (out);
+\node[draw,dashed,rounded corners,fit=(tools)(mem)(plan)(comp),inner sep=6pt,
+  label={[font=\small\bfseries]below:everything in the dashed box = the harness}] {};
+\end{tikzpicture}
+\end{center}
+
+\subsection{The four parts he named}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{L{2.6cm} Y Y}
+\toprule
+\textbf{Part} & \textbf{What it is} & \textbf{In Aditi's agent today} \\
+\midrule
+Memory & What the agent keeps between steps: text notes, a list of objects, saved
+  frames, a partial scene graph. Can be \emph{written} (what to store) and \emph{read}
+  (what to pull back). &
+  The whole text history of thoughts and tool replies; for Entity-anchored also the
+  object catalog. No frames are kept. \\
+Tools & Functions the agent can call, each returning text (or frames). &
+  \texttt{overview}, \texttt{skim}, \texttt{focus}, \texttt{answer}. \\
+System prompt & The fixed instructions at the start (rules, output format, vocabulary).
+  He said ``not a lot of focus''. &
+  \texttt{prompts\_scenegraph.yaml} + vocabulary list. \\
+Compaction & When the history gets too long, shorten it: drop old steps, summarize
+  them, or keep only a structured state. &
+  None. The whole history is sent every step (this is one reason the long answer step
+  breaks). \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{example}[: memory vs compaction]
+After 8 skims the history is 20\,000 tokens. \emph{Compaction} decides how to make it
+fit: e.g.\ replace steps 1--5 by a 10-line summary. \emph{Memory} decides what is worth
+keeping at all, e.g.\ ``adult 1 holds cup 2 from 3.0--7.5\,s'' stored as a triplet in a
+graph, plus the frame at 5.0\,s. They overlap, but they are separate switches.
+\end{example}
+
+%=====================================================================
+\section{MemEye explained}\label{sec:memeye}
+%=====================================================================
+
+\textbf{Paper:} \emph{MemEye: A Visual-Centric Evaluation Framework for Multimodal Agent
+Memory}, Guo, Jiao, Shi, et al.\ (Rutgers, Notre Dame, Princeton, \dots), arXiv
+2605.15128, May 2026. Code: \texttt{github.com/MinghoKwok/MemEye}; data on HuggingFace.
+
+\subsection{The problem it attacks}
+
+Agents that chat with a user over many sessions see images (``here's my living room'',
+``here's the paint test''). Later the user asks something that needs those images.
+Existing memory benchmarks let agents \textbf{cheat}: the question can often be answered
+from a caption, the surrounding chat text, or the answer options, without remembering
+the image. MemEye builds questions where the \textbf{image detail itself} must be kept,
+and where the visual \textbf{state changes over time}.
+
+\begin{simple}
+MemEye asks: ``Did the agent's memory keep the \emph{visual evidence} it needs later,
+and can it tell which version of a changing thing is the current one?''
+\end{simple}
+
+\subsection{The two axes (the key idea)}
+
+Every question gets a coordinate $(X, Y)$:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{L{1.0cm} L{3.2cm} Y}
+\toprule
+& \textbf{Level} & \textbf{What must be remembered} \\
+\midrule
+X1 & Scene-level & The kind of scene / activity (``a kitchen'', ``people cooking'') \\
+X2 & Region-level & A meaningful part of the image and what happens there \\
+X3 & Instance-level & \emph{Which} object or person, when several look similar
+  (identity) \\
+X4 & Pixel-level & Small details: colour, texture, small text \\
+\midrule
+Y1 & Atomic retrieval & One fact from one place in memory \\
+Y2 & Relational association & Combine evidence from several sessions (no
+  contradictions) \\
+Y3 & Evolutionary synthesis & Things change; old evidence is overridden; find the
+  \emph{currently valid} state \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{The benchmark}
+
+371 questions, each in two forms (multiple choice with 4 rotated answer orders, and
+open-ended), across 8 life-scenario tasks (card games, cartoons, home renovation,
+outdoor navigation, brand memory, cross-scene office memory, health care, social chat);
+221 sessions, 848 dialogue rounds, 438 images. \textbf{Note: images in chat sessions,
+not videos.}
+
+\subsection{How they make sure questions really need the image (validation gates)}
+
+\begin{enumerate}
+  \item \textbf{Text-leak check:} give only the question, options and the gold clue
+        text (no image). If the model answers, the question is removed.
+  \item \textbf{Minimal-caption check:} replace each image by a very short caption
+        (``a room photo''). If still answerable, revise or remove.
+  \item \textbf{Answerability check:} give the image + the right context directly. If
+        the model still fails, the question is too hard for the \emph{model} (not a
+        memory problem): removed.
+  \item Also: option-bias rejection and reasoning-structure checks (appendix).
+\end{enumerate}
+
+\subsection{What they evaluate and find}
+
+13 memory methods $\times$ 4 VLMs (Qwen3-VL-8B, GPT-4.1-nano, GPT-5.4-mini,
+Gemini-2.5-flash-lite). Seven text-based memories (images replaced by a dense caption):
+Full Context, Semantic RAG, Reflexion, Generative Agents, MemoryOS, A-Mem, SimpleMem.
+Six multimodal memories (keep real images): Full Context, Semantic RAG, MIRIX, MMA, M2A,
+SimpleMem-MM. Metrics: exact match for MCQ, LLM-as-a-Judge for open questions (judge
+checked against humans on 72 samples, Cohen's $\kappa=0.94$).
+
+\begin{itemize}
+  \item Nothing is close to solved. Best overall: multimodal Semantic RAG (open-ended
+        judge score 0.49, MCQ 0.62 with GPT-5.4-mini).
+  \item \textbf{Captions are fine for coarse evidence (X1, X2) but lose fine evidence
+        (X3, X4).} Keeping the real image helps most at instance/pixel level.
+  \item \textbf{Retrieval finds the right topic but often the \emph{stale} version} (Y3).
+        ``Similar'' is not ``currently valid''. Text/structured state records handle
+        updates better; images keep the details.
+  \item Even with oracle evidence (gold rounds given), scores drop Y1 $\to$ Y3
+        (0.67 $\to$ 0.60 $\to$ 0.56), so Y is real reasoning difficulty, not just
+        retrieval.
+  \item As history grows with unrelated topics, full-context methods get worse; memory
+        methods that filter are more stable.
+  \item Their recommendation: \textbf{keep both image memory and text/structured state
+        memory, plus a mechanism that selects temporally valid evidence.}
+\end{itemize}
+
+\subsection{What we take from MemEye for video SGG}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{L{4.2cm} Y}
+\toprule
+\textbf{MemEye idea} & \textbf{Our video version} \\
+\midrule
+X axis (granularity) & Tag every human relation by the evidence it needs: scene
+  (``adult in kitchen''), region, instance (\emph{which} adult: object IDs across time),
+  pixel (small object in a hand). Report recall per level. \\
+Y axis (reasoning depth) & Y1 a relation visible in one moment; Y2 a relation that
+  needs linking across time (same person later); Y3 a \emph{state change}
+  (cup on table $\to$ in hand $\to$ in sink). SGG over time is exactly Y3-heavy. \\
+Caption-proof diagnostic & Compare memory that keeps only the VLM's text replies
+  (what Aditi's agent does) with memory that also keeps key frames. If keeping frames
+  helps on instance/pixel relations, text memory is the bottleneck. \\
+Oracle-evidence diagnostic & Same as our Test~4 interventions I1/I2: give the right
+  objects or the right time windows and see how much the score rises. \\
+Validation gates & For VQA benchmarks we add: check that questions cannot be answered
+  without the video (text-only run). \\
+Judge check with $\kappa$ & Same as our I9 judge audit and Test~5 two-labeller check.
+  \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{simple}
+MemEye is not a video paper, but its \emph{way of testing} is what the supervisor wants:
+split the score by ``how fine is the evidence'' and ``how much must memory be updated'',
+and use shortcut and oracle checks so you know \emph{why} a memory method fails.
+\end{simple}
+
+%=====================================================================
+\section{VideoHarness-RSI explained}\label{sec:rsi}
+%=====================================================================
+
+\textbf{Repo:} \texttt{github.com/Tencent/VideoHarness-RSI}. ``RSI'' = recursive
+self-improvement: a coding agent rewrites the harness code again and again and keeps
+versions that score higher. The outer loop is adapted from Stanford's
+\emph{Meta-Harness}.
+
+\subsection{The idea in one line}
+
+\textbf{Frozen VLM + evolvable Python harness $\to$ accuracy.} The model never changes;
+only the code that decides which frames to show and how to ask changes.
+
+\subsection{How it is built}
+
+\begin{itemize}
+  \item Every harness is one Python class with two methods:
+\begin{lstlisting}[language=Python]
+class MyHarness(VideoMemoryHarness):
+    def build_memory(self, video):                   # once per video
+        ...
+    def answer_question(self, memory, question, options):   # per question
+        ...
+\end{lstlisting}
+  \item \textbf{Ingest once, answer many:} the video is decoded at 2\,fps and a fixed
+        pool of 320 frames is kept (question-independent). Each answer may show at most
+        $K=40$ frames to the VLM (the visual-token budget).
+  \item \textbf{Search loop:} a coding agent (proposer) reads past results and traces,
+        writes a new harness file, it is evaluated on a dev set (LVBench 350
+        questions), and kept only if dev accuracy strictly rises. The held-out set (882
+        questions) is never shown to the proposer.
+  \item \textbf{7 search axes:} A ingestion, B representation (captions / frames /
+        embeddings / \emph{scene graph}), C granularity, D retrieval router, E retrieval
+        algorithm, F budget packing, G answering (incl.\ re-watch verification).
+  \item Many hand-written baselines in \texttt{vl\_harness/agents/}: uniform frames,
+        CLIP retrieval, AKS keyframes, caption RAG, \texttt{scene\_graph\_mmr},
+        \texttt{worldmm\_style}, \texttt{homer\_style}, \texttt{episodic\_narrative\_memory},
+        \dots{} Useful as \textbf{ready-made memory/tool options} for our harness.
+\end{itemize}
+
+\subsection{Results}
+
+Frozen Qwen3-VL-8B, $K=40$, LVBench subset (1\,232 questions on 83 videos):
+uniform 36.3\% $\to$ AKS 46.6\% $\to$ searched \textbf{CardinalityLedger 54.8\%} on
+held-out (+8.2, McNemar $p\approx3\times10^{-7}$). Frozen programs transfer: Video-MME
+66.9 $\to$ 67.5, MLVU 72.0 $\to$ 75.0.
+
+\begin{example}[: what the search found (CardinalityLedger)]
+The traces showed counting questions (``how many hosts changed?'') scored 11.5\%,
+\emph{below chance}, even when many correct frames were shown. Cause: the VLM had to
+count in one pass and guessed. Fix found by search: for counting questions, first ask
+the VLM to \emph{list each occurrence with its time}, then count the list. This is the
+same style as our Test~5: read traces, find a failure category, fix the harness.
+\end{example}
+
+\subsection{Why it matters for us}
+
+It is the closest thing to what the supervisor wants: a \emph{play-around harness} with
+a clean interface, swappable components, fixed budgets, train/held-out discipline,
+paired statistics, and an (optional) automatic improver. Differences: it does
+multiple-choice QA only, has no tool-calling agent loop, and does not do SGG
+(Section~\ref{sec:gaps}).
+
+%=====================================================================
+\section{The other repos}\label{sec:repos}
+%=====================================================================
+
+\subsection{NVIDIA Video Search and Summarization (VSS) blueprint}
+
+A \emph{production} system: GPU microservices for real-time video (detection,
+tracking, embeddings, dense captions), a database layer, and a top-level agent
+(LangGraph) that calls tools over MCP: \texttt{video\_skim\_caption},
+\texttt{video\_understanding}, \texttt{embed\_search}, report generation, incident
+tools, plus a \emph{critic agent}. It has simple compaction (when the chat history
+reaches \texttt{max\_history}, the older half is summarized) and evaluators for QA and
+trajectories. Models: Cosmos reasoner VLM and Nemotron LLM through NIM.
+
+\begin{simple}
+Good source of \emph{tool designs} (skim caption, search, critic) and of a
+compaction example. Too heavy to use as our research harness, and not built for
+benchmark scores.
+\end{simple}
+
+\subsection{megvii-research/video\_analyst}
+
+Single-object tracking (SiamFC++) and video object segmentation (SAT), 2020--2022.
+\textbf{Not an agent.} Possible use: a \emph{tracker tool}, so the agent can follow
+``adult 1'' through the video and keep object IDs stable (an X3 instance-level problem).
+Modern trackers (e.g.\ SAM~2 style video segmentation) would do this better; confirm the
+link with the supervisor.
+
+\subsection{Our own starting point: Aditi's VideoSeek agent}
+
+ReAct-style agent with \texttt{overview / skim / focus / answer}, three variants
+(Controlled, Pure ReAct, Entity-anchored), runs on PVSG and SVG2, with strict and
+lenient scoring. Known issues are in our earlier notes (catalog bug, silent focus clip,
+answer-step JSON failures, early answers). The new harness should \emph{contain} this
+agent as one configuration, not replace it.
+
+%=====================================================================
+\section{Literature for each component}\label{sec:lit}
+%=====================================================================
+
+\begin{warn}[: check the references]
+These are the main works as I know them (titles, first authors, venue/year). Check
+each link before citing; a few 2026 entries come from MemEye's reference list or the
+VideoHarness-RSI code comments.
+\end{warn}
+
+\subsection{Memory}
+
+\begin{longtable}{L{4.2cm} L{2.4cm} p{6.9cm}}
+\toprule
+\textbf{Work} & \textbf{Type} & \textbf{Idea to try in the harness} \\
+\midrule\endhead
+\multicolumn{3}{l}{\emph{General agent memory (text)}}\\
+MemGPT (Packer et al., 2023) & paging & Main context vs external storage; the agent
+  moves things in/out (OS-style). \\
+Generative Agents (Park et al., UIST 2023) & stream + reflection & Memory stream scored
+  by recency, importance, relevance; periodic reflections. \\
+Reflexion (Shinn et al., NeurIPS 2023) & self-feedback & Store lessons from failed
+  attempts as text. \\
+A-Mem (Xu et al., 2025) & linked notes & Zettelkasten-style notes that link and update
+  each other. \\
+Mem0 (Chhikara et al., 2025) & extract/update & Extract facts, decide add/update/delete. \\
+MemoryOS (Kang et al., EMNLP 2025) & hierarchy & Short / mid / long-term stores. \\
+SimpleMem (Liu et al., 2026) & compression & Compress dialogue into compact memory units. \\
+Survey: ``Memory in the Age of AI Agents'' (Hu et al., 2025/26) & survey & Map of the
+  whole area; read the taxonomy. \\
+\multicolumn{3}{l}{\emph{Multimodal memory (from MemEye)}}\\
+MIRIX (2025), MMA (2026), M2A (2026), Omni-SimpleMem (2026) & multimodal & Keep images
+  or image embeddings next to text; dual-layer memories. \\
+\multicolumn{3}{l}{\emph{Video-specific memory}}\\
+MovieChat (Song et al., CVPR 2024) & short/long-term & Frame tokens in a short-term
+  buffer merged into long-term memory. \\
+MA-LMM (He et al., CVPR 2024) & memory bank & Online memory bank of past visual features. \\
+VideoAgent (Fan et al., ECCV 2024) & temporal + object memory & Event captions plus an
+  \emph{object memory with tracked IDs} queried by SQL-like tools. Closest to SGG needs. \\
+DoraemonGPT (Yang et al., ICML 2024) & symbolic memory & Video turned into task-related
+  tables (space/time) that tools query. \\
+VideoTree (Wang et al., CVPR 2025) & hierarchy & Tree of clusters; expand only relevant
+  branches. \\
+WorldMM (CVPR 2026) & episodic + semantic + visual & Event records, entity table, frames;
+  router picks the memory type (re-implemented in VideoHarness-RSI). \\
+Homer (2026) & entity/event graphs & Entity graph + event graph + keyframes,
+  verify-and-correct (re-implemented in VideoHarness-RSI). \\
+\bottomrule
+\end{longtable}
+
+\subsection{Tools and agent loop}
+
+\begin{longtable}{L{4.2cm} L{2.4cm} p{6.9cm}}
+\toprule
+\textbf{Work} & \textbf{Type} & \textbf{Idea to try} \\
+\midrule\endhead
+ReAct (Yao et al., ICLR 2023) & loop & Thought $\to$ action $\to$ observation (what
+  Aditi's agent uses). \\
+Toolformer (Schick et al., 2023) & tool use & Models learning when to call tools. \\
+VisProg (Gupta \& Kembhavi, CVPR 2023), ViperGPT (Sur\'is et al., ICCV 2023) & visual
+  programs & LLM writes a program calling vision modules (detector, depth, VQA). \\
+MM-ReAct (Yang et al., 2023) & vision experts & ChatGPT calling vision experts. \\
+VideoAgent (Wang et al., ECCV 2024) & iterative frame search & LLM asks for more frames
+  only where needed (few frames, high accuracy). \\
+LLoVi (Zhang et al., 2023/24) & caption then reason & Caption short clips, LLM reasons
+  over captions. Simple strong baseline. \\
+DrVideo, Deep Video Discovery (2024--25) & document / agentic search & Turn video into a
+  searchable document; agent searches with tools. \\
+AKS: Adaptive Keyframe Sampling (Tang et al., CVPR 2025) & frame selection &
+  Question-aware keyframe choice; the parent of CardinalityLedger. \\
+Trackers / segmenters (SiamFC++, SAM~2) & perception tool & Keep object identity over
+  time; give boxes for focus crops. \\
+VideoSeek (Aditi's base) & overview, skim, focus & Coarse-to-fine looking. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Compaction (shortening context)}
+
+\begin{longtable}{L{4.2cm} L{2.4cm} p{6.9cm}}
+\toprule
+\textbf{Work} & \textbf{Type} & \textbf{Idea to try} \\
+\midrule\endhead
+Lost in the Middle (Liu et al., TACL 2024) & motivation & Models use the start/end of
+  long context better than the middle. Why compaction matters. \\
+Recursive summarization for long dialogue (Wang et al., 2023) & summary & Keep a running
+  summary updated after each session. \\
+MemGPT (2023) & paging & Evict old messages to storage, keep a summary. \\
+LLMLingua (Jiang et al., EMNLP 2023) & token pruning & Drop low-information tokens. \\
+NVIDIA VSS (repo) & half-summary & When history hits a limit, summarize the older half. \\
+Agent context engineering (Anthropic engineering blog; coding agents' auto-compact) &
+  practice & Summarize + keep a structured scratch file of state; clear old tool outputs. \\
+\multicolumn{3}{l}{\emph{Visual-token compaction}}\\
+Token merging (ToMe, Bolya et al., ICLR 2023), LongVU (Shen et al., 2024) & visual &
+  Merge similar frames/tokens; drop redundant frames. \\
+VideoHarness-RSI axis F & budget packing & Under a fixed frame budget, choose images vs
+  captions. \\
+\bottomrule
+\end{longtable}
+
+\subsection{System prompt (low priority) and verification}
+
+\begin{itemize}
+  \item Prompt optimization: DSPy (Khattab et al., 2023), OPRO (Yang et al., 2023);
+        Meta-Harness / VideoHarness-RSI search the \emph{code}, which includes the
+        prompt.
+  \item Verification / guardrails: Self-Refine (Madaan et al., NeurIPS 2023), CRITIC
+        (Gou et al., ICLR 2024), Chain-of-Verification (Dhuliawala et al., 2023); VSS
+        critic agent; Homer verify-and-correct; ``re-watch verification'' (RSI axis G).
+\end{itemize}
+
+%=====================================================================
+\section{Benchmarks}\label{sec:bench}
+%=====================================================================
+
+\begin{longtable}{L{3.0cm} L{3.8cm} p{6.9cm}}
+\toprule
+\textbf{Benchmark} & \textbf{What} & \textbf{Why / note} \\
+\midrule\endhead
+\multicolumn{3}{l}{\emph{Scene graphs (keep)}}\\
+PVSG (Yang et al., CVPR 2023) & panoptic video scene graphs, 400 videos & Already
+  running. \\
+SVG2 (this repo) & open-vocabulary video scene graphs & Already running. \\
+Action Genome (Ji et al., CVPR 2020) & human--object relations in Charades & Classic
+  video SGG; many baselines. \\
+VidOR / VidVRD & video relation detection & Older, many papers. \\
+\multicolumn{3}{l}{\emph{Video QA linked to scene graphs (bridge)}}\\
+STAR (Wu et al., NeurIPS 2021 D\&B) & situated reasoning QA built on Action Genome graphs &
+  Questions on interaction, sequence, prediction, feasibility. Tests the same
+  relations as SGG, but as QA. \textbf{Strongly suggested.} \\
+AGQA (Grunde-McLaughlin et al., CVPR 2021) & compositional QA from Action Genome graphs &
+  Same link to SGG; large. \\
+\multicolumn{3}{l}{\emph{Short/medium video QA}}\\
+NExT-QA (Xiao et al., CVPR 2021) & causal / temporal QA & Standard, small videos. \\
+MVBench (Li et al., CVPR 2024) & 20 temporal skills & Broad check. \\
+Perception Test (P\u{a}tr\u{a}ucean et al., NeurIPS 2023) & memory, abstraction,
+  physics & Diagnostic. \\
+\multicolumn{3}{l}{\emph{Long video QA (where memory/compaction matter)}}\\
+EgoSchema (Mangalam et al., NeurIPS 2023) & 3-min egocentric MCQ & Long-range reasoning. \\
+Video-MME (Fu et al., CVPR 2025) & short/medium/long, 2\,700 QA & VideoHarness-RSI transfer
+  set. \\
+MLVU (Zhou et al., 2024/25) & long video, many tasks (incl.\ counting) & RSI transfer
+  set. \\
+LVBench (Wang et al., 2024) & hour-long videos & RSI main set; their split is in the
+  repo manifests. \\
+LongVideoBench (Wu et al., NeurIPS 2024 D\&B) & referred reasoning in long videos &
+  Alternative to LVBench. \\
+\multicolumn{3}{l}{\emph{Memory-only}}\\
+MemEye (2026) & images across chat sessions & Could test our memory module on its own,
+  but it is not video. \\
+\bottomrule
+\end{longtable}
+
+\begin{simple}
+\textbf{Suggested set for v1:} PVSG + SVG2 (SGG), \textbf{STAR} (QA on the same kind of
+relations), and \textbf{one long-video MCQ benchmark} (LVBench subset from
+VideoHarness-RSI, or Video-MME long). Small subsets first (e.g.\ 50--100 questions), with
+a train/dev part for iteration and a held-out part.
+\end{simple}
+
+%=====================================================================
+\section{Gaps (what the existing work does not cover)}\label{sec:gaps}
+%=====================================================================
+
+\begin{longtable}{L{2.8cm} p{5.6cm} p{5.6cm}}
+\toprule
+\textbf{Repo / paper} & \textbf{Good for} & \textbf{Gaps for our goal} \\
+\midrule\endhead
+VideoHarness-RSI &
+  Clean ingest/answer interface; fixed frame budget; many memory baselines; dev vs
+  held-out discipline; McNemar/bootstrap; automatic harness search; traces. &
+  \begin{itemize}[leftmargin=*,nosep]
+    \item MCQ only (one letter out); no structured output, \textbf{no SGG}.
+    \item No tool-calling agent loop: one fixed program per question.
+    \item Memory is question-independent and fixed (320 frames); no write/update memory.
+    \item No compaction study (budget is fixed frames, not history length).
+    \item One model (Qwen3-VL-8B); one main benchmark subset.
+    \item Accuracy only: no failure taxonomy beyond what the proposer writes.
+  \end{itemize} \\
+NVIDIA VSS &
+  Real tool designs (skim caption, search, critic); history summarization; trajectory
+  evaluators; real-time perception (detect/track). &
+  \begin{itemize}[leftmargin=*,nosep]
+    \item Production stack (GPUs, microservices); hard to swap parts quickly.
+    \item Built for summarization/search/alerts, not benchmark scoring.
+    \item No SGG output; no controlled memory/compaction comparisons.
+  \end{itemize} \\
+megvii video\_analyst &
+  Object tracking / segmentation. &
+  \begin{itemize}[leftmargin=*,nosep]
+    \item Not an agent; old models. At most a tracker tool.
+  \end{itemize} \\
+MemEye &
+  How to test memory: X/Y axes, shortcut gates, oracle and caption-proof diagnostics,
+  judge validation. &
+  \begin{itemize}[leftmargin=*,nosep]
+    \item Images in chats, not video; no temporal grounding.
+    \item No tools / agent loop; memory methods only.
+    \item No structured outputs like scene graphs.
+  \end{itemize} \\
+Aditi's VideoSeek agent &
+  Tool loop for SGG; strict/lenient scoring; three variants with real results. &
+  \begin{itemize}[leftmargin=*,nosep]
+    \item Memory = raw history; no frames kept; no compaction.
+    \item Components not swappable by config; one benchmark family.
+    \item Known bugs (catalog, focus clip, answer JSON); single VLM provider.
+  \end{itemize} \\
+\bottomrule
+\end{longtable}
+
+\begin{simple}
+\textbf{The gap we fill:} nobody has a \emph{play-around} harness where an
+\emph{agent with tools} runs on \emph{structured video outputs (scene graphs) and video
+QA}, with \emph{memory and compaction as switchable parts}, measured with
+\emph{MemEye-style diagnostics} (evidence granularity, state change, oracle and
+caption-proof checks) and a \emph{failure taxonomy}.
+\end{simple}
+
+%=====================================================================
+\section{What to build: harness v1}\label{sec:build}
+%=====================================================================
+
+\subsection{Design rules}
+
+\begin{enumerate}
+  \item \textbf{One config file = one experiment.} Every part is chosen by name.
+  \item \textbf{Same budgets for all options} (max frames per call, max steps, max
+        tokens), like VideoHarness-RSI's $K$.
+  \item \textbf{Everything logged} per step: tool, window, frame times, reply, memory
+        state after the step, tokens, time (the logging list in
+        \texttt{tools/agent\_interp/README.md}).
+  \item \textbf{Benchmarks are adapters:} each gives videos, questions/targets, and a
+        scorer (SGG scorer = Aditi's strict/lenient; QA scorer = accuracy / judge).
+  \item \textbf{Reuse, don't rewrite:} wrap Aditi's tools; port 2--3 memory baselines
+        from VideoHarness-RSI.
+\end{enumerate}
+
+\subsection{Shape of the code}
+
+\begin{lstlisting}
+harness/
+  config/            pvsg_react_textmem.yaml, star_react_graphmem.yaml, ...
+  models/            vlm.py (NIM / OpenRouter / local vLLM, with retry + fallback)
+  tools/             overview.py skim.py focus.py  (+ later: clip_search.py, track.py)
+  memory/            none.py  history.py  catalog.py  graph_memory.py  frame_memory.py
+  compaction/        none.py  sliding_window.py  summarize_old.py  structured_state.py
+  prompts/           sgg_system.txt  qa_system.txt
+  agent/             react_loop.py  controlled_schedule.py
+  benchmarks/        pvsg.py  svg2.py  star.py  lvbench.py   (load + score)
+  run.py             python -m harness.run --config config/x.yaml --split train
+  logs/ results/
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python]
+# config example
+benchmark: pvsg        split: train   n_videos: 50
+vlm: {provider: nim, model: qwen/..., fallback: openrouter}
+agent: react           max_steps: 12
+tools: [overview, skim, focus]
+memory: graph_memory   # none | history | catalog | graph_memory | frame_memory
+compaction: summarize_old   # none | sliding_window | summarize_old | structured_state
+prompt: sgg_system_v1
+budget: {frames_per_call: 8, context_tokens: 16000}
+\end{lstlisting}
+
+\subsection{v1 options (keep it small)}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{L{2.6cm} Y}
+\toprule
+\textbf{Part} & \textbf{v1 options} \\
+\midrule
+Memory & \texttt{history} (today's behaviour), \texttt{catalog} (Entity-anchored,
+  fixed), \texttt{graph\_memory} (triplets with times added after every tool reply;
+  answer = clean-up of this graph), \texttt{frame\_memory} (keep key frames next to the
+  text, MemEye's ``image + text'' advice) \\
+Compaction & \texttt{none}, \texttt{sliding\_window} (last $n$ steps),
+  \texttt{summarize\_old} (VSS-style), \texttt{structured\_state} (only the graph +
+  coverage timeline) \\
+Tools & \texttt{overview}, \texttt{skim}, \texttt{focus} (with the 4\,s rule made
+  explicit). v2: CLIP frame search, tracker \\
+Agent & \texttt{react}, \texttt{controlled} (fixed schedule) \\
+Prompt & one system prompt per task; one variant without the vocabulary list \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{How to evaluate (``evaluate an agent in this'')}
+
+\begin{enumerate}
+  \item \textbf{Baseline:} reproduce Aditi's ReAct numbers inside the harness
+        (\texttt{memory=history, compaction=none}) on the same train videos. If the
+        number differs, the harness has a bug.
+  \item \textbf{One-switch-at-a-time:} change memory only, then compaction only, with
+        $\ge 2$ seeds; paired comparison on the same videos
+        (\texttt{tools/agent\_interp/test4\_interventions.py compare}).
+  \item \textbf{Models:} the best 1--2 settings $\times$ 2--3 VLMs.
+  \item \textbf{Diagnostics:} funnel tests 1--3 on every run; MemEye-style split of
+        recall by evidence level (X) and by state change (Y); oracle checks (I1/I2);
+        caption-proof check (\texttt{history} vs \texttt{frame\_memory}).
+  \item \textbf{Report:} table of model $\times$ setting $\times$ benchmark, with cost
+        (calls, tokens, seconds per video).
+\end{enumerate}
+
+%=====================================================================
+\section{Exactly what you need to do}\label{sec:plan}
+%=====================================================================
+
+\begin{todo}[: step by step]
+\begin{enumerate}
+  \item \textbf{Read (1--2 days):} MemEye Sections 1--5 + Fig.\ 3 and 6; VideoHarness-RSI
+        README, \texttt{vl\_harness/harness.py}, \texttt{agents/cardinality\_ledger.py}
+        header, \texttt{skills/vl-harness/SKILL.md} (the 7 axes). Skim VSS
+        \texttt{top\_agent.py} (compaction) and the tools list.
+  \item \textbf{Confirm with the supervisor (one message):} the megvii link; which
+        models; which VQA benchmarks are OK; what ``share'' should be (repo + short
+        doc?).
+  \item \textbf{Write the literature table} (Section~\ref{sec:lit}): check each paper,
+        add 1 line ``what we would implement'', add links. This is a deliverable.
+  \item \textbf{Write the gap table} (Section~\ref{sec:gaps}) as a short note. Deliverable.
+  \item \textbf{Pick benchmarks:} PVSG + SVG2 + STAR + one long-video QA; make small
+        train/dev/held-out subsets; write loader + scorer for each.
+  \item \textbf{Build harness v1} (Section~\ref{sec:build}): wrap Aditi's tools; add
+        the model layer with retry + fallback provider; memory and compaction options;
+        logging.
+  \item \textbf{Sanity check:} reproduce Aditi's ReAct score inside the harness.
+  \item \textbf{Run the grid on train:} memory $\times$ compaction (one switch at a
+        time), then models. Run tests 1--5 on the outputs.
+  \item \textbf{Share v1:} repo link + 2--3 page note: design, options, first results
+        table, gaps, next steps.
+\end{enumerate}
+\end{todo}
+
+\subsection{Suggested split between you and Aditi}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{Y Y}
+\toprule
+\textbf{Kanu} & \textbf{Aditi} \\
+\midrule
+Harness skeleton (config, run loop, logging), memory and compaction modules,
+literature table for memory + compaction, MemEye-style diagnostics and tests 1--5. &
+Port her agent and tools into the harness, fix the known bugs, model layer with
+fallback, SGG scorers, literature table for tools, VQA benchmark loaders. \\
+\midrule
+\multicolumn{2}{l}{\emph{Together:} gap note, benchmark choice, first results table,
+the shared write-up.} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{What ``first version'' should contain (definition of done)}
+
+\begin{itemize}
+  \item Runs end-to-end from one command on 2 benchmarks (PVSG + one QA).
+  \item At least 3 memory options and 3 compaction options switchable by config.
+  \item Per-step logs that tests 1--5 can read.
+  \item A table: 2 models $\times$ 3 settings on train subsets, with cost.
+  \item Literature + gap note (can be this document, trimmed).
+\end{itemize}
+
+\begin{warn}[: keep to the rules]
+Iterate on train only. Do not tune on PVSG val or SVG2 test again. Oracle settings
+(human objects/windows) are for diagnosis only, never a reported result.
+\end{warn}
+
+\end{document}
