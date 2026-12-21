@@ -408,29 +408,7 @@ multiple-choice QA only, has no tool-calling agent loop, and does not do SGG
 \section{The other repos}\label{sec:repos}
 %=====================================================================
 
-\subsection{NVIDIA Video Search and Summarization (VSS) blueprint}
-
-A \emph{production} system: GPU microservices for real-time video (detection,
-tracking, embeddings, dense captions), a database layer, and a top-level agent
-(LangGraph) that calls tools over MCP: \texttt{video\_skim\_caption},
-\texttt{video\_understanding}, \texttt{embed\_search}, report generation, incident
-tools, plus a \emph{critic agent}. It has simple compaction (when the chat history
-reaches \texttt{max\_history}, the older half is summarized) and evaluators for QA and
-trajectories. Models: Cosmos reasoner VLM and Nemotron LLM through NIM.
-
-\begin{simple}
-Good source of \emph{tool designs} (skim caption, search, critic) and of a
-compaction example. Too heavy to use as our research harness, and not built for
-benchmark scores.
-\end{simple}
-
-\subsection{megvii-research/video\_analyst}
-
-Single-object tracking (SiamFC++) and video object segmentation (SAT), 2020--2022.
-\textbf{Not an agent.} Possible use: a \emph{tracker tool}, so the agent can follow
-``adult 1'' through the video and keep object IDs stable (an X3 instance-level problem).
-Modern trackers (e.g.\ SAM~2 style video segmentation) would do this better; confirm the
-link with the supervisor.
+\input{repos_detail}
 
 \subsection{Our own starting point: Aditi's VideoSeek agent}
 

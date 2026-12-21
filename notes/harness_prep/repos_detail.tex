@@ -1,0 +1,226 @@
+\subsection{NVIDIA Video Search and Summarization (VSS) blueprint}
+
+\textbf{Repo:} \texttt{github.com/NVIDIA-AI-Blueprints/video-search-and-summarization}
+(Apache-2.0, actively updated; the copy we read is from 14 Dec 2026). Docs:
+\texttt{docs.nvidia.com/vss}.
+
+\subsubsection*{What it is, in one line}
+
+A \textbf{complete product} for building video AI agents on NVIDIA GPUs: cameras or
+video files go in; search, summaries, question answering, alerts and reports come out.
+It is a \emph{blueprint}: a reference system companies copy and adapt, not a
+research codebase.
+
+\subsubsection*{The three layers}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{L{3.4cm} Y}
+\toprule
+\textbf{Layer} & \textbf{What it does (folder)} \\
+\midrule
+1. Real-time video intelligence & Runs all the time on the video streams:
+  dense captioning with a VLM (\texttt{services/rtvi/rt-vlm}), video/image/text
+  embeddings for search (\texttt{rt-embed}), 2D detection and tracking
+  (\texttt{rt-cv}), 3D multi-camera tracking (\texttt{rt-cv-3d}). Results go to a
+  message broker (Kafka / Redis). \\
+2. Downstream analytics & Turns detections into events: behaviour analytics, incidents,
+  counts, stored in Elasticsearch and served by a REST API
+  (\texttt{services/analytics}). \\
+3. Agent + offline processing & A top-level agent that answers the user by calling
+  tools (\texttt{services/agent}), plus the long-video summarization service
+  (\texttt{services/video-summarization}): cut the video into chunks, caption each chunk
+  with the VLM, then an LLM merges the captions into a timestamped summary. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Models (through NIM): a Cosmos reasoning VLM for video, and Nemotron 3.5 Lightning
+(30B-A3B) as the LLM. Needs real GPUs (e.g.\ 2$\times$ RTX PRO 6000), Docker,
+NGC keys.
+
+\subsubsection*{The agent part (the bit that matters to us)}
+
+Code: \texttt{services/agent/packages/vss\_agents/}. Built with LangGraph and
+NVIDIA's agent toolkit; tools are also exposed through MCP.
+
+\begin{itemize}
+  \item \textbf{Top agent} (\texttt{agents/top\_agent.py}): a ReAct-style agent that
+        reads the user's question and calls tools. Same idea as Aditi's planner.
+  \item \textbf{Tools} (\texttt{tools/}), the ones relevant to us:
+    \begin{itemize}
+      \item \texttt{video\_skim\_caption}: sample a time range at a fixed low fps and
+            caption it, with a query that must ``mention all search entities'' (like
+            our \texttt{skim}).
+      \item \texttt{video\_understanding}: send a clip to the VLM with
+            \texttt{max\_frames}, \texttt{max\_fps} and pixel limits (like our
+            \texttt{focus}; note the budgets are explicit settings).
+      \item \texttt{embed\_search}, \texttt{search}, \texttt{attribute\_search}: find
+            the right clip by text--video embedding similarity (we have no search tool).
+      \item \texttt{video\_frame\_timestamp}, \texttt{incidents}, report and chart
+            generators.
+    \end{itemize}
+  \item \textbf{Critic agent} (\texttt{agents/critic\_agent.py}): a \emph{verification}
+        step. Step 1: from the user's request alone, write the criteria (subject +
+        attributes + actions). Step 2: watch each found clip and mark every criterion
+        true/false for \emph{that same subject}; clips are \emph{confirmed} or
+        \emph{rejected}. Rules: never add criteria from what is seen; a criterion
+        satisfied by a different entity counts as a failure.
+  \item \textbf{Compaction} (in \texttt{top\_agent.py}): the conversation is capped at
+        \texttt{max\_history} messages; when full, the \emph{older half} is summarized by
+        the LLM in 2--3 sentences (``what was asked, which tools were called, the
+        outcome'') and only the newer half is kept in full.
+  \item \textbf{Memory:} the chat history (plus that summary) in a LangGraph
+        checkpointer; long-term knowledge sits in the databases (captions, embeddings,
+        incidents) that tools query.
+  \item \textbf{Evaluators} (\texttt{evaluators/}): a QA evaluator, a
+        \emph{trajectory} evaluator (judges the sequence of tool calls, not just the
+        answer) and a report evaluator.
+\end{itemize}
+
+\begin{example}[: how VSS would handle our bag question]
+``When does the person hold the bag?'' $\to$ the top agent calls \texttt{embed\_search}
+for ``person holding a bag'' $\to$ gets the clips at 97--115\,s ranked first $\to$ calls
+\texttt{video\_understanding} on them $\to$ the critic checks ``subject: person;
+action: holding; object: bag'' on each clip and rejects clips where someone else holds
+it. Note the difference from our agent: it \emph{searches} for the moment instead of
+guessing windows with skim/focus, and it \emph{verifies} before answering.
+\end{example}
+
+\subsubsection*{What we take from VSS}
+
+\begin{enumerate}
+  \item \textbf{A search tool:} embedding search over the video to jump to the right
+        moment (would have found the bag at 97\,s). Option for the harness's tools.
+  \item \textbf{A critic / verification step} with their two-step rule (criteria first,
+        then check the same subject). Fits our ``hallucinated relations'' fix
+        (Test~2) and the guardrail idea.
+  \item \textbf{Their compaction rule} (summarize the older half) as one
+        \texttt{compaction} option: \texttt{summarize\_old}.
+  \item \textbf{Explicit frame budgets} on every tool call (max frames, max fps,
+        pixels), so a tool can never silently do less than asked.
+  \item \textbf{A trajectory evaluator:} judging the tool-call sequence, close to our
+        Test~5 trace reader.
+\end{enumerate}
+
+\subsubsection*{Gaps for our goal}
+
+\begin{itemize}
+  \item \textbf{Heavy:} many microservices, GPUs, Docker, NGC; changing one part means
+        redeploying. Not a ``play-around'' bench.
+  \item \textbf{Built for products} (search, summaries, alerts, reports), not for
+        benchmark scores; no PVSG/SVG2/VQA runners, no train/held-out protocol.
+  \item \textbf{No scene-graph output} (relations between object IDs over time); the
+        tracking layer gives tracks, but nothing joins them into relations.
+  \item \textbf{No controlled comparisons} of memory or compaction methods; one fixed
+        choice each.
+  \item \textbf{Tied to NVIDIA models/NIM}; the same outage problems we have.
+\end{itemize}
+
+\begin{simple}
+VSS is a full factory; we need a lab bench. We borrow four parts from it (search tool,
+critic, half-summary compaction, explicit budgets) and rebuild them small inside our
+harness.
+\end{simple}
+
+%---------------------------------------------------------------------
+\subsection{megvii-research/video\_analyst}
+
+\textbf{Repo:} \texttt{github.com/megvii-research/video\_analyst} (MIT; last commit
+March 2022; from Megvii, the company behind Face++).
+
+\subsubsection*{What it is, in one line}
+
+A PyTorch \textbf{toolkit for classic video tracking}: give it a box around one object
+in the first frame, and it follows that object through the video (single-object
+tracking, SOT), or gives its pixel mask in every frame (video object segmentation, VOS).
+\textbf{There is no language model and no agent in it.}
+
+\subsubsection*{What is inside}
+
+\begin{itemize}
+  \item \textbf{SiamFC++} (AAAI 2020): a Siamese tracker. It compares a template image
+        of the object with the search area in each new frame and predicts the box.
+        Fast: about 90--200 frames per second on one GPU. Backbones AlexNet,
+        GoogLeNet, ShuffleNet; variants for online updating, multiple templates,
+        long-term tracking (re-finds an object after it disappears).
+  \item \textbf{SAT, State-Aware Tracker} (CVPR 2020): video object segmentation,
+        gives a mask per frame.
+  \item \textbf{A clean modular codebase:} \texttt{experiments/} YAML configs;
+        \texttt{videoanalyst/model} (backbone, head, loss), \texttt{pipeline}
+        (tracker/segmenter with \texttt{init(frame, box)} and
+        \texttt{update(frame)} $\to$ box), \texttt{data}, \texttt{engine} (train/test),
+        \texttt{evaluation} (VOT, GOT-10k, LaSOT, TrackingNet, DAVIS benchmarks).
+  \item Model zoo with trained weights and scores (e.g.\ VOT2018 EAO 0.39--0.47).
+\end{itemize}
+
+\begin{lstlisting}[language=Python]
+tracker.init(first_frame, box_of_adult)       # pick the object once
+for frame in video:
+    box = tracker.update(frame)               # where is it now?
+\end{lstlisting}
+
+\subsubsection*{Why the supervisor might have sent it}
+
+Most likely for one of these, so ask him:
+\begin{enumerate}
+  \item \textbf{As a tool:} our agent loses track of \emph{which} object is which (two
+        adults become one; ``bag'' at 50\,s and at 100\,s are not linked). A tracker
+        keeps the same object ID across frames: exactly the instance-level (X3) memory
+        problem from MemEye, and the ID problem in SGG (relations are between object
+        IDs over time).
+  \item \textbf{As a design example:} its config-driven, builder-based structure (pick
+        backbone/head/pipeline by name in YAML) is the same ``switches'' style we want
+        for memory/tools/compaction.
+  \item \textbf{By mistake:} the name ``video analyst'' sounds like an agent, but it is
+        not one.
+\end{enumerate}
+
+\begin{example}[: a tracker tool in our harness]
+After the overview finds ``adult'' and ``bag'' at 97\,s, the agent calls
+\texttt{track(object="bag", start=97, box=...)}. The tool returns the bag's box every
+second until it disappears at 115\,s. The memory now holds one \emph{bag 2} with a
+track 97--115\,s, so the relation \emph{adult 1 -- holding -- bag 2} gets the right
+times (fixes F5) and the right ID, and \texttt{focus} can crop to the bag (small
+objects, F1).
+\end{example}
+
+\subsubsection*{Gaps for our goal}
+
+\begin{itemize}
+  \item Not an agent; no language, no QA, no scene graphs, no memory or compaction.
+  \item Needs a starting box from someone (a detector or the VLM); tracks one object at
+        a time; no object classes.
+  \item Old (2020--2022, not maintained). Newer trackers/segmenters (e.g.\ SAM~2-style
+        video segmentation, or the tracking already inside VSS's \texttt{rt-cv}) would
+        be better choices for a tool today.
+\end{itemize}
+
+\begin{simple}
+video\_analyst is not a harness; at most it is \textbf{one tool} (``follow this
+object''), and its YAML-switch code style is a good example. Use a modern tracker if we
+add a tracking tool.
+\end{simple}
+
+%---------------------------------------------------------------------
+\subsection{The four references side by side}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{L{2.4cm} Y Y Y Y}
+\toprule
+& \textbf{VideoHarness-RSI} & \textbf{NVIDIA VSS} & \textbf{video\_analyst} &
+  \textbf{MemEye} \\
+\midrule
+Type & research harness & product blueprint & tracking toolkit & benchmark \\
+Agent with tools & no (fixed program) & yes (ReAct + MCP) & no & no (memory methods) \\
+Memory & fixed frame pool + indexes & chat + databases & -- & 13 methods compared \\
+Compaction & frame budget only & summarize older half & -- & -- \\
+Verification & re-watch (axis G) & critic agent & -- & -- \\
+Output & MCQ letter & search, summary, QA & boxes / masks & QA \\
+SGG & no & no & no (tracks only) & no \\
+What we take & interface, budgets, train/held-out, search loop, memory baselines &
+  search tool, critic, compaction rule, trajectory eval & tracker tool idea,
+  YAML switches & two axes, shortcut/oracle tests \\
+\bottomrule
+\end{tabularx}
+\end{center}
+

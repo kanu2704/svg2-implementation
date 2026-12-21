@@ -220,6 +220,21 @@ copy its ideas:
         graphs + verify).
 \end{itemize}
 
+The two other repos the supervisor sent fill specific holes (details in
+Section~\ref{sec:repos}):
+\begin{itemize}
+  \item \textbf{NVIDIA VSS} (a full video-agent product) gives us four parts to rebuild
+        small: a \emph{search tool} that jumps to the right moment (it would have found
+        the bag at 97\,s instead of guessing windows), a \emph{critic} that checks each
+        answer against the video before it is accepted, its \emph{compaction} rule
+        (summarize the older half of the history), and \emph{explicit frame budgets} on
+        every tool call (so a tool never silently does less than asked).
+  \item \textbf{megvii video\_analyst} (an object tracker, not an agent) gives the idea
+        of a \emph{tracker tool}: ``follow bag 2 from 97\,s'' returns its box every second
+        until it leaves, so the object keeps one ID and the relation gets the right
+        times.
+\end{itemize}
+
 What RSI does \emph{not} have and we add: a tool-calling agent, scene-graph output,
 memory that is written and updated during the run, and compaction.
 
