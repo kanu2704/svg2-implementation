@@ -1,0 +1,346 @@
+%=====================================================================
+\section{The whole story, from where we are to version 1}\label{sec:story}
+%=====================================================================
+
+This section tells the full plan as one story, with one running example. The later
+sections give the details (papers, repos, code layout). Read this first.
+
+\begin{center}
+\begin{tikzpicture}[scale=0.82,transform shape,node distance=4mm and 3mm,
+  st/.style={draw,rounded corners=2pt,align=center,font=\small,minimum height=11mm,
+    text width=2.55cm,fill=soft},
+  arr/.style={-{Stealth[length=2mm]},thick}]
+\node[st,fill=gray!12] (c1) {\textbf{Ch.\,1}\\Aditi's agent\\and its scores};
+\node[st,right=of c1,fill=blue!8] (c2) {\textbf{Ch.\,2--3}\\Interpretability:\\where it fails};
+\node[st,right=of c2,fill=blue!8] (c4) {\textbf{Ch.\,4}\\Failures $\to$\\possible fixes};
+\node[st,right=of c4,fill=orange!12] (c5) {\textbf{Ch.\,5}\\Harness with\\switches (RSI)};
+\node[st,below=8mm of c5,fill=green!10] (c6) {\textbf{Ch.\,6}\\Memory tests\\(MemEye)};
+\node[st,left=of c6,fill=orange!12] (c7) {\textbf{Ch.\,7}\\Try fixes one\\at a time (train)};
+\node[st,left=of c7,fill=orange!12] (c8) {\textbf{Ch.\,8}\\More benchmarks\\and models};
+\node[st,left=of c8,fill=red!8] (c9) {\textbf{Ch.\,9}\\Loop, final test,\\share v1};
+\draw[arr] (c1)--(c2); \draw[arr] (c2)--(c4); \draw[arr] (c4)--(c5);
+\draw[arr] (c5)--(c6); \draw[arr] (c6)--(c7); \draw[arr] (c7)--(c8); \draw[arr] (c8)--(c9);
+\draw[arr,dashed] (c9.north) -- node[left,font=\scriptsize]{repeat} (c1.south);
+\end{tikzpicture}
+\end{center}
+
+%---------------------------------------------------------------------
+\subsection*{Chapter 1: Where we are today}
+%---------------------------------------------------------------------
+
+Aditi built a video agent on top of VideoSeek. It watches a video through tools and
+writes a scene graph: a list of objects (\emph{adult 1, bag 2, table 3}) and relations
+with times (\emph{adult 1 -- holding -- bag 2, 50--60\,s}).
+
+\begin{itemize}
+  \item The \textbf{planner} (a text model) sees only text: its own earlier thoughts
+        and the tools' text replies.
+  \item The tools cut frames out of the video and send them to the \textbf{VLM}
+        (Nemotron VL), which describes what it sees:
+        \texttt{overview} (4--6 frames of the whole video), \texttt{skim} (a window,
+        4--8 frames), \texttt{focus} (a short window, max 4\,s), \texttt{answer}.
+  \item Three versions: \textbf{Controlled} (fixed schedule: overview, 7 skims, 1
+        refinement, answer), \textbf{Pure ReAct} (the planner chooses), and
+        \textbf{Entity-anchored} (ReAct + a catalog of object IDs built after the
+        overview).
+\end{itemize}
+
+The scores are low. On SVG2, Pure ReAct gets triplet recall 18.3 and Entity-anchored
+15.8. Anchoring was meant to help but made things slightly worse. On PVSG, Controlled
+looks good on some numbers but crashes at the answer step on about half the videos.
+
+\begin{simple}
+We have a working agent, but the scores alone don't say \emph{why} it misses
+things. Without knowing why, any change is a guess.
+\end{simple}
+
+%---------------------------------------------------------------------
+\subsection*{Chapter 2: The supervisor's question, ``where does it go wrong?''}
+%---------------------------------------------------------------------
+
+The supervisor asked us to sort the failures into categories, read the reasoning
+traces, find where the model goes off track, and only then fix the harness. All of
+this happens on \textbf{train}. That is what the five interpretability tests do
+(code in \texttt{tools/agent\_interp/}):
+
+\begin{center}
+\begin{tabularx}{\textwidth}{L{3.3cm} Y}
+\toprule
+\textbf{Test} & \textbf{The question it answers} \\
+\midrule
+1. Relation funnel & For each \emph{human} relation: where was it lost? F0 never
+  looked at that time; F1 looked but the reply didn't mention it; F2 an object is
+  missing from the final list; F3 both objects are there but no relation was written;
+  F4 wrong predicate word; F5 wrong time; or right. \\
+2. Prediction funnel & For each relation the \emph{agent} wrote: is it correct, wrong
+  time, wrong word, reversed, true but not in the labels, or made up? \\
+3. Object funnel & For each human object: never mentioned, mentioned then lost,
+  found under a loose name, or found. \\
+4. Interventions & Change one input (give the right objects, more frames, more
+  steps, \dots) and see what moves. This tells us the \emph{cause}. \\
+5. Trace reader & People (you and Aditi) and then an LLM read failed traces and pick a
+  reason from a fixed list (``answered early'', ``seen then ignored'', \dots). \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{example}[: the running example, a lost bag]
+Epic-Kitchens video \texttt{P01\_03} (119\,s), Pure ReAct. Human labels:
+\emph{adult -- holding -- bag} at 97--100\,s and 103--115\,s, and \emph{adult --
+opening -- bag} at 100--103\,s.
+
+The trace: overview; one skim of the whole video (8 frames, one every
+$\sim$17\,s); focus 0--17\,s; focus 34--51\,s; then at step 5
+\texttt{focus(50.8, 101.6)}, asking to look at 51 seconds. The tool
+\textbf{silently cut the window to 4\,s} (50.8--54.8\,s) and sent 8 frames from
+those 4 seconds only. No bag was in them. The planner believed it had checked
+50--102\,s, concluded there was no bag, and answered at step 6. No tool ever looked
+closely at 97--115\,s, where the bag actually is.
+
+\begin{itemize}
+  \item Test 1 puts \emph{holding bag} in \textbf{F0}: no frame that was really sent
+        falls inside its time.
+  \item Test 4's ``natural'' counter shows how common this is: on PVSG val,
+        \textbf{56 of 87} ReAct focus calls asked for more than 4\,s and were cut
+        without telling the planner.
+  \item Test 5 would label it \texttt{tool\_mismatch}: the tool didn't do what the
+        agent thought.
+\end{itemize}
+This one example already gives a fix: make \texttt{focus} refuse long windows with a
+message, or turn them into a skim. That fix is part of the harness, not the model.
+\end{example}
+
+%---------------------------------------------------------------------
+\subsection*{Chapter 3: What the tests tell us (illustration on val)}
+%---------------------------------------------------------------------
+
+We ran an approximate version on the old PVSG \emph{val} outputs, only to see what the
+answers look like. The real run will be on train after Aditi's fixes. Share of 969
+human relations at each stage:
+
+\begin{center}
+\begin{tabular}{lccccccc}
+\toprule
+& F0 & F1 & F2 & F3 & F4 & F5 & right \\
+\midrule
+Controlled & 4 & 19 & 13 & \textbf{37} & 4 & 14 & 9 \\
+Pure ReAct & \textbf{15} & 15 & 12 & 18 & 11 & 17 & 12 \\
+Entity-anchored & 12 & 15 & 9 & 14 & 8 & \textbf{24} & 18 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Reading it as a story:
+\begin{itemize}
+  \item \textbf{Controlled looks everywhere} (F0 only 4\%) but \textbf{loses relations
+        when writing the answer} (F3 37\%). Its huge history breaks the answer step.
+  \item \textbf{Pure ReAct doesn't look enough} (F0 15\%). It answered after only 3
+        tool steps in 17 of 62 videos.
+  \item \textbf{Entity-anchored finds more but gets the times wrong} (F5 24\%). Time
+        is the biggest single problem on the videos all three answered.
+  \item Test 3: ReAct finds only about 43\% of background (``stuff'') objects such as
+        floor and wall, because no prompt asks for them. Anchoring finds the kinds of
+        objects but not how many (one ``adult'' when there are two).
+\end{itemize}
+
+\begin{simple}
+Each version fails at a \emph{different} stage. So there is no single fix: we need to
+try several fixes and see which helps which version. That is why we need a harness
+where fixes are switches.
+\end{simple}
+
+%---------------------------------------------------------------------
+\subsection*{Chapter 4: From failures to possible fixes}
+%---------------------------------------------------------------------
+
+Every failure category suggests a fix. These are \emph{guesses} until tested:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{L{4.4cm} Y L{3.0cm}}
+\toprule
+\textbf{Failure} & \textbf{Possible fix} & \textbf{Part of harness} \\
+\midrule
+Focus window silently cut (bag) & Refuse or convert long focus windows; say which
+  seconds were seen & Tools \\
+Answers too early (ReAct F0) & No \texttt{answer} until skims cover $\sim$90\% of the
+  video & Agent rules (guardrail) \\
+Answer step breaks (Controlled F3) & Write the graph step by step during the run;
+  retry bad JSON & Memory + compaction \\
+Seen, then forgotten & Keep a running scene graph in memory & Memory \\
+Wrong times (F5) & Skim to find, then focus to set start and end & Tools \\
+Objects lost, instances merged & Catalog that only adds; one entry per instance &
+  Memory \\
+Background objects never mentioned & Ask for floor/wall/sky in the overview & Prompt \\
+Long history, model confused & Summarize old steps; keep only the state & Compaction \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Notice the right column: every fix lands in one of the four parts the supervisor
+named (memory, tools, prompt, compaction). His ``play-around harness'' is the place
+where these fixes live.
+
+%---------------------------------------------------------------------
+\subsection*{Chapter 5: Building the harness, and where VideoHarness-RSI comes in}
+%---------------------------------------------------------------------
+
+If we edit Aditi's code for every fix, we get many copies of the agent, can't
+combine fixes cleanly, and can't be sure two runs differ in only one thing. So we
+build \textbf{one harness where each part is chosen by a config setting}:
+
+\begin{lstlisting}
+memory:     history | catalog | graph_memory | frame_memory
+compaction: none | sliding_window | summarize_old | structured_state
+tools:      overview, skim, focus(strict 4 s)  (+ later: search, tracker)
+agent:      react | controlled
+prompt:     sgg_v1 | sgg_v2
+\end{lstlisting}
+
+\textbf{VideoHarness-RSI (Tencent)} is the closest existing example of this, so we
+copy its ideas:
+
+\begin{itemize}
+  \item \textbf{Frozen model, changing harness.} They keep Qwen3-VL-8B fixed and change
+        only the code around it, going from 46.6\% to 54.8\% on held-out LVBench. This
+        shows that harness work alone can give big gains, which is what we are betting
+        on.
+  \item \textbf{Each harness version is one class} with \texttt{build\_memory(video)}
+        and \texttt{answer\_question(...)}. We use the same idea so a memory or
+        compaction option is one small file.
+  \item \textbf{Fixed budgets} (at most 40 frames per answer). We fix frames per call,
+        steps and tokens, so comparisons are fair.
+  \item \textbf{Keep a change only if dev accuracy goes up; test held-out once.} This is
+        our train-only rule.
+  \item \textbf{Fix from traces.} Their best version came from reading traces: counting
+        questions scored below chance, so they added ``list each occurrence with its
+        time, then count''. That is exactly our Chapter 2--4 loop, and the same fix
+        idea can help our instance counting (two adults, not one).
+  \item \textbf{Ready-made memory options} we can port: scene-graph retrieval,
+        WorldMM-style (events + entities + frames), Homer-style (entity and event
+        graphs + verify).
+\end{itemize}
+
+What RSI does \emph{not} have and we add: a tool-calling agent, scene-graph output,
+memory that is written and updated during the run, and compaction.
+
+%---------------------------------------------------------------------
+\subsection*{Chapter 6: Testing memory properly, and where MemEye comes in}
+%---------------------------------------------------------------------
+
+Back to the bag. Suppose the tool had sent the right frames and the VLM wrote ``a
+person holds a blue bag near the sink''. In Aditi's agent, only this \emph{sentence}
+is remembered, not the frames. Twenty steps later, the planner must decide whether the
+``bag'' at 90\,s is the same bag, and whether it is still being held. Text alone may
+not be enough for that.
+
+\textbf{MemEye} studies exactly this problem (for images in chats, not videos). Its
+main findings, translated to our case:
+
+\begin{enumerate}
+  \item \textbf{Text memory loses fine details.} Captions are fine for ``a kitchen''
+        (scene level) but lose ``which adult'' (instance level) and ``blue bag in the
+        left hand'' (pixel level). $\Rightarrow$ Try \texttt{frame\_memory}: keep a
+        few key frames next to the text.
+  \item \textbf{Finding similar evidence is not finding the current state.} When things
+        change (bag on table $\to$ in hand $\to$ in cupboard), retrieval often returns
+        an old state. $\Rightarrow$ Try \texttt{graph\_memory}: a structured list of
+        triplets with times that is updated, so the latest state is clear.
+  \item \textbf{Best design: keep both} images and structured text, plus a rule for
+        picking the valid state.
+\end{enumerate}
+
+And its \emph{testing method}, which we copy:
+
+\begin{itemize}
+  \item \textbf{Two axes.} Tag each human relation by detail level (scene / region /
+        instance / pixel) and by how much things change (one moment / linking over
+        time / state change). Then report recall per tag. This tells us not just
+        ``memory A is better'' but ``memory A is better on small objects that change
+        state''.
+  \item \textbf{Text vs frames check (caption-proof).} Run \texttt{history} memory and
+        \texttt{frame\_memory} on the same videos. If frames help mostly on
+        instance/pixel relations, text memory was the bottleneck.
+  \item \textbf{Oracle check.} Give the right evidence directly and see how much the
+        score rises. These are our interventions I1 (give the human object list) and I2
+        (look at the human relation times).
+  \item \textbf{Check the judge against people} ($\kappa=0.94$ in MemEye). These are our
+        judge audit (I9) and the two-person labelling in Test 5.
+\end{itemize}
+
+\begin{simple}
+VideoHarness-RSI tells us \textbf{how to build} the harness. MemEye tells us
+\textbf{how to test the memory part} of it. Our interpretability tests tell us
+\textbf{what to fix first}.
+\end{simple}
+
+%---------------------------------------------------------------------
+\subsection*{Chapter 7: Trying the fixes, one at a time, on train}
+%---------------------------------------------------------------------
+
+\begin{enumerate}
+  \item \textbf{Baseline check.} Run Aditi's ReAct inside the new harness
+        (\texttt{memory=history, compaction=none}) on the same train videos. The
+        score should match her code. If not, the harness has a bug.
+  \item \textbf{One switch at a time,} at least 2 seeds, same videos. Use
+        \texttt{test4\_interventions.py compare}, which gives the change with a 95\%
+        interval and shows which funnel stage moved.
+  \item \textbf{Keep a fix only if} it clearly helps (e.g.\ $\ge$5 points and the
+        interval above 0) and the stage it targets went down.
+\end{enumerate}
+
+\begin{example}[: how a result would read (made-up numbers)]
+Switch: \texttt{focus} refuses windows over 4\,s. Relation recall 25 $\to$ 29 (+4,
+interval +1 to +7); F0 15\% $\to$ 9\%; focus calls now 3.1 per video instead of 1.4.
+Reading: it helps, it works where we expected (F0), and it costs more calls. Keep it,
+note the cost. Next switch: \texttt{graph\_memory}.
+\end{example}
+
+%---------------------------------------------------------------------
+\subsection*{Chapter 8: More benchmarks and more models}
+%---------------------------------------------------------------------
+
+If we tune only on SGG, the fixes may only work for SGG. The supervisor asked for
+other video benchmarks too:
+
+\begin{itemize}
+  \item \textbf{STAR}: video QA whose questions are built from Action Genome scene
+        graphs (``what did the person hold before opening the door?''). Same kind of
+        relations as SGG, scored as QA, so it connects the two tasks.
+  \item \textbf{One long-video QA set} (an LVBench subset from VideoHarness-RSI, or
+        Video-MME long). This is where memory and compaction matter most.
+\end{itemize}
+
+Then take the 1--2 best settings and run 2--3 VLMs (the ones we can call reliably). The
+result is a table: \emph{model $\times$ setting $\times$ benchmark}, with cost (calls,
+tokens, seconds per video). This answers ``how well do these models perform in the
+harness for SGG''.
+
+%---------------------------------------------------------------------
+\subsection*{Chapter 9: Loop, final test, share}
+%---------------------------------------------------------------------
+
+\begin{enumerate}
+  \item \textbf{Run the interpretability tests again} on the new runs. Some failures
+        disappear; new ones become the biggest. Go back to Chapter 4.
+  \item \textbf{When the train results stop improving,} run val/test \emph{once} with
+        the chosen settings. Those are the numbers we report.
+  \item \textbf{Share version 1:} the repo + a 2--3 page note with the design, the
+        switches, the results table, the gaps in existing work (Section~\ref{sec:gaps})
+        and next steps.
+\end{enumerate}
+
+\begin{todo}[: the story in ten lines]
+\begin{enumerate}
+  \item Aditi fixes the known bugs and re-runs on train with the new logging.
+  \item Run tests 1--5; you and Aditi label the small human samples.
+  \item List the failures, biggest first.
+  \item Write a possible fix for each (Chapter 4).
+  \item Build the harness so each fix is a switch (copy VideoHarness-RSI's design).
+  \item Check the harness reproduces Aditi's score.
+  \item Try fixes one at a time on train; test memory MemEye-style (text vs frames,
+        detail levels, state change).
+  \item Add STAR + one long-video QA; compare 2--3 models.
+  \item Re-run the tests, repeat; then val/test once.
+  \item Share v1: repo + short note + results + gaps.
+\end{enumerate}
+\end{todo}
