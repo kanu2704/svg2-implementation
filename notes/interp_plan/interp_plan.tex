@@ -1,0 +1,515 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlist{itemsep=2pt,topsep=3pt}
+\renewcommand{\arraystretch}{1.2}
+
+\definecolor{ctrl}{HTML}{C4661F}
+\definecolor{react}{HTML}{2B6CB0}
+\definecolor{anch}{HTML}{2F855A}
+\definecolor{soft}{HTML}{F4F6F8}
+
+\newcommand{\Ctrl}{\textcolor{ctrl}{\textbf{Controlled}}}
+\newcommand{\React}{\textcolor{react}{\textbf{Pure ReAct}}}
+\newcommand{\Anch}{\textcolor{anch}{\textbf{Entity-anchored}}}
+
+\newtcolorbox{simple}{colback=blue!4,colframe=blue!40!black,boxrule=0.6pt,arc=2pt,
+  fonttitle=\bfseries,title=In simple words,breakable}
+\newtcolorbox{example}[1][]{colback=green!4,colframe=green!35!black,boxrule=0.6pt,arc=2pt,
+  fonttitle=\bfseries,title={Example#1},breakable}
+\newtcolorbox{warn}[1][]{colback=orange!6,colframe=orange!60!black,boxrule=0.6pt,arc=2pt,
+  fonttitle=\bfseries,title={Watch out#1},breakable}
+\newtcolorbox{question}[1][]{colback=gray!7,colframe=gray!55!black,boxrule=0.6pt,arc=2pt,
+  fonttitle=\bfseries,title={Question this answers#1},breakable}
+
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,frame=single,
+  framerule=0.4pt,rulecolor=\color{gray!50},backgroundcolor=\color{soft},
+  xleftmargin=4pt,xrightmargin=4pt,aboveskip=8pt,belowskip=8pt,breaklines=true}
+
+\title{\textbf{Where does the scene-graph agent fail?}\\[6pt]
+  \large A plan for interpretability tests on the three VideoSeek runs,\\
+  and how to turn the results into harness fixes (train split only)}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-1.5em}
+
+\begin{center}
+\begin{minipage}{0.9\textwidth}
+\small
+\textbf{How to read this.} This is a plan, not a set of results. Section~\ref{sec:known}
+lists what we already found in Aditi's saved outputs; everything after that is a test we
+\emph{could} run, what it would tell us, and which harness change it would point to.
+Blue boxes say the idea in simple words, green boxes are worked examples (made-up numbers),
+orange boxes are warnings, grey boxes say which question a test answers. The three runs
+keep their colours: \Ctrl, \React\ and \Anch.
+\end{minipage}
+\end{center}
+
+\tableofcontents
+\newpage
+
+%=====================================================================
+\section{The goal and the rules}
+%=====================================================================
+
+\begin{simple}
+We know the \emph{scores} of the three runs. We do not yet know \emph{why} each run loses
+points. The tests below follow every human relation and every human object through the
+agent, step by step, and record the first step where it gets lost. Then we compare that
+across \Ctrl, \React\ and \Anch, fix the harness where most points are lost, and check
+the fix.
+\end{simple}
+
+\textbf{The questions we want answered}
+\begin{enumerate}
+  \item Do the three runs \emph{see} the same relations and objects, and lose them at the
+    same place, or does each run fail in its own way?
+  \item For each lost relation: was its moment never looked at, looked at but not noticed,
+    noticed but dropped at the final answer, or written with the wrong word, time or name?
+  \item Which of these losses can a change in the harness (tools, memory, guardrails,
+    verification) remove?
+\end{enumerate}
+
+\textbf{The rules} (from the supervisor's plan)
+\begin{itemize}
+  \item \textbf{Everything on the train split.} PVSG val and SVG2 test stay untouched until
+    the final measurement. Reading val/test traces to design fixes would leak the test set
+    into the design.
+  \item \textbf{Failure taxonomy first}, then take the categories one by one, read the
+    traces (with an agent's help), improve the harness, and only then measure on val/test.
+  \item \textbf{Same videos for every run.} All comparisons are paired: the same video,
+    model, step budget, temperature and seed for \Ctrl, \React\ and \Anch.
+\end{itemize}
+
+%=====================================================================
+\section{What we already know}\label{sec:known}
+%=====================================================================
+
+From the IP Work Report and from my own checks of Aditi's saved outputs (PVSG val,
+62 videos; SVG2 test, 99 videos). These are the hypotheses the tests should confirm or
+reject; none of them is proven on train yet.
+
+{\small
+\begin{center}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.4cm} X}
+\toprule
+\textbf{Finding} & \textbf{Evidence} \\
+\midrule
+\Ctrl\ finds the most relations when it answers &
+  On the 15 videos all runs answered: lenient relation recall 36.3 (\Ctrl) vs 26.2
+  (\React) vs 29.9 (\Anch); the lead holds at tIoU 0.3 and 0.5. \\
+\Ctrl's empty videos are an answer-step failure &
+  22 of its 40 empty PVSG videos have an \texttt{error.txt}: the final answer was prose,
+  not JSON. Its skims had found relations. Its answer step gets $\sim$27k characters
+  vs $\sim$13--15k for the others. \\
+More objects goes with more relations &
+  \Ctrl\ lists 18--23 objects per video vs $\sim$10 (\React) and $\sim$9 (\Anch).
+  Within each run, object recall and relation recall correlate (0.43--0.76 across
+  videos). \\
+\Anch\ names things right but does not find more &
+  Best precision everywhere (lenient object precision 92), but object recall stays at
+  \React's level. The catalog comes from the overview; new objects are added only on
+  trigger words (``newly appearing'', ``picks up'', \ldots). \\
+Vocabulary bugs &
+  The catalog prompt gets \texttt{["thing", "stuff"]} instead of the 126 PVSG words
+  (\texttt{.keys()} bug); ``thing'' appears 7 times as an object name. On SVG2 the
+  vocabulary seems empty, but the catalog still maps names to PVSG words
+  (``man'' $\rightarrow$ ``adult'', 26 times). \\
+Lenient judge is loose &
+  77\% of the accepted object pairs and about half of the accepted predicate pairs are
+  ``semantic overlap'' (adult $\leftrightarrow$ child, blowing $\leftrightarrow$
+  holding). \\
+\bottomrule
+\end{tabularx}
+\end{center}}
+
+%=====================================================================
+\section{Before any test: what must be logged}\label{sec:logging}
+%=====================================================================
+
+Most tests need information the current runs do not save. Add this logging first, once,
+in the shared code, so all three runs produce the same files.
+
+\begin{enumerate}
+  \item \textbf{Every model call, in full}: the exact messages sent (text), the model's
+    full reply (not cut at 500 characters), token counts in and out, finish reason,
+    and the error if any.
+  \item \textbf{Frame timestamps per tool call}: which frames each overview, skim and
+    focus actually sent. This is what lets us ask ``was this moment ever seen?''.
+  \item \textbf{Catalog snapshots} (\Anch): the catalog after every step, and for every
+    catalog update whether the trigger fired.
+  \item \textbf{Parsed observations}: each skim and focus reply turned into triplets
+    (subject, predicate, object, start, end) by a small text-only extractor, stored next
+    to the raw text. Check the extractor by hand on 30 replies before trusting it.
+  \item \textbf{Run settings}: model, seed, temperature, max steps, frames per tool,
+    vocabulary condition, code version (git commit).
+\end{enumerate}
+
+\begin{lstlisting}
+step_07.json
+{ "step": 7, "tool": "skim", "window": [20.0, 34.0],
+  "frame_times": [20.0, 22.0, 24.0, 26.0, 28.0, 30.0, 32.0, 34.0],
+  "query": "...", "reply_raw": "...", "reply_triplets": [["adult","holding","cup",21.5,27.0], ...],
+  "tokens_in": 2310, "tokens_out": 412, "finish": "stop",
+  "catalog_after": [{"id":1,"category":"adult"}, ...], "catalog_trigger_fired": false }
+\end{lstlisting}
+
+\begin{warn}[: fix the known bugs first]
+Fix the \texttt{.keys()} bug, the hard-coded PVSG catalog rule and the ``object\_name''
+placeholder before running the tests, and use one code version for all three runs.
+Otherwise the tests mostly rediscover these bugs, and the runs differ in more than their
+design.
+\end{warn}
+
+%=====================================================================
+\section{Test 1: the relation funnel (where is each relation lost?)}\label{sec:funnel}
+%=====================================================================
+
+\begin{question}
+For every human relation: where in the agent did it get lost, and is that place the same
+for the three runs?
+\end{question}
+
+Each human relation has to pass a chain of steps to be counted right. We record the
+\textbf{first step it fails}. This is the same idea as \texttt{tools/error\_analysis.py}
+for TRASER, adapted to the agent.
+
+\begin{center}
+\begin{tikzpicture}[
+  st/.style={draw, rounded corners=2pt, fill=soft, minimum width=10.6cm, minimum height=0.62cm,
+             align=left, font=\small, text width=10.2cm},
+  lab/.style={font=\scriptsize\bfseries, text=red!60!black, anchor=west},
+  >={Stealth[length=2.2mm]}]
+\node[st] (s0) {\textbf{F0 looked at?} at least one sampled frame falls inside the relation's time span};
+\node[st, below=0.32cm of s0] (s1) {\textbf{F1 noticed?} some skim/focus/overview reply mentions this pair, with overlapping time};
+\node[st, below=0.32cm of s1] (s2) {\textbf{F2 objects kept?} both objects are in the final object list (in \Anch: in the catalog)};
+\node[st, below=0.32cm of s2] (s3) {\textbf{F3 written?} the final answer has a relation between these two objects};
+\node[st, below=0.32cm of s3] (s4) {\textbf{F4 right word?} the predicate matches};
+\node[st, below=0.32cm of s4] (s5) {\textbf{F5 right time?} tIoU $\geq$ threshold};
+\node[st, below=0.32cm of s5] (s6) {\textbf{F6 right names?} subject and object names match (triplet)};
+\node[st, below=0.32cm of s6, fill=green!10] (ok) {\textbf{right}};
+\foreach \a/\b in {s0/s1,s1/s2,s2/s3,s3/s4,s4/s5,s5/s6,s6/ok} \draw[->] (\a) -- (\b);
+\node[lab] at ($(s0.east)+(0.15,0)$) {not looked at};
+\node[lab] at ($(s1.east)+(0.15,0)$) {not noticed};
+\node[lab] at ($(s2.east)+(0.15,0)$) {object lost};
+\node[lab] at ($(s3.east)+(0.15,0)$) {dropped};
+\node[lab] at ($(s4.east)+(0.15,0)$) {word wrong};
+\node[lab] at ($(s5.east)+(0.15,0)$) {time wrong};
+\node[lab] at ($(s6.east)+(0.15,0)$) {name wrong};
+\end{tikzpicture}
+\end{center}
+
+\textbf{How each step is checked}
+\begin{itemize}
+  \item \textbf{F0} uses the logged frame timestamps only. No model needed.
+  \item \textbf{F1} compares the human relation with the \emph{parsed} tool replies
+    (Section~\ref{sec:logging}) using the same label matching as the final score, and a
+    loose time rule (any overlap), because tool replies give rough times.
+  \item \textbf{F2--F6} use the final answer, with the normal scorer.
+  \item Use a \textbf{fixed matching level} for every step: strict, and a ``middle''
+    lenient (identical, synonym, hypernym; \emph{not} semantic overlap). Report both.
+\end{itemize}
+
+\begin{example}[: one video, three runs]
+Human relation: adult -- opening -- fridge, 31--34\,s.
+\begin{itemize}
+  \item \Ctrl: frames at 30, 32, 34\,s (F0 ok); bin 5 reply says ``woman opens fridge,
+    31--34\,s'' (F1 ok); the answer step returned prose, no JSON $\rightarrow$
+    \textbf{dropped (F3)}.
+  \item \React: its only skim covered 0--20\,s and 40--60\,s $\rightarrow$
+    \textbf{not looked at (F0)}.
+  \item \Anch: frames at 32\,s (F0 ok) but the reply only lists ``person standing in
+    kitchen'' $\rightarrow$ \textbf{not noticed (F1)}.
+\end{itemize}
+Same relation, three different failure points, three different fixes.
+\end{example}
+
+\textbf{What to report}
+\begin{itemize}
+  \item A table: for each run, the share of human relations ending at F0, F1, \ldots, right.
+    Per dataset, and for PVSG per source (VidOR, Epic Kitchens, Ego4D).
+  \item The same table on the \textbf{same} relations for all three runs (paired), with a
+    3$\times$3 ``where does run X lose it vs run Y'' cross table.
+  \item Each failure step split by relation type: actions (holding, opening) vs positions
+    (on, beside); short ($<$2\,s) vs long; early vs late in the video.
+\end{itemize}
+
+\textbf{How this lines up with the TRASER taxonomy} (\texttt{PAIRS.md}): F0/F1
+$\approx$ \emph{A didn't see}; F3 $\approx$ \emph{B didn't choose}; agent stopped while
+F0 failed and steps were left $\approx$ \emph{C stopped early}; relations written without
+any supporting reply (Test~2) $\approx$ \emph{D habit}. Using the same four letters
+lets the agent results sit next to the TRASER results.
+
+%=====================================================================
+\section{Test 2: the prediction funnel (where do wrong relations come from?)}
+%=====================================================================
+
+\begin{question}
+Test~1 explains recall. Where do the \emph{false} relations come from, and does
+\Anch's high precision come from seeing better or from writing less?
+\end{question}
+
+Every relation the agent \emph{wrote} goes into one bucket:
+\begin{enumerate}
+  \item \textbf{correct}: matches a human relation;
+  \item \textbf{right pair, wrong word}; \textbf{right triplet, wrong time};
+  \item \textbf{supported but unlabelled}: a tool reply reported it, humans did not
+    label it. Check a sample of 50 by eye: some are true but missing from the labels;
+  \item \textbf{unsupported}: no tool reply mentions it. It was made up at the answer
+    step (habit or filling).
+\end{enumerate}
+
+\begin{example}
+If \Anch\ has 60\% correct and 5\% unsupported, while \React\ has 40\% correct and 25\%
+unsupported, then anchoring's precision comes from \emph{not inventing} relations at the
+answer step, not from better seeing.
+\end{example}
+
+%=====================================================================
+\section{Test 3: the object funnel (who finds which objects?)}
+%=====================================================================
+
+\begin{question}
+Is ``more objects $\rightarrow$ more relations'' real, and which objects does each run
+miss: small, brief, background, or late-appearing ones?
+\end{question}
+
+Each human object follows the same idea:
+\textbf{on screen in a sampled frame} $\rightarrow$ \textbf{mentioned in a reply}
+$\rightarrow$ \textbf{in the catalog} (\Anch) $\rightarrow$ \textbf{in the final list}
+$\rightarrow$ \textbf{right name}.
+
+Facts to record per object (PVSG has masks, so these are free):
+size on screen, time on screen, first appearance time, thing vs stuff, number of other
+objects of the same kind, and whether it takes part in any human relation.
+
+\textbf{What to look for}
+\begin{itemize}
+  \item Recall by object size and by time on screen, per run. If \Ctrl\ wins mostly on
+    small or brief objects, the reason is frame density, not the schedule itself.
+  \item For \Anch: objects mentioned in replies but never added to the catalog. This
+    directly measures the trigger-word problem.
+  \item Duplicates: one human object listed twice (name drift), and two human objects
+    merged into one (``adult 1'' and ``adult 2'' both called ``adult'').
+\end{itemize}
+
+%=====================================================================
+\section{Test 4: interventions (change one thing, see what moves)}\label{sec:interv}
+%=====================================================================
+
+\begin{simple}
+The funnels show \emph{where} points are lost. Interventions test \emph{why}: we change
+one input and keep everything else fixed. The model is behind an API, so we cannot open
+it like TRASER; we change what goes \emph{into} it instead (frames, object lists,
+windows, prompts). Run each on a small train sample first (e.g.\ 20 videos).
+\end{simple}
+
+{\small
+\begin{center}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{4.2cm}}
+\toprule
+\textbf{Intervention} & \textbf{What we change} & \textbf{What it tells us} \\
+\midrule
+I1 Oracle objects & Give every run the human object list (names only, no relations) &
+  How much relation recall is held back by missing objects (upper bound for object
+  fixes) \\
+I2 Oracle windows & Add focus calls on the human relations' time spans &
+  How much is lost by not looking at the right moment (F0) \\
+I3 Frame density & Same windows, 4 vs 8 vs 16 frames per skim &
+  Whether \Ctrl\ wins by looking closer \\
+I4 Answer step alone & Re-run only the answer step on saved replies: 5 repeats; shorter
+  input (one summary per bin); graph built bin by bin &
+  JSON failure rate vs input length; how much the answer step loses even with good
+  replies (F3) \\
+I5 Catalog swaps & \Anch\ with: catalog from all replies (no trigger words); human
+  object list; \Ctrl's final object list &
+  Whether the catalog limits recall, and by how much \\
+I6 Blind frames & Replace skim/focus frames with grey frames or another video's frames &
+  Which relations come from habit (still written without the video): the ``D habit''
+  test \\
+I7 Vocabulary & Reference + open names / closed list / no list &
+  How much naming, not seeing, costs (F6) \\
+I8 Step budget & \React\ with 6, 10, 16 steps &
+  Whether ReAct stops too early \\
+I9 Judge audit & Hand-label 100 accepted pairs per judge class &
+  How much of ``lenient'' is real; whether to drop semantic overlap \\
+\bottomrule
+\end{tabularx}
+\end{center}}
+
+\begin{example}[: reading I1]
+Suppose \React's relation recall goes from 25\% to 41\% when it gets the human object
+list, and \Ctrl's from 39\% to 44\%. Then \React\ loses most of its points at object
+discovery, and \Ctrl\ mostly does not: the fix for \React\ is better object discovery,
+not a better answer step.
+\end{example}
+
+\begin{warn}[: oracle tests are for diagnosis only]
+I1 and I2 give the agent human labels. They are used only to measure how much a stage
+costs, on train. Never keep them in the harness or report them as results.
+\end{warn}
+
+%=====================================================================
+\section{Test 5: reading the traces with an agent}\label{sec:traces}
+%=====================================================================
+
+The supervisor asked to ``look into reasoning traces, where the model is diverging, use
+an agent to do that''. The funnels give the \emph{stage}; the trace reader explains the
+\emph{decision} behind it.
+
+\textbf{Input per case}: one human relation (or object) that failed, its funnel stage,
+and the full logged trace of that video (every thought, action, reply, catalog).
+
+\textbf{Output}: the step where the trace went wrong, a short quote from the trace as
+evidence, and one label from a fixed list, for example:
+\begin{itemize}
+  \item \emph{never planned to look there} (the thoughts never mention that time);
+  \item \emph{looked but query was about something else};
+  \item \emph{reply saw it, later thought ignored it};
+  \item \emph{answered early with steps left};
+  \item \emph{renamed or merged the object};
+  \item \emph{answer step dropped or broke the output}.
+\end{itemize}
+
+\textbf{Make it trustworthy}
+\begin{enumerate}
+  \item Kanu and Aditi each hand-label the same 40 cases.
+  \item Measure agreement between the two of you, then between you and the trace reader.
+  \item Only run it at scale if the agreement is good; otherwise fix the label list or its
+    instructions first.
+  \item Use a different model as the trace reader than the one being studied, so it does
+    not excuse its own habits.
+\end{enumerate}
+
+%=====================================================================
+\section{Comparing the three runs fairly}
+%=====================================================================
+
+\begin{itemize}
+  \item \textbf{Same videos}: report every comparison on the videos all runs answered, and
+    separately the empty-video rate.
+  \item \textbf{Repeats}: run each method 3 times with different seeds on the train sample.
+    A difference smaller than the run-to-run spread is not real.
+  \item \textbf{Confidence intervals}: bootstrap over videos (resample videos 1000 times)
+    for every number; for ``does run X find relation $r$ and run Y not'', count both
+    directions on the same relations.
+  \item \textbf{Strict and middle lenient} next to each other; paper-style lenient (all
+    but mismatch) only for comparison with the SVG2 paper.
+  \item \textbf{Cost} next to quality: model calls, frames sent and tokens per video.
+\end{itemize}
+
+%=====================================================================
+\section{From results to fixes}\label{sec:fixes}
+%=====================================================================
+
+Each failure stage points to a part of the harness. This is where the supervisor's four
+parts (tools, memory, guardrails, verification) come in.
+
+{\small
+\begin{center}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{2.0cm} X}
+\toprule
+\textbf{Failure} & \textbf{Part} & \textbf{Candidate fix} \\
+\midrule
+F0 not looked at & Guardrail, tools &
+  Coverage check before \texttt{answer}: refuse to answer while parts of the video were
+  seen with fewer than $k$ frames per second; hybrid schedule (\Ctrl's bins first, then
+  free ReAct). \\
+F1 not noticed & Tools &
+  Denser frames on busy segments; per-object queries (``what is the adult doing with
+  each object?''); a dedicated object-discovery skim. \\
+F2 object lost & Memory &
+  Catalog updated after every reply (no trigger words), built from all replies; one
+  object store shared by all three runs. \\
+F3 dropped at answer & Memory, compaction, guardrail &
+  Keep a structured graph memory updated after each reply, so the answer step only
+  cleans it up; compact long replies into triplets; retry on bad JSON; check that every
+  remembered triplet is either written or rejected with a reason. \\
+F4 word wrong & Tools, prompt &
+  Closed predicate list with short definitions; a focus call to verify uncertain
+  predicates. \\
+F5 time wrong & Tools &
+  Paired skim--focus to find start and end (Aditi's next experiment). \\
+F6 name wrong & Prompt, memory &
+  Dataset-correct vocabulary in the catalog; closed list for PVSG. \\
+Unsupported relations & Verification &
+  Every final relation must point to the reply that supports it; drop or re-check the
+  rest with a focus call. \\
+\bottomrule
+\end{tabularx}
+\end{center}}
+
+\textbf{The improvement loop} (all on train)
+\begin{enumerate}
+  \item Run the funnels on all three runs; pick the stage that loses the most relations.
+  \item Read those traces (Section~\ref{sec:traces}); confirm the cause with an
+    intervention (Section~\ref{sec:interv}).
+  \item Make \emph{one} harness change aimed at that cause.
+  \item Re-run on the same train videos (3 seeds). Keep the change only if
+    (a) its target stage shrinks, (b) recall rises, (c) precision does not drop by more
+    than the run-to-run spread, and (d) no other stage grows.
+  \item Repeat with the next stage. Measure on val/test once, at the end.
+\end{enumerate}
+
+\begin{example}[: one round]
+Funnel: 30\% of \Ctrl's human relations end at F3 (dropped). Traces: the answer step
+gets 27k characters and writes prose. Intervention I4: building the graph bin by bin
+removes the prose failures and keeps 90\% of the noticed relations. Fix: a graph memory
+updated after every skim. Re-run on train: F3 falls from 30\% to 6\%, recall rises,
+precision unchanged $\rightarrow$ keep it.
+\end{example}
+
+%=====================================================================
+\section{Order of work}
+%=====================================================================
+
+\begin{enumerate}
+  \item \textbf{Fix and log}: known bugs; the logging in Section~\ref{sec:logging};
+    pick the train sample (e.g.\ 60 PVSG train videos, 20 per source, plus SVG2
+    training videos, never the 100 test ones).
+  \item \textbf{Run all three methods} on the sample, 3 seeds, both vocabulary
+    conditions where relevant.
+  \item \textbf{Funnels} (Tests 1--3). Cheap: they reuse the saved runs, except the
+    reply extractor.
+  \item \textbf{Judge audit} (I9), so every later number uses a trusted lenient level.
+  \item \textbf{Interventions} I1, I3, I4, I5 first (they test the strongest hypotheses:
+    objects, frame density, answer step, catalog); then I2, I6, I7, I8.
+  \item \textbf{Trace reader} on the largest failure stage.
+  \item \textbf{Fix loop} (Section~\ref{sec:fixes}); final val/test measurement.
+\end{enumerate}
+
+\begin{warn}[: limits of these tests]
+\begin{itemize}
+  \item The reply extractor (F1) and the judge are models too; check both by hand.
+  \item Human labels miss true relations, so ``unsupported'' and ``supported but
+    unlabelled'' need a manual sample before conclusions.
+  \item Interventions change the input, not the model's inside. They tell us what the
+    harness can fix, not how the model reasons internally.
+  \item Small samples (11 videos per PVSG source in val) are too noisy; use enough train
+    videos per source.
+\end{itemize}
+\end{warn}
+
+\end{document}
