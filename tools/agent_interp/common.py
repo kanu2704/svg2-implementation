@@ -141,6 +141,8 @@ class Step:
     catalog_after: list = None           # [{"object_id", "category"}, ...] when logged
     requested_window: tuple = None
     used_window: tuple = None
+    model_calls: list = None             # [{"purpose", "model", "tokens_in", ...}] when logged
+    catalog_update_input_chars: int = None
 
 
 @dataclass
@@ -230,12 +232,19 @@ def load_video(run_name, run_dir, vdir, gt_objects=None):
         params = a.get("parameters", {}) or {}
         logged = s.get("frame_times")
         ft = [float(t) for t in logged] if logged else estimate_frame_times(tool, params, duration)
-        req = (params.get("start_time"), params.get("end_time")) if tool in ("skim", "focus") else None
-        used = (ft[0], ft[-1]) if ft and tool in ("skim", "focus") else None
+        if s.get("requested_window"):          # logged by the agent (Dec 2026 logging)
+            req = tuple(s["requested_window"])
+        else:
+            req = (params.get("start_time"), params.get("end_time")) if tool in ("skim", "focus") else None
+        if s.get("used_window") and tool in ("skim", "focus"):
+            used = tuple(s["used_window"])
+        else:
+            used = (ft[0], ft[-1]) if ft and tool in ("skim", "focus") else None
         steps.append(Step(index=i + 1, tool=tool, params=params, thought=str(s.get("thought", "")),
                           reply=str(s.get("observation", "")), frame_times=ft, frames_estimated=not logged,
                           reply_triplets=s.get("reply_triplets"), catalog_after=s.get("catalog_after"),
-                          requested_window=req, used_window=used))
+                          requested_window=req, used_window=used, model_calls=s.get("model_calls"),
+                          catalog_update_input_chars=s.get("catalog_update_input_chars")))
 
     return Video(run=run_name, key=key, source=source, duration=duration,
                  answered=bool(rels), failed_answer=(vdir / "error.txt").exists(),
