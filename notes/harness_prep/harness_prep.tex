@@ -378,8 +378,69 @@ class MyHarness(VideoMemoryHarness):
   \item Many hand-written baselines in \texttt{vl\_harness/agents/}: uniform frames,
         CLIP retrieval, AKS keyframes, caption RAG, \texttt{scene\_graph\_mmr},
         \texttt{worldmm\_style}, \texttt{homer\_style}, \texttt{episodic\_narrative\_memory},
-        \dots{} Useful as \textbf{ready-made memory/tool options} for our harness.
+        \dots{} Useful as \textbf{ready-made memory/tool options} for our harness
+        (three of them explained in Section~\ref{sec:rsimem}).
 \end{itemize}
+
+\subsection{Three ready-made memory designs we can port}\label{sec:rsimem}
+
+These live in \texttt{vl\_harness/agents/}. Each builds a memory of the video once
+(\texttt{build\_memory}) and then uses it to answer. We copy only the \emph{memory part}
+and connect it to our agent and scene-graph output; in RSI they answer multiple-choice
+questions. RSI's own notes say they are simplified copies of the papers (objects are
+found by word matching in captions, and the router is a prompt, not a trained model).
+
+\begin{warn}[: the name is misleading]
+\texttt{scene\_graph\_mmr} is \textbf{not} a scene graph. ``Scene'' means a
+\emph{segment of the video} (a scene in a film): no objects-and-relations graph.
+\end{warn}
+
+\paragraph{1. Scene retrieval (\texttt{scene\_graph\_mmr.py}).}
+\emph{Builds:} caption frames across the video; cut the video into scenes where there is
+a big time gap or the scene gets too long; each scene gets a short summary from its
+captions. \emph{Answers:} find the scenes whose summaries match the question, then pick
+frames from them that are relevant \emph{and} varied (MMR: not six copies of the same
+moment). \emph{Fixes:} looking at one small part and missing the rest.
+\emph{For us:} \texttt{memory: scene\_index}. Skim and focus can jump to the right
+segment; in the bag example, the segment 97--115\,s would mention a bag.
+
+\paragraph{2. WorldMM-style (\texttt{worldmm\_style.py}).}
+\emph{Builds three stores:} \textbf{episodic} (what happens in each period: ``0--20\,s:
+person opens fridge''), \textbf{semantic} (which people/objects appear and when: ``bag:
+97--115\,s''), \textbf{visual} (the frames). \emph{Answers:} a short text-only
+\textbf{router} call picks which stores to use and whether to look coarse (periods) or
+fine (moments), then answers from them. \emph{Fixes:} using the right kind of memory for
+each question (``when'' $\to$ episodic, ``is there a bag'' $\to$ semantic, ``what
+colour'' $\to$ visual). \emph{For us:} \texttt{memory: three\_store}. Matches MemEye's
+advice to keep text and images together; its semantic store is like Entity-anchored's
+catalog but with \emph{times} for each object.
+
+\paragraph{3. Homer-style (\texttt{homer\_style.py}).}
+\emph{Builds:} an \textbf{entity graph} (each object and the frames it is in), an
+\textbf{event graph} (events in order, each linked to the one before and after), and
+\textbf{keyframes} with image embeddings. \emph{Answers:} choose a search mode
+(matching event / whole video / \emph{just before or after} something / a specific
+visual detail by image search), give a tentative answer, then \textbf{verify}: look again
+at the frames that support it and correct it if they do not. \emph{Fixes:} questions
+about order and unchecked wrong answers. \emph{For us:}
+\texttt{memory: entity\_event\_graph}. The closest to a scene graph (objects + events
+over time); its verify step matches the VSS critic and our hallucination fix.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{L{3.6cm} Y Y}
+\toprule
+\textbf{Option for \texttt{memory:}} & \textbf{Keeps} & \textbf{Good for} \\
+\midrule
+\texttt{history} (Aditi's now) & all text replies & baseline \\
+\texttt{scene\_index} (from scene\_graph\_mmr) & video segments + summaries & finding
+  \emph{where} to look \\
+\texttt{three\_store} (from WorldMM) & events + objects with times + frames & picking
+  the right kind of memory \\
+\texttt{entity\_event\_graph} (from Homer) & object graph + event chain + keyframes +
+  verify & relations over time; checking answers \\
+\bottomrule
+\end{tabularx}
+\end{center}
 
 \subsection{Results}
 
