@@ -8,6 +8,7 @@ Writes <out>/test1 .. test5 and <out>/INDEX.md. No model calls (the Test 5 LLM r
 import argparse
 from pathlib import Path
 
+from tools.agent_interp import suspects as sus
 from tools.agent_interp import (test1_relation_funnel as t1, test2_prediction_funnel as t2, test3_object_funnel as t3,
                                 test4_interventions as t4, test5_trace_reader as t5)
 
@@ -32,8 +33,10 @@ def main(argv=None):
     t4.main(["judge-audit", "export"] + runs + ["--per_class", "100", "--out", str(out / "test4")])
     t5.main(["export", "--relations", str(out / "test1" / "relations.csv")] + runs + gt +
             ["--n", str(a.cases), "--out", str(out / "test5")])
+    sus.main(runs + gt + ["--out", str(out / "suspects")])
     (out / "INDEX.md").write_text("\n".join([
         "# Agent interpretability run", "", "Runs: " + ", ".join(a.run), "",
+        "- suspects/SUSPECTS.md  known problems from before (B4-D11): still showing?",
         "- test1/REPORT.md  relation funnel (where each human relation is lost)",
         "- test2/REPORT.md  prediction funnel (what each predicted relation is); label_unlabelled.csv for people",
         "- test3/REPORT.md  object funnel; label_objects.csv for people",

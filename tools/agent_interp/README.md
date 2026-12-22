@@ -14,6 +14,7 @@ The tests only read files. The only step that calls a model is the Test 5 LLM re
 | `test3_object_funnel.py` | For each **human object**: never mentioned / mentioned then lost / found under a lenient-only name / found |
 | `test4_interventions.py` | Compares a baseline run with an intervention run (I1-I9); `natural` stats; I9 judge audit |
 | `test5_trace_reader.py` | Exports failed cases for people, computes agreement, runs the LLM trace reader, and checks it against people |
+| `suspects.py` | Checks known problems from before (B4-D11): are they still there? |
 | `run_all.py` | Runs everything automatic in one call |
 
 ## Matching levels
@@ -84,6 +85,23 @@ kept apart per seed.
 | 5 | Two people (Kanu and Aditi) label the same 40 cases separately (`labels_A.csv`, `labels_B.csv`), then settle disagreements and refine the label list | 40 (+40 if kappa < 0.6) | Ground truth for the LLM reader; the reader is used only if kappa ≥ 0.6 |
 
 Rough time: Test 5 takes ~2-3 h per person (watching clips is the slow part). Everything else together takes ~4-5 h.
+
+## Known suspects (problems seen before; check if they are still there)
+
+`suspects.py` (also run by `run_all.py`) writes `suspects/SUSPECTS.md`. It checks problems we found in the code
+and in the old runs. We are **not** fixing these before the re-run: first measure them, then fix each one as a
+Test 4 intervention. A flagged signal is a symptom, not proof.
+
+| Id | Problem | Signal the script computes | Old PVSG val (ReAct / Anch) | Confirm with |
+|---|---|---|---|---|
+| B4 | Focus window silently cut to 4 s (reply shows the asked window) | focus calls over 4 s; F0 relations inside an asked-for but unused window | 56/87, 57/93 calls cut | I2, Test 5 `tool_mismatch` |
+| B5 | Pure ReAct answers after very few steps | videos answered after ≤3 tool steps; their F0 share | 17/62, 15/62 videos | I8, Test 5 `answered_early` |
+| B6 | Overview has 4-6 frames for any length | seconds between overview frames; objects never mentioned by video length | median 12.9 s, max 63 s | I3 |
+| C7 | Catalog update reads only the first 2000 chars (overview 3500) | lost objects named only after the cut | Anch: 61/279 replies too long | I5 (catalog from full replies) |
+| C8 | Catalog update sees only category names, so a 2nd adult/cup is merged | labels found with too few instances (needs `--gt_file`) | not measured yet | I5, Test 3 counting |
+| C9 | One extra catalog call per step | catalog calls (cost only) | up to 279 calls | cost table |
+| D10 | Whole history in one answer prompt | F3 share for longer vs shorter histories; failed answer steps | Anch F3 16% vs 26%; Ctrl 31/62 failed | I4 |
+| D11 | Answer fails twice, so the video has no graph | videos with no relations | Ctrl 40/62, ReAct 13/62 | must count as 0 in the official score |
 
 ## Hypotheses and fixes, per test
 

@@ -146,6 +146,53 @@ Lenient judge is loose &
 \end{center}}
 
 %=====================================================================
+\section{Known suspects: problems to watch for in the new runs}\label{sec:suspects}
+%=====================================================================
+
+\begin{simple}
+Reading Aditi's code and the old runs, we already found some problems. We are \textbf{not}
+fixing them before the re-run. Instead, the tests should spot them, measure how much each
+costs, and only then we fix them one at a time (Test~4). The script
+\texttt{tools/agent\_interp/suspects.py} checks each one automatically and marks it
+``still showing'' or not. A flag is a \emph{symptom}, not proof.
+\end{simple}
+
+{\small
+\begin{center}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.7cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}p{2.2cm}}
+\toprule
+\textbf{Id} & \textbf{Problem} & \textbf{Where the tests see it} & \textbf{Seen before (PVSG val)} & \textbf{Confirm} \\
+\midrule
+B4 & \texttt{focus} cuts the window to 4\,s without telling the agent; the reply shows the
+  window it \emph{asked} for & Test~1 F0; Test~4 \texttt{natural}; Test~5
+  \texttt{tool\_mismatch} & ReAct 56/87 and Anch 57/93 focus calls cut (the lost bag) & I2 \\
+B5 & Pure ReAct answers after very few steps & Test~1 F0; Test~4 \texttt{natural};
+  Test~5 \texttt{answered\_early} & ReAct 17/62, Anch 15/62 videos after $\le$3 steps;
+  ReAct F0 24\% in those vs 11\% & I8 \\
+B6 & Overview sends 4--6 frames for any video length & Test~3 O1 by video length; Test~1
+  F0/F1 & one frame every 13\,s (median), up to 63\,s & I3 \\
+C7 & Catalog update reads only the first 2000 characters of a reply (overview 3500) &
+  Test~3 O2 (mentioned, then lost) & Anch: 61 of 279 replies longer than the cut & I5 \\
+C8 & Catalog update sees only category names, so a second adult or cup is merged &
+  Test~3 counting (needs instances) & not measured yet & I5 \\
+C9 & One extra catalog call per step & cost only & up to 279 extra calls & cost table \\
+D10 & The whole history goes into one answer prompt: JSON breaks, relations dropped &
+  Test~1 F3; Test~2 unsupported; Test~5 \texttt{answer\_step\_broke} & Ctrl F3 37\%,
+  31/62 answer failures; Anch F3 16\% vs 26\% (short vs long history) & I4 \\
+D11 & Answer fails twice, so the video has no graph & Test~4 \texttt{natural} & Ctrl
+  40/62 videos with no relations & count as 0 \\
+\bottomrule
+\end{tabularx}
+\end{center}}
+
+\begin{warn}[: what the logging must contain for these]
+B4 needs \texttt{requested\_window} and \texttt{used\_window}; C7 needs
+\texttt{catalog\_after} and \texttt{catalog\_update\_input\_chars}; C8 needs the GT file with
+object instances (PVSG has it, SVG2 does not); D10/D11 need \texttt{answer\_log.json}.
+Without these, the tests still flag the symptom but cannot name the cause.
+\end{warn}
+
+%=====================================================================
 \section{Before any test: what must be logged}\label{sec:logging}
 %=====================================================================
 
@@ -176,11 +223,11 @@ step_07.json
   "catalog_after": [{"id":1,"category":"adult"}, ...], "catalog_trigger_fired": false }
 \end{lstlisting}
 
-\begin{warn}[: fix the known bugs first]
-Fix the \texttt{.keys()} bug, the hard-coded PVSG catalog rule and the ``object\_name''
-placeholder before running the tests, and use one code version for all three runs.
-Otherwise the tests mostly rediscover these bugs, and the runs differ in more than their
-design.
+\begin{warn}[: one code version for all runs]
+The \texttt{.keys()} bug, the hard-coded PVSG catalog rule, the trigger words and the
+``object\_name'' placeholder were fixed by Aditi (21 Dec 2026). Run all three versions
+with that same code. The problems still in the code are listed as known suspects in
+Section~\ref{sec:suspects}: the tests should spot them.
 \end{warn}
 
 %=====================================================================
