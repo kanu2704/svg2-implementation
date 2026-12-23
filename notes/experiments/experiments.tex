@@ -12,7 +12,7 @@
 
 \title{\textbf{Scene-graph agent: experiment log}\\[2pt]\large Experiments side by side, from 23 December 2026 on}
 \author{}
-\date{Last updated: 23 December 2026}
+\date{Last updated: 23 December 2026 (Exp 1 replaced by the full PVSG train run)}
 
 \begin{document}
 \maketitle
@@ -42,15 +42,18 @@ All numbers are \% and are means over videos; crashed videos count as 0.
 \begin{table}[h]
 \small
 \caption{All experiments.}\label{tab:log}
-\begin{tabularx}{\textwidth}{@{}L{0.9cm} L{5.2cm} L{0.9cm} L{4.4cm} L{3.4cm} L{1.4cm} X@{}}
+\begin{tabularx}{\textwidth}{@{}L{0.9cm} L{5.2cm} L{0.9cm} L{4.6cm} L{3.6cm} L{1.6cm} X@{}}
 \toprule
 \textbf{Exp} & \textbf{Experiment and explanation} & \textbf{Times} & \textbf{Models (VLM / judge)} & \textbf{Dataset, split, videos} & \textbf{Code} & \textbf{Notes} \\
 \midrule
 1 & \textbf{Pure ReAct, new code} (Aditi). The model chooses each tool (overview / skim / focus / answer).
     New code: vocabulary fixes, answer retry, full interpretability logging. & 1 &
-  VLM: \texttt{agy/gemini-4-hydrogen-low} (Antigravity; temperature and seed not applied). Judge: none (strict only). &
-  PVSG \textbf{train}, VidOR only, 249 videos (all finished) & \texttt{d45b48c}, results in \texttt{0e9de7f} &
-  Folder \texttt{output/pvsg\_train\_pure\_react\_hydrogen\_low}. \\
+  VLM: \texttt{agy/gemini-4-hydrogen-low} (Antigravity; temperature and seed not applied).
+  Judge (lenient): \texttt{agy/gemini-helium-low}. &
+  PVSG \textbf{train}, all three sources: VidOR 249, EPIC-Kitchens 44, Ego4D 45 = \textbf{338 videos} (all finished, 0 crashed) &
+  \texttt{d45b48c}, results in \texttt{d936ccf} &
+  Folder \texttt{output/pvsg\_train\_pure\_react\_hydrogen\_low}. \texttt{config\_used.json} names a NIM judge,
+  but the scores were made with \texttt{score\_parallel.py} and the agy judge (\texttt{metrics\_report.json}). \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -65,7 +68,6 @@ Agent mode          & \texttt{--pure\_react} \\
 Vocabulary          & \texttt{--vocab\_mode reference} (PVSG thing + stuff words and predicates, as a reference) \\
 Max steps           & 10 \\
 Focus max window    & 4\,s \\
-Workers             & 1 \\
 tIoU thresholds     & 0.1, 0.3, 0.5 \\
 Reply-triplet logging & on \\
 \bottomrule
@@ -73,46 +75,33 @@ Reply-triplet logging & on \\
 \end{center}
 
 %=====================================================================
-\section{Strict results}
+\section{Results}
 %=====================================================================
 \begin{table}[h]
 \small
-\caption{Strict scoring, side by side. Objects do not depend on tIoU.}\label{tab:strict}
-\begin{tabularx}{0.55\textwidth}{@{}L{2.8cm} c C@{}}
+\caption{Exp 1, strict and lenient, overall and per source. Objects do not depend on tIoU.}\label{tab:res1}
+\begin{tabularx}{\textwidth}{@{}L{2.4cm} c C C C C @{\hspace{1.2em}} C C C C@{}}
 \toprule
-\textbf{Metric} & \textbf{tIoU} & \textbf{Exp 1} \\
+ & & \multicolumn{4}{c}{\textbf{Strict}} & \multicolumn{4}{c}{\textbf{Lenient} (judge \texttt{agy/gemini-helium-low})} \\
+\cmidrule(lr){3-6}\cmidrule(l){7-10}
+\textbf{Metric} & \textbf{tIoU} & \textbf{All} & \textbf{VidOR} & \textbf{EPIC} & \textbf{Ego4D} & \textbf{All} & \textbf{VidOR} & \textbf{EPIC} & \textbf{Ego4D} \\
 \midrule
-Videos & -- & 249 \\
+Videos & -- & 338 & 249 & 44 & 45 & 338 & 249 & 44 & 45 \\
 \midrule
-Obj P & -- & 66.2 \\
-Obj R & -- & 63.1 \\
+Obj P & -- & 66.3 & 66.2 & 74.1 & 58.9 & 78.0 & 76.2 & 91.7 & 75.0 \\
+Obj R & -- & 61.0 & 63.1 & 53.3 & 56.8 & 71.6 & 72.4 & 66.5 & 72.2 \\
 \midrule
-\multirow{3}{*}{Rel P}     & 0.1 & 18.5 \\
-                           & 0.3 & 15.5 \\
-                           & 0.5 & 12.3 \\
+\multirow{3}{*}{Rel P}     & 0.1 & 17.1 & 18.5 & 10.2 & 15.7 & 27.7 & 30.4 & 14.2 & 25.6 \\
+                           & 0.3 & 14.3 & 15.5 & 8.5 & 13.2 & 22.8 & 25.0 & 11.8 & 21.2 \\
+                           & 0.5 & 11.1 & 12.3 & 5.7 & 9.6 & 17.5 & 19.6 & 7.8 & 15.1 \\
 \midrule
-\multirow{3}{*}{Triplet R} & 0.1 & 36.4 \\
-                           & 0.3 & 30.2 \\
-                           & 0.5 & 23.3 \\
+\multirow{3}{*}{Triplet R} & 0.1 & 33.9 & 36.4 & 23.5 & 30.3 & 54.9 & 59.7 & 32.0 & 50.5 \\
+                           & 0.3 & 28.2 & 30.2 & 19.6 & 25.6 & 45.0 & 48.7 & 27.0 & 42.2 \\
+                           & 0.5 & \textbf{21.4} & 23.3 & 13.4 & 18.8 & \textbf{34.2} & 37.8 & 18.0 & 30.6 \\
 \midrule
-\multirow{3}{*}{Pred R}    & 0.1 & 58.9 \\
-                           & 0.3 & 50.0 \\
-                           & 0.5 & 39.8 \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-%=====================================================================
-\section{Lenient results}
-%=====================================================================
-\begin{table}[h]
-\small
-\caption{Lenient scoring, side by side.}\label{tab:lenient}
-\begin{tabularx}{0.55\textwidth}{@{}L{2.8cm} c C@{}}
-\toprule
-\textbf{Metric} & \textbf{tIoU} & \textbf{Exp 1} \\
-\midrule
-Judge & -- & not run \\
+\multirow{3}{*}{Pred R}    & 0.1 & 55.2 & 58.9 & 33.7 & 55.7 & 71.3 & 76.8 & 42.7 & 68.7 \\
+                           & 0.3 & 47.1 & 50.0 & 28.2 & 49.1 & 60.1 & 65.1 & 33.2 & 59.1 \\
+                           & 0.5 & 36.4 & 39.8 & 18.7 & 34.5 & 46.5 & 51.4 & 22.2 & 43.3 \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -122,96 +111,110 @@ Judge & -- & not run \\
 %=====================================================================
 \textbf{Exp 1.}
 \begin{itemize}[nosep,leftmargin=1.2em]
-\item The agent explores little: median 3 tool steps per video; 193 of 249 videos answered after $\le$3 tool steps.
-      Tool calls in total: 249 overview, 537 skim, 28 focus.
-\item Only 4 of the 28 focus calls were cut to 4\,s.
-\item Logging works: reply triplets logged for all 814 tool steps; \texttt{log\_errors.json} is empty.
-\item \texttt{run\_info.json} lists 85 videos answered and 164 ``skipped'' (reused from an earlier attempt of the same run).
+\item \textbf{EPIC-Kitchens is much the hardest} (strict Triplet R@0.5: 13.4 vs 23.3 for VidOR); Ego4D is in between.
+\item Lenient adds about 13 points of Triplet R@0.5 (21.4 $\to$ 34.2): many relations are found but under another name.
+\item The agent explores little: mean 3.5 tool steps per video (VidOR 3.3, EPIC 4.3, Ego4D 3.9); 216 of 338 videos
+      answered after $\le$3 tool steps. Tool calls: 338 overview, 809 skim, only 31 focus.
+\item No focus call was cut to 4\,s by the limit. No answer step failed; no video ended with an empty graph.
+\item Logging works: reply triplets logged for all 1178 tool steps; \texttt{log\_errors.json} is empty.
 \end{itemize}
-
 
 \clearpage
 %=====================================================================
 \section{Interpretability results: Exp 1}\label{sec:interp1}
 %=====================================================================
 \begin{note}
-Run: Exp 1 (Pure ReAct, PVSG VidOR train, 249 videos). Matching level \textbf{strict} (labels must be equal after
-lower-casing and removing instance numbers such as ``Adult 1''), tIoU $\ge 0.5$. All tests read only the saved
-logs; no model was called. Files: \texttt{results/agent\_interp/pvsg\_train\_vidor\_exp1/}. The numbers in square
-brackets are 95\% bootstrap intervals over videos. Human labelling (Section~\ref{sec:human1}) is still to do.
+Run: Exp 1 (Pure ReAct, PVSG train, all 338 videos). All tests read only the saved logs; \textbf{no model was called}.
+Each test was run at two matching levels:
+\textbf{strict} = labels equal after lower-casing and removing instance numbers (``Adult 1'' $\to$ ``adult'');
+\textbf{lenient} (\texttt{paper} level) = any label pair the judge did not call a mismatch (identical, synonym,
+hypernym/hyponym, semantic overlap), read from the saved \texttt{semantic\_alignment.json} files.
+tIoU $\ge 0.5$ throughout. Square brackets: 95\% bootstrap intervals over videos.
+Files: \texttt{results/agent\_interp/pvsg\_train\_full\_strict/} and \texttt{\ldots\_full\_paper/}.
 \end{note}
 
+%---------------------------------------------------------------------
 \subsection{Test 1: the relation funnel (where is each human relation lost?)}
-
-Every human relation passes a chain of checks, in order. It is counted at the \textbf{first} check it fails;
-if it passes all of them it is \textbf{right}. So the shares add up to 100\%.
+%---------------------------------------------------------------------
+Every one of the 3618 human relations passes a chain of checks, in order. It is counted at the \textbf{first} check it
+fails; if it passes all of them it is \textbf{right}. So each row adds up to 100\%.
 
 \begin{center}\small
-\begin{tabularx}{\textwidth}{@{}L{3.2cm} X L{6.6cm}@{}}
+\begin{tabularx}{\textwidth}{@{}L{3.0cm} X L{7.4cm} L{3.0cm}@{}}
 \toprule
-\textbf{Stage} & \textbf{What is checked (and how)} & \textbf{Example of a failure} \\
+\textbf{Stage} & \textbf{What is checked (and how)} & \textbf{Example} (human: \emph{adult -- holding -- bag}, 97--100\,s) & \textbf{Points to} \\
 \midrule
-\textbf{F0 not looked at} & Did \emph{any} frame that a tool sent fall inside the relation's time? Uses the logged
-  \texttt{frame\_times} of every overview / skim / focus call. & ``child kicking ball'' at 42.8--43.4\,s; the frames sent were at 37.0\,s and 46.4\,s, so the model never saw the kick. \\
-\textbf{F1 not noticed} & The model saw frames at that time, but did any tool reply mention this subject--object pair
-  at that time? Uses the logged \texttt{reply\_triplets} (the reply turned into [subject, predicate, object, start, end]). & Frames at 20--30\,s were sent, but no reply links ``child'' and ``ball''. \\
-\textbf{F2 object missing} & The pair was mentioned, but is each of the two objects in the final graph? & The reply mentions the ball, but the final graph has no ball. \\
-\textbf{F3 not written} & Both objects are in the final graph, but is there any relation between them? & ``child'' and ``ball'' both in the graph, no edge between them. \\
-\textbf{F4 word wrong} & There is a relation between them, but is the predicate the human one? & Human: ``kicking''; agent: ``playing with''. \\
-\textbf{F5 time wrong} & Right predicate, but is the time overlap tIoU $\ge 0.5$? & Human 10--20\,s; agent 18--30\,s (tIoU 0.1). \\
-\textbf{right} & Passes everything: same subject, predicate, object, time overlap $\ge 0.5$. & -- \\
+\textbf{F0 not looked at} & Did any frame a tool sent fall inside the relation's time? (logged \texttt{frame\_times}) &
+  Frames were sent only at 90\,s and 105\,s: the moment was never seen. & planning, frame sampling \\
+\textbf{F1 not noticed} & The model saw that time, but did any tool reply mention this subject--object pair there?
+  (logged \texttt{reply\_triplets}) & Reply: ``Adult 1 walks into the kitchen'' (no bag). & the vision model, or naming \\
+\textbf{F2 object missing} & The pair was mentioned, but is each object in the final graph? & The answer step left the bag out. & answer step \\
+\textbf{F3 not written} & Both objects in the final graph, but any relation between them? & ``adult'' and ``bag'' are there, no edge between them. & answer step \\
+\textbf{F4 word wrong} & There is a relation, but is the predicate the human one? & \emph{adult -- carrying -- bag} (strict); lenient accepts it if the judge does. & predicate wording \\
+\textbf{F5 time wrong} & Right predicate, but is tIoU $\ge 0.5$? & Agent says 80--98\,s (tIoU 0.05). & timing \\
+\textbf{right} & Passes everything. & \emph{adult -- holding -- bag}, 97--101\,s. & -- \\
 \bottomrule
 \end{tabularx}
 \end{center}
+{\footnotesize F6 (wrong names) is empty in practice: F1 already needs the names to match, so a ``woman / handbag'' reply fails at F1.
+That is why part of F1 under strict is really naming; the lenient row shows how much.}
 
 \begin{table}[h]\small
-\caption{Test 1, all 2456 human relations, and split by type, length and position in the video.}\label{tab:t1}
-\begin{tabularx}{\textwidth}{@{}L{3.4cm} c C C C C C C C@{}}
+\caption{Test 1, share of human relations at each stage (\%). Strict / lenient side by side.}\label{tab:t1}
+\begin{tabularx}{\textwidth}{@{}L{3.6cm} c C C C C C C C@{}}
 \toprule
 \textbf{Group} & \textbf{Relations} & \textbf{F0} & \textbf{F1} & \textbf{F2} & \textbf{F3} & \textbf{F4} & \textbf{F5} & \textbf{right} \\
 \midrule
-\textbf{All} & 2456 & 4 & \textbf{44} & 1 & 3 & 14 & 12 & \textbf{20} \\
+\textbf{All, strict}   & 3618 & 9 & \textbf{44} & 1 & 4 & 12 & 12 & \textbf{18} \\
+\textbf{All, lenient}  & 3618 & 9 & \textbf{31} & 0 & 3 & 6 & 22 & \textbf{29} \\
 \midrule
-Action (e.g.\ holding, throwing) & 1226 & 8 & 39 & 0 & 4 & 20 & 15 & 13 \\
-Spatial (e.g.\ on, beside)       & 1230 & 1 & 49 & 2 & 2 & 9 & 10 & 27 \\
+\multicolumn{9}{@{}l}{\emph{By source (strict / lenient)}} \\
+VidOR          & 2456 & 4 / 4   & 44 / 30 & 1 / 0 & 3 / 2 & 14 / 6 & 12 / 22 & 20 / 34 \\
+EPIC-Kitchens  & 589  & \textbf{27} / 27 & 38 / 30 & 0 / 0 & 9 / 5 & 6 / 5 & 10 / 19 & 10 / 13 \\
+Ego4D          & 573  & 12 / 12 & 48 / 36 & 1 / 0 & 5 / 4 & 9 / 5 & 12 / 22 & 13 / 21 \\
 \midrule
-Short ($<$10\% of the video)     & 484  & \textbf{22} & 45 & 0 & 5 & 17 & 7 & 4 \\
-Medium (10--50\%)                & 629  & 0 & 42 & 0 & 3 & 24 & 18 & 13 \\
-Long ($>$50\%)                   & 1343 & 0 & 45 & 2 & 2 & 9 & 11 & 30 \\
+\multicolumn{9}{@{}l}{\emph{By type}} \\
+Action (holding, opening, \ldots) & 2104 & 15 / 15 & 39 / 30 & 0 / 0 & 6 / 4 & 15 / 8 & 13 / 25 & 12 / 19 \\
+Spatial (on, in front of, \ldots)  & 1514 & 1 / 1 & 50 / 33 & 2 / 0 & 2 / 2 & 9 / 4 & 10 / 18 & 25 / 42 \\
 \midrule
-Start third of the video         & 423  & 9 & 41 & 0 & 4 & 20 & 14 & 12 \\
-Middle third                     & 1596 & 2 & 45 & 2 & 3 & 12 & 12 & 26 \\
-End third                        & 437  & 11 & 46 & 0 & 3 & 17 & 12 & 10 \\
+\multicolumn{9}{@{}l}{\emph{By length of the relation}} \\
+Short ($<$10\% of the video) & 1109 & \textbf{30} / 30 & 41 / 34 & 0 / 0 & 9 / 5 & 11 / 7 & 6 / 18 & 3 / 5 \\
+Medium (10--50\%)            & 919  & 0 / 0 & 44 / 32 & 0 / 0 & 3 / 2 & 19 / 7 & 19 / 33 & 16 / 25 \\
+Long ($>$50\%)               & 1590 & 0 / 0 & 46 / 28 & 2 / 0 & 2 / 2 & 9 / 4 & 12 / 18 & 29 / 48 \\
+\midrule
+\multicolumn{9}{@{}l}{\emph{By position in the video}} \\
+Start third  & 770  & 15 / 15 & 43 / 34 & 0 / 0 & 6 / 4 & 14 / 7 & 11 / 23 & 10 / 16 \\
+Middle third & 2143 & 4 / 4 & 44 / 29 & 1 / 0 & 3 / 2 & 11 / 5 & 13 / 22 & 23 / 38 \\
+End third    & 705  & 19 / 19 & 44 / 35 & 0 / 0 & 5 / 4 & 13 / 7 & 10 / 20 & 9 / 14 \\
 \bottomrule
 \end{tabularx}
 \end{table}
-{\footnotesize ``right'' here is 20\% because it pools all relations; the official Triplet R (23.3\%) averages per video. F1 used the logged reply triplets for 2346 relations and word matching for 110.}
+{\footnotesize ``right'' pools all relations (18\% / 29\%); the official Triplet R@0.5 averages per video (21.4 / 34.2).
+F1 used the logged reply triplets for 3280 relations and word matching for 338. A third level, \texttt{middle}
+(judge accepts only identical, synonym, hypernym), gives: F0 9, F1 40, F2 1, F3 4, F4 7, F5 16, right 22.}
 
-\textbf{Most common predicates at each stage.}
-F0: throwing (14), picking (11), holding (9), kissing (7), blowing (7).
-F1: on (253), holding (134), in front of (127), sitting on (65), standing on (45), beside (45).
-F4: on (44), walking on (39), holding (23), playing with (22), running on (22).
-F5: on (50), holding (46), looking at (42), standing on (33).
-Right: on (157), sitting on (71), holding (70), standing on (61).
+\textbf{Most common predicates at each stage (strict).}
+VidOR: F0 throwing, picking; F1 on, holding, in front of; F5 on, holding, looking at.
+EPIC-Kitchens: F0 \textbf{opening (43), closing (36), holding (32)}; F1 holding (119), touching, opening; F5 holding (39).
+Ego4D: F0 holding (21), closing; F1 on (80), holding (70); F5 on, holding.
 
 \textbf{What Test 1 says.}
 \begin{itemize}[nosep,leftmargin=1.2em]
-\item \textbf{The biggest loss is F1 (44\%)}: the model \emph{saw} the right moment but its reply did not mention the pair.
-      These are mostly quiet, static relations (\emph{on}, \emph{in front of}, \emph{beside}) and ongoing ones (\emph{holding}):
-      the vision model describes the main action and skips the background. \emph{Caveat}: with strict matching a reply that
-      says ``woman'' for the human ``adult'' also counts as not noticed, so part of F1 is naming; the \texttt{middle} level
-      (needs a judge) will show how much.
-\item \textbf{Short relations are often never seen (F0 22\%)}: brief actions such as \emph{throwing} or \emph{picking}
-      fall between the few frames a skim sends. Long relations are always seen (F0 0\%).
-\item \textbf{Start and end of the video} are looked at less (F0 9\% and 11\%) than the middle (2\%).
-\item \textbf{Actions} fail more on the word and the time (F4 20\%, F5 15\%); \textbf{spatial} relations fail more on
-      not being noticed (F1 49\%) but are right more often (27\% vs 13\%).
-\item \textbf{The answer step is fine now}: F2 + F3 are only 4\%; no answer failed.
+\item \textbf{F1 is the biggest loss} (44\% strict). With the judge it drops to 31\%, so about \textbf{a third of F1 is only
+      naming} (``woman'' for ``adult''); the other 31\% are real: the model saw the moment but its reply did not describe
+      the pair, mostly quiet relations (\emph{on}, \emph{in front of}) and ongoing ones (\emph{holding}).
+\item \textbf{Short relations are often never seen} (F0 30\%), and so are the start and end of the video (15\%, 19\% vs 4\% in
+      the middle). \textbf{EPIC-Kitchens is worst} (F0 27\%): its key actions (\emph{opening}, \emph{closing}) last a
+      second or two and fall between skim frames.
+\item \textbf{Lenient moves F4 into F5}: once the word is accepted, the time is the next problem (F5 12\% $\to$ 22\%).
+      Time is the second-biggest real loss, mostly for medium-length relations (F5 33\% lenient).
+\item \textbf{The answer step is fine}: F2 + F3 are about 4\%; no answer failed.
 \end{itemize}
 
-\subsection{Test 2: the prediction funnel (what are the agent's predicted relations?)}
-
-Each of the agent's 4899 predicted relations is put in one bucket:
+%---------------------------------------------------------------------
+\subsection{Test 2: the prediction funnel (what are the agent's own relations?)}
+%---------------------------------------------------------------------
+Each of the agent's 7198 predicted relations is put in one bucket, checked in this order:
 \begin{center}\small
 \begin{tabularx}{\textwidth}{@{}L{4.4cm} X@{}}
 \toprule
@@ -219,97 +222,128 @@ Each of the agent's 4899 predicted relations is put in one bucket:
 \midrule
 correct & Matches a human relation (subject, predicate, object, tIoU $\ge 0.5$). \\
 wrong time & Same subject, predicate, object as a human relation, but tIoU $<0.5$. \\
-wrong word & The human labels have a relation between the same subject and object (at any time), but with another predicate. \\
-reversed & The human labels have a relation between the same two objects, but with subject and object swapped (``table on cup''). \\
-unlabelled, supported & No human relation like it, but a tool reply did describe it: possibly a true relation the annotators did not label. \\
+wrong word & The human labels have a relation between the same subject and object (at any time), with another predicate. \\
+reversed & The human labels have a relation between the same two objects, with subject and object swapped (``table on cup''). \\
+unlabelled, supported & No human relation between these two objects, but a tool reply did describe it: possibly true but not labelled. \\
 unlabelled, unsupported & No human relation like it, and no tool reply describes it: probably made up at the answer step. \\
 \bottomrule
 \end{tabularx}
 \end{center}
 
 \begin{table}[h]\small
-\caption{Test 2, share of predicted relations in each bucket.}\label{tab:t2}
-\begin{tabularx}{\textwidth}{@{}L{3.4cm} c C C C C C C@{}}
+\caption{Test 2, share of predicted relations in each bucket (\%), strict / lenient.}\label{tab:t2}
+\begin{tabularx}{\textwidth}{@{}L{3.2cm} c C C C C C C@{}}
 \toprule
 \textbf{Group} & \textbf{Predicted} & \textbf{correct} & \textbf{wrong time} & \textbf{wrong word} & \textbf{reversed} & \textbf{unlabelled, supported} & \textbf{unlabelled, unsupported} \\
 \midrule
-\textbf{All}  & 4899 & 12 & 9 & 18 & 3 & \textbf{41} & 17 \\
-Action        & 1884 & 12 & 14 & 27 & 3 & 31 & 14 \\
-Spatial       & 3015 & 12 & 7 & 13 & 3 & 47 & 18 \\
+\textbf{All}   & 7198 & 10 / 18 & 9 / 22 & 15 / 13 & 2 / 1 & \textbf{43} / 32 & 21 / 14 \\
+VidOR          & 4899 & 12 / 21 & 9 / 23 & 18 / 15 & 3 / 2 & 41 / 28 & 17 / 11 \\
+EPIC-Kitchens  & 1267 & 6 / 9  & 7 / 14 & 7 / 7   & 0 / 0 & \textbf{51} / 50 & \textbf{30} / 20 \\
+Ego4D          & 1032 & 9 / 15 & 9 / 25 & 11 / 9  & 0 / 0 & 44 / 33 & 27 / 18 \\
+Action         & 2525 & 13 / 20 & 15 / 31 & 26 / 21 & 2 / 1 & 28 / 18 & 15 / 9 \\
+Spatial        & 4673 & 9 / 17 & 5 / 17 & 10 / 8 & 2 / 1 & 51 / 40 & 23 / 16 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\textbf{What Test 2 says.} Only 12\% of predictions are counted correct, but 41\% are relations a tool reply
-actually described and the humans did not label. If many of those are real, the true precision is much higher than
-12\%; the T2 labelling sheet decides this. 17\% are not supported by any reply (likely invented), and 18\% use another
-word for a real relation (actions most: 27\%).
+\textbf{What Test 2 says.} Few predictions count as correct (10\% strict, 18\% lenient), but a third to almost half are
+relations that a tool reply \emph{did} describe and the humans did not label (43\% / 32\%). If many are real, the
+true precision is far higher; the T2 labelling sheet decides this. With the judge, ``wrong time'' becomes the largest
+fixable bucket (22\%). About 1 in 5 predictions (21\% strict, 14\% lenient) is backed by no reply: likely invented;
+most in EPIC-Kitchens (30\%).
 
+%---------------------------------------------------------------------
 \subsection{Test 3: the object funnel (which human objects does the agent find?)}
-
-Each human object kind (1454 in total; PVSG instances were not used because no \texttt{--gt\_file} was given) is put
-in one stage:
+%---------------------------------------------------------------------
+Each human object kind per video (4273 in total; instances were not used) is put in one stage. This test always
+uses both levels at once, so it is the same for the strict and the lenient run.
 \begin{center}\small
 \begin{tabularx}{\textwidth}{@{}L{4.4cm} X@{}}
 \toprule
 \textbf{Stage} & \textbf{Meaning} \\
 \midrule
-O1 never mentioned & No tool reply ever names it. \\
+O1 never mentioned & No tool reply ever names it (nor a name the judge accepts for it). \\
 O2 mentioned, lost & A tool reply names it, but it is not in the final graph. \\
-O3 found, name only lenient & In the final graph, but only under a name the judge accepts (not used: strict run). \\
-O4 found, name fine & In the final graph under the human name. \\
+O3 found, name only lenient & In the final graph, but only under a name the judge calls ``semantic overlap'' (e.g.\ \emph{chair} for \emph{table}). \\
+O4 found, name fine & In the final graph under the human name, a synonym or a hypernym. \\
 \bottomrule
 \end{tabularx}
 \end{center}
 
 \begin{table}[h]\small
-\caption{Test 3.}\label{tab:t3}
-\begin{tabularx}{0.75\textwidth}{@{}L{3.6cm} c C C C C@{}}
+\caption{Test 3 (\%).}\label{tab:t3}
+\begin{tabularx}{0.8\textwidth}{@{}L{4.6cm} c C C C C@{}}
 \toprule
-\textbf{Group} & \textbf{Labels} & \textbf{O1} & \textbf{O2} & \textbf{O3} & \textbf{O4} \\
+\textbf{Group} & \textbf{Objects} & \textbf{O1} & \textbf{O2} & \textbf{O3} & \textbf{O4} \\
 \midrule
-\textbf{All} & 1454 & 8 & 7 & 0 & \textbf{85} \\
-Things (people, objects) & 1229 & 9 & 5 & 0 & 86 \\
-Stuff (floor, wall, sky, \ldots) & 225 & 4 & \textbf{17} & 0 & 79 \\
+\textbf{All} & 4273 & 4 & 5 & 17 & \textbf{74} \\
+VidOR / EPIC-Kitchens / Ego4D & 2355 / 1233 / 685 & 4 / 4 / 5 & 7 / 2 / 4 & 14 / 22 / 18 & 75 / 71 / 74 \\
+Things (people, objects) & 3527 & 4 & 3 & 15 & 77 \\
+Stuff (floor, wall, \ldots) & 746 & 5 & \textbf{12} & \textbf{27} & 56 \\
+Object is in some human relation & 2247 & 2 & 2 & 8 & 88 \\
+Object is in no human relation   & 2026 & 7 & 8 & 27 & 57 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\textbf{What Test 3 says.} Objects are not the bottleneck: 85\% are found with the right name. Background ``stuff''
-is mentioned but then dropped more often (17\%), which matches F1: the answer leaves out the background relations.
+\textbf{What Test 3 says.} Objects are not the bottleneck: 74\% are found with a fine name and only 4\% are never
+mentioned. 17\% are found under a loose name (O3), most in EPIC-Kitchens (22\%) and for background ``stuff'' (27\%).
 
-\subsection{Test 4 (natural data) and the known suspects}
-
+%---------------------------------------------------------------------
+\subsection{Test 4 (from the logs) and the known suspects}
+%---------------------------------------------------------------------
+Mean 3.5 tool steps per video; 216/338 videos answered after $\le$3 tool steps; 0 answer failures; 0 empty graphs;
+1 of 31 focus windows asked for more than 4\,s.
 \begin{center}\small
-\begin{tabularx}{\textwidth}{@{}L{1.0cm} L{6.0cm} X L{1.8cm}@{}}
+\begin{tabularx}{\textwidth}{@{}L{1.0cm} L{5.4cm} X L{2.4cm}@{}}
 \toprule
-\textbf{Id} & \textbf{Suspect} & \textbf{Signal in Exp 1} & \textbf{Still there?} \\
+\textbf{Id} & \textbf{Suspect} & \textbf{Signal in Exp 1} & \textbf{Verdict} \\
 \midrule
-B4 & Focus window silently cut to 4\,s & Focus used only 28 times in 249 videos; almost never cut & no \\
-B5 & Pure ReAct answers after very few steps & 193/249 videos answered after $\le$3 tool steps (mean 3.3); but F0 share is 5\% in those vs 4\% in the rest & yes, small cost \\
-B6 & Overview has only 4--6 frames for any length & One overview frame every 8.1\,s (median), up to 27.7\,s; objects never mentioned 8--10\% & yes \\
+B4 & Focus window silently cut to 4\,s & 0/31 focus calls cut; focus is hardly used & not a problem \\
+B5 & Pure ReAct answers after very few steps & 216/338 answered after $\le$3 steps. But F0 is \emph{lower} in those videos (7\%) than in the rest (13\%): they are mostly short videos where 3 steps cover everything & not the cause of F0 \\
+B6 & Overview has only 4--6 frames for any length & One overview frame every 10.2\,s (median), up to 92.9\,s; objects never mentioned 4--5\% in all video lengths & real for actions (F0), small for objects \\
 C7--C9 & Catalog problems & Not an Entity-anchored run & n/a \\
-D10 & Whole history in one answer prompt & F3 3\% for both shorter and longer histories; no answer failures & no \\
-D11 & Video ends with no graph & 0/249 & no \\
+D10 & Whole history in one answer prompt & F3 3\% with shorter vs 5\% with longer histories; no failures & small effect \\
+D11 & Video ends with no graph & 0/338 & not a problem \\
 \bottomrule
 \end{tabularx}
 \end{center}
 
+%---------------------------------------------------------------------
 \subsection{Overall: what to try next (on train)}
+%---------------------------------------------------------------------
 \begin{enumerate}[nosep,leftmargin=1.4em]
-\item \textbf{Ask the vision model for background relations} (F1, 44\%): a skim / focus prompt that asks explicitly for
-      support and position relations of every listed object (\emph{on}, \emph{in front of}, \emph{beside}), or a second
-      ``what is each object on / next to'' query.
-\item \textbf{More frames for short actions} (F0 22\% of short relations): denser skims, or a rule that the agent must
-      use focus on moments where something changes.
-\item \textbf{Run the judge} and repeat at the \texttt{middle} level, to see how much of F1 / F4 is only naming.
-\item \textbf{Do the human labelling} first for Test 2: if most ``unlabelled, supported'' relations are real, precision
+\item \textbf{More frames for short actions} (F0: 30\% of short relations, 27\% of EPIC-Kitchens): denser skims, or make
+      the agent focus where something changes (opening, closing, picking).
+\item \textbf{Ask the vision model for quiet relations} (real F1 31\%): a skim / focus prompt that asks for the
+      support and position of every object (\emph{on}, \emph{in front of}) and what each hand holds.
+\item \textbf{Better times} (F5 22\% lenient): ask for start and end times explicitly, or check them with a focus call.
+\item \textbf{Do the human labelling} for Test 2 first: if most ``unlabelled, supported'' relations are real, precision
       is not the problem and the work should go into recall.
 \end{enumerate}
 
+%---------------------------------------------------------------------
+\subsection{Which tests need what}
+%---------------------------------------------------------------------
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}L{3.4cm} L{2.4cm} L{2.4cm} X@{}}
+\toprule
+\textbf{Test} & \textbf{Done now?} & \textbf{Needs the agent?} & \textbf{Needs a person?} \\
+\midrule
+Test 1 relation funnel & yes & no & no \\
+Test 2 prediction funnel & yes & no & yes: T2 sheet, 75 ``unlabelled'' predictions (true / false), to correct precision \\
+Test 3 object funnel & yes & no & yes: T3 sheet, 60 objects (O2: was it really visible? O3: is the name fine?) \\
+Test 4 natural + suspects & yes & no & -- \\
+Test 4 interventions I1--I8 & no & \textbf{yes}: each re-runs the agent with one change & -- \\
+Test 4 I9 judge audit & sheet ready & no & yes: T4 sheet, 249 judge verdicts (acceptable?) \\
+Test 5 trace reasons & cases ready & no, but a model (LLM / VLM) labels them & yes: two people (T5 sheets), or the cheap version: model labels + one person checks $\sim$25 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
 \subsection{Human labelling still to do}\label{sec:human1}
-In \texttt{HUMAN\_LABELLING.xlsx} (same folder): T2 (75 predictions: true / false / unsure, $\sim$30--40 min),
-T3 (30 objects: clearly visible? $\sim$15--20 min), T5 (40 missed relations, two people separately, one reason label
-each from the 11 in the list, $\sim$2--3 min per case). No judge audit: no judge was run.
+In \texttt{results/agent\_interp/pvsg\_train\_full\_strict/HUMAN\_LABELLING.xlsx}: T2 (75 predictions, $\sim$30--40 min),
+T3 (60 objects, $\sim$20--30 min), T4 judge audit (249 label pairs, $\sim$30 min), T5 (40 cases, two people, or the
+cheap model version).
 
 \end{document}

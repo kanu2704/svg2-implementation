@@ -1,0 +1,2 @@
+run,video,step,requested,used,reply_start
+ReAct,vidor/1122_2791983993,3,"(13.6, 17.6)","(13.6, 17.6)","Execution output of \[focus(start_time='13.6', end_time='17.6', query='When does Adult 1 swing the golf club and hit the golf ball? Describe his posture, the club movement, and what happens to the bal"
