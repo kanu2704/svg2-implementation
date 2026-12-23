@@ -1,19 +1,16 @@
 \documentclass[10pt]{article}
 \usepackage[a4paper,landscape,margin=1.6cm]{geometry}
-\usepackage{booktabs,tabularx,array,xcolor,colortbl,multirow,hyperref,enumitem}
+\usepackage{booktabs,tabularx,array,xcolor,multirow,hyperref,enumitem}
 \usepackage[most]{tcolorbox}
 \hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black}
 \setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
-\renewcommand{\arraystretch}{1.18}
+\renewcommand{\arraystretch}{1.2}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcolumntype{C}{>{\centering\arraybackslash}X}
-\definecolor{newrow}{RGB}{232,245,233}
-\definecolor{pend}{RGB}{255,243,224}
-\newcommand{\pending}{\textcolor{orange!80!black}{\textit{pending}}}
 \newtcolorbox{note}[1][]{colback=blue!4,colframe=blue!40!black,boxrule=0.5pt,arc=2pt,left=4pt,right=4pt,top=2pt,bottom=2pt,#1}
 \sloppy
 
-\title{\textbf{Scene-graph agent: experiment log}\\[2pt]\large All runs side by side (PVSG and SVG2)}
+\title{\textbf{Scene-graph agent: experiment log}\\[2pt]\large Experiments side by side, from 23 December 2026 on}
 \author{}
 \date{Last updated: 23 December 2026}
 
@@ -22,21 +19,21 @@
 \vspace{-1.5em}
 
 \begin{note}
-\textbf{How to update this file.} Add one row per new run to Table~\ref{tab:log} (give it the next id),
-then add its numbers to the result tables. Rows in \colorbox{pend}{orange} are planned or running;
-rows in \colorbox{newrow}{green} use Aditi's new code (commit \texttt{d45b48c} or later, with full logging).
-All numbers are \% and are means over videos. Crashed videos count as 0.
+Experiments are added only when asked. Each experiment gets the next number (Exp~1, Exp~2, \ldots), one row in
+Table~\ref{tab:log} and one column in the result tables, so all experiments sit side by side.
+All numbers are \% and are means over videos; crashed videos count as 0.
 \end{note}
 
-\textbf{Metrics used} (all from Aditi's \texttt{report\_metrics.py} / \texttt{evaluation.json}):
+\textbf{Metrics} (from Aditi's \texttt{report\_metrics.py} and the per-video \texttt{evaluation.json}):
 \begin{itemize}[nosep,leftmargin=1.2em]
 \item \textbf{Obj P} (object accuracy) = matched predicted objects / all predicted objects.
       \textbf{Obj R} (object recall) = matched / all human objects. One-to-one matching on the label.
-\item \textbf{Rel P} = predicted relations that match a human relation (subject, predicate, object all equal, and tIoU $\ge t$) / all predicted relations.
+\item \textbf{Rel P} (relation precision) = predicted relations that match a human relation (subject, predicate, object all equal, tIoU $\ge t$) / all predicted relations.
 \item \textbf{Triplet R} = human relations matched one-to-one by a prediction with the same subject, predicate, object and tIoU $\ge t$.
-      This is the same number as ``relation recall'' in \texttt{evaluation.json}.
-\item \textbf{Pred R} (predicate recall) = like Triplet R but only the predicate and the time must match; subject/object labels are not checked. Always $\ge$ Triplet R.
-\item \textbf{Strict}: labels must be exactly equal. \textbf{Lenient}: an LLM judge decides whether two labels mean the same thing; any verdict except ``mismatch'' counts. Lenient numbers are only comparable when the \emph{same judge} was used.
+      It is the same number as ``relation recall'' in \texttt{evaluation.json}.
+\item \textbf{Pred R} (predicate recall) = like Triplet R, but only the predicate and the time must match. Always $\ge$ Triplet R.
+\item \textbf{Strict}: labels must be exactly equal. \textbf{Lenient}: an LLM judge decides whether two labels mean the same;
+      only comparable between experiments that used the \emph{same judge}.
 \end{itemize}
 
 %=====================================================================
@@ -44,138 +41,92 @@ All numbers are \% and are means over videos. Crashed videos count as 0.
 %=====================================================================
 \begin{table}[h]
 \small
-\caption{All experiments. ``Times'' counts separate runs of the same setup.}\label{tab:log}
-\begin{tabularx}{\textwidth}{@{}L{0.7cm} L{6.3cm} c L{4.6cm} L{3.4cm} L{1.6cm} X@{}}
+\caption{All experiments.}\label{tab:log}
+\begin{tabularx}{\textwidth}{@{}L{0.9cm} L{5.2cm} L{0.9cm} L{4.4cm} L{3.4cm} L{1.4cm} X@{}}
 \toprule
-\textbf{Id} & \textbf{Experiment and explanation} & \textbf{Times} & \textbf{Models (VLM / judge)} & \textbf{Dataset, split, videos} & \textbf{Code} & \textbf{Notes} \\
+\textbf{Exp} & \textbf{Experiment and explanation} & \textbf{Times} & \textbf{Models (VLM / judge)} & \textbf{Dataset, split, videos} & \textbf{Code} & \textbf{Notes} \\
 \midrule
-E1 & \textbf{Controlled}: fixed schedule (overview $\to$ skims of the whole video $\to$ focus checks $\to$ answer). & 1 &
-  Nemotron-3.5-Super-VL-120B (NIM) / muse-glimmer-30b & PVSG val, 62 (40 VidOR, 11 EPIC, 11 Ego4D) & \texttt{f9dff46} &
-  Answer step failed in 31/62 videos (long history, broken JSON). \\
-E2 & \textbf{Pure ReAct}: the model chooses each tool (overview / skim / focus / answer). & 2 &
-  Nemotron VL / muse-glimmer; run 1 re-judged with deepseek-v4.1-flash & PVSG val, 62 & \texttt{f9dff46} &
-  Run 1 and run2 differ by $<$1 point $\Rightarrow$ rough noise level. \\
-E3 & \textbf{Entity-anchored ReAct}: ReAct plus an object catalog built from the overview and updated each step. & 2 &
-  Nemotron VL / muse-glimmer & PVSG val, 62 & \texttt{f9dff46} & Old \texttt{.keys()} vocab bug still present. \\
-E4 & \textbf{Pure ReAct on SVG2}, open vocabulary (no word list). & 1 &
-  Nemotron VL / muse-glimmer & SVG2 test, 100 (1 crashed, counted 0) & \texttt{f9dff46} & \\
-E5 & \textbf{Entity-anchored on SVG2}. & 1 & Nemotron VL / muse-glimmer & SVG2 test, 100 (1 crashed) & \texttt{f9dff46} & \\
-E6 & \textbf{agy backend test}: one video, to check Gemini through Antigravity works. & 1 &
-  gemini-4-neon-medium (agy) / none & PVSG val, 1 VidOR video & \texttt{6ad0519} & Code check only; not a result. \\
-\rowcolor{newrow}
-E7 & \textbf{Pure ReAct, new code + full logging}: vocabulary fixes, answer retry, \texttt{--vocab\_mode reference}. & 1 &
-  gemini-4-hydrogen-low (agy; temperature/seed not applied) / none (strict only) & PVSG \textbf{train}, 249 VidOR & \texttt{d45b48c} &
-  Median 3 tool steps; 193/249 videos answered after $\le$3 steps; 4/28 focus calls cut. \\
-\rowcolor{pend}
-E8 & \textbf{Pure ReAct, new code, val}: same settings as E7, on val (Kanu). The ``before'' number for the new code. & -- &
-  gemini-4-hydrogen-low (agy) / judge to be agreed & PVSG val, 62 & \texttt{0e9de7f} & \pending \\
+1 & \textbf{Pure ReAct, new code} (Aditi). The model chooses each tool (overview / skim / focus / answer).
+    New code: vocabulary fixes, answer retry, full interpretability logging. & 1 &
+  VLM: \texttt{agy/gemini-4-hydrogen-low} (Antigravity; temperature and seed not applied). Judge: none (strict only). &
+  PVSG \textbf{train}, VidOR only, 249 videos (all finished) & \texttt{d45b48c}, results in \texttt{0e9de7f} &
+  Folder \texttt{output/pvsg\_train\_pure\_react\_hydrogen\_low}. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
+\textbf{Settings of each experiment.}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}L{4.2cm} C@{}}
+\toprule
+\textbf{Setting} & \textbf{Exp 1} \\
+\midrule
+Agent mode          & \texttt{--pure\_react} \\
+Vocabulary          & \texttt{--vocab\_mode reference} (PVSG thing + stuff words and predicates, as a reference) \\
+Max steps           & 10 \\
+Focus max window    & 4\,s \\
+Workers             & 1 \\
+tIoU thresholds     & 0.1, 0.3, 0.5 \\
+Reply-triplet logging & on \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
 %=====================================================================
-\section{Strict results (all tIoU)}
+\section{Strict results}
 %=====================================================================
 \begin{table}[h]
 \small
-\caption{Strict scoring, all videos of each run. Objects do not depend on tIoU.}\label{tab:strict}
-\begin{tabularx}{\textwidth}{@{}L{3.6cm} c c c C C C C C C C C C@{}}
+\caption{Strict scoring, side by side. Objects do not depend on tIoU.}\label{tab:strict}
+\begin{tabularx}{0.55\textwidth}{@{}L{2.8cm} c C@{}}
 \toprule
-& & & & \multicolumn{3}{c}{\textbf{Rel P}} & \multicolumn{3}{c}{\textbf{Triplet R}} & \multicolumn{3}{c}{\textbf{Pred R}} \\
-\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-13}
-\textbf{Run} & \textbf{Videos} & \textbf{Obj P} & \textbf{Obj R} & 0.1 & 0.3 & 0.5 & 0.1 & 0.3 & 0.5 & 0.1 & 0.3 & 0.5 \\
+\textbf{Metric} & \textbf{tIoU} & \textbf{Exp 1} \\
 \midrule
-E1 Controlled (PVSG val)        & 62 & 57.8 & 49.0 & 6.9 & 6.0 & 4.6 & 6.1 & 5.3 & 4.0 & 13.3 & 11.0 & 8.3 \\
-E2 ReAct run 1 (PVSG val)       & 62 & 64.6 & 35.8 & 17.5 & 12.5 & 9.7 & 13.0 & 9.4 & 7.1 & 24.4 & 17.7 & 13.6 \\
-E2 ReAct run2 (PVSG val)        & 62 & 65.0 & 37.6 & 18.5 & 13.7 & 9.9 & 12.8 & 9.8 & 7.0 & 24.6 & 19.1 & 13.2 \\
-E3 Anchored run 1 (PVSG val)    & 62 & 69.1 & 33.3 & 20.8 & 16.9 & 12.3 & 11.6 & 9.1 & 6.4 & 22.9 & 17.6 & 13.2 \\
-E3 Anchored run2 (PVSG val)     & 62 & 66.4 & 30.8 & 18.2 & 15.9 & 10.9 & 11.6 & 10.2 & 6.9 & 24.4 & 19.9 & 14.5 \\
-E4 ReAct (SVG2 test)            & 100 & 45.0 & 11.9 & 5.8 & 5.3 & 5.0 & 1.5 & 1.3 & 1.3 & 10.1 & 9.7 & 9.1 \\
-E5 Anchored (SVG2 test)         & 100 & 40.8 & 9.8 & 6.4 & 5.5 & 5.1 & 1.3 & 1.1 & 1.1 & 9.1 & 8.4 & 7.9 \\
-E6 agy test (1 video)           & 1 & 37.9 & 73.3 & 17.7 & 16.1 & 11.3 & 84.6 & 76.9 & 53.8 & 92.3 & 84.6 & 61.5 \\
-\rowcolor{newrow}
-E7 ReAct new code (PVSG train VidOR) & 249 & 66.2 & 63.1 & 18.5 & 15.5 & 12.3 & 36.4 & 30.2 & 23.3 & 58.9 & 50.0 & 39.8 \\
-\rowcolor{pend}
-E8 ReAct new code (PVSG val)    & 62 & \pending & & & & & & & & & & \\
+Videos & -- & 249 \\
+\midrule
+Obj P & -- & 66.2 \\
+Obj R & -- & 63.1 \\
+\midrule
+\multirow{3}{*}{Rel P}     & 0.1 & 18.5 \\
+                           & 0.3 & 15.5 \\
+                           & 0.5 & 12.3 \\
+\midrule
+\multirow{3}{*}{Triplet R} & 0.1 & 36.4 \\
+                           & 0.3 & 30.2 \\
+                           & 0.5 & 23.3 \\
+\midrule
+\multirow{3}{*}{Pred R}    & 0.1 & 58.9 \\
+                           & 0.3 & 50.0 \\
+                           & 0.5 & 39.8 \\
 \bottomrule
 \end{tabularx}
 \end{table}
-{\footnotesize SVG2 Rel P is computed over the 99 videos that produced a graph; all other SVG2 numbers are Aditi's official report over 100 videos.}
 
 %=====================================================================
-\section{Lenient results (all tIoU)}
+\section{Lenient results}
 %=====================================================================
 \begin{table}[h]
 \small
-\caption{Lenient scoring. Compare only rows with the same judge.}\label{tab:lenient}
-\begin{tabularx}{\textwidth}{@{}L{3.6cm} L{3.6cm} c c c C C C C C C@{}}
+\caption{Lenient scoring, side by side.}\label{tab:lenient}
+\begin{tabularx}{0.55\textwidth}{@{}L{2.8cm} c C@{}}
 \toprule
-& & & & & \multicolumn{3}{c}{\textbf{Triplet R}} & \multicolumn{3}{c}{\textbf{Pred R}} \\
-\cmidrule(lr){6-8}\cmidrule(lr){9-11}
-\textbf{Run} & \textbf{Judge} & \textbf{Videos} & \textbf{Obj P} & \textbf{Obj R} & 0.1 & 0.3 & 0.5 & 0.1 & 0.3 & 0.5 \\
+\textbf{Metric} & \textbf{tIoU} & \textbf{Exp 1} \\
 \midrule
-E1 Controlled (PVSG val)   & muse-glimmer-30b      & 62 & 68.6 & 60.1 & 14.0 & 10.4 & 7.9 & 20.3 & 15.6 & 11.1 \\
-E2 ReAct run 1 (PVSG val)  & deepseek-v4.1-flash   & 62 & 76.6 & 43.4 & 19.9 & 14.6 & 10.7 & 31.0 & 22.5 & 16.9 \\
-E3 Anchored run 1 (PVSG val) & muse-glimmer-30b    & 62 & 92.2 & 46.3 & 26.2 & 21.0 & 16.3 & 36.6 & 29.2 & 22.1 \\
-E4 ReAct (SVG2 test)       & muse-glimmer-30b      & 100 & 94.4 & 25.3 & 18.1 & 16.4 & 15.5 & 24.9 & 22.2 & 20.8 \\
-E5 Anchored (SVG2 test)    & muse-glimmer-30b      & 100 & 89.8 & 21.8 & 15.7 & 14.2 & 12.6 & 23.6 & 21.6 & 19.6 \\
-E2/E3 run2, E6, E7         & no judge run          & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
-\rowcolor{pend}
-E8 ReAct new code (PVSG val) & to be agreed        & 62 & \pending & & & & & & & \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\clearpage
-%=====================================================================
-\section{Side by side: PVSG VidOR only, strict}
-%=====================================================================
-Old runs: the 40 VidOR videos of val. New run: the 249 VidOR videos of train. \textbf{Different videos and a different model}, so this is not a clean comparison; E8 (val) will give the clean one.
-
-\begin{table}[h]
-\small
-\caption{Strict, VidOR only.}\label{tab:vidor}
-\begin{tabularx}{\textwidth}{@{}L{3.0cm} c C C C C C@{}}
-\toprule
-\textbf{Metric} & \textbf{tIoU} & \textbf{E1 Controlled (old, val 40)} & \textbf{E2 ReAct (old, val 40)} & \textbf{E3 Anchored (old, val 40)} &
-\cellcolor{newrow}\textbf{E7 ReAct (new, train 249)} & \cellcolor{pend}\textbf{E8 ReAct (new, val 40)} \\
-\midrule
-Obj P & -- & 56.8 & 66.7 & 73.4 & \cellcolor{newrow}66.2 & \cellcolor{pend} \\
-Obj R & -- & 56.4 & 39.7 & 39.9 & \cellcolor{newrow}63.1 & \cellcolor{pend} \\
-\midrule
-\multirow{3}{*}{Rel P} & 0.1 & 8.8 & 21.2 & 26.8 & \cellcolor{newrow}18.5 & \cellcolor{pend} \\
-                       & 0.3 & 7.6 & 15.6 & 23.1 & \cellcolor{newrow}15.5 & \cellcolor{pend} \\
-                       & 0.5 & 6.4 & 12.3 & 17.1 & \cellcolor{newrow}12.3 & \cellcolor{pend} \\
-\midrule
-\multirow{3}{*}{Triplet R} & 0.1 & 8.2 & 14.3 & 14.8 & \cellcolor{newrow}36.4 & \cellcolor{pend} \\
-                           & 0.3 & 7.0 & 10.4 & 11.8 & \cellcolor{newrow}30.2 & \cellcolor{pend} \\
-                           & 0.5 & 5.5 & 8.4 & 8.4 & \cellcolor{newrow}23.3 & \cellcolor{pend} \\
-\midrule
-\multirow{3}{*}{Pred R} & 0.1 & 14.5 & 25.2 & 26.0 & \cellcolor{newrow}58.9 & \cellcolor{pend} \\
-                        & 0.3 & 11.5 & 19.0 & 20.2 & \cellcolor{newrow}50.0 & \cellcolor{pend} \\
-                        & 0.5 & 8.9 & 15.4 & 15.1 & \cellcolor{newrow}39.8 & \cellcolor{pend} \\
+Judge & -- & not run \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 %=====================================================================
-\section{What we learned so far}
+\section{Observations}
 %=====================================================================
-\begin{itemize}[leftmargin=1.2em]
-\item \textbf{Noise level}: two runs of the same setup (E2, E3) differ by up to $\sim$1 point. Differences smaller than that mean nothing.
-\item \textbf{Old runs}: ReAct and Anchored find twice as many relations as Controlled; Anchored is more precise (higher Rel P) but does not find more (same Triplet R).
-\item \textbf{SVG2}: strict scores are near zero because the agent's free names rarely equal the human words exactly; the lenient judge recovers most of the gap.
-\item \textbf{E7 (new code, Gemini)}: about 3$\times$ the old Triplet R and much higher object recall, with the same Rel P. The model, the videos and the code all changed at once, so the cause is not known yet.
-\item \textbf{Open problems still in the code} (to be measured by the interpretability tests on train): focus cut to 4\,s, early answers, catalog reads only 2000 characters, one big answer prompt.
-\end{itemize}
-
-%=====================================================================
-\section{Rules we keep}
-%=====================================================================
+\textbf{Exp 1.}
 \begin{itemize}[nosep,leftmargin=1.2em]
-\item Develop and run the interpretability tests on \textbf{train}; run \textbf{val} (PVSG) and SVG2 test only to measure, never to tune.
-\item One judge for all lenient numbers that are compared.
-\item Record model, judge, split, code commit and vocabulary mode for every run (\texttt{run\_info.json} does this from E7 on).
+\item The agent explores little: median 3 tool steps per video; 193 of 249 videos answered after $\le$3 tool steps.
+      Tool calls in total: 249 overview, 537 skim, 28 focus.
+\item Only 4 of the 28 focus calls were cut to 4\,s.
+\item Logging works: reply triplets logged for all 814 tool steps; \texttt{log\_errors.json} is empty.
+\item \texttt{run\_info.json} lists 85 videos answered and 164 ``skipped'' (reused from an earlier attempt of the same run).
 \end{itemize}
 
 \end{document}
