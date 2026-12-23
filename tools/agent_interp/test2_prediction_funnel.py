@@ -23,7 +23,7 @@ import random
 from pathlib import Path
 
 from tools.agent_interp.common import (DEFAULT_LEVEL, LEVELS, SPATIAL, bootstrap_share, load_runs, md_table, mentions,
-                                       overlaps, pct, tiou, write_csv)
+                                       overlaps, pct, tiou, write_csv, triplet_time_ok)
 
 BUCKETS = ["correct", "wrong time", "wrong word", "reversed", "unlabelled, supported", "unlabelled, unsupported"]
 
@@ -35,7 +35,7 @@ def supported(video, m, s, p, o, spans):
         for st in logged:
             for t in st.reply_triplets:
                 if (m.ok("object", s, t[0]) or s == t[0]) and (m.ok("object", o, t[2]) or o == t[2]) \
-                        and (len(t) < 5 or overlaps(spans, [[t[3], t[4]]])):
+                        and triplet_time_ok(spans, t):
                     return True, st.index
         return False, None
     head = p.split()[0] if p else ""

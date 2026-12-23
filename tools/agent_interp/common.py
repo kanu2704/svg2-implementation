@@ -42,7 +42,9 @@ SPATIAL = {"on", "in", "beside", "next to", "in front of", "behind", "above", "b
 
 
 def norm_label(text):
-    return re.sub(r"\s+", " ", str(text or "")).strip().lower()
+    """Lowercase, single spaces, and drop instance numbers the VLM adds ("Adult 1", "cup_2", "child #3")."""
+    t = re.sub(r"[_\s]+", " ", str(text or "")).strip().lower()
+    return re.sub(r"\s*(#\s*)?\d+$", "", t).strip() or t
 
 
 def norm_pred(text):
@@ -79,7 +81,7 @@ class Matcher:
 # --------------------------------------------------------------------------- time
 def merge_spans(spans):
     out = []
-    for a, b in sorted((float(a), float(b)) for a, b in spans if float(b) > float(a)):
+    for a, b in sorted((float(a), float(b)) for a, b in spans if a is not None and b is not None and float(b) > float(a)):
         if out and a <= out[-1][1]:
             out[-1][1] = max(out[-1][1], b)
         else:
@@ -92,6 +94,20 @@ def tiou(s1, s2):
     inter = sum(max(0.0, min(ea, eb) - max(sa, sb)) for sa, ea in A for sb, eb in B)
     union = sum(e - s for s, e in A) + sum(e - s for s, e in B) - inter
     return inter / union if union > 0 else 0.0
+
+
+def triplet_time_ok(spans, t, pad=1.0):
+    """Does a logged reply triplet [s, p, o, start, end] fall in the relation's time? Missing times, or the
+    [0, 0] the overview writes when it gives no time, count as 'any time'. A single moment [x, x] is
+    widened by `pad` seconds, since a frame stands for the time around it."""
+    if len(t) < 5 or t[3] is None or t[4] is None:
+        return True
+    a, b = float(t[3]), float(t[4])
+    if a == 0.0 and b == 0.0:
+        return True
+    if b - a < 2 * pad:
+        a, b = a - pad, b + pad
+    return overlaps(spans, [[a, b]])
 
 
 def overlaps(s1, s2):

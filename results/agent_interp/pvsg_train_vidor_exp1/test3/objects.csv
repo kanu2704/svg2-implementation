@@ -1,0 +1,1455 @@
+run,video,source,label,instance,stage,stage_name,sub,kind,in_relation,first_mention_step,catalog_entered,catalog_dropped,names_given,instances
+ReAct,vidor/0001_4164158586,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/0001_4164158586,vidor,baby,1,3,"O4 found, name fine",,thing,in a relation,2,,,baby,False
+ReAct,vidor/0001_4164158586,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/0001_4164158586,vidor,candle,1,3,"O4 found, name fine",,thing,in a relation,1,,,candle,False
+ReAct,vidor/0001_4164158586,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/0001_4164158586,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/0003_3396832512,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/0003_3396832512,vidor,board,1,3,"O4 found, name fine",,thing,in a relation,1,,,board,False
+ReAct,vidor/0003_3396832512,vidor,cat,1,3,"O4 found, name fine",,thing,in a relation,1,,,cat,False
+ReAct,vidor/0003_3396832512,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/0003_3396832512,vidor,floor,1,1,"O2 mentioned, lost",,stuff,in a relation,1,,,,False
+ReAct,vidor/0003_3396832512,vidor,knife,1,3,"O4 found, name fine",,thing,in a relation,1,,,knife,False
+ReAct,vidor/0003_3396832512,vidor,meat,1,3,"O4 found, name fine",,thing,in a relation,1,,,meat,False
+ReAct,vidor/0003_3396832512,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/0003_6141007489,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/0003_6141007489,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/0003_6141007489,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/0005_2505076295,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/0005_2505076295,vidor,baby,1,3,"O4 found, name fine",,thing,in a relation,1,,,baby,False
+ReAct,vidor/0005_2505076295,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/0005_2505076295,vidor,sofa,1,3,"O4 found, name fine",,thing,in a relation,1,,,sofa,False
+ReAct,vidor/0006_2889117240,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/0006_2889117240,vidor,bottle,1,3,"O4 found, name fine",,thing,in a relation,1,,,bottle,False
+ReAct,vidor/0006_2889117240,vidor,camera,1,3,"O4 found, name fine",,thing,in a relation,1,,,camera,False
+ReAct,vidor/0006_2889117240,vidor,cat,1,3,"O4 found, name fine",,thing,in a relation,1,,,cat,False
+ReAct,vidor/0006_2889117240,vidor,mat,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/0006_2889117240,vidor,piano,1,3,"O4 found, name fine",,thing,in a relation,1,,,piano,False
+ReAct,vidor/0008_6225185844,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/0008_6225185844,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/0008_6225185844,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/0008_6225185844,vidor,guitar,1,3,"O4 found, name fine",,thing,in a relation,1,,,guitar,False
+ReAct,vidor/0008_6225185844,vidor,paper,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/0008_6225185844,vidor,tv,1,3,"O4 found, name fine",,thing,in a relation,1,,,tv,False
+ReAct,vidor/0008_8890945814,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/0008_8890945814,vidor,book,1,3,"O4 found, name fine",,thing,in a relation,1,,,book,False
+ReAct,vidor/0008_8890945814,vidor,sofa,1,3,"O4 found, name fine",,thing,in a relation,1,,,sofa,False
+ReAct,vidor/0018_3057666738,vidor,baby,1,3,"O4 found, name fine",,thing,in a relation,1,,,baby,False
+ReAct,vidor/0018_3057666738,vidor,chair,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/0018_3057666738,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/0018_3057666738,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/0018_3057666738,vidor,towel,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/0018_3057666738,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/0020_10793023296,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/0020_10793023296,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/0020_10793023296,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/0020_10793023296,vidor,grass,1,3,"O4 found, name fine",,stuff,in a relation,1,,,grass,False
+ReAct,vidor/0020_5323209509,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/0020_5323209509,vidor,basket,1,3,"O4 found, name fine",,thing,in a relation,1,,,basket,False
+ReAct,vidor/0020_5323209509,vidor,carpet,1,3,"O4 found, name fine",,thing,in a relation,1,,,carpet,False
+ReAct,vidor/0020_5323209509,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/0020_5323209509,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/0020_5323209509,vidor,gift,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/0020_5323209509,vidor,sofa,1,3,"O4 found, name fine",,thing,in a relation,1,,,sofa,False
+ReAct,vidor/0021_2446450580,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/0021_2446450580,vidor,bag,1,3,"O4 found, name fine",,thing,in a relation,1,,,bag,False
+ReAct,vidor/0021_2446450580,vidor,bottle,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/0021_2446450580,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/0021_2446450580,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/0021_2446450580,vidor,sand,1,3,"O4 found, name fine",,stuff,in a relation,1,,,sand,False
+ReAct,vidor/0021_2446450580,vidor,shoe,1,3,"O4 found, name fine",,thing,in a relation,1,,,shoe,False
+ReAct,vidor/0021_2446450580,vidor,towel,1,3,"O4 found, name fine",,thing,in a relation,1,,,towel,False
+ReAct,vidor/0021_4999665957,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/0021_4999665957,vidor,bowl,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/0021_4999665957,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/0021_4999665957,vidor,camera,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/0021_4999665957,vidor,candle,1,3,"O4 found, name fine",,thing,in a relation,1,,,candle,False
+ReAct,vidor/0021_4999665957,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/0021_4999665957,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/0024_5224805531,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/0024_5224805531,vidor,baby,1,3,"O4 found, name fine",,thing,in a relation,2,,,baby,False
+ReAct,vidor/0024_5224805531,vidor,box,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/0024_5224805531,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/0024_5224805531,vidor,candle,1,3,"O4 found, name fine",,thing,in a relation,1,,,candle,False
+ReAct,vidor/0024_5224805531,vidor,cellphone,1,3,"O4 found, name fine",,thing,in a relation,2,,,cellphone,False
+ReAct,vidor/0024_5224805531,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/0024_5224805531,vidor,cup,1,3,"O4 found, name fine",,thing,in a relation,1,,,cup,False
+ReAct,vidor/0024_5224805531,vidor,fork,1,3,"O4 found, name fine",,thing,in a relation,2,,,fork,False
+ReAct,vidor/0024_5224805531,vidor,plate,1,3,"O4 found, name fine",,thing,in a relation,1,,,plate,False
+ReAct,vidor/0024_5224805531,vidor,spoon,1,3,"O4 found, name fine",,thing,in a relation,1,,,spoon,False
+ReAct,vidor/0024_5224805531,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/0024_5224805531,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,2,,,toy,False
+ReAct,vidor/0026_2764832695,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/0026_2764832695,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/0026_2764832695,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/0026_2764832695,vidor,fence,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/0026_2764832695,vidor,ground,1,3,"O4 found, name fine",,stuff,in a relation,1,,,ground,False
+ReAct,vidor/0026_2764832695,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/0028_3085751774,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/0028_3085751774,vidor,bag,1,3,"O4 found, name fine",,thing,in a relation,1,,,bag,False
+ReAct,vidor/0028_3085751774,vidor,camera,1,3,"O4 found, name fine",,thing,in a relation,1,,,camera,False
+ReAct,vidor/0028_3085751774,vidor,cup,1,3,"O4 found, name fine",,thing,in a relation,1,,,cup,False
+ReAct,vidor/0028_3085751774,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/0028_3085751774,vidor,ground,1,3,"O4 found, name fine",,stuff,in a relation,1,,,ground,False
+ReAct,vidor/0029_5139813648,vidor,baby,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/0029_5139813648,vidor,ball,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/0029_5139813648,vidor,cabinet,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/0029_5139813648,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,,,,chair,False
+ReAct,vidor/0029_5139813648,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/0029_5139813648,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/0029_5139813648,vidor,sofa,1,3,"O4 found, name fine",,thing,in a relation,1,,,sofa,False
+ReAct,vidor/0029_5290336869,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/0029_5290336869,vidor,book,1,3,"O4 found, name fine",,thing,in a relation,1,,,book,False
+ReAct,vidor/0029_5290336869,vidor,cabinet,1,3,"O4 found, name fine",,thing,in a relation,1,,,cabinet,False
+ReAct,vidor/0029_5290336869,vidor,candle,1,3,"O4 found, name fine",,thing,in a relation,1,,,candle,False
+ReAct,vidor/0029_5290336869,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/0029_5290336869,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/0029_5290336869,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/0029_5290336869,vidor,piano,1,3,"O4 found, name fine",,thing,in a relation,1,,,piano,False
+ReAct,vidor/0029_5290336869,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/0029_5290336869,vidor,tree,1,3,"O4 found, name fine",,stuff,in a relation,1,,,tree,False
+ReAct,vidor/0034_2445168413,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/0034_2445168413,vidor,baby,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/0034_2445168413,vidor,cup,1,3,"O4 found, name fine",,thing,in a relation,1,,,cup,False
+ReAct,vidor/0036_5322122291,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/0036_5322122291,vidor,car,1,3,"O4 found, name fine",,thing,in a relation,1,,,car,False
+ReAct,vidor/0036_5322122291,vidor,fence,1,3,"O4 found, name fine",,thing,in a relation,1,,,fence,False
+ReAct,vidor/0036_5322122291,vidor,ground,1,3,"O4 found, name fine",,stuff,in a relation,1,,,ground,False
+ReAct,vidor/0036_5322122291,vidor,others,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/0036_5322122291,vidor,tree,1,3,"O4 found, name fine",,stuff,in a relation,1,,,tree,False
+ReAct,vidor/0040_3400840679,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,,,,adult,False
+ReAct,vidor/0040_3400840679,vidor,book,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/0040_3400840679,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/0040_3400840679,vidor,candle,1,3,"O4 found, name fine",,thing,in a relation,1,,,candle,False
+ReAct,vidor/0040_3400840679,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/0040_3400840679,vidor,floor,1,1,"O2 mentioned, lost",,stuff,in a relation,1,,,,False
+ReAct,vidor/0040_3400840679,vidor,plate,1,3,"O4 found, name fine",,thing,in a relation,1,,,plate,False
+ReAct,vidor/0040_3400840679,vidor,sofa,1,3,"O4 found, name fine",,thing,in a relation,1,,,sofa,False
+ReAct,vidor/0040_3400840679,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/0045_5028176838,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/0045_5028176838,vidor,book,1,3,"O4 found, name fine",,thing,in a relation,1,,,book,False
+ReAct,vidor/0045_5028176838,vidor,flower,1,3,"O4 found, name fine",,thing,in a relation,1,,,flower,False
+ReAct,vidor/0045_5028176838,vidor,wall,1,3,"O4 found, name fine",,stuff,in a relation,1,,,wall,False
+ReAct,vidor/0047_3924742603,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/0047_3924742603,vidor,camera,1,3,"O4 found, name fine",,thing,in a relation,1,,,camera,False
+ReAct,vidor/0047_3924742603,vidor,flower,1,3,"O4 found, name fine",,thing,in a relation,1,,,flower,False
+ReAct,vidor/0047_3924742603,vidor,ground,1,3,"O4 found, name fine",,stuff,in a relation,1,,,ground,False
+ReAct,vidor/0049_4822747943,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/0049_4822747943,vidor,bottle,1,3,"O4 found, name fine",,thing,in a relation,1,,,bottle,False
+ReAct,vidor/0049_4822747943,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/0049_4822747943,vidor,candle,1,3,"O4 found, name fine",,thing,in a relation,1,,,candle,False
+ReAct,vidor/0049_4822747943,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/0049_4822747943,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/0049_4822747943,vidor,pillow,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/0049_4822747943,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/0051_3471449291,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/0051_3471449291,vidor,box,1,3,"O4 found, name fine",,thing,in a relation,1,,,box,False
+ReAct,vidor/0051_3471449291,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/0051_3471449291,vidor,candle,1,3,"O4 found, name fine",,thing,in a relation,1,,,candle,False
+ReAct,vidor/0051_3471449291,vidor,cat,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/0051_3471449291,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/0051_3471449291,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/0051_3471449291,vidor,plate,1,3,"O4 found, name fine",,thing,in a relation,1,,,plate,False
+ReAct,vidor/0051_3471449291,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/0052_3159914409,vidor,bag,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/0052_3159914409,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/0052_3159914409,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/0052_3159914409,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/0052_3159914409,vidor,sofa,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/0052_3159914409,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/0052_5243493279,vidor,cat,1,3,"O4 found, name fine",,thing,in a relation,1,,,cat,False
+ReAct,vidor/0052_5243493279,vidor,door,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/0052_5243493279,vidor,ground,1,0,O1 never mentioned,,stuff,in a relation,,,,,False
+ReAct,vidor/0052_5243493279,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/0053_5481024800,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/0053_5481024800,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,2,,,cake,False
+ReAct,vidor/0053_5481024800,vidor,camera,1,3,"O4 found, name fine",,thing,in a relation,1,,,camera,False
+ReAct,vidor/0053_5481024800,vidor,candle,1,3,"O4 found, name fine",,thing,in a relation,1,,,candle,False
+ReAct,vidor/0053_5481024800,vidor,glass,1,3,"O4 found, name fine",,thing,in a relation,1,,,glass,False
+ReAct,vidor/0053_5481024800,vidor,plate,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/0053_5481024800,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/0053_5481024800,vidor,window,1,3,"O4 found, name fine",,thing,in a relation,1,,,window,False
+ReAct,vidor/0054_2434595182,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/0054_2434595182,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/0054_2434595182,vidor,bat,1,3,"O4 found, name fine",,thing,in a relation,,,,bat,False
+ReAct,vidor/0054_2434595182,vidor,grass,1,3,"O4 found, name fine",,stuff,in a relation,1,,,grass,False
+ReAct,vidor/0054_2434595182,vidor,tree,1,1,"O2 mentioned, lost",,stuff,in a relation,1,,,,False
+ReAct,vidor/0054_2971876369,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/0054_2971876369,vidor,bottle,1,3,"O4 found, name fine",,thing,in a relation,1,,,bottle,False
+ReAct,vidor/0054_2971876369,vidor,carpet,1,3,"O4 found, name fine",,thing,in a relation,2,,,carpet,False
+ReAct,vidor/0054_2971876369,vidor,computer,1,3,"O4 found, name fine",,thing,in a relation,2,,,computer,False
+ReAct,vidor/0054_2971876369,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/0054_2971876369,vidor,fruit,1,3,"O4 found, name fine",,thing,in a relation,2,,,fruit,False
+ReAct,vidor/0054_2971876369,vidor,sofa,1,3,"O4 found, name fine",,thing,in a relation,1,,,sofa,False
+ReAct,vidor/0054_3294458120,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/0054_3294458120,vidor,basket,1,3,"O4 found, name fine",,thing,in a relation,1,,,basket,False
+ReAct,vidor/0054_3294458120,vidor,child,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/0054_3294458120,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/0054_3294458120,vidor,mat,1,3,"O4 found, name fine",,thing,in a relation,1,,,mat,False
+ReAct,vidor/0054_3294458120,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/0054_5402337043,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/0054_5402337043,vidor,bat,1,3,"O4 found, name fine",,thing,in a relation,1,,,bat,False
+ReAct,vidor/0054_5402337043,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/0054_5402337043,vidor,door,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/0054_5402337043,vidor,ground,1,0,O1 never mentioned,,stuff,in a relation,,,,,False
+ReAct,vidor/0059_6883644517,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/0059_6883644517,vidor,baby,1,3,"O4 found, name fine",,thing,in a relation,1,,,baby,False
+ReAct,vidor/0059_6883644517,vidor,ballon,1,3,"O4 found, name fine",,thing,in a relation,,,,ballon,False
+ReAct,vidor/0059_6883644517,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/0059_6883644517,vidor,others,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/0059_6883644517,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/0061_7722027264,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/0061_7722027264,vidor,glass,1,3,"O4 found, name fine",,thing,in a relation,1,,,glass,False
+ReAct,vidor/0061_7722027264,vidor,ground,1,1,"O2 mentioned, lost",,stuff,in a relation,1,,,,False
+ReAct,vidor/0061_7722027264,vidor,microphone,1,3,"O4 found, name fine",,thing,in a relation,1,,,microphone,False
+ReAct,vidor/0061_7722027264,vidor,plate,1,3,"O4 found, name fine",,thing,in a relation,1,,,plate,False
+ReAct,vidor/0063_3195040591,vidor,board,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/0063_3195040591,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/0063_3195040591,vidor,hat,1,3,"O4 found, name fine",,thing,in a relation,1,,,hat,False
+ReAct,vidor/0063_3195040591,vidor,snow,1,3,"O4 found, name fine",,stuff,in a relation,1,,,snow,False
+ReAct,vidor/0065_5002914403,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/0065_5002914403,vidor,child,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/0065_5002914403,vidor,hat,1,3,"O4 found, name fine",,thing,in a relation,1,,,hat,False
+ReAct,vidor/0065_5552271623,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/0065_5552271623,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/0065_5552271623,vidor,grass,1,3,"O4 found, name fine",,stuff,in a relation,1,,,grass,False
+ReAct,vidor/0065_5552271623,vidor,sky,1,1,"O2 mentioned, lost",,stuff,in a relation,1,,,,False
+ReAct,vidor/0066_5155578777,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/0066_5155578777,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/0066_5155578777,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/0069_6490763929,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/0069_6490763929,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,,,,ball,False
+ReAct,vidor/0069_6490763929,vidor,grass,1,3,"O4 found, name fine",,stuff,in a relation,1,,,grass,False
+ReAct,vidor/0071_10770292975,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/0071_10770292975,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/0071_10770292975,vidor,candle,1,3,"O4 found, name fine",,thing,in a relation,1,,,candle,False
+ReAct,vidor/0071_10770292975,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,2,,,chair,False
+ReAct,vidor/0071_10770292975,vidor,cup,1,3,"O4 found, name fine",,thing,in a relation,1,,,cup,False
+ReAct,vidor/0071_10770292975,vidor,plate,1,3,"O4 found, name fine",,thing,in a relation,1,,,plate,False
+ReAct,vidor/0071_10770292975,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/0072_2607471948,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/0072_2607471948,vidor,baby,1,3,"O4 found, name fine",,thing,in a relation,1,,,baby,False
+ReAct,vidor/0072_2607471948,vidor,cabinet,1,3,"O4 found, name fine",,thing,in a relation,1,,,cabinet,False
+ReAct,vidor/0072_2607471948,vidor,plate,1,3,"O4 found, name fine",,thing,in a relation,1,,,plate,False
+ReAct,vidor/0072_2607471948,vidor,wall,1,3,"O4 found, name fine",,stuff,in a relation,1,,,wall,False
+ReAct,vidor/0072_2607471948,vidor,washer,1,3,"O4 found, name fine",,thing,in a relation,1,,,washer,False
+ReAct,vidor/0078_4964516093,vidor,carpet,1,3,"O4 found, name fine",,thing,in a relation,1,,,carpet,False
+ReAct,vidor/0078_4964516093,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/0078_4964516093,vidor,hat,1,3,"O4 found, name fine",,thing,in a relation,1,,,hat,False
+ReAct,vidor/0078_4964516093,vidor,wall,1,1,"O2 mentioned, lost",,stuff,in a relation,1,,,,False
+ReAct,vidor/0081_3180520174,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/0081_3180520174,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/0081_3180520174,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/0081_3180520174,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/0081_3180520174,vidor,wall,1,1,"O2 mentioned, lost",,stuff,in a relation,1,,,,False
+ReAct,vidor/0081_3180520174,vidor,window,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/0083_2516506305,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/0083_2516506305,vidor,bowl,1,3,"O4 found, name fine",,thing,in a relation,1,,,bowl,False
+ReAct,vidor/0083_2516506305,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/0083_2516506305,vidor,candle,1,3,"O4 found, name fine",,thing,in a relation,1,,,candle,False
+ReAct,vidor/0083_2516506305,vidor,cup,1,3,"O4 found, name fine",,thing,in a relation,1,,,cup,False
+ReAct,vidor/0083_2516506305,vidor,spoon,1,3,"O4 found, name fine",,thing,in a relation,1,,,spoon,False
+ReAct,vidor/0086_2479290539,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/0086_2479290539,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/0086_2479290539,vidor,bat,1,3,"O4 found, name fine",,thing,in a relation,2,,,bat,False
+ReAct,vidor/0086_2479290539,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/0086_2479290539,vidor,grass,1,3,"O4 found, name fine",,stuff,in a relation,1,,,grass,False
+ReAct,vidor/0086_2479290539,vidor,ground,1,3,"O4 found, name fine",,stuff,in a relation,1,,,ground,False
+ReAct,vidor/0089_3066966990,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/0089_3066966990,vidor,bat,1,3,"O4 found, name fine",,thing,in a relation,1,,,bat,False
+ReAct,vidor/0089_3066966990,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/0089_3066966990,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/0089_7180987582,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/0089_7180987582,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/0089_7180987582,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/0089_7180987582,vidor,grass,1,3,"O4 found, name fine",,stuff,in a relation,1,,,grass,False
+ReAct,vidor/0089_7180987582,vidor,ground,1,3,"O4 found, name fine",,stuff,in a relation,1,,,ground,False
+ReAct,vidor/0098_4867754798,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/0098_4867754798,vidor,baby,1,3,"O4 found, name fine",,thing,in a relation,1,,,baby,False
+ReAct,vidor/0098_4867754798,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/0098_4867754798,vidor,pillow,1,3,"O4 found, name fine",,thing,in a relation,1,,,pillow,False
+ReAct,vidor/0098_4867754798,vidor,sofa,1,3,"O4 found, name fine",,thing,in a relation,1,,,sofa,False
+ReAct,vidor/1000_2594144360,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1000_2594144360,vidor,baby,1,3,"O4 found, name fine",,thing,in a relation,1,,,baby,False
+ReAct,vidor/1000_2594144360,vidor,basket,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1000_2594144360,vidor,camera,1,3,"O4 found, name fine",,thing,in a relation,1,,,camera,False
+ReAct,vidor/1000_2594144360,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/1000_2594144360,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1000_2594144360,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1000_2594144360,vidor,plant,1,3,"O4 found, name fine",,thing,in a relation,1,,,plant,False
+ReAct,vidor/1000_3841894188,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1000_3841894188,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1000_3841894188,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1000_3841894188,vidor,rock,1,1,"O2 mentioned, lost",,stuff,in a relation,1,,,,False
+ReAct,vidor/1000_3841894188,vidor,sand,1,1,"O2 mentioned, lost",,stuff,in a relation,1,,,,False
+ReAct,vidor/1000_3841894188,vidor,tree,1,1,"O2 mentioned, lost",,stuff,in a relation,1,,,,False
+ReAct,vidor/1000_3841894188,vidor,water,1,3,"O4 found, name fine",,stuff,in a relation,1,,,water,False
+ReAct,vidor/1000_4758375321,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1000_4758375321,vidor,bag,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1000_4758375321,vidor,cat,1,3,"O4 found, name fine",,thing,in a relation,1,,,cat,False
+ReAct,vidor/1000_4758375321,vidor,glasses,1,3,"O4 found, name fine",,thing,in a relation,1,,,glasses,False
+ReAct,vidor/1000_4758375321,vidor,ground,1,3,"O4 found, name fine",,stuff,in a relation,1,,,ground,False
+ReAct,vidor/1000_4919726862,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1000_4919726862,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1000_4919726862,vidor,grass,1,3,"O4 found, name fine",,stuff,in a relation,1,,,grass,False
+ReAct,vidor/1000_4919726862,vidor,paper,1,1,"O2 mentioned, lost",,thing,in a relation,2,,,,False
+ReAct,vidor/1000_4919726862,vidor,wall,1,3,"O4 found, name fine",,stuff,in a relation,3,,,wall,False
+ReAct,vidor/1000_6217587003,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/1000_6217587003,vidor,candle,1,3,"O4 found, name fine",,thing,in a relation,1,,,candle,False
+ReAct,vidor/1000_6217587003,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/1000_6217587003,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1000_6217587003,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1000_8770650748,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1000_8770650748,vidor,baby,1,3,"O4 found, name fine",,thing,in a relation,1,,,baby,False
+ReAct,vidor/1000_8770650748,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/1000_8770650748,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1000_8770650748,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1001_4184282918,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1001_4184282918,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1001_4184282918,vidor,hat,1,3,"O4 found, name fine",,thing,in a relation,1,,,hat,False
+ReAct,vidor/1001_4184282918,vidor,others,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1001_4184282918,vidor,oven,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1001_4184282918,vidor,window,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/1001_5247398775,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1001_5247398775,vidor,board,1,3,"O4 found, name fine",,thing,in a relation,1,,,board,False
+ReAct,vidor/1001_5247398775,vidor,countertop,1,3,"O4 found, name fine",,thing,in a relation,1,,,countertop,False
+ReAct,vidor/1001_5247398775,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1001_5247398775,vidor,knife,1,3,"O4 found, name fine",,thing,in a relation,1,,,knife,False
+ReAct,vidor/1001_5247398775,vidor,vegetable,1,3,"O4 found, name fine",,thing,in a relation,1,,,vegetable,False
+ReAct,vidor/1001_9367589814,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1001_9367589814,vidor,car,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1001_9367589814,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1002_4060588783,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1002_4060588783,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/1002_4060588783,vidor,candle,1,3,"O4 found, name fine",,thing,in a relation,1,,,candle,False
+ReAct,vidor/1002_4060588783,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/1002_4060588783,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1002_4060588783,vidor,floor,1,1,"O2 mentioned, lost",,stuff,in a relation,1,,,,False
+ReAct,vidor/1002_4060588783,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1002_5710083349,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1002_5710083349,vidor,bed,1,3,"O4 found, name fine",,thing,in a relation,1,,,bed,False
+ReAct,vidor/1002_5710083349,vidor,cat,1,3,"O4 found, name fine",,thing,in a relation,1,,,cat,False
+ReAct,vidor/1002_5710083349,vidor,table,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1002_5710083349,vidor,wall,1,0,O1 never mentioned,,stuff,in a relation,,,,,False
+ReAct,vidor/1002_7394250236,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1002_7394250236,vidor,cart,1,3,"O4 found, name fine",,thing,in a relation,1,,,cart,False
+ReAct,vidor/1002_7394250236,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,2,,,child,False
+ReAct,vidor/1002_7394250236,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1002_8356293248,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1002_8356293248,vidor,baby,1,3,"O4 found, name fine",,thing,in a relation,1,,,baby,False
+ReAct,vidor/1002_8356293248,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/1005_10756878424,vidor,chair,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1005_10756878424,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1005_10756878424,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1005_10756878424,vidor,piano,1,3,"O4 found, name fine",,thing,in a relation,1,,,piano,False
+ReAct,vidor/1005_10756878424,vidor,wall,1,3,"O4 found, name fine",,stuff,in a relation,1,,,wall,False
+ReAct,vidor/1005_4247712487,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1005_4247712487,vidor,door,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/1005_4247712487,vidor,microphone,1,3,"O4 found, name fine",,thing,in a relation,1,,,microphone,False
+ReAct,vidor/1005_4247712487,vidor,paper,1,3,"O4 found, name fine",,thing,in a relation,1,,,paper,False
+ReAct,vidor/1005_4247712487,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1005_4247712487,vidor,wall,1,3,"O4 found, name fine",,stuff,in a relation,1,,,wall,False
+ReAct,vidor/1005_4247712487,vidor,water,1,1,"O2 mentioned, lost",,stuff,in a relation,1,,,,False
+ReAct,vidor/1005_5233182010,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1005_5233182010,vidor,book,1,3,"O4 found, name fine",,thing,in a relation,1,,,book,False
+ReAct,vidor/1005_5233182010,vidor,chair,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1005_5233182010,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1005_5233182010,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1005_5233182010,vidor,piano,1,3,"O4 found, name fine",,thing,in a relation,1,,,piano,False
+ReAct,vidor/1005_5233182010,vidor,wall,1,1,"O2 mentioned, lost",,stuff,in a relation,1,,,,False
+ReAct,vidor/1005_5845450545,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1005_5845450545,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1005_5845450545,vidor,grass,1,3,"O4 found, name fine",,stuff,in a relation,1,,,grass,False
+ReAct,vidor/1005_6769262907,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1005_6769262907,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,,,,ball,False
+ReAct,vidor/1005_6769262907,vidor,cabinet,1,3,"O4 found, name fine",,thing,in a relation,1,,,cabinet,False
+ReAct,vidor/1005_6769262907,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1005_6769262907,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1005_6769262907,vidor,sofa,1,3,"O4 found, name fine",,thing,in a relation,1,,,sofa,False
+ReAct,vidor/1005_6769262907,vidor,tree,1,3,"O4 found, name fine",,stuff,in a relation,1,,,tree,False
+ReAct,vidor/1005_8631926258,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1005_8631926258,vidor,bowl,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1005_8631926258,vidor,card,1,3,"O4 found, name fine",,thing,in a relation,1,,,card,False
+ReAct,vidor/1005_8631926258,vidor,cup,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1005_8631926258,vidor,others,1,3,"O4 found, name fine",,thing,in a relation,,,,others,False
+ReAct,vidor/1005_8631926258,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1005_8631926258,vidor,wall,1,3,"O4 found, name fine",,stuff,in a relation,1,,,wall,False
+ReAct,vidor/1006_2699087442,vidor,cat,1,3,"O4 found, name fine",,thing,in a relation,1,,,cat,False
+ReAct,vidor/1006_2699087442,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1006_2838844408,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1006_2838844408,vidor,baby,1,3,"O4 found, name fine",,thing,in a relation,1,,,baby,False
+ReAct,vidor/1006_2838844408,vidor,cat,1,3,"O4 found, name fine",,thing,in a relation,1,,,cat,False
+ReAct,vidor/1006_2838844408,vidor,chair,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1006_2838844408,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1006_2838844408,vidor,sofa,1,3,"O4 found, name fine",,thing,in a relation,1,,,sofa,False
+ReAct,vidor/1006_2838844408,vidor,table,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/1006_2838844408,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/1006_3858520659,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1006_3858520659,vidor,book,1,3,"O4 found, name fine",,thing,in a relation,1,,,book,False
+ReAct,vidor/1006_3858520659,vidor,cabinet,1,3,"O4 found, name fine",,thing,in a relation,3,,,cabinet,False
+ReAct,vidor/1006_3858520659,vidor,camera,1,3,"O4 found, name fine",,thing,in a relation,3,,,camera,False
+ReAct,vidor/1006_3858520659,vidor,piano,1,3,"O4 found, name fine",,thing,in a relation,1,,,piano,False
+ReAct,vidor/1006_4323033143,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,,,,adult,False
+ReAct,vidor/1006_4323033143,vidor,camera,1,3,"O4 found, name fine",,thing,in a relation,1,,,camera,False
+ReAct,vidor/1006_4323033143,vidor,cellphone,1,3,"O4 found, name fine",,thing,in a relation,1,,,cellphone,False
+ReAct,vidor/1006_4323033143,vidor,sponge,1,3,"O4 found, name fine",,thing,in a relation,1,,,sponge,False
+ReAct,vidor/1006_4323033143,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1006_4533035526,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1006_4533035526,vidor,ballon,1,3,"O4 found, name fine",,thing,in a relation,4,,,ballon,False
+ReAct,vidor/1006_4533035526,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1006_4533035526,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1006_4533035526,vidor,sofa,1,3,"O4 found, name fine",,thing,in a relation,1,,,sofa,False
+ReAct,vidor/1006_4533035526,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1006_4533035526,vidor,tv,1,3,"O4 found, name fine",,thing,in a relation,1,,,tv,False
+ReAct,vidor/1006_5133435424,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1006_5133435424,vidor,bed,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/1006_5133435424,vidor,camera,1,3,"O4 found, name fine",,thing,in a relation,1,,,camera,False
+ReAct,vidor/1006_5133435424,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1006_5133435424,vidor,glasses,1,3,"O4 found, name fine",,thing,in a relation,3,,,glasses,False
+ReAct,vidor/1006_5133435424,vidor,wall,1,3,"O4 found, name fine",,stuff,in a relation,1,,,wall,False
+ReAct,vidor/1006_7033407269,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1006_7033407269,vidor,box,1,3,"O4 found, name fine",,thing,in a relation,1,,,box,False
+ReAct,vidor/1006_7033407269,vidor,camera,1,3,"O4 found, name fine",,thing,in a relation,1,,,camera,False
+ReAct,vidor/1006_7033407269,vidor,cup,1,3,"O4 found, name fine",,thing,in a relation,2,,,cup,False
+ReAct,vidor/1006_7033407269,vidor,glass,1,3,"O4 found, name fine",,thing,in a relation,1,,,glass,False
+ReAct,vidor/1006_7033407269,vidor,meat,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1006_7033407269,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1006_7732995600,vidor,book,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1006_7732995600,vidor,cat,1,3,"O4 found, name fine",,thing,in a relation,1,,,cat,False
+ReAct,vidor/1006_7732995600,vidor,floor,1,1,"O2 mentioned, lost",,stuff,in a relation,1,,,,False
+ReAct,vidor/1006_7732995600,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/1007_3410092329,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1007_3410092329,vidor,bed,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1007_3410092329,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1007_7518834808,vidor,baby,1,3,"O4 found, name fine",,thing,in a relation,1,,,baby,False
+ReAct,vidor/1007_7518834808,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1007_7518834808,vidor,grass,1,3,"O4 found, name fine",,stuff,in a relation,1,,,grass,False
+ReAct,vidor/1008_13312922233,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1008_13312922233,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/1008_13312922233,vidor,candle,1,3,"O4 found, name fine",,thing,in a relation,1,,,candle,False
+ReAct,vidor/1008_13312922233,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/1008_13312922233,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1008_13312922233,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,3,,,dog,False
+ReAct,vidor/1008_13312922233,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1008_13312922233,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1008_3243801466,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1008_3243801466,vidor,carpet,1,3,"O4 found, name fine",,thing,in a relation,1,,,carpet,False
+ReAct,vidor/1008_3243801466,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/1008_3243801466,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1008_3243801466,vidor,light,1,3,"O4 found, name fine",,thing,in a relation,1,,,light,False
+ReAct,vidor/1008_3243801466,vidor,piano,1,3,"O4 found, name fine",,thing,in a relation,2,,,piano,False
+ReAct,vidor/1008_3243801466,vidor,plant,1,3,"O4 found, name fine",,thing,in a relation,1,,,plant,False
+ReAct,vidor/1008_3243801466,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1008_3640647736,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1008_3640647736,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1008_3640647736,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1008_3640647736,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1008_4294147314,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1008_4294147314,vidor,baby,1,3,"O4 found, name fine",,thing,in a relation,1,,,baby,False
+ReAct,vidor/1008_4294147314,vidor,camera,1,3,"O4 found, name fine",,thing,in a relation,1,,,camera,False
+ReAct,vidor/1008_4294147314,vidor,door,1,3,"O4 found, name fine",,thing,in a relation,1,,,door,False
+ReAct,vidor/1008_4294147314,vidor,towel,1,3,"O4 found, name fine",,thing,in a relation,1,,,towel,False
+ReAct,vidor/1008_4294147314,vidor,wall,1,3,"O4 found, name fine",,stuff,in a relation,1,,,wall,False
+ReAct,vidor/1008_5585306763,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1008_5585306763,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1008_5585306763,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1008_5585306763,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1008_5585306763,vidor,sofa,1,3,"O4 found, name fine",,thing,in a relation,1,,,sofa,False
+ReAct,vidor/1008_5635020430,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1008_5635020430,vidor,water,1,3,"O4 found, name fine",,stuff,in a relation,1,,,water,False
+ReAct,vidor/1008_5901839398,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1008_5901839398,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1008_5901839398,vidor,child,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1008_5901839398,vidor,ground,1,3,"O4 found, name fine",,stuff,in a relation,1,,,ground,False
+ReAct,vidor/1008_5901839398,vidor,ring,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/1008_5901839398,vidor,water,1,3,"O4 found, name fine",,stuff,in a relation,1,,,water,False
+ReAct,vidor/1008_6094765133,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1008_6094765133,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1008_6094765133,vidor,bat,1,3,"O4 found, name fine",,thing,in a relation,,,,bat,False
+ReAct,vidor/1008_6094765133,vidor,bucket,1,3,"O4 found, name fine",,thing,in a relation,1,,,bucket,False
+ReAct,vidor/1008_6094765133,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1008_6094765133,vidor,grass,1,3,"O4 found, name fine",,stuff,in a relation,1,,,grass,False
+ReAct,vidor/1008_8843452460,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1008_8843452460,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1008_8843452460,vidor,bed,1,3,"O4 found, name fine",,thing,in a relation,1,,,bed,False
+ReAct,vidor/1008_8843452460,vidor,child,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1008_8843452460,vidor,pillow,1,3,"O4 found, name fine",,thing,in a relation,1,,,pillow,False
+ReAct,vidor/1008_8843452460,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/1009_11183847675,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1009_11183847675,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1009_11183847675,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1009_11183847675,vidor,sand,1,3,"O4 found, name fine",,stuff,in a relation,1,,,sand,False
+ReAct,vidor/1009_12760412393,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1009_12760412393,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,,,,chair,False
+ReAct,vidor/1009_12760412393,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1009_12760412393,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1009_12760412393,vidor,guitar,1,3,"O4 found, name fine",,thing,in a relation,1,,,guitar,False
+ReAct,vidor/1009_12760412393,vidor,microphone,1,3,"O4 found, name fine",,thing,in a relation,1,,,microphone,False
+ReAct,vidor/1009_12760412393,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/1009_6064047840,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1009_6064047840,vidor,cabinet,1,3,"O4 found, name fine",,thing,in a relation,1,,,cabinet,False
+ReAct,vidor/1009_6064047840,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1009_6064047840,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1009_6064047840,vidor,plant,1,3,"O4 found, name fine",,thing,in a relation,1,,,plant,False
+ReAct,vidor/1009_6064047840,vidor,sofa,1,3,"O4 found, name fine",,thing,in a relation,1,,,sofa,False
+ReAct,vidor/1009_6064047840,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/1009_6564590949,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1009_6564590949,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1009_6564590949,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1009_6564590949,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/1009_6564590949,vidor,wall,1,1,"O2 mentioned, lost",,stuff,in a relation,1,,,,False
+ReAct,vidor/1009_6564590949,vidor,window,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/1009_8440208424,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1009_8440208424,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,3,,,ball,False
+ReAct,vidor/1009_8440208424,vidor,basket,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1009_8440208424,vidor,ground,1,3,"O4 found, name fine",,stuff,in a relation,2,,,ground,False
+ReAct,vidor/1009_8440208424,vidor,wall,1,3,"O4 found, name fine",,stuff,in a relation,1,,,wall,False
+ReAct,vidor/1010_3369571916,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1010_3369571916,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/1010_3369571916,vidor,candle,1,3,"O4 found, name fine",,thing,in a relation,1,,,candle,False
+ReAct,vidor/1010_3369571916,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/1010_3369571916,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1010_3369571916,vidor,plate,1,3,"O4 found, name fine",,thing,in a relation,4,,,plate,False
+ReAct,vidor/1010_3369571916,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1010_3497637415,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1010_3497637415,vidor,baby,1,3,"O4 found, name fine",,thing,in a relation,1,,,baby,False
+ReAct,vidor/1010_3748058580,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1010_3748058580,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,,,,cake,False
+ReAct,vidor/1010_3748058580,vidor,cellphone,1,3,"O4 found, name fine",,thing,in a relation,1,,,cellphone,False
+ReAct,vidor/1010_3748058580,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,3,,,chair,False
+ReAct,vidor/1010_3748058580,vidor,child,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1010_3748058580,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1010_3748058580,vidor,hat,1,3,"O4 found, name fine",,thing,in a relation,1,,,hat,False
+ReAct,vidor/1010_3748058580,vidor,table,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/1010_4177405471,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1010_4177405471,vidor,baby,1,3,"O4 found, name fine",,thing,in a relation,1,,,baby,False
+ReAct,vidor/1010_4177405471,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/1010_4177405471,vidor,candle,1,3,"O4 found, name fine",,thing,in a relation,1,,,candle,False
+ReAct,vidor/1010_4177405471,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/1010_4177405471,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1010_4177405471,vidor,plate,1,3,"O4 found, name fine",,thing,in a relation,1,,,plate,False
+ReAct,vidor/1010_4177405471,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1010_4489734073,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1010_4489734073,vidor,camera,1,3,"O4 found, name fine",,thing,in a relation,1,,,camera,False
+ReAct,vidor/1010_4489734073,vidor,ground,1,3,"O4 found, name fine",,stuff,in a relation,1,,,ground,False
+ReAct,vidor/1010_5424217420,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1010_5424217420,vidor,bird,1,3,"O4 found, name fine",,thing,in a relation,1,,,bird,False
+ReAct,vidor/1010_5424217420,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1010_5424217420,vidor,grass,1,3,"O4 found, name fine",,stuff,in a relation,1,,,grass,False
+ReAct,vidor/1010_6234926253,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1010_6234926253,vidor,camera,1,3,"O4 found, name fine",,thing,in a relation,2,,,camera,False
+ReAct,vidor/1010_6234926253,vidor,ground,1,3,"O4 found, name fine",,stuff,in a relation,1,,,ground,False
+ReAct,vidor/1011_4598213889,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1011_4598213889,vidor,baby,1,3,"O4 found, name fine",,thing,in a relation,1,,,baby,False
+ReAct,vidor/1011_4598213889,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1011_4598213889,vidor,bottle,1,3,"O4 found, name fine",,thing,in a relation,1,,,bottle,False
+ReAct,vidor/1011_4598213889,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1011_4598213889,vidor,mat,1,3,"O4 found, name fine",,thing,in a relation,1,,,mat,False
+ReAct,vidor/1011_4598213889,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/1011_7047414375,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1011_7047414375,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1011_7047414375,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1011_7047414375,vidor,ground,1,3,"O4 found, name fine",,stuff,in a relation,1,,,ground,False
+ReAct,vidor/1011_7047414375,vidor,rock,1,0,O1 never mentioned,,stuff,in a relation,,,,,False
+ReAct,vidor/1011_8212773822,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1011_8212773822,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1011_8212773822,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1011_8212773822,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1011_8212773822,vidor,hat,1,3,"O4 found, name fine",,thing,in a relation,1,,,hat,False
+ReAct,vidor/1011_8212773822,vidor,others,1,3,"O4 found, name fine",,thing,in a relation,,,,others,False
+ReAct,vidor/1011_8212773822,vidor,pillow,1,3,"O4 found, name fine",,thing,in a relation,1,,,pillow,False
+ReAct,vidor/1011_8212773822,vidor,sofa,1,3,"O4 found, name fine",,thing,in a relation,1,,,sofa,False
+ReAct,vidor/1011_8627945015,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1011_8627945015,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1011_8627945015,vidor,fence,1,3,"O4 found, name fine",,thing,in a relation,1,,,fence,False
+ReAct,vidor/1011_8627945015,vidor,grass,1,1,"O2 mentioned, lost",,stuff,in a relation,1,,,,False
+ReAct,vidor/1011_8627945015,vidor,ground,1,3,"O4 found, name fine",,stuff,in a relation,1,,,ground,False
+ReAct,vidor/1012_6896837065,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1012_6896837065,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1012_6896837065,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1012_6896837065,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1012_6896837065,vidor,sofa,1,3,"O4 found, name fine",,thing,in a relation,1,,,sofa,False
+ReAct,vidor/1012_6896837065,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,2,,,table,False
+ReAct,vidor/1014_5476140602,vidor,cabinet,1,3,"O4 found, name fine",,thing,in a relation,1,,,cabinet,False
+ReAct,vidor/1014_5476140602,vidor,cat,1,3,"O4 found, name fine",,thing,in a relation,1,,,cat,False
+ReAct,vidor/1014_5476140602,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/1014_5476140602,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1014_5476140602,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/1014_5820886415,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1014_5820886415,vidor,blanket,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1014_5820886415,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1014_5820886415,vidor,grass,1,3,"O4 found, name fine",,stuff,in a relation,1,,,grass,False
+ReAct,vidor/1014_6030698053,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1014_6030698053,vidor,child,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1014_6030698053,vidor,grass,1,3,"O4 found, name fine",,stuff,in a relation,1,,,grass,False
+ReAct,vidor/1014_6030698053,vidor,sky,1,1,"O2 mentioned, lost",,stuff,in a relation,1,,,,False
+ReAct,vidor/1014_7161607459,vidor,adult,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1014_7161607459,vidor,camera,1,3,"O4 found, name fine",,thing,in a relation,1,,,camera,False
+ReAct,vidor/1014_7161607459,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1014_7161607459,vidor,wall,1,3,"O4 found, name fine",,stuff,in a relation,1,,,wall,False
+ReAct,vidor/1014_7161607459,vidor,window,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/1014_7980911107,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1014_7980911107,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/1014_7980911107,vidor,camera,1,3,"O4 found, name fine",,thing,in a relation,1,,,camera,False
+ReAct,vidor/1014_7980911107,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1014_7980911107,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1014_7980911107,vidor,sofa,1,3,"O4 found, name fine",,thing,in a relation,1,,,sofa,False
+ReAct,vidor/1015_3221717108,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1015_3221717108,vidor,board,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1015_3221717108,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1015_3221717108,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1015_4815562956,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1015_4815562956,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1015_4815562956,vidor,fence,1,3,"O4 found, name fine",,thing,in a relation,1,,,fence,False
+ReAct,vidor/1015_4815562956,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1015_4815562956,vidor,others,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1015_4815562956,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/1015_5398268379,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1015_5398268379,vidor,bag,1,3,"O4 found, name fine",,thing,in a relation,1,,,bag,False
+ReAct,vidor/1015_5398268379,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/1015_5398268379,vidor,candle,1,3,"O4 found, name fine",,thing,in a relation,1,,,candle,False
+ReAct,vidor/1015_5398268379,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/1015_5398268379,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1015_5398268379,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1015_5398268379,vidor,plate,1,3,"O4 found, name fine",,thing,in a relation,1,,,plate,False
+ReAct,vidor/1015_5398268379,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1015_5398268379,vidor,tree,1,0,O1 never mentioned,,stuff,in a relation,,,,,False
+ReAct,vidor/1015_7751455900,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1015_7751455900,vidor,baby,1,3,"O4 found, name fine",,thing,in a relation,1,,,baby,False
+ReAct,vidor/1015_7751455900,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1015_7751455900,vidor,box,1,3,"O4 found, name fine",,thing,in a relation,2,,,box,False
+ReAct,vidor/1015_7751455900,vidor,chair,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1015_7751455900,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1015_7751455900,vidor,others,1,3,"O4 found, name fine",,thing,in a relation,2,,,others,False
+ReAct,vidor/1015_7751455900,vidor,sofa,1,3,"O4 found, name fine",,thing,in a relation,1,,,sofa,False
+ReAct,vidor/1015_7751455900,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1016_4648086960,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1016_4648086960,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1016_4648086960,vidor,basket,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1016_4648086960,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1016_4648086960,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1016_5166736368,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1016_5166736368,vidor,child,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1016_5166736368,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1016_5166736368,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/1017_12450142184,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1017_12450142184,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1017_12450142184,vidor,box,1,3,"O4 found, name fine",,thing,in a relation,1,,,box,False
+ReAct,vidor/1017_12450142184,vidor,child,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1017_12450142184,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1017_12450142184,vidor,sofa,1,3,"O4 found, name fine",,thing,in a relation,1,,,sofa,False
+ReAct,vidor/1017_3778833956,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1017_3778833956,vidor,camera,1,3,"O4 found, name fine",,thing,in a relation,1,,,camera,False
+ReAct,vidor/1017_3778833956,vidor,car,1,3,"O4 found, name fine",,thing,in a relation,1,,,car,False
+ReAct,vidor/1017_3778833956,vidor,ground,1,3,"O4 found, name fine",,stuff,in a relation,1,,,ground,False
+ReAct,vidor/1017_5721638917,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1017_5721638917,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1017_5721638917,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1017_5721638917,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1017_5721638917,vidor,plant,1,3,"O4 found, name fine",,thing,in a relation,1,,,plant,False
+ReAct,vidor/1017_5721638917,vidor,sofa,1,3,"O4 found, name fine",,thing,in a relation,1,,,sofa,False
+ReAct,vidor/1018_5618504780,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1018_5618504780,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1018_5618504780,vidor,grass,1,3,"O4 found, name fine",,stuff,in a relation,1,,,grass,False
+ReAct,vidor/1018_5618504780,vidor,sky,1,1,"O2 mentioned, lost",,stuff,in a relation,1,,,,False
+ReAct,vidor/1018_6782372702,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,2,,,adult,False
+ReAct,vidor/1018_6782372702,vidor,bike,1,3,"O4 found, name fine",,thing,in a relation,2,,,bike,False
+ReAct,vidor/1018_6782372702,vidor,cat,1,3,"O4 found, name fine",,thing,in a relation,1,,,cat,False
+ReAct,vidor/1018_6782372702,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1018_6782372702,vidor,towel,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1018_6782372702,vidor,wall,1,1,"O2 mentioned, lost",,stuff,in a relation,1,,,,False
+ReAct,vidor/1018_6811493102,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1018_6811493102,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1018_6811493102,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1018_6811493102,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1018_6811493102,vidor,grass,1,3,"O4 found, name fine",,stuff,in a relation,1,,,grass,False
+ReAct,vidor/1018_6811493102,vidor,ground,1,1,"O2 mentioned, lost",,stuff,in a relation,1,,,,False
+ReAct,vidor/1019_3004044251,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1019_3004044251,vidor,camera,1,3,"O4 found, name fine",,thing,in a relation,1,,,camera,False
+ReAct,vidor/1019_3004044251,vidor,child,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1019_3004044251,vidor,towel,1,3,"O4 found, name fine",,thing,in a relation,1,,,towel,False
+ReAct,vidor/1019_3004044251,vidor,wall,1,3,"O4 found, name fine",,stuff,in a relation,1,,,wall,False
+ReAct,vidor/1019_3217749642,vidor,basket,1,3,"O4 found, name fine",,thing,in a relation,2,,,basket,False
+ReAct,vidor/1019_3217749642,vidor,bed,1,3,"O4 found, name fine",,thing,in a relation,1,,,bed,False
+ReAct,vidor/1019_3217749642,vidor,bottle,1,3,"O4 found, name fine",,thing,in a relation,1,,,bottle,False
+ReAct,vidor/1019_3217749642,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1019_3217749642,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1019_3217749642,vidor,mat,1,3,"O4 found, name fine",,thing,in a relation,1,,,mat,False
+ReAct,vidor/1019_3217749642,vidor,sofa,1,3,"O4 found, name fine",,thing,in a relation,1,,,sofa,False
+ReAct,vidor/1019_3217749642,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/1019_3217749642,vidor,wall,1,0,O1 never mentioned,,stuff,in a relation,,,,,False
+ReAct,vidor/1019_3392323609,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1019_3392323609,vidor,child,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1019_3392323609,vidor,sofa,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1019_3988584418,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1019_3988584418,vidor,bread,1,3,"O4 found, name fine",,thing,in a relation,1,,,bread,False
+ReAct,vidor/1019_3988584418,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1019_3988584418,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1019_3988584418,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,3,,,toy,False
+ReAct,vidor/1019_5112223863,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1019_5112223863,vidor,baby,1,3,"O4 found, name fine",,thing,in a relation,1,,,baby,False
+ReAct,vidor/1019_5112223863,vidor,cabinet,1,1,"O2 mentioned, lost",,thing,in a relation,3,,,,False
+ReAct,vidor/1019_5112223863,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/1019_5112223863,vidor,candle,1,3,"O4 found, name fine",,thing,in a relation,1,,,candle,False
+ReAct,vidor/1019_5112223863,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/1019_5112223863,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1019_5112223863,vidor,cup,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/1019_5112223863,vidor,plate,1,3,"O4 found, name fine",,thing,in a relation,1,,,plate,False
+ReAct,vidor/1019_5112223863,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1019_5112223863,vidor,tv,1,3,"O4 found, name fine",,thing,in a relation,1,,,tv,False
+ReAct,vidor/1019_5588828484,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1019_5588828484,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1019_5588828484,vidor,can,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1019_5588828484,vidor,grass,1,3,"O4 found, name fine",,stuff,in a relation,1,,,grass,False
+ReAct,vidor/1019_5588828484,vidor,ground,1,3,"O4 found, name fine",,stuff,in a relation,1,,,ground,False
+ReAct,vidor/1019_5588828484,vidor,tree,1,3,"O4 found, name fine",,stuff,in a relation,1,,,tree,False
+ReAct,vidor/1019_6076181626,vidor,adult,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/1019_6076181626,vidor,box,1,3,"O4 found, name fine",,thing,in a relation,1,,,box,False
+ReAct,vidor/1019_6076181626,vidor,cat,1,3,"O4 found, name fine",,thing,in a relation,1,,,cat,False
+ReAct,vidor/1019_6076181626,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1019_6076181626,vidor,mat,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/1019_6076181626,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/1019_6076181626,vidor,wall,1,3,"O4 found, name fine",,stuff,in a relation,1,,,wall,False
+ReAct,vidor/1020_14022514063,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1020_14022514063,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1020_14022514063,vidor,fence,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/1020_14022514063,vidor,grass,1,3,"O4 found, name fine",,stuff,in a relation,1,,,grass,False
+ReAct,vidor/1020_14022514063,vidor,ground,1,1,"O2 mentioned, lost",,stuff,in a relation,1,,,,False
+ReAct,vidor/1020_14022514063,vidor,rock,1,0,O1 never mentioned,,stuff,in a relation,,,,,False
+ReAct,vidor/1020_14022514063,vidor,wall,1,1,"O2 mentioned, lost",,stuff,in a relation,1,,,,False
+ReAct,vidor/1020_14022514063,vidor,window,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/1020_6410117677,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1020_6410117677,vidor,baby,1,3,"O4 found, name fine",,thing,in a relation,1,,,baby,False
+ReAct,vidor/1020_6410117677,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1020_6410117677,vidor,ballon,1,3,"O4 found, name fine",,thing,in a relation,3,,,ballon,False
+ReAct,vidor/1020_6410117677,vidor,carpet,1,3,"O4 found, name fine",,thing,in a relation,1,,,carpet,False
+ReAct,vidor/1020_6410117677,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/1021_11261138255,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1021_11261138255,vidor,chair,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/1021_11261138255,vidor,child,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1021_11261138255,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1021_11261138255,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/1021_3828379201,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1021_3828379201,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1021_3828379201,vidor,grass,1,3,"O4 found, name fine",,stuff,in a relation,1,,,grass,False
+ReAct,vidor/1021_8019115246,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1021_8019115246,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1021_8019115246,vidor,grass,1,3,"O4 found, name fine",,stuff,in a relation,1,,,grass,False
+ReAct,vidor/1021_8019115246,vidor,ground,1,3,"O4 found, name fine",,stuff,in a relation,1,,,ground,False
+ReAct,vidor/1021_8019115246,vidor,tree,1,3,"O4 found, name fine",,stuff,in a relation,1,,,tree,False
+ReAct,vidor/1021_8339742435,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1021_8339742435,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/1021_8339742435,vidor,child,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/1021_8339742435,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1021_8339742435,vidor,sofa,1,3,"O4 found, name fine",,thing,in a relation,1,,,sofa,False
+ReAct,vidor/1021_8575864864,vidor,book,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/1021_8575864864,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/1021_8575864864,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1021_8575864864,vidor,glasses,1,3,"O4 found, name fine",,thing,in a relation,1,,,glasses,False
+ReAct,vidor/1021_8575864864,vidor,mat,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1021_8575864864,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1021_8575864864,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/1022_6289398891,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/1022_6289398891,vidor,candle,1,3,"O4 found, name fine",,thing,in a relation,1,,,candle,False
+ReAct,vidor/1022_6289398891,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/1022_6289398891,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1022_6289398891,vidor,cup,1,3,"O4 found, name fine",,thing,in a relation,1,,,cup,False
+ReAct,vidor/1022_6289398891,vidor,hat,1,3,"O4 found, name fine",,thing,in a relation,1,,,hat,False
+ReAct,vidor/1022_6289398891,vidor,plate,1,3,"O4 found, name fine",,thing,in a relation,1,,,plate,False
+ReAct,vidor/1022_6289398891,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1022_7239780364,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1022_7239780364,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1022_7239780364,vidor,ground,1,3,"O4 found, name fine",,stuff,in a relation,1,,,ground,False
+ReAct,vidor/1022_7239780364,vidor,tree,1,1,"O2 mentioned, lost",,stuff,in a relation,1,,,,False
+ReAct,vidor/1022_7239780364,vidor,wall,1,3,"O4 found, name fine",,stuff,in a relation,1,,,wall,False
+ReAct,vidor/1023_4150460491,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1023_4150460491,vidor,baby,1,3,"O4 found, name fine",,thing,in a relation,1,,,baby,False
+ReAct,vidor/1023_4150460491,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/1023_4150460491,vidor,candle,1,3,"O4 found, name fine",,thing,in a relation,1,,,candle,False
+ReAct,vidor/1023_4150460491,vidor,plate,1,3,"O4 found, name fine",,thing,in a relation,1,,,plate,False
+ReAct,vidor/1023_4664554429,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/1023_4664554429,vidor,candle,1,3,"O4 found, name fine",,thing,in a relation,1,,,candle,False
+ReAct,vidor/1023_4664554429,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/1023_4664554429,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1023_4664554429,vidor,fork,1,3,"O4 found, name fine",,thing,in a relation,1,,,fork,False
+ReAct,vidor/1023_4664554429,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1023_4664554429,vidor,wall,1,1,"O2 mentioned, lost",,stuff,in a relation,1,,,,False
+ReAct,vidor/1023_5023549400,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1023_5023549400,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1023_5023549400,vidor,mat,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1023_5104630083,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1023_5104630083,vidor,bed,1,3,"O4 found, name fine",,thing,in a relation,1,,,bed,False
+ReAct,vidor/1023_5104630083,vidor,cabinet,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/1023_5104630083,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1023_5104630083,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1024_3915869562,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1024_3915869562,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1024_3915869562,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1024_5209164320,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1024_5209164320,vidor,cabinet,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1024_5209164320,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/1024_5209164320,vidor,flower,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1024_5209164320,vidor,guitar,1,3,"O4 found, name fine",,thing,in a relation,1,,,guitar,False
+ReAct,vidor/1024_5209164320,vidor,sofa,1,3,"O4 found, name fine",,thing,in a relation,1,,,sofa,False
+ReAct,vidor/1024_5209164320,vidor,stove,1,3,"O4 found, name fine",,thing,in a relation,1,,,stove,False
+ReAct,vidor/1024_5465483933,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1024_5465483933,vidor,bag,1,3,"O4 found, name fine",,thing,in a relation,1,,,bag,False
+ReAct,vidor/1024_5465483933,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1024_5465483933,vidor,sofa,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1024_7315823866,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1024_7315823866,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1024_7315823866,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1024_7315823866,vidor,net,1,3,"O4 found, name fine",,thing,in a relation,,,,net,False
+ReAct,vidor/1024_9337790459,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/1024_9337790459,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1024_9337790459,vidor,grass,1,3,"O4 found, name fine",,stuff,in a relation,1,,,grass,False
+ReAct,vidor/1024_9337790459,vidor,others,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1024_9337790459,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/1024_9337790459,vidor,tree,1,1,"O2 mentioned, lost",,stuff,in a relation,1,,,,False
+ReAct,vidor/1024_9337790459,vidor,water,1,3,"O4 found, name fine",,stuff,in a relation,1,,,water,False
+ReAct,vidor/1025_2940234006,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1025_2940234006,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/1025_2940234006,vidor,candle,1,3,"O4 found, name fine",,thing,in a relation,1,,,candle,False
+ReAct,vidor/1025_2940234006,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/1025_2940234006,vidor,door,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/1025_2940234006,vidor,plate,1,3,"O4 found, name fine",,thing,in a relation,1,,,plate,False
+ReAct,vidor/1025_2940234006,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1025_3942858808,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1025_3942858808,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1025_3942858808,vidor,bat,1,3,"O4 found, name fine",,thing,in a relation,,,,bat,False
+ReAct,vidor/1025_3942858808,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1025_3942858808,vidor,grass,1,3,"O4 found, name fine",,stuff,in a relation,1,,,grass,False
+ReAct,vidor/1025_4197742496,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1025_4197742496,vidor,door,1,3,"O4 found, name fine",,thing,in a relation,1,,,door,False
+ReAct,vidor/1025_4197742496,vidor,microphone,1,3,"O4 found, name fine",,thing,in a relation,1,,,microphone,False
+ReAct,vidor/1025_4197742496,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1025_4197742496,vidor,toy,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1025_4197742496,vidor,wall,1,3,"O4 found, name fine",,stuff,in a relation,1,,,wall,False
+ReAct,vidor/1025_5502438239,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1025_5502438239,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1025_5502438239,vidor,fence,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/1025_5502438239,vidor,ground,1,3,"O4 found, name fine",,stuff,in a relation,1,,,ground,False
+ReAct,vidor/1025_6061530960,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1025_6061530960,vidor,box,1,3,"O4 found, name fine",,thing,in a relation,1,,,box,False
+ReAct,vidor/1025_6061530960,vidor,cabinet,1,3,"O4 found, name fine",,thing,in a relation,1,,,cabinet,False
+ReAct,vidor/1025_6061530960,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/1025_6061530960,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1025_6061530960,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1025_6061530960,vidor,fridge,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1025_6061530960,vidor,guitar,1,3,"O4 found, name fine",,thing,in a relation,1,,,guitar,False
+ReAct,vidor/1025_6061530960,vidor,mop,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1025_6061530960,vidor,others,1,3,"O4 found, name fine",,thing,in a relation,,,,others,False
+ReAct,vidor/1025_6061530960,vidor,rag,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1025_6061530960,vidor,teapot,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/1025_6061530960,vidor,window,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/1025_8686972517,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/1025_8686972517,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1025_8686972517,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1025_8686972517,vidor,dustbin,1,3,"O4 found, name fine",,thing,in a relation,1,,,dustbin,False
+ReAct,vidor/1025_8686972517,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1025_8686972517,vidor,piano,1,3,"O4 found, name fine",,thing,in a relation,1,,,piano,False
+ReAct,vidor/1025_8686972517,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1025_8686972517,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,,,,toy,False
+ReAct,vidor/1025_8777792406,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1025_8777792406,vidor,box,1,3,"O4 found, name fine",,thing,in a relation,1,,,box,False
+ReAct,vidor/1025_8777792406,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1025_8777792406,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1025_8777792406,vidor,mat,1,3,"O4 found, name fine",,thing,in a relation,1,,,mat,False
+ReAct,vidor/1025_8777792406,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/1026_3265232322,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1026_3265232322,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1026_3265232322,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1026_3265232322,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1026_3265232322,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1026_3265232322,vidor,sofa,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1026_3265232322,vidor,tree,1,3,"O4 found, name fine",,stuff,in a relation,1,,,tree,False
+ReAct,vidor/1026_3443791836,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1026_3443791836,vidor,bowl,1,3,"O4 found, name fine",,thing,in a relation,1,,,bowl,False
+ReAct,vidor/1026_3443791836,vidor,cabinet,1,3,"O4 found, name fine",,thing,in a relation,1,,,cabinet,False
+ReAct,vidor/1026_3443791836,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1026_3443791836,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1026_3443791836,vidor,fridge,1,3,"O4 found, name fine",,thing,in a relation,1,,,fridge,False
+ReAct,vidor/1026_3443791836,vidor,shelf,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1026_3443791836,vidor,wall,1,3,"O4 found, name fine",,stuff,in a relation,1,,,wall,False
+ReAct,vidor/1026_3687894772,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1026_3687894772,vidor,bed,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/1026_3687894772,vidor,box,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1026_3687894772,vidor,cabinet,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/1026_3687894772,vidor,child,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/1026_3687894772,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1026_3687894772,vidor,plate,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1026_3687894772,vidor,sofa,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1026_3687894772,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1026_3687894772,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/1026_5130009461,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1026_5130009461,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1026_5130009461,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1026_5130009461,vidor,shelf,1,3,"O4 found, name fine",,thing,in a relation,3,,,shelf,False
+ReAct,vidor/1026_5130009461,vidor,wall,1,1,"O2 mentioned, lost",,stuff,in a relation,1,,,,False
+ReAct,vidor/1026_8802047883,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1026_8802047883,vidor,bench,1,1,"O2 mentioned, lost",,thing,in a relation,3,,,,False
+ReAct,vidor/1026_8802047883,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1026_8802047883,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1026_8802047883,vidor,ground,1,3,"O4 found, name fine",,stuff,in a relation,1,,,ground,False
+ReAct,vidor/1026_8802047883,vidor,slide,1,3,"O4 found, name fine",,thing,in a relation,1,,,slide,False
+ReAct,vidor/1026_9015576885,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1026_9015576885,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1026_9015576885,vidor,floor,1,1,"O2 mentioned, lost",,stuff,in a relation,1,,,,False
+ReAct,vidor/1026_9015576885,vidor,pillow,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1026_9015576885,vidor,sofa,1,3,"O4 found, name fine",,thing,in a relation,1,,,sofa,False
+ReAct,vidor/1026_9015675343,vidor,blanket,1,3,"O4 found, name fine",,thing,in a relation,1,,,blanket,False
+ReAct,vidor/1026_9015675343,vidor,bottle,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1026_9015675343,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,2,,,chair,False
+ReAct,vidor/1026_9015675343,vidor,child,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/1026_9015675343,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1026_9015675343,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1026_9015675343,vidor,sofa,1,3,"O4 found, name fine",,thing,in a relation,1,,,sofa,False
+ReAct,vidor/1027_5254866216,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1027_5254866216,vidor,basket,1,3,"O4 found, name fine",,thing,in a relation,1,,,basket,False
+ReAct,vidor/1027_5254866216,vidor,cabinet,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/1027_5254866216,vidor,computer,1,3,"O4 found, name fine",,thing,in a relation,1,,,computer,False
+ReAct,vidor/1027_5254866216,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1027_5254866216,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1027_5254866216,vidor,sofa,1,3,"O4 found, name fine",,thing,in a relation,1,,,sofa,False
+ReAct,vidor/1027_7054879809,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1027_7054879809,vidor,baby,1,3,"O4 found, name fine",,thing,in a relation,1,,,baby,False
+ReAct,vidor/1027_7054879809,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1027_7054879809,vidor,cabinet,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/1027_7054879809,vidor,carpet,1,3,"O4 found, name fine",,thing,in a relation,1,,,carpet,False
+ReAct,vidor/1027_7054879809,vidor,curtain,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/1027_7054879809,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1027_7054879809,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/1027_8061498733,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1027_8061498733,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/1027_8061498733,vidor,candle,1,3,"O4 found, name fine",,thing,in a relation,,,,candle,False
+ReAct,vidor/1027_8061498733,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/1027_8061498733,vidor,flower,1,3,"O4 found, name fine",,thing,in a relation,1,,,flower,False
+ReAct,vidor/1027_8061498733,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1028_6016916022,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1028_6016916022,vidor,carpet,1,1,"O2 mentioned, lost",,thing,in a relation,3,,,,False
+ReAct,vidor/1028_6016916022,vidor,child,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1028_6016916022,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1028_6016916022,vidor,shelf,1,3,"O4 found, name fine",,thing,in a relation,1,,,shelf,False
+ReAct,vidor/1028_8396655584,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1028_8396655584,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1028_8396655584,vidor,grass,1,1,"O2 mentioned, lost",,stuff,in a relation,2,,,,False
+ReAct,vidor/1028_8396655584,vidor,stand,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1052_3163478364,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1052_3163478364,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1052_3163478364,vidor,bat,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1052_3163478364,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1052_3163478364,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1052_3163478364,vidor,stand,1,3,"O4 found, name fine",,thing,in a relation,3,,,stand,False
+ReAct,vidor/1052_3163478364,vidor,wall,1,3,"O4 found, name fine",,stuff,in a relation,1,,,wall,False
+ReAct,vidor/1052_4533118162,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1052_4533118162,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,,,,cake,False
+ReAct,vidor/1052_4533118162,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1052_8313454466,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1052_8313454466,vidor,book,1,3,"O4 found, name fine",,thing,in a relation,1,,,book,False
+ReAct,vidor/1052_8313454466,vidor,bowl,1,3,"O4 found, name fine",,thing,in a relation,1,,,bowl,False
+ReAct,vidor/1052_8313454466,vidor,box,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1052_8313454466,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1052_8313454466,vidor,piano,1,3,"O4 found, name fine",,thing,in a relation,1,,,piano,False
+ReAct,vidor/1052_8313454466,vidor,pillow,1,3,"O4 found, name fine",,thing,in a relation,1,,,pillow,False
+ReAct,vidor/1052_8313454466,vidor,sofa,1,3,"O4 found, name fine",,thing,in a relation,1,,,sofa,False
+ReAct,vidor/1052_8313454466,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1052_8313454466,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/1099_2403283676,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1099_2403283676,vidor,child,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1099_2403283676,vidor,sofa,1,3,"O4 found, name fine",,thing,in a relation,1,,,sofa,False
+ReAct,vidor/1099_2403283676,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/1099_8586034772,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1099_8586034772,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,2,,,cake,False
+ReAct,vidor/1099_8586034772,vidor,candle,1,3,"O4 found, name fine",,thing,in a relation,1,,,candle,False
+ReAct,vidor/1099_8586034772,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/1099_8586034772,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1099_8586034772,vidor,hat,1,3,"O4 found, name fine",,thing,in a relation,1,,,hat,False
+ReAct,vidor/1099_8586034772,vidor,plate,1,3,"O4 found, name fine",,thing,in a relation,1,,,plate,False
+ReAct,vidor/1099_8586034772,vidor,table,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1100_7370954858,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1100_7370954858,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/1100_7370954858,vidor,camera,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1100_7370954858,vidor,candle,1,3,"O4 found, name fine",,thing,in a relation,1,,,candle,False
+ReAct,vidor/1100_7370954858,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/1100_7370954858,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1100_9189821251,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1100_9189821251,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1100_9189821251,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1100_9189821251,vidor,grass,1,3,"O4 found, name fine",,stuff,in a relation,1,,,grass,False
+ReAct,vidor/1101_4754310333,vidor,cabinet,1,3,"O4 found, name fine",,thing,in a relation,1,,,cabinet,False
+ReAct,vidor/1101_4754310333,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1101_4754310333,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1101_4754310333,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/1101_5408448203,vidor,baby,1,1,"O2 mentioned, lost",,thing,in a relation,2,,,,False
+ReAct,vidor/1101_5408448203,vidor,ballon,1,3,"O4 found, name fine",,thing,in a relation,2,,,ballon,False
+ReAct,vidor/1101_5408448203,vidor,bat,1,3,"O4 found, name fine",,thing,in a relation,1,,,bat,False
+ReAct,vidor/1101_5408448203,vidor,cabinet,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1101_5408448203,vidor,carpet,1,3,"O4 found, name fine",,thing,in a relation,1,,,carpet,False
+ReAct,vidor/1101_5408448203,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1101_5408448203,vidor,tv,1,3,"O4 found, name fine",,thing,in a relation,1,,,tv,False
+ReAct,vidor/1101_5408448203,vidor,wall,1,1,"O2 mentioned, lost",,stuff,in a relation,1,,,,False
+ReAct,vidor/1102_10612297974,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1102_10612297974,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/1102_10612297974,vidor,candle,1,3,"O4 found, name fine",,thing,in a relation,1,,,candle,False
+ReAct,vidor/1102_10612297974,vidor,cellphone,1,3,"O4 found, name fine",,thing,in a relation,1,,,cellphone,False
+ReAct,vidor/1102_10612297974,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/1102_10612297974,vidor,child,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1102_10612297974,vidor,hat,1,3,"O4 found, name fine",,thing,in a relation,1,,,hat,False
+ReAct,vidor/1102_10612297974,vidor,plate,1,1,"O2 mentioned, lost",,thing,in a relation,3,,,,False
+ReAct,vidor/1102_10612297974,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1102_12754064355,vidor,ballon,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1102_12754064355,vidor,box,1,3,"O4 found, name fine",,thing,in a relation,,,,box,False
+ReAct,vidor/1102_12754064355,vidor,carpet,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/1102_12754064355,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/1102_12754064355,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1102_12754064355,vidor,light,1,3,"O4 found, name fine",,thing,in a relation,1,,,light,False
+ReAct,vidor/1102_12754064355,vidor,others,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1102_12754064355,vidor,shelf,1,3,"O4 found, name fine",,thing,in a relation,1,,,shelf,False
+ReAct,vidor/1102_12754064355,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1102_12754064355,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/1102_4452690447,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1102_4452690447,vidor,car,1,3,"O4 found, name fine",,thing,in a relation,1,,,car,False
+ReAct,vidor/1102_4452690447,vidor,guitar,1,3,"O4 found, name fine",,thing,in a relation,1,,,guitar,False
+ReAct,vidor/1102_4452690447,vidor,tree,1,3,"O4 found, name fine",,stuff,in a relation,1,,,tree,False
+ReAct,vidor/1102_8327346943,vidor,cabinet,1,3,"O4 found, name fine",,thing,in a relation,1,,,cabinet,False
+ReAct,vidor/1102_8327346943,vidor,cat,1,3,"O4 found, name fine",,thing,in a relation,1,,,cat,False
+ReAct,vidor/1102_8327346943,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1102_8327346943,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1102_8327346943,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1102_8327346943,vidor,sofa,1,1,"O2 mentioned, lost",,thing,in a relation,3,,,,False
+ReAct,vidor/1103_6593447729,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1103_6593447729,vidor,bowl,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1103_6593447729,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/1103_6593447729,vidor,candle,1,3,"O4 found, name fine",,thing,in a relation,1,,,candle,False
+ReAct,vidor/1103_6593447729,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/1103_6593447729,vidor,floor,1,0,O1 never mentioned,,stuff,in a relation,,,,,False
+ReAct,vidor/1103_6593447729,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1103_6593447729,vidor,wall,1,1,"O2 mentioned, lost",,stuff,in a relation,1,,,,False
+ReAct,vidor/1103_7869647380,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1103_7869647380,vidor,child,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1103_7869647380,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1103_7869647380,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1103_7869647380,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/1105_4410882051,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1105_4410882051,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1105_4410882051,vidor,bat,1,3,"O4 found, name fine",,thing,in a relation,,,,bat,False
+ReAct,vidor/1105_4410882051,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1105_4410882051,vidor,grass,1,3,"O4 found, name fine",,stuff,in a relation,1,,,grass,False
+ReAct,vidor/1105_4410882051,vidor,ground,1,3,"O4 found, name fine",,stuff,in a relation,1,,,ground,False
+ReAct,vidor/1105_4410882051,vidor,snow,1,3,"O4 found, name fine",,stuff,in a relation,1,,,snow,False
+ReAct,vidor/1105_5573667855,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1105_5573667855,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1105_5573667855,vidor,child,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1105_5573667855,vidor,water,1,3,"O4 found, name fine",,stuff,in a relation,1,,,water,False
+ReAct,vidor/1105_8625477585,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1105_8625477585,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/1105_8625477585,vidor,candle,1,3,"O4 found, name fine",,thing,in a relation,1,,,candle,False
+ReAct,vidor/1105_8625477585,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1105_8625477585,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1105_8625477585,vidor,hat,1,3,"O4 found, name fine",,thing,in a relation,1,,,hat,False
+ReAct,vidor/1105_8625477585,vidor,plate,1,3,"O4 found, name fine",,thing,in a relation,1,,,plate,False
+ReAct,vidor/1105_8625477585,vidor,sofa,1,3,"O4 found, name fine",,thing,in a relation,1,,,sofa,False
+ReAct,vidor/1105_8625477585,vidor,spoon,1,3,"O4 found, name fine",,thing,in a relation,1,,,spoon,False
+ReAct,vidor/1105_8625477585,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/1106_6016405951,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/1106_6016405951,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1106_6016405951,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1106_6016405951,vidor,sofa,1,3,"O4 found, name fine",,thing,in a relation,1,,,sofa,False
+ReAct,vidor/1106_6016405951,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/1107_11058195663,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1107_11058195663,vidor,grass,1,3,"O4 found, name fine",,stuff,in a relation,1,,,grass,False
+ReAct,vidor/1107_11114765653,vidor,bottle,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1107_11114765653,vidor,bowl,1,3,"O4 found, name fine",,thing,in a relation,1,,,bowl,False
+ReAct,vidor/1107_11114765653,vidor,cabinet,1,3,"O4 found, name fine",,thing,in a relation,2,,,cabinet,False
+ReAct,vidor/1107_11114765653,vidor,camera,1,3,"O4 found, name fine",,thing,in a relation,2,,,camera,False
+ReAct,vidor/1107_11114765653,vidor,carpet,1,3,"O4 found, name fine",,thing,in a relation,1,,,carpet,False
+ReAct,vidor/1107_11114765653,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1107_11114765653,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1107_11114765653,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1107_11114765653,vidor,mat,1,3,"O4 found, name fine",,thing,in a relation,1,,,mat,False
+ReAct,vidor/1107_3269139059,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1107_3269139059,vidor,bag,1,3,"O4 found, name fine",,thing,in a relation,1,,,bag,False
+ReAct,vidor/1107_3269139059,vidor,box,1,3,"O4 found, name fine",,thing,in a relation,1,,,box,False
+ReAct,vidor/1107_3269139059,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/1107_3269139059,vidor,candle,1,3,"O4 found, name fine",,thing,in a relation,1,,,candle,False
+ReAct,vidor/1107_3269139059,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/1107_3269139059,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1107_3269139059,vidor,cup,1,3,"O4 found, name fine",,thing,in a relation,1,,,cup,False
+ReAct,vidor/1107_3269139059,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1107_7063395979,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1107_7063395979,vidor,bottle,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1107_7063395979,vidor,bowl,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1107_7063395979,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/1107_7063395979,vidor,camera,1,3,"O4 found, name fine",,thing,in a relation,1,,,camera,False
+ReAct,vidor/1107_7063395979,vidor,candle,1,3,"O4 found, name fine",,thing,in a relation,1,,,candle,False
+ReAct,vidor/1107_7063395979,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1107_7063395979,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1107_7958865658,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1107_7958865658,vidor,cat,1,3,"O4 found, name fine",,thing,in a relation,1,,,cat,False
+ReAct,vidor/1107_7958865658,vidor,floor,1,1,"O2 mentioned, lost",,stuff,in a relation,1,,,,False
+ReAct,vidor/1110_12398010263,vidor,chair,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/1110_12398010263,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1110_12398010263,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1110_12398010263,vidor,mat,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1110_12398010263,vidor,sofa,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/1110_12398010263,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/1110_3127396196,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1110_3127396196,vidor,carpet,1,3,"O4 found, name fine",,thing,in a relation,1,,,carpet,False
+ReAct,vidor/1110_3127396196,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1110_3127396196,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1110_3127396196,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1110_3127396196,vidor,shelf,1,1,"O2 mentioned, lost",,thing,in a relation,2,,,,False
+ReAct,vidor/1110_3127396196,vidor,sofa,1,3,"O4 found, name fine",,thing,in a relation,1,,,sofa,False
+ReAct,vidor/1110_3127396196,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/1110_3127396196,vidor,tv,1,3,"O4 found, name fine",,thing,in a relation,1,,,tv,False
+ReAct,vidor/1110_3382100305,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1110_3382100305,vidor,cabinet,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1110_3382100305,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/1110_3382100305,vidor,candle,1,3,"O4 found, name fine",,thing,in a relation,1,,,candle,False
+ReAct,vidor/1110_3382100305,vidor,plate,1,3,"O4 found, name fine",,thing,in a relation,1,,,plate,False
+ReAct,vidor/1110_3382100305,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1110_3382100305,vidor,wall,1,1,"O2 mentioned, lost",,stuff,in a relation,1,,,,False
+ReAct,vidor/1110_4026507608,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1110_4026507608,vidor,baby,1,3,"O4 found, name fine",,thing,in a relation,1,,,baby,False
+ReAct,vidor/1110_4026507608,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1110_4026507608,vidor,mat,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1110_4026507608,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/1110_6780595444,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1110_6780595444,vidor,box,1,3,"O4 found, name fine",,thing,in a relation,1,,,box,False
+ReAct,vidor/1110_6780595444,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1110_6780595444,vidor,floor,1,1,"O2 mentioned, lost",,stuff,in a relation,1,,,,False
+ReAct,vidor/1110_6780595444,vidor,gift,1,3,"O4 found, name fine",,thing,in a relation,1,,,gift,False
+ReAct,vidor/1110_7174736482,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1110_7174736482,vidor,baby,1,3,"O4 found, name fine",,thing,in a relation,1,,,baby,False
+ReAct,vidor/1110_7174736482,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1110_7174736482,vidor,mat,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1110_7174736482,vidor,shoe,1,3,"O4 found, name fine",,thing,in a relation,1,,,shoe,False
+ReAct,vidor/1110_7839815880,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1110_7839815880,vidor,bat,1,3,"O4 found, name fine",,thing,in a relation,,,,bat,False
+ReAct,vidor/1110_7839815880,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,3,,,child,False
+ReAct,vidor/1110_7839815880,vidor,grass,1,3,"O4 found, name fine",,stuff,in a relation,1,,,grass,False
+ReAct,vidor/1110_7839815880,vidor,mat,1,3,"O4 found, name fine",,thing,in a relation,1,,,mat,False
+ReAct,vidor/1111_3522761604,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1111_3522761604,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/1111_3522761604,vidor,candle,1,3,"O4 found, name fine",,thing,in a relation,1,,,candle,False
+ReAct,vidor/1111_3522761604,vidor,child,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1111_3522761604,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1111_3522761604,vidor,knife,1,3,"O4 found, name fine",,thing,in a relation,1,,,knife,False
+ReAct,vidor/1111_3522761604,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1111_4591061010,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1111_4591061010,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1111_4591061010,vidor,basket,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1111_4591061010,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1111_4591061010,vidor,wall,1,1,"O2 mentioned, lost",,stuff,in a relation,1,,,,False
+ReAct,vidor/1111_5973140109,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1111_5973140109,vidor,carpet,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1111_5973140109,vidor,hat,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1111_5973140109,vidor,mat,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/1111_5973140109,vidor,paper,1,3,"O4 found, name fine",,thing,in a relation,1,,,paper,False
+ReAct,vidor/1111_5973140109,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1111_5973140109,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/1111_7230741446,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1111_7230741446,vidor,camera,1,3,"O4 found, name fine",,thing,in a relation,1,,,camera,False
+ReAct,vidor/1111_7230741446,vidor,car,1,3,"O4 found, name fine",,thing,in a relation,1,,,car,False
+ReAct,vidor/1111_7230741446,vidor,ground,1,3,"O4 found, name fine",,stuff,in a relation,2,,,ground,False
+ReAct,vidor/1111_7230741446,vidor,microphone,1,3,"O4 found, name fine",,thing,in a relation,1,,,microphone,False
+ReAct,vidor/1111_7230741446,vidor,others,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1111_7230741446,vidor,paper,1,3,"O4 found, name fine",,thing,in a relation,1,,,paper,False
+ReAct,vidor/1111_8115037154,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1111_8115037154,vidor,book,1,3,"O4 found, name fine",,thing,in a relation,1,,,book,False
+ReAct,vidor/1111_8115037154,vidor,camera,1,3,"O4 found, name fine",,thing,in a relation,2,,,camera,False
+ReAct,vidor/1111_8115037154,vidor,child,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1111_8115037154,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1111_8115037154,vidor,mat,1,3,"O4 found, name fine",,thing,in a relation,1,,,mat,False
+ReAct,vidor/1111_8115037154,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/1111_9578796160,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1111_9578796160,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,2,,,cake,False
+ReAct,vidor/1111_9578796160,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/1111_9578796160,vidor,hat,1,3,"O4 found, name fine",,thing,in a relation,2,,,hat,False
+ReAct,vidor/1111_9578796160,vidor,lighter,1,3,"O4 found, name fine",,thing,in a relation,1,,,lighter,False
+ReAct,vidor/1111_9578796160,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1120_4442953867,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1120_4442953867,vidor,box,1,3,"O4 found, name fine",,thing,in a relation,1,,,box,False
+ReAct,vidor/1120_4442953867,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1120_4442953867,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1120_4442953867,vidor,knife,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/1120_4442953867,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/1120_7471812372,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1120_7471812372,vidor,bag,1,3,"O4 found, name fine",,thing,in a relation,2,,,bag,False
+ReAct,vidor/1120_7471812372,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1120_7471812372,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/1122_2791983993,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1122_2791983993,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1122_2791983993,vidor,bat,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1122_2791983993,vidor,grass,1,3,"O4 found, name fine",,stuff,in a relation,1,,,grass,False
+ReAct,vidor/1122_2791983993,vidor,tree,1,1,"O2 mentioned, lost",,stuff,in a relation,1,,,,False
+ReAct,vidor/1122_4999127441,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1122_4999127441,vidor,box,1,3,"O4 found, name fine",,thing,in a relation,1,,,box,False
+ReAct,vidor/1122_4999127441,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/1122_4999127441,vidor,candle,1,3,"O4 found, name fine",,thing,in a relation,1,,,candle,False
+ReAct,vidor/1122_4999127441,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1122_4999127441,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1122_4999127441,vidor,sofa,1,3,"O4 found, name fine",,thing,in a relation,1,,,sofa,False
+ReAct,vidor/1122_5107595441,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1122_5107595441,vidor,cat,1,3,"O4 found, name fine",,thing,in a relation,1,,,cat,False
+ReAct,vidor/1122_5107595441,vidor,mat,1,1,"O2 mentioned, lost",,thing,in a relation,4,,,,False
+ReAct,vidor/1122_5107595441,vidor,plate,1,3,"O4 found, name fine",,thing,in a relation,1,,,plate,False
+ReAct,vidor/1122_5107595441,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/1122_6898853360,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1122_6898853360,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1122_6898853360,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1122_6898853360,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1124_5096827532,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1124_5096827532,vidor,bottle,1,3,"O4 found, name fine",,thing,in a relation,1,,,bottle,False
+ReAct,vidor/1124_5096827532,vidor,cabinet,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/1124_5096827532,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/1124_5096827532,vidor,candle,1,3,"O4 found, name fine",,thing,in a relation,1,,,candle,False
+ReAct,vidor/1124_5096827532,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/1124_5096827532,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1124_5096827532,vidor,cup,1,3,"O4 found, name fine",,thing,in a relation,1,,,cup,False
+ReAct,vidor/1124_5096827532,vidor,door,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/1124_5096827532,vidor,plate,1,3,"O4 found, name fine",,thing,in a relation,1,,,plate,False
+ReAct,vidor/1124_5096827532,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1124_8132131991,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1124_8132131991,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1124_8132131991,vidor,car,1,3,"O4 found, name fine",,thing,in a relation,3,,,car,False
+ReAct,vidor/1124_8132131991,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1124_8132131991,vidor,fence,1,3,"O4 found, name fine",,thing,in a relation,1,,,fence,False
+ReAct,vidor/1124_8132131991,vidor,grass,1,3,"O4 found, name fine",,stuff,in a relation,1,,,grass,False
+ReAct,vidor/1124_8132131991,vidor,ground,1,3,"O4 found, name fine",,stuff,in a relation,1,,,ground,False
+ReAct,vidor/1124_8132131991,vidor,tree,1,3,"O4 found, name fine",,stuff,in a relation,1,,,tree,False
+ReAct,vidor/1130_13514394984,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1130_13514394984,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/1130_13514394984,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1130_13514394984,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1130_13514394984,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1130_13514394984,vidor,shelf,1,3,"O4 found, name fine",,thing,in a relation,1,,,shelf,False
+ReAct,vidor/1130_13514394984,vidor,table,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1130_3863283218,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1130_3863283218,vidor,bottle,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1130_3863283218,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/1130_3863283218,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/1130_3863283218,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1130_3863283218,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1130_3863283218,vidor,fork,1,3,"O4 found, name fine",,thing,in a relation,1,,,fork,False
+ReAct,vidor/1130_3863283218,vidor,plate,1,3,"O4 found, name fine",,thing,in a relation,1,,,plate,False
+ReAct,vidor/1130_3863283218,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1130_4433013703,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1130_4433013703,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/1130_4433013703,vidor,candle,1,3,"O4 found, name fine",,thing,in a relation,1,,,candle,False
+ReAct,vidor/1130_4433013703,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1130_4433013703,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1130_5361770347,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1130_5361770347,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1130_5361770347,vidor,sofa,1,3,"O4 found, name fine",,thing,in a relation,1,,,sofa,False
+ReAct,vidor/1150_6311624192,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1150_6311624192,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/1150_6311624192,vidor,candle,1,3,"O4 found, name fine",,thing,in a relation,1,,,candle,False
+ReAct,vidor/1150_6311624192,vidor,child,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1150_6311624192,vidor,plate,1,3,"O4 found, name fine",,thing,in a relation,1,,,plate,False
+ReAct,vidor/1150_6311624192,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1150_6827458013,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1150_6827458013,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/1150_6827458013,vidor,candle,1,3,"O4 found, name fine",,thing,in a relation,1,,,candle,False
+ReAct,vidor/1150_6827458013,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1150_6827458013,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1155_5810255954,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1155_5810255954,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1155_5810255954,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1155_5810255954,vidor,sofa,1,3,"O4 found, name fine",,thing,in a relation,1,,,sofa,False
+ReAct,vidor/1160_4004287747,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1160_4004287747,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/1160_4004287747,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/1160_4004287747,vidor,knife,1,3,"O4 found, name fine",,thing,in a relation,1,,,knife,False
+ReAct,vidor/1160_4004287747,vidor,plate,1,1,"O2 mentioned, lost",,thing,in a relation,3,,,,False
+ReAct,vidor/1160_5942411333,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1160_5942411333,vidor,camera,1,3,"O4 found, name fine",,thing,in a relation,1,,,camera,False
+ReAct,vidor/1160_5942411333,vidor,child,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/1160_5942411333,vidor,flower,1,3,"O4 found, name fine",,thing,in a relation,1,,,flower,False
+ReAct,vidor/1160_5942411333,vidor,light,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1160_5942411333,vidor,microphone,1,3,"O4 found, name fine",,thing,in a relation,1,,,microphone,False
+ReAct,vidor/1160_5942411333,vidor,wall,1,3,"O4 found, name fine",,stuff,in a relation,1,,,wall,False
+ReAct,vidor/1160_8623061698,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1160_8623061698,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/1160_8623061698,vidor,candle,1,3,"O4 found, name fine",,thing,in a relation,1,,,candle,False
+ReAct,vidor/1160_8623061698,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1160_8623061698,vidor,fork,1,1,"O2 mentioned, lost",,thing,in a relation,2,,,,False
+ReAct,vidor/1160_8623061698,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1161_4954150851,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1161_4954150851,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1161_4954150851,vidor,grass,1,3,"O4 found, name fine",,stuff,in a relation,1,,,grass,False
+ReAct,vidor/1161_4954150851,vidor,ground,1,3,"O4 found, name fine",,stuff,in a relation,1,,,ground,False
+ReAct,vidor/1161_4954150851,vidor,tree,1,3,"O4 found, name fine",,stuff,in a relation,1,,,tree,False
+ReAct,vidor/1161_5802161982,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1161_5802161982,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/1161_5802161982,vidor,flower,1,3,"O4 found, name fine",,thing,in a relation,1,,,flower,False
+ReAct,vidor/1161_5802161982,vidor,knife,1,3,"O4 found, name fine",,thing,in a relation,1,,,knife,False
+ReAct,vidor/1161_5802161982,vidor,plate,1,3,"O4 found, name fine",,thing,in a relation,1,,,plate,False
+ReAct,vidor/1161_5802161982,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1161_7986780713,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1161_7986780713,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/1161_7986780713,vidor,flower,1,3,"O4 found, name fine",,thing,in a relation,1,,,flower,False
+ReAct,vidor/1161_7986780713,vidor,paper,1,3,"O4 found, name fine",,thing,in a relation,1,,,paper,False
+ReAct,vidor/1161_7986780713,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1162_10602702615,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1162_10602702615,vidor,box,1,3,"O4 found, name fine",,thing,in a relation,1,,,box,False
+ReAct,vidor/1162_10602702615,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/1162_10602702615,vidor,candle,1,3,"O4 found, name fine",,thing,in a relation,1,,,candle,False
+ReAct,vidor/1162_10602702615,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1162_10602702615,vidor,sofa,1,3,"O4 found, name fine",,thing,in a relation,1,,,sofa,False
+ReAct,vidor/1162_13939850762,vidor,basket,1,3,"O4 found, name fine",,thing,in a relation,1,,,basket,False
+ReAct,vidor/1162_13939850762,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1162_13939850762,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1162_13939850762,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/1162_7876566162,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1162_7876566162,vidor,baby,1,3,"O4 found, name fine",,thing,in a relation,1,,,baby,False
+ReAct,vidor/1162_7876566162,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1162_7876566162,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/1162_8177922734,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,,,,adult,False
+ReAct,vidor/1162_8177922734,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1162_8177922734,vidor,bat,1,3,"O4 found, name fine",,thing,in a relation,1,,,bat,False
+ReAct,vidor/1162_8177922734,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1162_8177922734,vidor,grass,1,3,"O4 found, name fine",,stuff,in a relation,1,,,grass,False
+ReAct,vidor/1162_8177922734,vidor,stand,1,3,"O4 found, name fine",,thing,in a relation,1,,,stand,False
+ReAct,vidor/1164_2650000503,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1164_2650000503,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1164_2650000503,vidor,fence,1,3,"O4 found, name fine",,thing,in a relation,1,,,fence,False
+ReAct,vidor/1164_2650000503,vidor,ground,1,3,"O4 found, name fine",,stuff,in a relation,1,,,ground,False
+ReAct,vidor/1164_2650000503,vidor,hat,1,3,"O4 found, name fine",,thing,in a relation,1,,,hat,False
+ReAct,vidor/1164_2650000503,vidor,horse,1,3,"O4 found, name fine",,thing,in a relation,1,,,horse,False
+ReAct,vidor/1164_3692809768,vidor,baby,1,3,"O4 found, name fine",,thing,in a relation,1,,,baby,False
+ReAct,vidor/1164_3692809768,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1164_3692809768,vidor,guitar,1,3,"O4 found, name fine",,thing,in a relation,1,,,guitar,False
+ReAct,vidor/1164_3692809768,vidor,others,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1164_3692809768,vidor,sofa,1,3,"O4 found, name fine",,thing,in a relation,1,,,sofa,False
+ReAct,vidor/1164_3692809768,vidor,wall,1,3,"O4 found, name fine",,stuff,in a relation,1,,,wall,False
+ReAct,vidor/1164_5060613465,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1164_5060613465,vidor,cat,1,3,"O4 found, name fine",,thing,in a relation,1,,,cat,False
+ReAct,vidor/1164_5060613465,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1164_5060613465,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/1165_10433664864,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1165_10433664864,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1165_10433664864,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1165_10433664864,vidor,door,1,3,"O4 found, name fine",,thing,in a relation,1,,,door,False
+ReAct,vidor/1165_10433664864,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1165_10433664864,vidor,guitar,1,3,"O4 found, name fine",,thing,in a relation,1,,,guitar,False
+ReAct,vidor/1165_10433664864,vidor,microphone,1,3,"O4 found, name fine",,thing,in a relation,1,,,microphone,False
+ReAct,vidor/1165_4414047871,vidor,adult,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1165_4414047871,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/1165_4414047871,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1165_4414047871,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1165_4414047871,vidor,piano,1,3,"O4 found, name fine",,thing,in a relation,1,,,piano,False
+ReAct,vidor/1165_4414047871,vidor,sofa,1,3,"O4 found, name fine",,thing,in a relation,1,,,sofa,False
+ReAct,vidor/1200_2875226866,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1200_2875226866,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1200_2875226866,vidor,bat,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1200_2875226866,vidor,grass,1,3,"O4 found, name fine",,stuff,in a relation,1,,,grass,False
+ReAct,vidor/1200_2875226866,vidor,ground,1,1,"O2 mentioned, lost",,stuff,in a relation,1,,,,False
+ReAct,vidor/1200_2875226866,vidor,plant,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1200_6965004783,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1200_6965004783,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/1200_6965004783,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/1200_6965004783,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1200_6965004783,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1200_6965004783,vidor,hat,1,3,"O4 found, name fine",,thing,in a relation,2,,,hat,False
+ReAct,vidor/1200_9203275675,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1200_9203275675,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/1200_9203275675,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1200_9203275675,vidor,fork,1,3,"O4 found, name fine",,thing,in a relation,1,,,fork,False
+ReAct,vidor/1200_9203275675,vidor,glass,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/1200_9203275675,vidor,hat,1,3,"O4 found, name fine",,thing,in a relation,1,,,hat,False
+ReAct,vidor/1200_9203275675,vidor,plate,1,3,"O4 found, name fine",,thing,in a relation,1,,,plate,False
+ReAct,vidor/1200_9203275675,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1201_2806691984,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1201_2806691984,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1201_2806691984,vidor,bat,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1201_2806691984,vidor,net,1,3,"O4 found, name fine",,thing,in a relation,1,,,net,False
+ReAct,vidor/1201_3165088958,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1201_3165088958,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1201_3165088958,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1201_3165088958,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1201_3165088958,vidor,stairs,1,3,"O4 found, name fine",,thing,in a relation,1,,,stairs,False
+ReAct,vidor/1201_6947096991,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1201_6947096991,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/1201_6947096991,vidor,candle,1,3,"O4 found, name fine",,thing,in a relation,1,,,candle,False
+ReAct,vidor/1201_6947096991,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/1201_6947096991,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1201_6947096991,vidor,door,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1201_6947096991,vidor,plate,1,3,"O4 found, name fine",,thing,in a relation,1,,,plate,False
+ReAct,vidor/1201_6947096991,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1201_8448503290,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1201_8448503290,vidor,baby,1,3,"O4 found, name fine",,thing,in a relation,1,,,baby,False
+ReAct,vidor/1201_8448503290,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1201_8448503290,vidor,bench,1,3,"O4 found, name fine",,thing,in a relation,1,,,bench,False
+ReAct,vidor/1201_8448503290,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1202_10712559773,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1202_10712559773,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1202_10712559773,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1202_10712559773,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1202_10712559773,vidor,toy,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1202_3485644822,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1202_3485644822,vidor,box,1,3,"O4 found, name fine",,thing,in a relation,1,,,box,False
+ReAct,vidor/1202_3485644822,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1202_3485644822,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1202_3485644822,vidor,rag,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1202_3485644822,vidor,sofa,1,3,"O4 found, name fine",,thing,in a relation,1,,,sofa,False
+ReAct,vidor/1202_3485644822,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/1202_4021620287,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1202_4021620287,vidor,flower,1,3,"O4 found, name fine",,thing,in a relation,1,,,flower,False
+ReAct,vidor/1202_4021620287,vidor,microphone,1,3,"O4 found, name fine",,thing,in a relation,1,,,microphone,False
+ReAct,vidor/1202_4021620287,vidor,others,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1202_4295889026,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1202_4295889026,vidor,camera,1,3,"O4 found, name fine",,thing,in a relation,1,,,camera,False
+ReAct,vidor/1202_4295889026,vidor,flower,1,3,"O4 found, name fine",,thing,in a relation,1,,,flower,False
+ReAct,vidor/1202_4295889026,vidor,ground,1,0,O1 never mentioned,,stuff,in a relation,,,,,False
+ReAct,vidor/1202_4424853927,vidor,carpet,1,3,"O4 found, name fine",,thing,in a relation,1,,,carpet,False
+ReAct,vidor/1202_4424853927,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1202_4424853927,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1202_4424853927,vidor,glass,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/1202_4424853927,vidor,piano,1,3,"O4 found, name fine",,thing,in a relation,1,,,piano,False
+ReAct,vidor/1202_4424853927,vidor,sofa,1,3,"O4 found, name fine",,thing,in a relation,1,,,sofa,False
+ReAct,vidor/1202_4424853927,vidor,wall,1,1,"O2 mentioned, lost",,stuff,in a relation,1,,,,False
+ReAct,vidor/1202_4699001028,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1202_4699001028,vidor,baby,1,3,"O4 found, name fine",,thing,in a relation,1,,,baby,False
+ReAct,vidor/1202_4699001028,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/1202_4699001028,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1202_4699001028,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1202_4699001028,vidor,guitar,1,3,"O4 found, name fine",,thing,in a relation,1,,,guitar,False
+ReAct,vidor/1202_4699001028,vidor,sofa,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1202_4699001028,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/1202_8280224963,vidor,cabinet,1,3,"O4 found, name fine",,thing,in a relation,1,,,cabinet,False
+ReAct,vidor/1202_8280224963,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/1202_8280224963,vidor,candle,1,3,"O4 found, name fine",,thing,in a relation,1,,,candle,False
+ReAct,vidor/1202_8280224963,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/1202_8280224963,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1202_8280224963,vidor,plate,1,3,"O4 found, name fine",,thing,in a relation,1,,,plate,False
+ReAct,vidor/1202_8280224963,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1203_3707868675,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1203_3707868675,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/1203_3707868675,vidor,candle,1,3,"O4 found, name fine",,thing,in a relation,1,,,candle,False
+ReAct,vidor/1203_3707868675,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1203_3715650868,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1203_3715650868,vidor,fence,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1203_3715650868,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1203_3715650868,vidor,racket,1,3,"O4 found, name fine",,thing,in a relation,2,,,racket,False
+ReAct,vidor/1203_3715650868,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1203_3715650868,vidor,wall,1,1,"O2 mentioned, lost",,stuff,in a relation,1,,,,False
+ReAct,vidor/1203_3715650868,vidor,window,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/1203_4063621709,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1203_4063621709,vidor,baby,1,3,"O4 found, name fine",,thing,in a relation,1,,,baby,False
+ReAct,vidor/1203_4063621709,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/1203_4063621709,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,vidor/1203_4063621709,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1203_4063621709,vidor,paper,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/1203_4063621709,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1203_5557751246,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1203_5557751246,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1203_5557751246,vidor,child,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1203_5557751246,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1203_6461150811,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1203_6461150811,vidor,camera,1,3,"O4 found, name fine",,thing,in a relation,3,,,camera,False
+ReAct,vidor/1203_6461150811,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1203_6461150811,vidor,flower,1,3,"O4 found, name fine",,thing,in a relation,1,,,flower,False
+ReAct,vidor/1203_6461150811,vidor,others,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1203_6461150811,vidor,wall,1,3,"O4 found, name fine",,stuff,in a relation,1,,,wall,False

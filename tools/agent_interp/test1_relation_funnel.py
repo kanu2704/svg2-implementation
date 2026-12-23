@@ -23,7 +23,7 @@ import collections
 from pathlib import Path
 
 from tools.agent_interp.common import (DEFAULT_LEVEL, LEVELS, SPATIAL, bootstrap_share, inside, load_runs, md_table,
-                                       mentions, overlaps, label_words, pct, span_length, tiou, write_csv)
+                                       mentions, overlaps, label_words, pct, span_length, tiou, write_csv, triplet_time_ok)
 
 STAGES = ["F0 not looked at", "F1 not noticed", "F2 object missing", "F3 not written",
           "F4 word wrong", "F5 time wrong", "right"]
@@ -40,7 +40,7 @@ def stage_of(video, g, level, threshold):
     if logged:
         method = "triplets"
         noticed = any(m.ok("object", sub, t[0]) and m.ok("object", obj, t[2]) and
-                      (len(t) < 5 or overlaps(spans, [[t[3], t[4]]]))
+                      triplet_time_ok(spans, t)
                       for s in logged for t in s.reply_triplets)
     else:
         method = "words"
