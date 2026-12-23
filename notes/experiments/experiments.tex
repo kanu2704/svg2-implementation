@@ -75,6 +75,7 @@ Reply-triplet logging & on \\
 \end{center}
 
 
+
 %=====================================================================
 \section{How to read the interpretability tests}\label{sec:defs}
 %=====================================================================
@@ -170,8 +171,8 @@ Obj R & -- & 61.0 & 71.6 \\
 \end{minipage}
 
 \subsection*{Test 1, relation funnel (\% of human relations; strict / lenient)}
-{\small
-\begin{tabularx}{\textwidth}{@{}L{3.4cm} c C C C C C C C@{}}
+\noindent\begin{minipage}[t]{0.70\textwidth}\vspace{0pt}{\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}L{3.4cm} c C C C C C C C@{}}
 \toprule
 \textbf{Group} & \textbf{Relations} & \textbf{F0} & \textbf{F1} & \textbf{F2} & \textbf{F3} & \textbf{F4} & \textbf{F5} & \textbf{right} \\
 \midrule
@@ -189,13 +190,28 @@ Middle third & 2143 & 4 / 4 & 44 / 29 & 1 / 0 & 3 / 2 & 11 / 5 & 13 / 22 & 23 / 
 End third & 705 & 19 / 19 & 44 / 35 & 0 / 0 & 5 / 4 & 13 / 7 & 10 / 20 & 9 / 14 \\
 \bottomrule
 \end{tabularx}
-}
+}\end{minipage}\hfill
+\begin{minipage}[t]{0.27\textwidth}\vspace{0pt}
+\begin{tcolorbox}[colback=yellow!6,colframe=black!40,boxrule=0.4pt,arc=1pt,left=3pt,right=3pt,top=2pt,bottom=2pt]\footnotesize \textbf{Stages (checked in order; a relation stops at the first it fails).}\\[2pt]
+\textbf{F0 not looked at}: no frame sent inside its time.\\
+\textbf{F1 not noticed}: frames seen, but no reply mentions subject + object.\\
+\textbf{F2 object missing}: one object not in the final graph.\\
+\textbf{F3 not written}: both objects there, no relation between them.\\
+\textbf{F4 word wrong}: relation there, other predicate.\\
+\textbf{F5 time wrong}: right predicate, tIoU $<0.5$.\\
+\textbf{right}: everything matches.\\[3pt]
+\emph{Example}: human \emph{adult -- holding -- bag} at 97--100\,s. F0: frames only at 90 and 105\,s.
+F1: reply says ``adult walks in''. F4: agent says \emph{carrying}. F5: agent says 80--98\,s.\\[3pt]
+\emph{Strict / lenient}: the fall of F1 from strict to lenient is naming (``woman'' for ``adult'').
+\end{tcolorbox}
+\end{minipage}
+
 
 {\footnotesize \textbf{Most common predicates.} F0 (strict): holding (62), opening (50), closing (45), touching (28). F1: strict on (343), holding (323), in front of (139), sitting on (73); lenient holding (240), on (213), in front of (101), touching (51). F5: strict holding (109), on (80), looking at (42), standing on (38); lenient holding (183), on (134), walking on (71), standing on (48). Right (strict): on (185), holding (141), sitting on (73), standing on (65).}
 
 \subsection*{Test 2, prediction funnel (\% of the agent's predicted relations; strict / lenient)}
-{\small
-\begin{tabularx}{\textwidth}{@{}L{2.4cm} c C C C C C C@{}}
+\noindent\begin{minipage}[t]{0.70\textwidth}\vspace{0pt}{\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}L{2.4cm} c C C C C C C@{}}
 \toprule
 \textbf{Group} & \textbf{Predicted} & \textbf{correct} & \textbf{wrong time} & \textbf{wrong word} & \textbf{reversed} & \textbf{unlabelled, supported} & \textbf{unlabelled, unsupported} \\
 \midrule
@@ -204,11 +220,22 @@ Action & 2525 & 13 / 20 & 15 / 31 & 26 / 21 & 2 / 1 & 28 / 18 & 15 / 9 \\
 Spatial & 4673 & 9 / 17 & 5 / 17 & 10 / 8 & 2 / 1 & 51 / 40 & 23 / 16 \\
 \bottomrule
 \end{tabularx}
-}
+}\end{minipage}\hfill
+\begin{minipage}[t]{0.27\textwidth}\vspace{0pt}
+\begin{tcolorbox}[colback=yellow!6,colframe=black!40,boxrule=0.4pt,arc=1pt,left=3pt,right=3pt,top=2pt,bottom=2pt]\footnotesize \textbf{Buckets (each predicted relation, in order).}\\[2pt]
+\textbf{correct}: matches a human relation, tIoU $\ge 0.5$.\\
+\textbf{wrong time}: same triplet, tIoU $<0.5$.\\
+\textbf{wrong word}: same two objects, other predicate.\\
+\textbf{reversed}: subject and object swapped.\\
+\textbf{unlabelled, supported}: no human relation between them, but a reply described it (maybe true).\\
+\textbf{unlabelled, unsupported}: no human relation, no reply (maybe made up).
+\end{tcolorbox}
+\end{minipage}
+
 
 \subsection*{Test 3, object funnel (\% of human object kinds; uses both levels at once)}
-{\small
-\begin{tabularx}{0.75\textwidth}{@{}L{4.2cm} c C C C C@{}}
+\noindent\begin{minipage}[t]{0.60\textwidth}\vspace{0pt}{\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}L{4.2cm} c C C C C@{}}
 \toprule
 \textbf{Group} & \textbf{Objects} & \textbf{O1} & \textbf{O2} & \textbf{O3} & \textbf{O4} \\
 \midrule
@@ -219,7 +246,16 @@ In a human relation & 2247 & 2 & 2 & 8 & 88 \\
 In no human relation & 2026 & 7 & 8 & 27 & 57 \\
 \bottomrule
 \end{tabularx}
-}
+}\end{minipage}\hfill
+\begin{minipage}[t]{0.37\textwidth}\vspace{0pt}
+\begin{tcolorbox}[colback=yellow!6,colframe=black!40,boxrule=0.4pt,arc=1pt,left=3pt,right=3pt,top=2pt,bottom=2pt]\footnotesize \textbf{Stages (each human object kind).}\\[2pt]
+\textbf{O1}: never mentioned in any reply.\\
+\textbf{O2}: mentioned, but not in the final graph.\\
+\textbf{O3}: in the graph only under a loose name (\emph{chair} for \emph{table}).\\
+\textbf{O4}: in the graph with the right name, a synonym or a hypernym.
+\end{tcolorbox}
+\end{minipage}
+
 
 \clearpage
 %=====================================================================
@@ -264,8 +300,8 @@ Obj R & -- & 63.1 & 72.4 \\
 \end{minipage}
 
 \subsection*{Test 1, relation funnel (\% of human relations; strict / lenient)}
-{\small
-\begin{tabularx}{\textwidth}{@{}L{3.4cm} c C C C C C C C@{}}
+\noindent\begin{minipage}[t]{0.70\textwidth}\vspace{0pt}{\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}L{3.4cm} c C C C C C C C@{}}
 \toprule
 \textbf{Group} & \textbf{Relations} & \textbf{F0} & \textbf{F1} & \textbf{F2} & \textbf{F3} & \textbf{F4} & \textbf{F5} & \textbf{right} \\
 \midrule
@@ -283,13 +319,28 @@ Middle third & 1596 & 2 / 2 & 45 / 28 & 2 / 0 & 3 / 2 & 12 / 5 & 12 / 20 & 26 / 
 End third & 437 & 11 / 11 & 46 / 36 & 0 / 0 & 3 / 2 & 17 / 9 & 12 / 23 & 10 / 19 \\
 \bottomrule
 \end{tabularx}
-}
+}\end{minipage}\hfill
+\begin{minipage}[t]{0.27\textwidth}\vspace{0pt}
+\begin{tcolorbox}[colback=yellow!6,colframe=black!40,boxrule=0.4pt,arc=1pt,left=3pt,right=3pt,top=2pt,bottom=2pt]\footnotesize \textbf{Stages (checked in order; a relation stops at the first it fails).}\\[2pt]
+\textbf{F0 not looked at}: no frame sent inside its time.\\
+\textbf{F1 not noticed}: frames seen, but no reply mentions subject + object.\\
+\textbf{F2 object missing}: one object not in the final graph.\\
+\textbf{F3 not written}: both objects there, no relation between them.\\
+\textbf{F4 word wrong}: relation there, other predicate.\\
+\textbf{F5 time wrong}: right predicate, tIoU $<0.5$.\\
+\textbf{right}: everything matches.\\[3pt]
+\emph{Example}: human \emph{adult -- holding -- bag} at 97--100\,s. F0: frames only at 90 and 105\,s.
+F1: reply says ``adult walks in''. F4: agent says \emph{carrying}. F5: agent says 80--98\,s.\\[3pt]
+\emph{Strict / lenient}: the fall of F1 from strict to lenient is naming (``woman'' for ``adult'').
+\end{tcolorbox}
+\end{minipage}
+
 
 {\footnotesize \textbf{Most common predicates.} F0 (strict): throwing (14), picking (11), holding (9), kissing (7). F1: strict on (253), holding (134), in front of (127), sitting on (65); lenient on (161), in front of (94), holding (87), beside (38). F5: strict on (50), holding (46), looking at (42), standing on (33); lenient on (82), holding (78), walking on (56), looking at (46). Right (strict): on (157), sitting on (71), holding (70), standing on (61).}
 
 \subsection*{Test 2, prediction funnel (\% of the agent's predicted relations; strict / lenient)}
-{\small
-\begin{tabularx}{\textwidth}{@{}L{2.4cm} c C C C C C C@{}}
+\noindent\begin{minipage}[t]{0.70\textwidth}\vspace{0pt}{\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}L{2.4cm} c C C C C C C@{}}
 \toprule
 \textbf{Group} & \textbf{Predicted} & \textbf{correct} & \textbf{wrong time} & \textbf{wrong word} & \textbf{reversed} & \textbf{unlabelled, supported} & \textbf{unlabelled, unsupported} \\
 \midrule
@@ -298,11 +349,22 @@ Action & 1884 & 12 / 19 & 14 / 29 & 27 / 23 & 3 / 1 & 31 / 20 & 14 / 9 \\
 Spatial & 3015 & 12 / 23 & 7 / 19 & 13 / 10 & 3 / 2 & 47 / 33 & 18 / 13 \\
 \bottomrule
 \end{tabularx}
-}
+}\end{minipage}\hfill
+\begin{minipage}[t]{0.27\textwidth}\vspace{0pt}
+\begin{tcolorbox}[colback=yellow!6,colframe=black!40,boxrule=0.4pt,arc=1pt,left=3pt,right=3pt,top=2pt,bottom=2pt]\footnotesize \textbf{Buckets (each predicted relation, in order).}\\[2pt]
+\textbf{correct}: matches a human relation, tIoU $\ge 0.5$.\\
+\textbf{wrong time}: same triplet, tIoU $<0.5$.\\
+\textbf{wrong word}: same two objects, other predicate.\\
+\textbf{reversed}: subject and object swapped.\\
+\textbf{unlabelled, supported}: no human relation between them, but a reply described it (maybe true).\\
+\textbf{unlabelled, unsupported}: no human relation, no reply (maybe made up).
+\end{tcolorbox}
+\end{minipage}
+
 
 \subsection*{Test 3, object funnel (\% of human object kinds; uses both levels at once)}
-{\small
-\begin{tabularx}{0.75\textwidth}{@{}L{4.2cm} c C C C C@{}}
+\noindent\begin{minipage}[t]{0.60\textwidth}\vspace{0pt}{\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}L{4.2cm} c C C C C@{}}
 \toprule
 \textbf{Group} & \textbf{Objects} & \textbf{O1} & \textbf{O2} & \textbf{O3} & \textbf{O4} \\
 \midrule
@@ -313,7 +375,16 @@ In a human relation & 1454 & 2 & 2 & 7 & 89 \\
 In no human relation & 901 & 8 & 13 & 26 & 53 \\
 \bottomrule
 \end{tabularx}
-}
+}\end{minipage}\hfill
+\begin{minipage}[t]{0.37\textwidth}\vspace{0pt}
+\begin{tcolorbox}[colback=yellow!6,colframe=black!40,boxrule=0.4pt,arc=1pt,left=3pt,right=3pt,top=2pt,bottom=2pt]\footnotesize \textbf{Stages (each human object kind).}\\[2pt]
+\textbf{O1}: never mentioned in any reply.\\
+\textbf{O2}: mentioned, but not in the final graph.\\
+\textbf{O3}: in the graph only under a loose name (\emph{chair} for \emph{table}).\\
+\textbf{O4}: in the graph with the right name, a synonym or a hypernym.
+\end{tcolorbox}
+\end{minipage}
+
 
 \clearpage
 %=====================================================================
@@ -361,8 +432,8 @@ Obj R & -- & 53.3 & 66.5 \\
 \end{minipage}
 
 \subsection*{Test 1, relation funnel (\% of human relations; strict / lenient)}
-{\small
-\begin{tabularx}{\textwidth}{@{}L{3.4cm} c C C C C C C C@{}}
+\noindent\begin{minipage}[t]{0.70\textwidth}\vspace{0pt}{\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}L{3.4cm} c C C C C C C C@{}}
 \toprule
 \textbf{Group} & \textbf{Relations} & \textbf{F0} & \textbf{F1} & \textbf{F2} & \textbf{F3} & \textbf{F4} & \textbf{F5} & \textbf{right} \\
 \midrule
@@ -380,13 +451,28 @@ Middle third & 208 & 18 / 18 & 39 / 27 & 0 / 0 & 9 / 4 & 7 / 4 & 14 / 26 & 14 / 
 End third & 172 & 38 / 38 & 32 / 27 & 1 / 0 & 9 / 6 & 5 / 5 & 6 / 14 & 9 / 10 \\
 \bottomrule
 \end{tabularx}
-}
+}\end{minipage}\hfill
+\begin{minipage}[t]{0.27\textwidth}\vspace{0pt}
+\begin{tcolorbox}[colback=yellow!6,colframe=black!40,boxrule=0.4pt,arc=1pt,left=3pt,right=3pt,top=2pt,bottom=2pt]\footnotesize \textbf{Stages (checked in order; a relation stops at the first it fails).}\\[2pt]
+\textbf{F0 not looked at}: no frame sent inside its time.\\
+\textbf{F1 not noticed}: frames seen, but no reply mentions subject + object.\\
+\textbf{F2 object missing}: one object not in the final graph.\\
+\textbf{F3 not written}: both objects there, no relation between them.\\
+\textbf{F4 word wrong}: relation there, other predicate.\\
+\textbf{F5 time wrong}: right predicate, tIoU $<0.5$.\\
+\textbf{right}: everything matches.\\[3pt]
+\emph{Example}: human \emph{adult -- holding -- bag} at 97--100\,s. F0: frames only at 90 and 105\,s.
+F1: reply says ``adult walks in''. F4: agent says \emph{carrying}. F5: agent says 80--98\,s.\\[3pt]
+\emph{Strict / lenient}: the fall of F1 from strict to lenient is naming (``woman'' for ``adult'').
+\end{tcolorbox}
+\end{minipage}
+
 
 {\footnotesize \textbf{Most common predicates.} F0 (strict): opening (43), closing (36), holding (32), touching (18). F1: strict holding (119), touching (25), opening (23), closing (22); lenient holding (92), touching (21), opening (20), closing (18). F5: strict holding (39), opening (5), on (4), cutting (2); lenient holding (70), opening (10), on (8), touching (5). Right (strict): holding (39), on (8), in (3), stirring (2).}
 
 \subsection*{Test 2, prediction funnel (\% of the agent's predicted relations; strict / lenient)}
-{\small
-\begin{tabularx}{\textwidth}{@{}L{2.4cm} c C C C C C C@{}}
+\noindent\begin{minipage}[t]{0.70\textwidth}\vspace{0pt}{\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}L{2.4cm} c C C C C C C@{}}
 \toprule
 \textbf{Group} & \textbf{Predicted} & \textbf{correct} & \textbf{wrong time} & \textbf{wrong word} & \textbf{reversed} & \textbf{unlabelled, supported} & \textbf{unlabelled, unsupported} \\
 \midrule
@@ -395,11 +481,22 @@ Action & 331 & 19 / 27 & 22 / 42 & 22 / 11 & 0 / 0 & 17 / 9 & 20 / 11 \\
 Spatial & 936 & 1 / 3 & 1 / 4 & 2 / 5 & 0 / 0 & 63 / 65 & 33 / 24 \\
 \bottomrule
 \end{tabularx}
-}
+}\end{minipage}\hfill
+\begin{minipage}[t]{0.27\textwidth}\vspace{0pt}
+\begin{tcolorbox}[colback=yellow!6,colframe=black!40,boxrule=0.4pt,arc=1pt,left=3pt,right=3pt,top=2pt,bottom=2pt]\footnotesize \textbf{Buckets (each predicted relation, in order).}\\[2pt]
+\textbf{correct}: matches a human relation, tIoU $\ge 0.5$.\\
+\textbf{wrong time}: same triplet, tIoU $<0.5$.\\
+\textbf{wrong word}: same two objects, other predicate.\\
+\textbf{reversed}: subject and object swapped.\\
+\textbf{unlabelled, supported}: no human relation between them, but a reply described it (maybe true).\\
+\textbf{unlabelled, unsupported}: no human relation, no reply (maybe made up).
+\end{tcolorbox}
+\end{minipage}
+
 
 \subsection*{Test 3, object funnel (\% of human object kinds; uses both levels at once)}
-{\small
-\begin{tabularx}{0.75\textwidth}{@{}L{4.2cm} c C C C C@{}}
+\noindent\begin{minipage}[t]{0.60\textwidth}\vspace{0pt}{\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}L{4.2cm} c C C C C@{}}
 \toprule
 \textbf{Group} & \textbf{Objects} & \textbf{O1} & \textbf{O2} & \textbf{O3} & \textbf{O4} \\
 \midrule
@@ -410,7 +507,16 @@ In a human relation & 413 & 1 & 0 & 10 & 88 \\
 In no human relation & 820 & 6 & 3 & 28 & 63 \\
 \bottomrule
 \end{tabularx}
-}
+}\end{minipage}\hfill
+\begin{minipage}[t]{0.37\textwidth}\vspace{0pt}
+\begin{tcolorbox}[colback=yellow!6,colframe=black!40,boxrule=0.4pt,arc=1pt,left=3pt,right=3pt,top=2pt,bottom=2pt]\footnotesize \textbf{Stages (each human object kind).}\\[2pt]
+\textbf{O1}: never mentioned in any reply.\\
+\textbf{O2}: mentioned, but not in the final graph.\\
+\textbf{O3}: in the graph only under a loose name (\emph{chair} for \emph{table}).\\
+\textbf{O4}: in the graph with the right name, a synonym or a hypernym.
+\end{tcolorbox}
+\end{minipage}
+
 
 \clearpage
 %=====================================================================
@@ -454,8 +560,8 @@ Obj R & -- & 56.8 & 72.2 \\
 \end{minipage}
 
 \subsection*{Test 1, relation funnel (\% of human relations; strict / lenient)}
-{\small
-\begin{tabularx}{\textwidth}{@{}L{3.4cm} c C C C C C C C@{}}
+\noindent\begin{minipage}[t]{0.70\textwidth}\vspace{0pt}{\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}L{3.4cm} c C C C C C C C@{}}
 \toprule
 \textbf{Group} & \textbf{Relations} & \textbf{F0} & \textbf{F1} & \textbf{F2} & \textbf{F3} & \textbf{F4} & \textbf{F5} & \textbf{right} \\
 \midrule
@@ -473,13 +579,28 @@ Middle third & 339 & 6 / 6 & 47 / 32 & 1 / 0 & 3 / 2 & 10 / 5 & 16 / 26 & 17 / 2
 End third & 96 & 24 / 24 & 51 / 44 & 1 / 0 & 7 / 7 & 8 / 2 & 4 / 19 & 4 / 4 \\
 \bottomrule
 \end{tabularx}
-}
+}\end{minipage}\hfill
+\begin{minipage}[t]{0.27\textwidth}\vspace{0pt}
+\begin{tcolorbox}[colback=yellow!6,colframe=black!40,boxrule=0.4pt,arc=1pt,left=3pt,right=3pt,top=2pt,bottom=2pt]\footnotesize \textbf{Stages (checked in order; a relation stops at the first it fails).}\\[2pt]
+\textbf{F0 not looked at}: no frame sent inside its time.\\
+\textbf{F1 not noticed}: frames seen, but no reply mentions subject + object.\\
+\textbf{F2 object missing}: one object not in the final graph.\\
+\textbf{F3 not written}: both objects there, no relation between them.\\
+\textbf{F4 word wrong}: relation there, other predicate.\\
+\textbf{F5 time wrong}: right predicate, tIoU $<0.5$.\\
+\textbf{right}: everything matches.\\[3pt]
+\emph{Example}: human \emph{adult -- holding -- bag} at 97--100\,s. F0: frames only at 90 and 105\,s.
+F1: reply says ``adult walks in''. F4: agent says \emph{carrying}. F5: agent says 80--98\,s.\\[3pt]
+\emph{Strict / lenient}: the fall of F1 from strict to lenient is naming (``woman'' for ``adult'').
+\end{tcolorbox}
+\end{minipage}
+
 
 {\footnotesize \textbf{Most common predicates.} F0 (strict): holding (21), closing (9), opening (7), brushing (6). F1: strict on (80), holding (70), in (15), touching (12); lenient holding (61), on (47), brushing (10), next to (10). F5: strict on (26), holding (24), cleaning (5), standing on (3); lenient on (44), holding (35), walking on (12), cleaning (7). Right (strict): holding (32), on (20), cleaning (7), in (6).}
 
 \subsection*{Test 2, prediction funnel (\% of the agent's predicted relations; strict / lenient)}
-{\small
-\begin{tabularx}{\textwidth}{@{}L{2.4cm} c C C C C C C@{}}
+\noindent\begin{minipage}[t]{0.70\textwidth}\vspace{0pt}{\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}L{2.4cm} c C C C C C C@{}}
 \toprule
 \textbf{Group} & \textbf{Predicted} & \textbf{correct} & \textbf{wrong time} & \textbf{wrong word} & \textbf{reversed} & \textbf{unlabelled, supported} & \textbf{unlabelled, unsupported} \\
 \midrule
@@ -488,11 +609,22 @@ Action & 310 & 18 / 23 & 15 / 31 & 23 / 19 & 0 / 0 & 26 / 17 & 18 / 9 \\
 Spatial & 722 & 5 / 12 & 6 / 23 & 5 / 4 & 0 / 1 & 52 / 39 & 31 / 21 \\
 \bottomrule
 \end{tabularx}
-}
+}\end{minipage}\hfill
+\begin{minipage}[t]{0.27\textwidth}\vspace{0pt}
+\begin{tcolorbox}[colback=yellow!6,colframe=black!40,boxrule=0.4pt,arc=1pt,left=3pt,right=3pt,top=2pt,bottom=2pt]\footnotesize \textbf{Buckets (each predicted relation, in order).}\\[2pt]
+\textbf{correct}: matches a human relation, tIoU $\ge 0.5$.\\
+\textbf{wrong time}: same triplet, tIoU $<0.5$.\\
+\textbf{wrong word}: same two objects, other predicate.\\
+\textbf{reversed}: subject and object swapped.\\
+\textbf{unlabelled, supported}: no human relation between them, but a reply described it (maybe true).\\
+\textbf{unlabelled, unsupported}: no human relation, no reply (maybe made up).
+\end{tcolorbox}
+\end{minipage}
+
 
 \subsection*{Test 3, object funnel (\% of human object kinds; uses both levels at once)}
-{\small
-\begin{tabularx}{0.75\textwidth}{@{}L{4.2cm} c C C C C@{}}
+\noindent\begin{minipage}[t]{0.60\textwidth}\vspace{0pt}{\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}L{4.2cm} c C C C C@{}}
 \toprule
 \textbf{Group} & \textbf{Objects} & \textbf{O1} & \textbf{O2} & \textbf{O3} & \textbf{O4} \\
 \midrule
@@ -503,7 +635,16 @@ In a human relation & 380 & 2 & 2 & 9 & 87 \\
 In no human relation & 305 & 8 & 7 & 29 & 56 \\
 \bottomrule
 \end{tabularx}
-}
+}\end{minipage}\hfill
+\begin{minipage}[t]{0.37\textwidth}\vspace{0pt}
+\begin{tcolorbox}[colback=yellow!6,colframe=black!40,boxrule=0.4pt,arc=1pt,left=3pt,right=3pt,top=2pt,bottom=2pt]\footnotesize \textbf{Stages (each human object kind).}\\[2pt]
+\textbf{O1}: never mentioned in any reply.\\
+\textbf{O2}: mentioned, but not in the final graph.\\
+\textbf{O3}: in the graph only under a loose name (\emph{chair} for \emph{table}).\\
+\textbf{O4}: in the graph with the right name, a synonym or a hypernym.
+\end{tcolorbox}
+\end{minipage}
+
 
 \clearpage
 %=====================================================================
@@ -584,7 +725,8 @@ D11 & Video ends with no graph & 0/338 & not a problem \\
 \textbf{control questions whose answer we already know} from the human PVSG labels. If the model gets the controls
 right, we trust its answers on the real questions. A second, different model labels the same questions; we keep the
 answers where both agree. The only human work left is optional: you look at 10 cases yourself ($\sim$15 minutes).\\
-\textbf{Status.} This is a plan: the code (\texttt{auto\_label.py}) is not written yet.
+\textbf{Status.} The code is written: \texttt{tools/agent\_interp/auto\_label.py}. The questions for Exp 1 are made
+(629: 424 real + 205 controls). Tested here with fake models; not yet run with a real model.
 \end{note}
 
 \subsection{The four labelling jobs, in simple words}
@@ -653,14 +795,32 @@ T5 & 40  & 20  & 60 + 60   & the agent's steps ($\sim$8000 characters) + 4 frame
 
 \subsection{What is needed}
 \begin{itemize}[nosep,leftmargin=1.2em]
-\item \textbf{From you}: access to two models (or one model through Antigravity plus any text LLM); the PVSG videos on your Mac (you have them); quota.
-\item \textbf{From me}: write \texttt{tools/agent\_interp/auto\_label.py} with three commands:
-      \texttt{make} (question lists with controls), \texttt{ask} (calls a model, resumable), \texttt{score} (control accuracy,
-      agreement, final answers, a short report). It reuses the frame reader and model backends of the cheap Test 5.
+\item Access to two models (or one model through Antigravity plus any text LLM); the PVSG videos on your Mac (you have them); quota.
 \item \textbf{Limits}: the controls are a little easier than the real questions (a fake relation with a surfboard is
-      easy to reject), so the real accuracy may be a bit lower than on the controls. Two models agreeing can still
-      both be wrong; that is why the optional 10-case look stays in the plan.
+      easy to reject; identical names are easy to accept), so the real accuracy may be a bit lower than on the controls.
+      Two models agreeing can still both be wrong; that is why the optional 10-case look stays in the plan.
 \end{itemize}
+
+\subsection{How to run it on your Mac}
+Once: get this repo next to Aditi's, on the same branch, inside the \texttt{videoseek} conda environment.
+\begin{enumerate}[leftmargin=1.6em]
+\item \texttt{git clone -b claude/keen-fermi-y8nnbz https://github.com/kanu2704/svg2-implementation.git}\\
+      \texttt{cd svg2-implementation \&\& conda activate videoseek}
+\item \textbf{The questions are already made} (in \texttt{results/agent\_interp/pvsg\_train\_full\_strict/auto/questions.jsonl}).
+      To remake them: \texttt{python -m tools.agent\_interp.auto\_label make --results results/agent\_interp/pvsg\_train\_full\_strict --run ReAct=\$HOME/SceneGraphGeneration-ReActFramework/output/pvsg\_train\_pure\_react\_hydrogen\_low}
+\item \textbf{Model A, cheap text jobs first} (T4, T3n; about 20 calls):\\
+      \texttt{python -m tools.agent\_interp.auto\_label ask --results results/agent\_interp/pvsg\_train\_full\_strict --model agy/<model A> --tag A --jobs T4,T3n}
+\item \textbf{Model A, the image jobs} (T2, T3v, T5; about 210 calls):\\
+      \texttt{python -m tools.agent\_interp.auto\_label ask --results results/agent\_interp/pvsg\_train\_full\_strict --model agy/<model A> --tag A --videos "\$HOME/SceneGraphGeneration-ReActFramework/datasets/\{source\}/videos/\{id\}.mp4"}\\
+      If it stops (quota, network): run the same command again; it only asks what is missing.
+\item \textbf{Model B}: steps 3--4 again with \texttt{--model <model B> --tag B}.
+      With an NVIDIA key: \texttt{--backend nim --model <NIM model>}.
+\item \textbf{Score}: \texttt{python -m tools.agent\_interp.auto\_label score --results results/agent\_interp/pvsg\_train\_full\_strict --tags A,B}\\
+      (only one model so far: \texttt{--tags A}). It writes \texttt{auto/AUTO\_REPORT.md}: for each job the control
+      accuracy, the agreement of A and B, \textbf{trusted yes/no}, and the results (corrected precision, real O2 objects,
+      judge accuracy per class, reason counts), plus the filled label files.
+\item Push the \texttt{auto/} folder (or send it to me) and I add the results to this log.
+\end{enumerate}
 
 %=====================================================================
 \section{Which tests need what}
@@ -680,5 +840,43 @@ Test 5 trace reasons & cases ready & no & T5: why was each relation missed? \\
 \bottomrule
 \end{tabularx}
 \end{center}
+
+%=====================================================================
+\section{Test 4 interventions: how many videos}
+%=====================================================================
+\begin{note}
+\textbf{Answer: the same 60 train videos for every intervention} (30 VidOR, 15 EPIC-Kitchens, 15 Ego4D), picked once
+at random from the 338, plus one re-run of the unchanged agent on the same 60 (the baseline).\\
+\textbf{Why 60}: two runs of the same agent on the same videos already differ by about 10 points of Triplet R per video
+(old val runs 1 and 2: standard deviation of the per-video difference 0.096). With 60 videos the average of an
+intervention's change is known to about $\pm$4 points (95\%), enough for the 5-point decision rule of each intervention.
+With 15 per source a per-source result is only a rough hint. 30 videos would give about $\pm$5--6 points: too wide.\\
+\textbf{Why a baseline re-run}: the agent is not repeatable (agy ignores temperature and seed), so the change must be measured
+against a run made at the same time with the same model, not only against Exp 1.
+\end{note}
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}L{0.8cm} L{6.0cm} L{3.4cm} c X@{}}
+\toprule
+\textbf{Id} & \textbf{Change} & \textbf{Runs (each on the 60)} & \textbf{Videos} & \textbf{Switch in Aditi's code} \\
+\midrule
+base & Unchanged agent, same 60 videos & 1 & 60 & -- \\
+I1 & Give the agent the human object list & 1 & 60 & new switch needed \\
+I2 & Extra focus calls on the human relation times & 1 & 60 & new switch needed \\
+I3 & More frames per skim (8 and 16 instead of 4) & 2 & 120 & \texttt{--frame\_sampling\_factor} exists \\
+I4 & Re-run only the answer step on the saved replies & 5 repeats, text only & 0 (300 text calls) & new script needed \\
+I5 & Catalog changes & -- & 0 & only for Entity-anchored: skip \\
+I6 & Grey frames instead of the video & 1 & 60 & new switch needed \\
+I7 & Vocabulary: closed list and no list & 2 & 120 & \texttt{--vocab\_mode} exists \\
+I8 & 6 and 16 steps instead of 10 & 2 & 120 & \texttt{--max\_steps} exists \\
+\midrule
+\textbf{All} & & & \textbf{600 videos} & At $\sim$0.5\% of the weekly agy quota per video: about \textbf{3 weeks} of quota. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Order} (most useful first, from what the funnel shows): base, \textbf{I3} (frames, against F0),
+\textbf{I8} (steps), \textbf{I2} (looking at the right moment), I7 (naming), I4 (cheap), I6, I1 (objects are not the problem, so last).
+Starting with base + I3 + I8 = 300 videos, about 1.5 weeks, and uses only switches that already exist.
 
 \end{document}

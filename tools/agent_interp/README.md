@@ -116,6 +116,14 @@ Test 4 intervention. A flagged signal is a symptom, not proof.
 4. `review-check --review <dir>/REVIEW_model_labels.xlsx`: model accuracy per label. About 80% or more: use the
    model's label counts (`LLM_COUNTS.md`) for all 150 cases.
 
+### Labelling without people (`auto_label.py`)
+
+Models answer the T2, T3, T4 and T5 questions. Control questions whose answer is known from the human labels are
+mixed in. A job is trusted only if each model gets at least 85% of its controls right and two models agree
+(kappa >= 0.6). Steps: `make` (questions + controls), `ask` (per model, resumable, `--jobs T4,T3n` for the cheap
+text jobs), `score --tags A,B` (writes `auto/AUTO_REPORT.md` and filled label files). Full steps:
+`notes/experiments/experiments.pdf`, section "Replacing the human labelling with models".
+
 ## Hypotheses and fixes, per test
 
 Each row is "if the test shows X, the likely cause is Y, try fix Z". Every fix is confirmed with a Test 4 run on
