@@ -1,6 +1,6 @@
 \documentclass[10pt]{article}
 \usepackage[a4paper,landscape,margin=1.6cm]{geometry}
-\usepackage{booktabs,tabularx,array,xcolor,multirow,hyperref,enumitem}
+\usepackage{booktabs,tabularx,array,xcolor,multirow,hyperref,enumitem,colortbl}
 \usepackage[most]{tcolorbox}
 \hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black}
 \setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
@@ -128,5 +128,188 @@ Judge & -- & not run \\
 \item Logging works: reply triplets logged for all 814 tool steps; \texttt{log\_errors.json} is empty.
 \item \texttt{run\_info.json} lists 85 videos answered and 164 ``skipped'' (reused from an earlier attempt of the same run).
 \end{itemize}
+
+
+\clearpage
+%=====================================================================
+\section{Interpretability results: Exp 1}\label{sec:interp1}
+%=====================================================================
+\begin{note}
+Run: Exp 1 (Pure ReAct, PVSG VidOR train, 249 videos). Matching level \textbf{strict} (labels must be equal after
+lower-casing and removing instance numbers such as ``Adult 1''), tIoU $\ge 0.5$. All tests read only the saved
+logs; no model was called. Files: \texttt{results/agent\_interp/pvsg\_train\_vidor\_exp1/}. The numbers in square
+brackets are 95\% bootstrap intervals over videos. Human labelling (Section~\ref{sec:human1}) is still to do.
+\end{note}
+
+\subsection{Test 1: the relation funnel (where is each human relation lost?)}
+
+Every human relation passes a chain of checks, in order. It is counted at the \textbf{first} check it fails;
+if it passes all of them it is \textbf{right}. So the shares add up to 100\%.
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}L{3.2cm} X L{6.6cm}@{}}
+\toprule
+\textbf{Stage} & \textbf{What is checked (and how)} & \textbf{Example of a failure} \\
+\midrule
+\textbf{F0 not looked at} & Did \emph{any} frame that a tool sent fall inside the relation's time? Uses the logged
+  \texttt{frame\_times} of every overview / skim / focus call. & ``child kicking ball'' at 42.8--43.4\,s; the frames sent were at 37.0\,s and 46.4\,s, so the model never saw the kick. \\
+\textbf{F1 not noticed} & The model saw frames at that time, but did any tool reply mention this subject--object pair
+  at that time? Uses the logged \texttt{reply\_triplets} (the reply turned into [subject, predicate, object, start, end]). & Frames at 20--30\,s were sent, but no reply links ``child'' and ``ball''. \\
+\textbf{F2 object missing} & The pair was mentioned, but is each of the two objects in the final graph? & The reply mentions the ball, but the final graph has no ball. \\
+\textbf{F3 not written} & Both objects are in the final graph, but is there any relation between them? & ``child'' and ``ball'' both in the graph, no edge between them. \\
+\textbf{F4 word wrong} & There is a relation between them, but is the predicate the human one? & Human: ``kicking''; agent: ``playing with''. \\
+\textbf{F5 time wrong} & Right predicate, but is the time overlap tIoU $\ge 0.5$? & Human 10--20\,s; agent 18--30\,s (tIoU 0.1). \\
+\textbf{right} & Passes everything: same subject, predicate, object, time overlap $\ge 0.5$. & -- \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{table}[h]\small
+\caption{Test 1, all 2456 human relations, and split by type, length and position in the video.}\label{tab:t1}
+\begin{tabularx}{\textwidth}{@{}L{3.4cm} c C C C C C C C@{}}
+\toprule
+\textbf{Group} & \textbf{Relations} & \textbf{F0} & \textbf{F1} & \textbf{F2} & \textbf{F3} & \textbf{F4} & \textbf{F5} & \textbf{right} \\
+\midrule
+\textbf{All} & 2456 & 4 & \textbf{44} & 1 & 3 & 14 & 12 & \textbf{20} \\
+\midrule
+Action (e.g.\ holding, throwing) & 1226 & 8 & 39 & 0 & 4 & 20 & 15 & 13 \\
+Spatial (e.g.\ on, beside)       & 1230 & 1 & 49 & 2 & 2 & 9 & 10 & 27 \\
+\midrule
+Short ($<$10\% of the video)     & 484  & \textbf{22} & 45 & 0 & 5 & 17 & 7 & 4 \\
+Medium (10--50\%)                & 629  & 0 & 42 & 0 & 3 & 24 & 18 & 13 \\
+Long ($>$50\%)                   & 1343 & 0 & 45 & 2 & 2 & 9 & 11 & 30 \\
+\midrule
+Start third of the video         & 423  & 9 & 41 & 0 & 4 & 20 & 14 & 12 \\
+Middle third                     & 1596 & 2 & 45 & 2 & 3 & 12 & 12 & 26 \\
+End third                        & 437  & 11 & 46 & 0 & 3 & 17 & 12 & 10 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+{\footnotesize ``right'' here is 20\% because it pools all relations; the official Triplet R (23.3\%) averages per video. F1 used the logged reply triplets for 2346 relations and word matching for 110.}
+
+\textbf{Most common predicates at each stage.}
+F0: throwing (14), picking (11), holding (9), kissing (7), blowing (7).
+F1: on (253), holding (134), in front of (127), sitting on (65), standing on (45), beside (45).
+F4: on (44), walking on (39), holding (23), playing with (22), running on (22).
+F5: on (50), holding (46), looking at (42), standing on (33).
+Right: on (157), sitting on (71), holding (70), standing on (61).
+
+\textbf{What Test 1 says.}
+\begin{itemize}[nosep,leftmargin=1.2em]
+\item \textbf{The biggest loss is F1 (44\%)}: the model \emph{saw} the right moment but its reply did not mention the pair.
+      These are mostly quiet, static relations (\emph{on}, \emph{in front of}, \emph{beside}) and ongoing ones (\emph{holding}):
+      the vision model describes the main action and skips the background. \emph{Caveat}: with strict matching a reply that
+      says ``woman'' for the human ``adult'' also counts as not noticed, so part of F1 is naming; the \texttt{middle} level
+      (needs a judge) will show how much.
+\item \textbf{Short relations are often never seen (F0 22\%)}: brief actions such as \emph{throwing} or \emph{picking}
+      fall between the few frames a skim sends. Long relations are always seen (F0 0\%).
+\item \textbf{Start and end of the video} are looked at less (F0 9\% and 11\%) than the middle (2\%).
+\item \textbf{Actions} fail more on the word and the time (F4 20\%, F5 15\%); \textbf{spatial} relations fail more on
+      not being noticed (F1 49\%) but are right more often (27\% vs 13\%).
+\item \textbf{The answer step is fine now}: F2 + F3 are only 4\%; no answer failed.
+\end{itemize}
+
+\subsection{Test 2: the prediction funnel (what are the agent's predicted relations?)}
+
+Each of the agent's 4899 predicted relations is put in one bucket:
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}L{4.4cm} X@{}}
+\toprule
+\textbf{Bucket} & \textbf{Meaning} \\
+\midrule
+correct & Matches a human relation (subject, predicate, object, tIoU $\ge 0.5$). \\
+wrong time & Same subject, predicate, object as a human relation, but tIoU $<0.5$. \\
+wrong word & The human labels have a relation between the same subject and object (at any time), but with another predicate. \\
+reversed & The human labels have a relation between the same two objects, but with subject and object swapped (``table on cup''). \\
+unlabelled, supported & No human relation like it, but a tool reply did describe it: possibly a true relation the annotators did not label. \\
+unlabelled, unsupported & No human relation like it, and no tool reply describes it: probably made up at the answer step. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{table}[h]\small
+\caption{Test 2, share of predicted relations in each bucket.}\label{tab:t2}
+\begin{tabularx}{\textwidth}{@{}L{3.4cm} c C C C C C C@{}}
+\toprule
+\textbf{Group} & \textbf{Predicted} & \textbf{correct} & \textbf{wrong time} & \textbf{wrong word} & \textbf{reversed} & \textbf{unlabelled, supported} & \textbf{unlabelled, unsupported} \\
+\midrule
+\textbf{All}  & 4899 & 12 & 9 & 18 & 3 & \textbf{41} & 17 \\
+Action        & 1884 & 12 & 14 & 27 & 3 & 31 & 14 \\
+Spatial       & 3015 & 12 & 7 & 13 & 3 & 47 & 18 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{What Test 2 says.} Only 12\% of predictions are counted correct, but 41\% are relations a tool reply
+actually described and the humans did not label. If many of those are real, the true precision is much higher than
+12\%; the T2 labelling sheet decides this. 17\% are not supported by any reply (likely invented), and 18\% use another
+word for a real relation (actions most: 27\%).
+
+\subsection{Test 3: the object funnel (which human objects does the agent find?)}
+
+Each human object kind (1454 in total; PVSG instances were not used because no \texttt{--gt\_file} was given) is put
+in one stage:
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}L{4.4cm} X@{}}
+\toprule
+\textbf{Stage} & \textbf{Meaning} \\
+\midrule
+O1 never mentioned & No tool reply ever names it. \\
+O2 mentioned, lost & A tool reply names it, but it is not in the final graph. \\
+O3 found, name only lenient & In the final graph, but only under a name the judge accepts (not used: strict run). \\
+O4 found, name fine & In the final graph under the human name. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{table}[h]\small
+\caption{Test 3.}\label{tab:t3}
+\begin{tabularx}{0.75\textwidth}{@{}L{3.6cm} c C C C C@{}}
+\toprule
+\textbf{Group} & \textbf{Labels} & \textbf{O1} & \textbf{O2} & \textbf{O3} & \textbf{O4} \\
+\midrule
+\textbf{All} & 1454 & 8 & 7 & 0 & \textbf{85} \\
+Things (people, objects) & 1229 & 9 & 5 & 0 & 86 \\
+Stuff (floor, wall, sky, \ldots) & 225 & 4 & \textbf{17} & 0 & 79 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{What Test 3 says.} Objects are not the bottleneck: 85\% are found with the right name. Background ``stuff''
+is mentioned but then dropped more often (17\%), which matches F1: the answer leaves out the background relations.
+
+\subsection{Test 4 (natural data) and the known suspects}
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}L{1.0cm} L{6.0cm} X L{1.8cm}@{}}
+\toprule
+\textbf{Id} & \textbf{Suspect} & \textbf{Signal in Exp 1} & \textbf{Still there?} \\
+\midrule
+B4 & Focus window silently cut to 4\,s & Focus used only 28 times in 249 videos; almost never cut & no \\
+B5 & Pure ReAct answers after very few steps & 193/249 videos answered after $\le$3 tool steps (mean 3.3); but F0 share is 5\% in those vs 4\% in the rest & yes, small cost \\
+B6 & Overview has only 4--6 frames for any length & One overview frame every 8.1\,s (median), up to 27.7\,s; objects never mentioned 8--10\% & yes \\
+C7--C9 & Catalog problems & Not an Entity-anchored run & n/a \\
+D10 & Whole history in one answer prompt & F3 3\% for both shorter and longer histories; no answer failures & no \\
+D11 & Video ends with no graph & 0/249 & no \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Overall: what to try next (on train)}
+\begin{enumerate}[nosep,leftmargin=1.4em]
+\item \textbf{Ask the vision model for background relations} (F1, 44\%): a skim / focus prompt that asks explicitly for
+      support and position relations of every listed object (\emph{on}, \emph{in front of}, \emph{beside}), or a second
+      ``what is each object on / next to'' query.
+\item \textbf{More frames for short actions} (F0 22\% of short relations): denser skims, or a rule that the agent must
+      use focus on moments where something changes.
+\item \textbf{Run the judge} and repeat at the \texttt{middle} level, to see how much of F1 / F4 is only naming.
+\item \textbf{Do the human labelling} first for Test 2: if most ``unlabelled, supported'' relations are real, precision
+      is not the problem and the work should go into recall.
+\end{enumerate}
+
+\subsection{Human labelling still to do}\label{sec:human1}
+In \texttt{HUMAN\_LABELLING.xlsx} (same folder): T2 (75 predictions: true / false / unsure, $\sim$30--40 min),
+T3 (30 objects: clearly visible? $\sim$15--20 min), T5 (40 missed relations, two people separately, one reason label
+each from the 11 in the list, $\sim$2--3 min per case). No judge audit: no judge was run.
 
 \end{document}
