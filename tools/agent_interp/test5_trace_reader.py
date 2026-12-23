@@ -6,13 +6,18 @@ Steps
   2. people   two people label the same cases (start with 40) WITHOUT seeing each other's sheet
   3. agree    Cohen's kappa between the two people; list disagreements to settle and to refine the label list
   4. llm      the trace reader labels the cases (NIM model, JSON out); `--dry-run` writes the prompts only
+  4b. review  cheapest version: ONE person checks a sample (~25) of the model's labels in an Excel sheet;
+     review-check gives the model's accuracy (use its labels for all cases if about 80% or more)
   5. check    kappa between the reader and the settled human labels; only if kappa >= 0.6 is the reader used
               on all failed cases (`llm --all`), and its label counts go in the report
 
     python -m tools.agent_interp.test5_trace_reader export --relations results/agent_interp/test1/relations.csv \
         --run Ctrl=... --run ReAct=... --run Anch=... --n 40
     python -m tools.agent_interp.test5_trace_reader agree --a labels_A.csv --b labels_B.csv
-    python -m tools.agent_interp.test5_trace_reader llm --cases cases.jsonl --model google/gemma-4-31b-it [--dry-run]
+    python -m tools.agent_interp.test5_trace_reader llm --cases cases.jsonl --model agy/gemini-4-hydrogen-low \
+        --videos "datasets/{source}/videos/{id}.mp4"       # from Aditi's repo folder; add --dry-run to test
+    python -m tools.agent_interp.test5_trace_reader review --llm llm_labels.csv --cases cases.jsonl --n 25
+    python -m tools.agent_interp.test5_trace_reader review-check --review REVIEW_model_labels.xlsx
     python -m tools.agent_interp.test5_trace_reader check --human labels_settled.csv --llm llm_labels.csv
 """
 import argparse
@@ -150,6 +155,59 @@ def agree_cmd(a, xa, xb, names):
     print(f"kappa {k:.2f} on {n} cases; wrote {path}")
 
 
+VIDEO_NOTE = """
+Frames from the video around the relation's time are attached (times in seconds: {times}). Use them to decide
+whether the relation is really visible (if not: label_doubt) and whether a VLM reply about this moment was wrong
+(vlm_wrong)."""
+
+NEEDS_VIDEO = {"vlm_wrong", "label_doubt", "renamed_or_merged"}
+
+
+def relation_frames(video_file, spans, n=4, pad=1.0):
+    """n JPEG frames (base64) spread over the relation's time +- pad seconds, and their times."""
+    import base64
+    import io
+    import decord
+    from PIL import Image
+    vr = decord.VideoReader(str(video_file))
+    fps = float(vr.get_avg_fps()) or 1.0
+    dur = len(vr) / fps
+    spans = json.loads(spans) if isinstance(spans, str) else spans
+    a = max(0.0, min(float(x[0]) for x in spans) - pad)
+    b = min(dur, max(float(x[1]) for x in spans) + pad)
+    times = [a + (b - a) * (i + 0.5) / n for i in range(n)]
+    out = []
+    for t in times:
+        img = Image.fromarray(vr[min(len(vr) - 1, int(t * fps))].asnumpy())
+        img.thumbnail((768, 768))
+        buf = io.BytesIO()
+        img.save(buf, format="JPEG", quality=85)
+        out.append(base64.b64encode(buf.getvalue()).decode())
+    return out, [round(t, 1) for t in times]
+
+
+def make_asker(a):
+    """Returns ask(messages) -> dict. Backends: nim (tools/nim.py) or videoseek (Aditi's call_llm_api: any of her
+    model names, e.g. agy/gemini-4-hydrogen-low; run from her repo folder with her package installed)."""
+    if a.backend == "nim":
+        from tools.nim import ask, nim_client
+        client = nim_client()
+        return lambda msgs: ask(client, a.model, msgs, {"temperature": 0.0})
+    import os
+    from tools.nim import extract_json
+    from videoseek.utils import call_llm_api, get_message_content
+
+    def ask_vs(msgs):
+        r = call_llm_api(model_name=a.model, messages=msgs, api_base=a.api_base,
+                         api_key=os.environ.get("NVIDIA_API_KEY") or os.environ.get("NVIDIA_NIM_API") or "dummy",
+                         max_tokens=2048, temperature=0.0, seed=42, return_json=True)
+        parsed = extract_json(get_message_content(r) or "")
+        if parsed is None:
+            raise RuntimeError("no JSON in reply")
+        return parsed
+    return ask_vs
+
+
 def llm(a):
     cases = [json.loads(line) for line in open(a.cases, encoding="utf-8")]
     labels = "\n".join(f"- {k}: {v}" for k, v in LABELS.items())
@@ -167,26 +225,155 @@ def llm(a):
                 f.write(json.dumps({"case_id": c["case_id"], "prompt": p}) + "\n")
         print(f"dry run: wrote {len(prompts)} prompts to {out}/llm_prompts.jsonl")
         return
-    from tools.nim import ask, nim_client   # needs NVIDIA_API_KEY
-    client = nim_client()
+    ask = make_asker(a)
+    done = {}
+    path = out / "llm_labels.csv"
+    if path.exists() and not a.no_resume:           # resume: keep cases that already have a label
+        with open(path, encoding="utf-8") as f:
+            done = {r["case_id"]: r for r in csv.DictReader(f) if r.get("main")}
     rows = []
-    for c, p in prompts:
+    for i, (c, p) in enumerate(prompts, 1):
+        if str(c["case_id"]) in done:
+            rows.append(done[str(c["case_id"])])
+            continue
+        content, times = p, None
+        if a.videos:
+            vf = a.videos.format(source=c["video"].split("/")[0], id=c["video"].split("/")[-1])
+            try:
+                imgs, times = relation_frames(vf, c["spans"], n=a.frames)
+                content = [{"type": "text", "text": p + VIDEO_NOTE.format(times=times)}] + [
+                    {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + b}} for b in imgs]
+            except Exception as e:  # noqa: BLE001
+                print(f"case {c['case_id']}: no frames ({e}); text only")
         try:
-            r = ask(client, a.model, [{"role": "user", "content": p}], {"temperature": 0.0})
+            r = ask([{"role": "user", "content": content}])
             main = str(r.get("main", "")).strip()
             rows.append(dict(case_id=c["case_id"], run=c["run"], video=c["video"], relation=c["relation"],
-                             stage=c["stage"], main=main if main in LABELS else "other",
+                             spans=c["spans"], stage=c["stage"], main=main if main in LABELS else "other",
                              extra=";".join(x for x in r.get("extra", []) if x in LABELS), step=r.get("step"),
-                             evidence=str(r.get("evidence", ""))[:300], note=str(r.get("explanation", ""))[:300]))
+                             evidence=str(r.get("evidence", ""))[:300], note=str(r.get("explanation", ""))[:300],
+                             frames=times))
         except Exception as e:  # noqa: BLE001
             rows.append(dict(case_id=c["case_id"], run=c["run"], video=c["video"], relation=c["relation"],
-                             stage=c["stage"], main="", note=f"reader failed: {e}"))
-    write_csv(out / "llm_labels.csv", rows, ["case_id", "run", "video", "relation", "stage", "main", "extra",
-                                             "step", "evidence", "note"])
+                             spans=c["spans"], stage=c["stage"], main="", note=f"reader failed: {e}"))
+        print(f"[{i}/{len(prompts)}] case {c['case_id']}: {rows[-1]['main'] or rows[-1]['note'][:80]}")
+        write_csv(path, rows, ["case_id", "run", "video", "relation", "spans", "stage", "main", "extra", "step",
+                               "evidence", "note", "frames"])
     counts = collections.Counter((r["run"], r["main"]) for r in rows if r["main"])
     (out / "LLM_COUNTS.md").write_text(md_table(["run", "label", "cases"], [[k[0], k[1], v] for k, v in sorted(counts.items())]),
                                        encoding="utf-8")
-    print(f"wrote {out}/llm_labels.csv and LLM_COUNTS.md")
+    failed = sum(1 for r in rows if not r["main"])
+    print(f"wrote {path} and LLM_COUNTS.md ({failed} failed; run again to retry them)")
+
+
+def review(a):
+    """One person checks a sample of the model's labels: an Excel sheet, stratified by the model's label."""
+    from openpyxl import Workbook
+    from openpyxl.styles import Alignment, Font, PatternFill
+    from openpyxl.worksheet.datavalidation import DataValidation
+    with open(a.llm, encoding="utf-8") as f:
+        rows = [r for r in csv.DictReader(f) if r.get("main")]
+    cases = {str(json.loads(l)["case_id"]): json.loads(l) for l in open(a.cases, encoding="utf-8")}
+    by = collections.defaultdict(list)
+    for r in rows:
+        by[r["main"]].append(r)
+    rng = random.Random(a.seed)
+    for k in by:
+        rng.shuffle(by[k])
+    pick = []
+    while len(pick) < a.n and any(by.values()):               # round-robin over the model's labels
+        for k in sorted(by):
+            if by[k] and len(pick) < a.n:
+                pick.append(by[k].pop())
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "README"
+    ws.column_dimensions["A"].width = 140
+    for t in [
+        "Test 5, model + one person: check the model's reasons",
+        "",
+        f"A model read the agent's steps (and frames from the video) for every missed relation and chose ONE reason. "
+        f"Check {len(pick)} of its answers in the sheet 'review'. Fill only the yellow cells.",
+        "correct = yes if the model's main reason is right, no if not. If no, pick the right one in right_label "
+        "(see 'label_list'). unsure if you cannot tell.",
+        "Rows with needs_video = yes (vlm_wrong, label_doubt, renamed_or_merged): open video_file at the 'spans' "
+        "seconds and look. Other rows: reading the agent's steps in 'traces' is enough.",
+        "About 1-3 min per row. When done, save and send back; the agreement is then computed. "
+        "If the model is right on about 80% or more, its labels are used for all cases.",
+    ]:
+        ws.append([t])
+        ws.cell(row=ws.max_row, column=1).alignment = Alignment(wrap_text=True)
+    ws["A1"].font = Font(bold=True, size=12)
+    rv = wb.create_sheet("review")
+    hdr = ["case_id", "video", "video_file", "relation", "spans", "stage", "model_label", "model_extra", "model_step",
+           "model_evidence", "model_explanation", "needs_video", "correct", "right_label", "note"]
+    rv.append(hdr)
+    for c in rv[1]:
+        c.font, c.fill = Font(bold=True), PatternFill("solid", fgColor="D9E1F2")
+    for r in pick:
+        src, vid = r["video"].split("/", 1)
+        rv.append([r["case_id"], r["video"], a.videos.format(source=src, id=vid), r["relation"], r["spans"],
+                   r["stage"], r["main"], r.get("extra", ""), r.get("step", ""), r.get("evidence", ""),
+                   r.get("note", ""), "yes" if r["main"] in NEEDS_VIDEO else "no", "", "", ""])
+    yellow = PatternFill("solid", fgColor="FFF2CC")
+    for row in rv.iter_rows(min_row=2):
+        for cell in row:
+            cell.alignment = Alignment(wrap_text=True, vertical="top")
+            if hdr[cell.column - 1] in ("correct", "right_label", "note"):
+                cell.fill = yellow
+    for col, w in zip("ABCDEFGHIJKLMNO", (7, 24, 36, 28, 16, 16, 18, 16, 8, 40, 40, 9, 9, 18, 30)):
+        rv.column_dimensions[col].width = w
+    last = len(pick) + 1
+    for col, vals in (("M", ["yes", "no", "unsure"]), ("N", list(LABELS))):
+        dv = DataValidation(type="list", formula1='"' + ",".join(vals) + '"', allow_blank=True)
+        rv.add_data_validation(dv)
+        dv.add(f"{col}2:{col}{last}")
+    rv.freeze_panes = "A2"
+    tr = wb.create_sheet("traces")
+    tr.append(["case_id", "relation", "spans", "why (Test 1)", "agent trace"])
+    for r in pick:
+        c = cases.get(str(r["case_id"]), {})
+        tr.append([r["case_id"], r["relation"], r["spans"], c.get("why", ""), c.get("trace", "")[:32000]])
+    for col, w in zip("ABCDE", (8, 28, 16, 30, 130)):
+        tr.column_dimensions[col].width = w
+    for row in tr.iter_rows(min_row=2):
+        for cell in row:
+            cell.alignment = Alignment(wrap_text=True, vertical="top")
+    ll = wb.create_sheet("label_list")
+    for k, v in LABELS.items():
+        ll.append([k, v, "watch the video" if k in NEEDS_VIDEO else "trace is enough"])
+    ll.column_dimensions["A"].width, ll.column_dimensions["B"].width, ll.column_dimensions["C"].width = 22, 100, 18
+    path = Path(a.out) / "REVIEW_model_labels.xlsx"
+    wb.save(path)
+    print(f"wrote {path} ({len(pick)} cases to check)")
+
+
+def review_check(a):
+    """Model accuracy from the filled review sheet."""
+    from openpyxl import load_workbook
+    ws = load_workbook(a.review)["review"]
+    hdr = [c.value for c in ws[1]]
+    rows = [dict(zip(hdr, [c.value for c in r])) for r in ws.iter_rows(min_row=2)]
+    rows = [r for r in rows if str(r.get("correct") or "").strip().lower() in ("yes", "no")]
+    per = collections.defaultdict(lambda: [0, 0])
+    for r in rows:
+        per[r["model_label"]][0] += str(r["correct"]).strip().lower() == "yes"
+        per[r["model_label"]][1] += 1
+    ok = sum(v[0] for v in per.values())
+    n = sum(v[1] for v in per.values())
+    acc = ok / n if n else float("nan")
+    fixes = collections.Counter((r["model_label"], r.get("right_label") or "?") for r in rows
+                                if str(r["correct"]).strip().lower() == "no")
+    lines = ["# Test 5: model labels checked by a person", "",
+             f"checked: {n} cases (unsure left out); model correct: {ok} = {acc:.0%}",
+             "Use the model's labels for all cases if this is about 80% or more; drop or fix labels that are often wrong.",
+             "", md_table(["model label", "checked", "correct", "share"],
+                          [[k, v[1], v[0], f"{v[0] / v[1]:.0%}"] for k, v in sorted(per.items())]),
+             "", "## Corrections (model label -> right label)",
+             md_table(["model", "person", "cases"], [[k[0], k[1], c] for k, c in fixes.most_common()])]
+    path = Path(a.out) / "REVIEW_RESULT.md"
+    path.write_text("\n".join(lines), encoding="utf-8")
+    print(f"model correct on {ok}/{n} = {acc:.0%}; wrote {path}")
 
 
 def main(argv=None):
@@ -205,10 +392,26 @@ def main(argv=None):
     g.add_argument("--out", default="results/agent_interp/test5")
     m = sub.add_parser("llm")
     m.add_argument("--cases", required=True)
-    m.add_argument("--model", default="google/gemma-4-31b-it")
+    m.add_argument("--model", default="agy/gemini-4-hydrogen-low")
+    m.add_argument("--backend", choices=["videoseek", "nim"], default="videoseek",
+                   help="videoseek = Aditi's call_llm_api (agy/... models); nim = NVIDIA NIM via tools/nim.py")
+    m.add_argument("--api_base", default=None)
+    m.add_argument("--videos", default=None, help='attach frames, e.g. "datasets/{source}/videos/{id}.mp4"')
+    m.add_argument("--frames", type=int, default=4)
+    m.add_argument("--no_resume", action="store_true")
     m.add_argument("--max_chars", type=int, default=24000, help="keep the end of long traces")
     m.add_argument("--dry-run", action="store_true")
     m.add_argument("--out", default="results/agent_interp/test5")
+    r = sub.add_parser("review", help="Excel sheet for ONE person to check a sample of the model's labels")
+    r.add_argument("--llm", required=True, help="llm_labels.csv")
+    r.add_argument("--cases", required=True, help="cases.jsonl")
+    r.add_argument("--videos", default="datasets/{source}/videos/{id}.mp4")
+    r.add_argument("--n", type=int, default=25)
+    r.add_argument("--seed", type=int, default=0)
+    r.add_argument("--out", default="results/agent_interp/test5")
+    rc = sub.add_parser("review-check", help="model accuracy from the filled review sheet")
+    rc.add_argument("--review", required=True)
+    rc.add_argument("--out", default="results/agent_interp/test5")
     c = sub.add_parser("check")
     c.add_argument("--human", required=True)
     c.add_argument("--llm", required=True)
@@ -220,6 +423,10 @@ def main(argv=None):
         agree_cmd(a, a.a, a.b, ("A", "B"))
     elif a.cmd == "llm":
         llm(a)
+    elif a.cmd == "review":
+        review(a)
+    elif a.cmd == "review-check":
+        review_check(a)
     else:
         agree_cmd(a, a.human, a.llm, ("human", "llm"))
 

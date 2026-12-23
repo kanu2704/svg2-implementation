@@ -103,6 +103,19 @@ Test 4 intervention. A flagged signal is a symptom, not proof.
 | D10 | Whole history in one answer prompt | F3 share for longer vs shorter histories; failed answer steps | Anch F3 16% vs 26%; Ctrl 31/62 failed | I4 |
 | D11 | Answer fails twice, so the video has no graph | videos with no relations | Ctrl 40/62, ReAct 13/62 | must count as 0 in the official score |
 
+### Test 5, cheapest version (model labels + one person checks)
+
+1. `export --n 150` (done for Exp 1: `results/agent_interp/pvsg_train_vidor_exp1/test5_model/cases.jsonl`).
+2. `llm`: a model reads each trace **and 4 frames from the video around the relation's time**, and picks one label.
+   Run it from this repo on a machine that has Aditi's package installed and the videos:
+   `python -m tools.agent_interp.test5_trace_reader llm --cases <dir>/cases.jsonl --model agy/gemini-4-hydrogen-low --videos "<path to Aditi's repo>/datasets/{source}/videos/{id}.mp4" --out <dir>`
+   (resumable: run again to retry failed cases; `--backend nim --model <nim model>` for NVIDIA NIM).
+3. `review --llm <dir>/llm_labels.csv --cases <dir>/cases.jsonl --n 25`: Excel sheet for ONE person. They mark each
+   model label correct yes/no (and the right label if no). Rows with `vlm_wrong`, `label_doubt` or
+   `renamed_or_merged` need the video; the rest only need the trace.
+4. `review-check --review <dir>/REVIEW_model_labels.xlsx`: model accuracy per label. About 80% or more: use the
+   model's label counts (`LLM_COUNTS.md`) for all 150 cases.
+
 ## Hypotheses and fixes, per test
 
 Each row is "if the test shows X, the likely cause is Y, try fix Z". Every fix is confirmed with a Test 4 run on
