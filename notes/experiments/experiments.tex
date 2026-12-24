@@ -2,6 +2,7 @@
 \usepackage[a4paper,landscape,margin=1.6cm]{geometry}
 \usepackage{booktabs,tabularx,array,xcolor,multirow,hyperref,enumitem,colortbl}
 \usepackage[most]{tcolorbox}
+\usepackage{amssymb,float}
 \hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black}
 \setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
 \renewcommand{\arraystretch}{1.2}
@@ -12,7 +13,7 @@
 
 \title{\textbf{Scene-graph agent: experiment log}\\[2pt]\large Experiments side by side, from 23 December 2026 on}
 \author{}
-\date{Last updated: 23 December 2026 (Exp 1 replaced by the full PVSG train run)}
+\date{Last updated: 24 December 2026 (Exp 2 and Exp 3 added: base and more frames on 40 train videos)}
 
 \begin{document}
 \maketitle
@@ -39,7 +40,7 @@ All numbers are \% and are means over videos; crashed videos count as 0.
 %=====================================================================
 \section{Experiment log}
 %=====================================================================
-\begin{table}[h]
+\begin{table}[H]
 \small
 \caption{All experiments.}\label{tab:log}
 \begin{tabularx}{\textwidth}{@{}L{0.9cm} L{5.2cm} L{0.9cm} L{4.6cm} L{3.6cm} L{1.6cm} X@{}}
@@ -54,22 +55,39 @@ All numbers are \% and are means over videos; crashed videos count as 0.
   \texttt{d45b48c}, results in \texttt{d936ccf} &
   Folder \texttt{output/pvsg\_train\_pure\_react\_hydrogen\_low}. \texttt{config\_used.json} names a NIM judge,
   but the scores were made with \texttt{score\_parallel.py} and the agy judge (\texttt{metrics\_report.json}). \\
+\midrule
+2 & \textbf{Baseline for I3}: Exp~1's agent, unchanged (4--8 frames per skim/focus, 6 in the overview). Made at the same
+    time as Exp~3 so the two can be compared (agy ignores seed). & 1 &
+  VLM: \texttt{agy/gemini-4-hydrogen-low}. Judge (lenient): \texttt{agy/gemini-helium-low}. &
+  PVSG \textbf{train}, the fixed \textbf{40-video} set \texttt{interp40}: VidOR 20, EPIC 10, Ego4D 10 (0 crashed) &
+  \texttt{d936ccf} + local frame edit &
+  Folder \texttt{output/interp40\_base}, 24 Dec. \texttt{--frame\_sampling\_factor 1}, so the agent is as in Exp~1. \\
+\midrule
+3 & \textbf{I3, more frames}: the same agent with twice the frames per tool call (skim/focus 8--16; overview unchanged, 6). & 1 &
+  Same as Exp~2. &
+  Same 40 videos as Exp~2 (0 crashed) &
+  same as Exp~2 &
+  Folder \texttt{output/interp40\_I3}, 24 Dec. \texttt{--frame\_sampling\_factor 2}, cap raised to $8\times$factor.
+  The edit is not yet pushed to Aditi's repo. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \textbf{Settings of each experiment.}
 \begin{center}\small
-\begin{tabularx}{\textwidth}{@{}L{4.2cm} C@{}}
+\begin{tabularx}{\textwidth}{@{}L{4.2cm} C C C@{}}
 \toprule
-\textbf{Setting} & \textbf{Exp 1} \\
+\textbf{Setting} & \textbf{Exp 1} & \textbf{Exp 2} & \textbf{Exp 3} \\
 \midrule
-Agent mode          & \texttt{--pure\_react} \\
-Vocabulary          & \texttt{--vocab\_mode reference} (PVSG thing + stuff words and predicates, as a reference) \\
-Max steps           & 10 \\
-Focus max window    & 4\,s \\
-tIoU thresholds     & 0.1, 0.3, 0.5 \\
-Reply-triplet logging & on \\
+Agent mode          & \texttt{--pure\_react} & same & same \\
+Vocabulary          & \texttt{--vocab\_mode reference} & same & same \\
+Max steps           & 10 & 10 & 10 \\
+Focus max window    & 4\,s & 4\,s & 4\,s \\
+Frames per skim / focus & 4--8 & 4--8 & \textbf{8--16} \\
+Frames in the overview & 6 & 6 & 6 \\
+tIoU thresholds     & 0.1, 0.3, 0.5 & same & same \\
+Reply-triplet logging & on & on & on \\
+Videos              & 338 train & 40 train & same 40 \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -715,7 +733,7 @@ D11 & Video ends with no graph & 0/338 & not a problem \\
 %=====================================================================
 \begin{enumerate}[nosep,leftmargin=1.4em]
 \item \textbf{More frames per tool call} (F0 for short actions, and F5: times can only be as exact as the frames are dense).
-      This is the one intervention to run (I3, Section~\ref{sec:t4plan}).
+      Done as Exp~3: it works (Section~\ref{sec:exp23}). Keep it.
 \item \textbf{Find out why F1 happens before changing anything}: the skim prompt \emph{already} asks for every static
       relation (``mandatory''), so a prompt change is not the obvious fix. Test 5 (model labelling) will say whether F1 is
       the vision model (\emph{vlm\_wrong}), naming, or doubtful human labels.
@@ -887,5 +905,88 @@ I8 & More / fewer steps & dropped & early answers are not the cause of F0 (suspe
 (2) Triplet R@0.5 (lenient) does not fall. Otherwise keep 4--8 frames and try I2.
 
 Step-by-step instructions for running both: \texttt{notes/interp\_runbook/interp\_runbook.pdf}.
+
+\textbf{Done (24 Dec)}: base = Exp~2, I3 = Exp~3. The rule is met; see Section~\ref{sec:exp23}.
+
+\clearpage
+%=====================================================================
+\section{Exp 2 vs Exp 3: more frames per tool call (Test 4, intervention I3)}\label{sec:exp23}
+%=====================================================================
+\begin{note}
+\textbf{Result: more frames helps, and the decision rule is met.} Short relations never looked at (F0) fall from
+\textbf{34\% to 14\%}, and Triplet R@0.5 (lenient) rises from \textbf{28.1 to 36.5}; precision does not fall.
+\textbf{Decision: keep I3} (twice the frames in skim and focus). I2 is not needed.
+\end{note}
+
+\textbf{Official scores on the same 40 train videos} (strict / lenient, \%, means over videos). The Exp~1 column is
+Exp~1's result on these same 40 videos, taken from the 338-video run: Exp~1 and Exp~2 are the same agent run twice, so
+their gap shows how much a re-run moves the numbers by chance.
+\begin{center}\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{@{}L{1.9cm} CCC CCC CCC CCC@{}}
+\toprule
+ & \multicolumn{3}{c}{\textbf{All 40}} & \multicolumn{3}{c}{\textbf{VidOR (20)}} & \multicolumn{3}{c}{\textbf{EPIC (10)}} & \multicolumn{3}{c}{\textbf{Ego4D (10)}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-13}
+ & Exp 1 & Exp 2 & Exp 3 & Exp 1 & Exp 2 & Exp 3 & Exp 1 & Exp 2 & Exp 3 & Exp 1 & Exp 2 & Exp 3 \\
+\midrule
+Triplet R@0.5 & 20.8 / 30.5 & 20.9 / 28.1 & \textbf{24.8 / 36.5} & 23.7 / 38.0 & 25.6 / 33.6 & \textbf{27.3 / 40.5} & 15.7 / 20.2 & 16.1 / 21.2 & \textbf{24.8 / 35.7} & 19.9 / 25.6 & 16.1 / 24.1 & \textbf{19.7 / 29.3} \\
+Pred R@0.5 & 31.5 / 38.9 & 32.6 / 40.1 & \textbf{38.5 / 49.1} & 39.1 / 48.9 & 38.4 / 48.7 & \textbf{41.1 / 54.3} & 19.4 / 22.0 & 20.8 / 24.2 & \textbf{35.9 / 41.5} & 28.5 / 36.0 & 32.9 / 38.7 & \textbf{35.8 / 46.0} \\
+Rel P@0.5 & 11.3 / 16.9 & 11.1 / 15.5 & \textbf{11.3 / 17.2} & 13.4 / 21.3 & 14.0 / 18.8 & \textbf{13.8 / 20.8} & 7.0 / 9.4 & 8.0 / 11.2 & \textbf{9.1 / 13.0} & 11.2 / 15.5 & 8.3 / 13.2 & \textbf{8.4 / 14.0} \\
+Obj R & 57.9 / 68.7 & 59.7 / 70.5 & \textbf{57.4 / 68.8} & 61.3 / 71.2 & 63.8 / 73.5 & \textbf{60.9 / 72.8} & 51.9 / 62.4 & 53.3 / 66.2 & \textbf{49.3 / 60.6} & 57.1 / 70.2 & 57.9 / 68.9 & \textbf{58.3 / 68.9} \\
+Obj P & 68.5 / 82.0 & 67.5 / 80.0 & \textbf{67.5 / 81.0} & 65.4 / 76.9 & 65.1 / 75.3 & \textbf{64.7 / 77.2} & 77.1 / 93.3 & 74.6 / 92.1 & \textbf{75.7 / 93.0} & 66.1 / 80.9 & 65.2 / 77.5 & \textbf{65.0 / 76.7} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{itemize}[nosep,leftmargin=1.2em]
+\item \textbf{Run-to-run noise}: Exp~1 and Exp~2 differ by up to 2.4 points in lenient Triplet R (30.5 vs 28.1).
+      Exp~3 is 8.4 points above Exp~2 and 6.0 above Exp~1, so the gain is larger than the noise.
+\item \textbf{Paired test} (the same video in both runs, 40 videos), Exp~3 minus Exp~2: relation recall
+      \textbf{+8 points lenient (95\% interval +5 to +13)}, +4 strict (+1 to +7). Precision +2 lenient ($-0$ to +4),
+      0 strict. Object recall $-2$ lenient ($-5$ to +1), $-3$ strict ($-6$ to $-0$).
+\item \textbf{By source}: the largest gain is in \textbf{EPIC-Kitchens} (lenient Triplet R 21.2 $\to$ 35.7), where most
+      relations are short hand actions; VidOR 33.6 $\to$ 40.5; Ego4D 24.1 $\to$ 29.3.
+\item \textbf{Cost}: the same number of tool steps (3.7 vs 3.8 per video), but each skim/focus sends twice the frames
+      (8 $\to$ 16), so each call costs more.
+\end{itemize}
+
+\subsection*{Test 1, relation funnel on the 40 videos (\% of the 488 human relations; strict / lenient)}
+\begin{center}\small
+\begin{tabularx}{0.8\textwidth}{@{}L{5.4cm} CCC@{}}
+\toprule
+\textbf{Stage} & \textbf{Exp 2 (base)} & \textbf{Exp 3 (I3)} & \textbf{Change} \\
+\midrule
+F0 not looked at & 14 / 14 & \textbf{6 / 6} & $-8$ / $-8$ \\
+\quad F0, short relations only (202) & 34 / 34 & \textbf{14 / 14} & $-20$ / $-20$ \\
+F1 seen, not described & 35 / 25 & 38 / 27 & +4 / +2 \\
+F2 object missing & 1 / 1 & 1 / 0 & 0 / 0 \\
+F3 described, not written & 7 / 4 & 4 / 4 & $-3$ / 0 \\
+F4 written, wrong word & 12 / 7 & 14 / 5 & +2 / $-2$ \\
+F5 right words, wrong time & 12 / 22 & 14 / 26 & +3 / +5 \\
+right & 20 / 28 & \textbf{23 / 32} & +2 / +4 \\
+\quad right, short relations only & 5 / 7 & 9 / 15 & +4 / +8 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+F0 by source (strict): VidOR 6 $\to$ 2, EPIC 30 $\to$ 11, Ego4D 10 $\to$ 7.
+
+\textbf{What it says, simply}
+\begin{itemize}[nosep,leftmargin=1.2em]
+\item With more frames, the agent \textbf{sees short actions it used to miss}: F0 falls by 8 points overall and by
+      20 points for short relations. That was the aim of I3.
+\item Relations that are now seen move on to the later stages. Some become \textbf{right} (+4 lenient), and some fail at
+      the next check: \textbf{F5 (wrong time) rises} by 5 points and F1 by 2. So timing did not get worse because of
+      the frames; it is now the next loss in line.
+\item \textbf{F1 does not fall} with more frames: looking more closely does not make the model describe more of what it
+      sees. Its cause is still open (Test 5 model labelling).
+\item Decision rule: (1) F0 of short relations $-20$ points ($\ge 10$ needed) \checkmark; (2) Triplet R@0.5 lenient
+      +8.4 (must not fall) \checkmark. \textbf{Keep I3.}
+\end{itemize}
+
+\textbf{Next}: make more frames the default (push the code edit to Aditi's repo); look at timing (F5) and at F1 (Test 5);
+then measure once on val.
+
+Analysis files: \texttt{results/agent\_interp/interp40\_\{base,I3\}\_\{strict,paper\}} and
+\texttt{results/agent\_interp/interp40\_compare\_\{strict,paper\}}.
 
 \end{document}
