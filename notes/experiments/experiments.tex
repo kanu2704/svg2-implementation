@@ -100,7 +100,7 @@ Videos              & 338 train & 40 train & same 40 \\
 \section{How to read the interpretability tests}\label{sec:defs}
 %=====================================================================
 \begin{note}
-All tests read only the saved logs of Exp 1; \textbf{no model was called}. Each test was run twice:
+Tests 1--3 and Test 4 natural data read only the saved logs of Exp 1; \textbf{no model was called}. Test 4 interventions need new agent runs; Test 5 needs a reader (models). Each test was run twice:
 \textbf{strict} = labels equal after lower-casing and removing instance numbers (``Adult 1'' $\to$ ``adult'');
 \textbf{lenient} = any label pair the judge did not call a mismatch (read from the saved \texttt{semantic\_alignment.json}).
 tIoU $\ge 0.5$. Tables show \textbf{strict / lenient}. Files: \texttt{results/agent\_interp/pvsg\_train\_full\_strict/}
@@ -134,7 +134,7 @@ The drop of F1 from strict to lenient shows how much of F1 is only naming.}
 \textbf{wrong word} (humans have a relation between the same two objects, other predicate);
 \textbf{reversed} (same two objects, subject and object swapped);
 \textbf{unlabelled, supported} (no human relation between them, but a tool reply described it: maybe true, not labelled);
-\textbf{unlabelled, unsupported} (no human relation and no reply describes it: probably made up in the answer step).
+\textbf{unlabelled, unsupported} (no human relation, and no reply describes it under the same names). Checking cases showed these are \emph{mostly renamings} by the answer step to the PVSG word list (reply \emph{tea bag} $\to$ graph \emph{bag}, \emph{Tablet} $\to$ \emph{computer}, \emph{Lamp} $\to$ \emph{light}), not made-up relations; so this share is an upper bound on invention.
 
 \textbf{Test 3, object funnel.} Each human object kind per video:
 \textbf{O1} never mentioned in any reply;
@@ -142,8 +142,77 @@ The drop of F1 from strict to lenient shows how much of F1 is only naming.}
 \textbf{O3} in the graph only under a loose name (judge: ``semantic overlap'', e.g.\ \emph{chair} for \emph{table});
 \textbf{O4} in the graph with the right name, a synonym or a hypernym.
 
-\textbf{Test 4 natural data.} Counts from the logs: tool steps per video, early answers, focus windows cut,
-answer failures, empty graphs. \textbf{Known suspects} (B4--D11) are problems of the old code, checked again.
+\textbf{Test 4, why it happens: natural data and interventions.} Tests 1--3 say \emph{where} relations are lost;
+Test 4 asks \emph{why}. It has two parts.
+
+\emph{Part 1, natural data} (no new runs; counts from the saved logs). Each count tests one suspected cause.
+Example: a video of 60\,s where the agent made 3 tool calls and answered.
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}L{3.2cm} X L{6.2cm} L{2.8cm}@{}}
+\toprule
+\textbf{Count} & \textbf{Question} & \textbf{In the example} & \textbf{Points to} \\
+\midrule
+\textbf{Tool steps per video} & How many overview / skim / focus calls before the answer? & 1 overview + 2 skims = 3 steps (max 10). & planning \\
+\textbf{Early answers} & Did it answer after $\le$3 steps, and is F0 higher in those videos? & Answered at step 3; if F0 were higher there, stopping early would be a cause (suspect B5). & stopping rule \\
+\textbf{Focus windows cut} & Did the tool cut a focus window to 4\,s without saying so? & Asked 20--30\,s, got 20--24\,s (suspect B4). & tool \\
+\textbf{Frame gap in the overview} & How far apart are the overview frames? & 6 frames over 60\,s = one every 10\,s; a 3\,s action can fall between them (B6). & frame sampling \\
+\textbf{Answer failures, empty graphs} & Did the answer step break or return nothing? & Bad JSON, retry, empty graph (D11). & answer step \\
+\textbf{History length} & Is F3 higher when the answer prompt holds a long history? & 10 steps of replies in one prompt (D10). & answer step \\
+\bottomrule
+\end{tabularx}
+\end{center}
+The \textbf{known suspects} (B4--D11) are problems found in the old code; each gets a verdict from these counts.
+Natural data can only show that a cause \emph{goes with} a loss, not that it \emph{causes} it.
+
+\emph{Part 2, interventions} (new agent runs). Change \textbf{one} thing in the agent, run it again on the
+\textbf{same videos} next to an unchanged baseline, and run Test 1 on both. If the loss that the change aims at goes
+down, that thing was a cause. Example: with 4--8 frames per skim, a 2\,s action at 31--33\,s falls between frames
+(F0); with 8--16 frames one lands inside it, and the relation moves out of F0.
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}L{3.2cm} X@{}}
+\toprule
+\textbf{Step} & \textbf{What happens} \\
+\midrule
+1. Pick the change & Aim it at one stage of Test 1. I3 (more frames) aims at F0 for short relations and at F5. \\
+2. Write the rule first & Decide before the run what counts as success (for I3: F0 of short relations $-10$ points or F5 $-5$, and lenient Triplet R@0.5 does not fall). \\
+3. Run base and changed agent & Same videos, same model, same week (agy ignores seed, so a fresh baseline is needed). \\
+4. Compare & Test 1 on both runs, plus a paired test per video (95\% interval). \\
+5. Decide & Keep the change only if the rule is met. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Of the nine planned changes (I1--I9) only I3 was run (Section~\ref{sec:t4plan}; result in Section~\ref{sec:exp23}).
+I9 (is the judge right?) is checked by models instead of a run (Section~\ref{sec:auto}).
+
+\textbf{Test 5, reading the traces of missed relations.} Tests 1--4 give counts; Test 5 reads single cases to find
+the \emph{reason} behind a loss, especially F1, which no intervention explains. For a sample of missed human relations,
+a reader gets the whole trace: every tool call (tool, window, frame times, the query), the vision model's reply,
+the final graph, and 4 frames from the relation's time. The reader picks \textbf{one} label from a fixed list.
+Example: human relation \emph{adult -- sitting on -- stairs}, 30--35\,s, missed at F1.
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}L{3.2cm} X L{6.2cm} L{2.8cm}@{}}
+\toprule
+\textbf{Label} & \textbf{Meaning} & \textbf{In the example} & \textbf{Points to} \\
+\midrule
+\textbf{never\_planned} & No tool call covered that time. & Skims at 0--20\,s and 40--60\,s only. & planning \\
+\textbf{too\_coarse} & Covered, but too few frames or too wide a window. & Skim 0--60\,s, 8 frames, none in 30--35\,s. & frame sampling \\
+\textbf{wrong\_query} & A tool looked there, but asked about something else. & Query: ``what is the child doing?'' & planning \\
+\textbf{vlm\_wrong} & The frames show it, the vision model missed or misdescribed it. & Reply: ``adult standing near stairs'' while the frames show sitting. & vision model \\
+\textbf{renamed\_or\_merged} & Seen, but under another name, or merged with another object. & Reply: ``woman sitting on steps''. & naming \\
+\textbf{seen\_then\_ignored} & A reply describes it, the answer leaves it out. & Reply says it; the final graph has no such edge. & answer step \\
+\textbf{answered\_early} & It answered with steps left and that part unchecked. & Answered at step 3 of 10, 30--35\,s never skimmed. & stopping rule \\
+\textbf{tool\_mismatch} & The tool did not do what the agent thought. & Focus asked 28--38\,s, cut to 28--32\,s. & tool \\
+\textbf{answer\_step\_broke} & The answer step dropped it or broke the output. & Bad JSON, relations lost. & answer step \\
+\textbf{label\_doubt} & The human label looks wrong or unclear. & The frames show the adult standing. & data \\
+\textbf{other} & None of these (with a note). & -- & -- \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Who reads: planned as two people; since no people are available, two different models read the same cases, with
+control cases whose answer is known (Section~\ref{sec:auto}). Their labels are used only if each gets $\ge$85\% of the
+controls right and the two agree (kappa $\ge 0.6$). Output: the share of each label among missed relations, e.g.\
+``F1 is mostly \emph{vlm\_wrong}'' (fix: better model or prompt) or ``mostly \emph{label\_doubt}'' (the loss is in the data).
+\textbf{Status}: 40 cases and 17 controls are ready; not run yet.
 
 \clearpage
 %=====================================================================
@@ -185,7 +254,7 @@ Obj R & -- & 61.0 & 71.6 \\
 \item \textbf{Medium-length relations fail on time} (F5 40\% lenient): the agent's times come from few, far-apart frames.
 \item \textbf{The answer step is fine}: F2 + F3 about 5\%.
 \item \textbf{Predictions}: only 10\% / 18\% correct, but 50\% / 37\% are described by a tool reply and not labelled by humans (maybe true);
-      13\% / 9\% are backed by no reply (maybe made up).
+      13\% / 9\% are backed by no reply under the same names (mostly renamings, rarely made up).
 \item \textbf{Objects are not the bottleneck}: 74\% found with a fine name, 4\% never mentioned.
 \end{itemize}
 \end{minipage}
@@ -248,7 +317,7 @@ Spatial & 4673 & 9 / 17 & 5 / 17 & 10 / 8 & 2 / 1 & 60 / 46 & 14 / 10 \\
 \textbf{wrong word}: same two objects, other predicate.\\
 \textbf{reversed}: subject and object swapped.\\
 \textbf{unlabelled, supported}: no human relation between them, but a reply described it (maybe true).\\
-\textbf{unlabelled, unsupported}: no human relation, no reply (maybe made up).
+\textbf{unlabelled, unsupported}: no human relation, no reply under the same names (mostly renamed to the word list, rarely made up).
 \end{tcolorbox}
 \end{minipage}
 
@@ -377,7 +446,7 @@ Spatial & 3015 & 12 / 23 & 7 / 19 & 13 / 10 & 3 / 2 & 54 / 37 & 12 / 9 \\
 \textbf{wrong word}: same two objects, other predicate.\\
 \textbf{reversed}: subject and object swapped.\\
 \textbf{unlabelled, supported}: no human relation between them, but a reply described it (maybe true).\\
-\textbf{unlabelled, unsupported}: no human relation, no reply (maybe made up).
+\textbf{unlabelled, unsupported}: no human relation, no reply under the same names (mostly renamed to the word list, rarely made up).
 \end{tcolorbox}
 \end{minipage}
 
@@ -509,7 +578,7 @@ Spatial & 936 & 1 / 3 & 1 / 4 & 2 / 5 & 0 / 0 & 78 / 76 & 18 / 13 \\
 \textbf{wrong word}: same two objects, other predicate.\\
 \textbf{reversed}: subject and object swapped.\\
 \textbf{unlabelled, supported}: no human relation between them, but a reply described it (maybe true).\\
-\textbf{unlabelled, unsupported}: no human relation, no reply (maybe made up).
+\textbf{unlabelled, unsupported}: no human relation, no reply under the same names (mostly renamed to the word list, rarely made up).
 \end{tcolorbox}
 \end{minipage}
 
@@ -637,7 +706,7 @@ Spatial & 722 & 5 / 12 & 6 / 23 & 5 / 4 & 0 / 1 & 64 / 48 & 19 / 12 \\
 \textbf{wrong word}: same two objects, other predicate.\\
 \textbf{reversed}: subject and object swapped.\\
 \textbf{unlabelled, supported}: no human relation between them, but a reply described it (maybe true).\\
-\textbf{unlabelled, unsupported}: no human relation, no reply (maybe made up).
+\textbf{unlabelled, unsupported}: no human relation, no reply under the same names (mostly renamed to the word list, rarely made up).
 \end{tcolorbox}
 \end{minipage}
 
