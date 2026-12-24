@@ -1,0 +1,23 @@
+run,suspect,video,step,detail
+ReAct,B5,ego4d/6f874e09-ea55-460c-8796-0ceae180bebc,3,early answer
+ReAct,B5,ego4d/a906a4c6-a0ad-41a3-ba79-59f151d955e4,3,early answer
+ReAct,B5,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,3,early answer
+ReAct,B5,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,3,early answer
+ReAct,B5,epic_kitchen/P13_02,3,early answer
+ReAct,B5,epic_kitchen/P14_05,3,early answer
+ReAct,B5,epic_kitchen/P15_01,3,early answer
+ReAct,B5,vidor/1006_4323033143,3,early answer
+ReAct,B5,vidor/1008_5901839398,3,early answer
+ReAct,B5,vidor/1008_8843452460,3,early answer
+ReAct,B5,vidor/1010_6234926253,3,early answer
+ReAct,B5,vidor/1011_8212773822,3,early answer
+ReAct,B5,vidor/1014_7161607459,3,early answer
+ReAct,B5,vidor/1018_5618504780,3,early answer
+ReAct,B5,vidor/1021_8019115246,3,early answer
+ReAct,B5,vidor/1023_5104630083,3,early answer
+ReAct,B5,vidor/1027_5254866216,3,early answer
+ReAct,B5,vidor/1103_6593447729,3,early answer
+ReAct,B5,vidor/1120_7471812372,3,early answer
+ReAct,B5,vidor/1122_4999127441,2,early answer
+ReAct,B5,vidor/1130_3863283218,3,early answer
+ReAct,B5,vidor/1201_6947096991,3,early answer

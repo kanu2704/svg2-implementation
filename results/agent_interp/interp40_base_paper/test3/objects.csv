@@ -1,0 +1,650 @@
+run,video,source,label,instance,stage,stage_name,sub,kind,in_relation,first_mention_step,catalog_entered,catalog_dropped,names_given,instances
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,bottle,1,3,"O4 found, name fine",,thing,in a relation,1,,,basket;bottle;bowl;box,False
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,bowl,1,3,"O4 found, name fine",,thing,in no relation,1,,,basket;bottle;bowl;box,False
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,carpet,1,3,"O4 found, name fine",,thing,in no relation,1,,,cloth;cover;floor;mat,False
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,cellphone,1,3,"O4 found, name fine",,thing,in a relation,1,,,cellphone,False
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair;sofa;table,False
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,curtain,1,3,"O4 found, name fine",,thing,in no relation,1,,,cloth;cover,False
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,door,1,3,"O4 found, name fine",,thing,in no relation,2,,,door,False
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor;mat,False
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,glass,1,3,"O4 found, name fine",,thing,in a relation,1,,,bottle;bowl;cup;glass,False
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,mat,1,3,"O4 found, name fine",,thing,in a relation,1,,,cloth;cover;mat,False
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,microwave,1,3,"O4 found, name fine",,thing,in no relation,2,,,microwave,False
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,mop,1,3,"O4 found, name fine",,thing,in a relation,1,,,cloth;mop;others,False
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,others,1,3,"O4 found, name fine",,thing,in no relation,1,,,cover;cup;door;floor,False
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,plate,1,3,"O4 found, name fine",,thing,in a relation,1,,,bowl;cup;glass;plate,False
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,simmering,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,sofa,1,3,"O4 found, name fine",,thing,in no relation,1,,,chair;sofa;table,False
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,spoon,1,3,"O4 found, name fine",,thing,in a relation,1,,,bowl;cup;glass;plate,False
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,stairs,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,floor,False
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,table,1,3,"O4 found, name fine",,thing,in no relation,1,,,chair;countertop;rack;sofa,False
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,wall,1,2,"O3 found, name only lenient",,stuff,in no relation,1,,,door;floor,False
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,bag,1,3,"O4 found, name fine",,thing,in no relation,1,,,bag;bottle;bucket,False
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,bucket,1,3,"O4 found, name fine",,thing,in a relation,1,,,bag;bottle;bucket;cup,False
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair;sofa;table,False
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,cup,1,3,"O4 found, name fine",,thing,in no relation,1,,,bottle;bucket;cup,False
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor;mat;wall,False
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,others,1,3,"O4 found, name fine",,thing,in no relation,,,,others,False
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,pillow,1,3,"O4 found, name fine",,thing,in no relation,1,,,pillow,False
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,rag,1,3,"O4 found, name fine",,thing,in a relation,1,,,mat;rag,False
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,shelf,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,chair;sofa;table,False
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,sofa,1,3,"O4 found, name fine",,thing,in no relation,1,,,chair;sofa;table,False
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,table,1,3,"O4 found, name fine",,thing,in no relation,1,,,chair;sofa;table,False
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,towel,1,3,"O4 found, name fine",,thing,in no relation,1,,,mat;rag,False
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,vaccum,1,3,"O4 found, name fine",,thing,in no relation,1,,,rag;vaccum,False
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,wall,1,3,"O4 found, name fine",,stuff,in no relation,1,,,floor;wall,False
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,bag,1,3,"O4 found, name fine",,thing,in a relation,1,,,bag;bottle;box;bucket,False
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,basket,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,bag;box;bucket,False
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,bucket,1,3,"O4 found, name fine",,thing,in a relation,1,,,bag;bottle;box;bucket,False
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,door,1,3,"O4 found, name fine",,thing,in a relation,1,,,door,False
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,faucet,1,3,"O4 found, name fine",,thing,in a relation,1,,,faucet;sink,False
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,mop,1,3,"O4 found, name fine",,thing,in a relation,1,,,cloth;mop;rag,False
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,sink,1,3,"O4 found, name fine",,thing,in no relation,1,,,faucet;sink;washer,False
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,wall,1,1,"O2 mentioned, lost",,stuff,in a relation,1,,,,False
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,washer,1,3,"O4 found, name fine",,thing,in no relation,1,,,microwave;washer,False
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,water,1,3,"O4 found, name fine",,stuff,in no relation,1,,,water,False
+ReAct,ego4d/6f874e09-ea55-460c-8796-0ceae180bebc,ego4d,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,ego4d/6f874e09-ea55-460c-8796-0ceae180bebc,ego4d,basket,1,3,"O4 found, name fine",,thing,in no relation,1,,,basket,False
+ReAct,ego4d/6f874e09-ea55-460c-8796-0ceae180bebc,ego4d,board,1,3,"O4 found, name fine",,thing,in no relation,1,,,board;mat,False
+ReAct,ego4d/6f874e09-ea55-460c-8796-0ceae180bebc,ego4d,cloth,1,3,"O4 found, name fine",,thing,in a relation,1,,,cloth;mat,False
+ReAct,ego4d/6f874e09-ea55-460c-8796-0ceae180bebc,ego4d,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor;mat;wall,False
+ReAct,ego4d/6f874e09-ea55-460c-8796-0ceae180bebc,ego4d,iron,1,3,"O4 found, name fine",,thing,in a relation,1,,,iron,False
+ReAct,ego4d/6f874e09-ea55-460c-8796-0ceae180bebc,ego4d,wall,1,3,"O4 found, name fine",,stuff,in no relation,1,,,floor;wall,False
+ReAct,ego4d/a906a4c6-a0ad-41a3-ba79-59f151d955e4,ego4d,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,ego4d/a906a4c6-a0ad-41a3-ba79-59f151d955e4,ego4d,card,1,3,"O4 found, name fine",,thing,in a relation,1,,,card,False
+ReAct,ego4d/a906a4c6-a0ad-41a3-ba79-59f151d955e4,ego4d,cellphone,1,3,"O4 found, name fine",,thing,in a relation,1,,,cellphone;computer,False
+ReAct,ego4d/a906a4c6-a0ad-41a3-ba79-59f151d955e4,ego4d,chair,1,3,"O4 found, name fine",,thing,in no relation,1,,,chair;sofa;table,False
+ReAct,ego4d/a906a4c6-a0ad-41a3-ba79-59f151d955e4,ego4d,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,ego4d/a906a4c6-a0ad-41a3-ba79-59f151d955e4,ego4d,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair;sofa;table,False
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,bag,1,3,"O4 found, name fine",,thing,in a relation,1,,,bag;bottle;bowl;dustbin,False
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,board,1,3,"O4 found, name fine",,thing,in a relation,1,,,board;countertop,False
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,bowl,1,3,"O4 found, name fine",,thing,in no relation,1,,,bag;bottle;bowl,False
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,cabinet,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,countertop,False
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,chair,1,0,O1 never mentioned,,thing,in no relation,,,,,False
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,countertop,1,3,"O4 found, name fine",,thing,in a relation,1,,,board;countertop;floor;sink,False
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,dog,1,0,O1 never mentioned,,thing,in no relation,,,,,False
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,door,1,1,"O2 mentioned, lost",,thing,in no relation,1,,,,False
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,drawer,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,countertop,False
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,dustbin,1,3,"O4 found, name fine",,thing,in a relation,1,,,bag;bowl;dustbin,False
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,faucet,1,3,"O4 found, name fine",,thing,in a relation,1,,,faucet;sink,False
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,knife,1,3,"O4 found, name fine",,thing,in a relation,1,,,bowl;knife,False
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,others,1,3,"O4 found, name fine",,thing,in a relation,,,,others,False
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,oven,1,1,"O2 mentioned, lost",,thing,in no relation,1,,,,False
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,paper,1,1,"O2 mentioned, lost",,thing,in a relation,2,,,,False
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,plate,1,2,"O3 found, name only lenient",,thing,in a relation,1,,,board;bowl,False
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,sink,1,3,"O4 found, name fine",,thing,in a relation,1,,,countertop;faucet;sink,False
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,stove,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,countertop,False
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,table,1,2,"O3 found, name only lenient",,thing,in a relation,1,,,board;countertop,False
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,vegetable,1,3,"O4 found, name fine",,thing,in a relation,1,,,condiment;vegetable,False
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,wall,1,2,"O3 found, name only lenient",,stuff,in a relation,1,,,floor,False
+ReAct,ego4d/b0df76ae-085a-4e4e-869a-61062dbb717f,ego4d,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,ego4d/b0df76ae-085a-4e4e-869a-61062dbb717f,ego4d,book,1,2,"O3 found, name only lenient",,thing,in a relation,3,,,cover,False
+ReAct,ego4d/b0df76ae-085a-4e4e-869a-61062dbb717f,ego4d,brush,1,3,"O4 found, name fine",,thing,in a relation,1,,,brush;grass,False
+ReAct,ego4d/b0df76ae-085a-4e4e-869a-61062dbb717f,ego4d,bucket,1,2,"O3 found, name only lenient",,thing,in a relation,1,,,can,False
+ReAct,ego4d/b0df76ae-085a-4e4e-869a-61062dbb717f,ego4d,ceiling,1,2,"O3 found, name only lenient",,stuff,in no relation,3,,,cover,False
+ReAct,ego4d/b0df76ae-085a-4e4e-869a-61062dbb717f,ego4d,cellphone,1,2,"O3 found, name only lenient",,thing,in a relation,3,,,watch,False
+ReAct,ego4d/b0df76ae-085a-4e4e-869a-61062dbb717f,ego4d,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair,False
+ReAct,ego4d/b0df76ae-085a-4e4e-869a-61062dbb717f,ego4d,fence,1,3,"O4 found, name fine",,thing,in a relation,,,,fence,False
+ReAct,ego4d/b0df76ae-085a-4e4e-869a-61062dbb717f,ego4d,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,ego4d/b0df76ae-085a-4e4e-869a-61062dbb717f,ego4d,grass,1,3,"O4 found, name fine",,stuff,in no relation,1,,,brush;grass;tree,False
+ReAct,ego4d/b0df76ae-085a-4e4e-869a-61062dbb717f,ego4d,ground,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor;grass,False
+ReAct,ego4d/b0df76ae-085a-4e4e-869a-61062dbb717f,ego4d,light,1,1,"O2 mentioned, lost",,thing,in no relation,1,,,,False
+ReAct,ego4d/b0df76ae-085a-4e4e-869a-61062dbb717f,ego4d,mat,1,3,"O4 found, name fine",,thing,in a relation,3,,,cover,False
+ReAct,ego4d/b0df76ae-085a-4e4e-869a-61062dbb717f,ego4d,others,1,3,"O4 found, name fine",,thing,in a relation,1,,,cover;floor,False
+ReAct,ego4d/b0df76ae-085a-4e4e-869a-61062dbb717f,ego4d,tree,1,3,"O4 found, name fine",,stuff,in no relation,1,,,brush;grass;tree,False
+ReAct,ego4d/b0df76ae-085a-4e4e-869a-61062dbb717f,ego4d,wall,1,2,"O3 found, name only lenient",,stuff,in no relation,1,,,brick;fence;floor,False
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,bowl,1,3,"O4 found, name fine",,thing,in a relation,1,,,bowl;cup;glass;plate,False
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,cabinet,1,3,"O4 found, name fine",,thing,in no relation,1,,,cabinet;chair;table,False
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,cabinet;chair;table,False
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,cup,1,3,"O4 found, name fine",,thing,in a relation,1,,,bowl;cup;glass;plate,False
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor;stairs,False
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,plate,1,3,"O4 found, name fine",,thing,in a relation,1,,,bowl;cup;glass;plate,False
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,cabinet;chair;table,False
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,teapot,1,3,"O4 found, name fine",,thing,in a relation,1,,,bowl;cup;glass;plate,False
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,wall,1,2,"O3 found, name only lenient",,stuff,in no relation,1,,,floor,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,adult,1,3,"O4 found, name fine",,thing,in a relation,2,,,adult,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,bag,1,3,"O4 found, name fine",,thing,in a relation,1,,,bag;bottle;box;dustbin,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,bottle,1,3,"O4 found, name fine",,thing,in a relation,1,,,bag;bottle;bowl;box,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,bowl,1,3,"O4 found, name fine",,thing,in a relation,1,,,bag;bottle;bowl;box,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,box,1,3,"O4 found, name fine",,thing,in a relation,1,,,bag;bottle;bowl;box,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,cabinet,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,box;chair;countertop;fridge,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,carpet,1,3,"O4 found, name fine",,thing,in no relation,1,,,blanket;cloth;curtain;floor,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,ceiling,1,2,"O3 found, name only lenient",,stuff,in no relation,1,,,wall;window,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,cellphone,1,3,"O4 found, name fine",,thing,in a relation,1,,,cellphone;tv,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair;sofa;stand;table,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,countertop,1,3,"O4 found, name fine",,thing,in a relation,1,,,board;countertop;shelf;stand,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,curtain,1,3,"O4 found, name fine",,thing,in a relation,1,,,blanket;cloth;curtain;mat,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,door,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,window,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,dustbin,1,3,"O4 found, name fine",,thing,in no relation,1,,,box;dustbin,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,faucet,1,3,"O4 found, name fine",,thing,in a relation,1,,,faucet;sink,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,floor,1,3,"O4 found, name fine",,stuff,in no relation,1,,,floor;mat;wall,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,fridge,1,3,"O4 found, name fine",,thing,in a relation,1,,,fridge;microwave;oven;stove,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,microwave,1,3,"O4 found, name fine",,thing,in no relation,1,,,fridge;microwave;oven;stove,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,others,1,3,"O4 found, name fine",,thing,in no relation,,,,others,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,oven,1,3,"O4 found, name fine",,thing,in no relation,1,,,fridge;microwave;oven;pan,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,paper,1,3,"O4 found, name fine",,thing,in no relation,1,,,book;paper;towel,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,pillow,1,3,"O4 found, name fine",,thing,in no relation,1,,,blanket;cloth;pillow;towel,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,pot,1,3,"O4 found, name fine",,thing,in no relation,1,,,bowl;cup;pan;pot,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,rag,1,3,"O4 found, name fine",,thing,in a relation,1,,,blanket;cloth;curtain;mat,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,shelf,1,3,"O4 found, name fine",,thing,in no relation,1,,,board;countertop;rack;shelf,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,sink,1,3,"O4 found, name fine",,thing,in a relation,1,,,bowl;faucet;sink,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,sofa,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair;sofa;table,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,spatula,1,3,"O4 found, name fine",,thing,in a relation,1,,,pan;spatula;spoon,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,sponge,1,3,"O4 found, name fine",,thing,in a relation,1,,,cloth;sponge;towel,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,spoon,1,3,"O4 found, name fine",,thing,in no relation,1,,,bowl;cup;pan;spatula,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,stove,1,3,"O4 found, name fine",,thing,in a relation,1,,,countertop;fridge;microwave;oven,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair;countertop;rack;shelf,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,teapot,1,3,"O4 found, name fine",,thing,in no relation,1,,,bottle;bowl;cup;pan,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,towel,1,3,"O4 found, name fine",,thing,in a relation,1,,,blanket;cloth;curtain;mat,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,tv,1,3,"O4 found, name fine",,thing,in a relation,1,,,cellphone;tv,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,wall,1,3,"O4 found, name fine",,stuff,in no relation,1,,,wall,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,water,1,1,"O2 mentioned, lost",,stuff,in no relation,1,,,,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,window,1,3,"O4 found, name fine",,thing,in a relation,1,,,window,False
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,bag,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,bowl,1,3,"O4 found, name fine",,thing,in a relation,1,,,bowl;cup,False
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,brush,1,3,"O4 found, name fine",,thing,in a relation,1,,,brush,False
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,cabinet,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,sofa;table,False
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,carpet,1,2,"O3 found, name only lenient",,thing,in a relation,1,,,floor,False
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,cat,1,3,"O4 found, name fine",,thing,in a relation,1,,,cat,False
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,cellphone,1,3,"O4 found, name fine",,thing,in a relation,1,,,cellphone,False
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,chair,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,sofa;table,False
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,cookie,1,0,O1 never mentioned,,thing,in no relation,,,,,False
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,cup,1,3,"O4 found, name fine",,thing,in no relation,1,,,bowl;cup,False
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,door,1,0,O1 never mentioned,,thing,in no relation,,,,,False
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,others,1,3,"O4 found, name fine",,thing,in no relation,,,,others,False
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,piano,1,1,"O2 mentioned, lost",,thing,in no relation,1,,,,False
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,pillow,1,3,"O4 found, name fine",,thing,in a relation,1,,,pillow,False
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,scissor,1,3,"O4 found, name fine",,thing,in no relation,1,,,scissor,False
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,sofa,1,3,"O4 found, name fine",,thing,in a relation,1,,,sofa;table,False
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,stairs,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,floor,False
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,stand,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,table,False
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,stove,1,0,O1 never mentioned,,thing,in no relation,,,,,False
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,sofa;table,False
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,tv,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,cellphone,False
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,wall,1,2,"O3 found, name only lenient",,stuff,in no relation,1,,,floor,False
+ReAct,epic_kitchen/P01_13,epic_kitchen,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,epic_kitchen/P01_13,epic_kitchen,bag,1,3,"O4 found, name fine",,thing,in a relation,1,,,bag;box,False
+ReAct,epic_kitchen/P01_13,epic_kitchen,basket,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,bag;bowl;box;rack,False
+ReAct,epic_kitchen/P01_13,epic_kitchen,bottle,1,3,"O4 found, name fine",,thing,in a relation,1,,,bag;bottle;bowl;box,False
+ReAct,epic_kitchen/P01_13,epic_kitchen,bowl,1,3,"O4 found, name fine",,thing,in no relation,1,,,bottle;bowl;cup;glass,False
+ReAct,epic_kitchen/P01_13,epic_kitchen,box,1,3,"O4 found, name fine",,thing,in a relation,1,,,bag;bottle;bowl;box,False
+ReAct,epic_kitchen/P01_13,epic_kitchen,cabinet,1,3,"O4 found, name fine",,thing,in a relation,1,,,bag;box;cabinet;chair,False
+ReAct,epic_kitchen/P01_13,epic_kitchen,ceiling,1,0,O1 never mentioned,,stuff,in no relation,,,,,False
+ReAct,epic_kitchen/P01_13,epic_kitchen,chair,1,3,"O4 found, name fine",,thing,in no relation,1,,,cabinet;chair;shelf;sofa,False
+ReAct,epic_kitchen/P01_13,epic_kitchen,countertop,1,3,"O4 found, name fine",,thing,in no relation,1,,,cabinet;countertop;shelf;table,False
+ReAct,epic_kitchen/P01_13,epic_kitchen,cup,1,3,"O4 found, name fine",,thing,in a relation,1,,,bottle;bowl;box;cup,False
+ReAct,epic_kitchen/P01_13,epic_kitchen,door,1,3,"O4 found, name fine",,thing,in no relation,3,,,door,False
+ReAct,epic_kitchen/P01_13,epic_kitchen,dustbin,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,bag;box,False
+ReAct,epic_kitchen/P01_13,epic_kitchen,faucet,1,3,"O4 found, name fine",,thing,in a relation,1,,,faucet;sink,False
+ReAct,epic_kitchen/P01_13,epic_kitchen,floor,1,3,"O4 found, name fine",,stuff,in no relation,1,,,floor;mat,False
+ReAct,epic_kitchen/P01_13,epic_kitchen,fridge,1,2,"O3 found, name only lenient",,thing,in no relation,2,,,cabinet,False
+ReAct,epic_kitchen/P01_13,epic_kitchen,glass,1,3,"O4 found, name fine",,thing,in a relation,1,,,bottle;bowl;cup;glass,False
+ReAct,epic_kitchen/P01_13,epic_kitchen,mat,1,3,"O4 found, name fine",,thing,in a relation,1,,,cloth;floor;mat;towel,False
+ReAct,epic_kitchen/P01_13,epic_kitchen,others,1,0,O1 never mentioned,,thing,in no relation,,,,,False
+ReAct,epic_kitchen/P01_13,epic_kitchen,oven,1,0,O1 never mentioned,,thing,in no relation,,,,,False
+ReAct,epic_kitchen/P01_13,epic_kitchen,plate,1,3,"O4 found, name fine",,thing,in no relation,1,,,bowl;cup;glass;plate,False
+ReAct,epic_kitchen/P01_13,epic_kitchen,rack,1,3,"O4 found, name fine",,thing,in no relation,1,,,cabinet;rack;shelf;table,False
+ReAct,epic_kitchen/P01_13,epic_kitchen,rag,1,3,"O4 found, name fine",,thing,in no relation,1,,,cloth;mat;sponge;towel,False
+ReAct,epic_kitchen/P01_13,epic_kitchen,sink,1,3,"O4 found, name fine",,thing,in no relation,1,,,faucet;sink,False
+ReAct,epic_kitchen/P01_13,epic_kitchen,sofa,1,3,"O4 found, name fine",,thing,in no relation,1,,,cabinet;chair;shelf;sofa,False
+ReAct,epic_kitchen/P01_13,epic_kitchen,sponge,1,3,"O4 found, name fine",,thing,in no relation,1,,,cloth;sponge;towel,False
+ReAct,epic_kitchen/P01_13,epic_kitchen,spoon,1,3,"O4 found, name fine",,thing,in a relation,1,,,bowl;spoon,False
+ReAct,epic_kitchen/P01_13,epic_kitchen,stove,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,countertop,False
+ReAct,epic_kitchen/P01_13,epic_kitchen,table,1,3,"O4 found, name fine",,thing,in no relation,1,,,cabinet;chair;countertop;rack,False
+ReAct,epic_kitchen/P01_13,epic_kitchen,towel,1,3,"O4 found, name fine",,thing,in a relation,1,,,cloth;mat;sponge;towel,False
+ReAct,epic_kitchen/P01_13,epic_kitchen,wall,1,2,"O3 found, name only lenient",,stuff,in no relation,1,,,door;floor,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,board,1,3,"O4 found, name fine",,thing,in no relation,1,,,board;countertop,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,bottle,1,3,"O4 found, name fine",,thing,in a relation,1,,,bottle;box;teapot,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,box,1,3,"O4 found, name fine",,thing,in a relation,1,,,bottle;box;cabinet;drawer,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,cabinet,1,3,"O4 found, name fine",,thing,in a relation,1,,,box;cabinet;countertop;drawer,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,countertop,1,3,"O4 found, name fine",,thing,in no relation,1,,,board;cabinet;countertop;floor,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,cover,1,3,"O4 found, name fine",,thing,in a relation,1,,,cover;towel,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,drawer,1,3,"O4 found, name fine",,thing,in a relation,1,,,box;cabinet;countertop;drawer,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,dustbin,1,3,"O4 found, name fine",,thing,in a relation,1,,,box;dustbin,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,floor,1,3,"O4 found, name fine",,stuff,in no relation,1,,,floor,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,fork,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,knife;rolling pin;spatula;spoon,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,fridge,1,3,"O4 found, name fine",,thing,in a relation,1,,,cabinet;fridge;microwave;oven,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,glass,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,bottle;teapot,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,light,1,0,O1 never mentioned,,thing,in no relation,,,,,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,mat,1,3,"O4 found, name fine",,thing,in no relation,1,,,cover;floor;towel,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,microwave,1,3,"O4 found, name fine",,thing,in no relation,1,,,fridge;microwave;oven;stove,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,others,1,0,O1 never mentioned,,thing,in no relation,,,,,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,oven,1,3,"O4 found, name fine",,thing,in no relation,1,,,fridge;microwave;oven;stove,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,pan,1,3,"O4 found, name fine",,thing,in a relation,1,,,pan;pot;strainer;teapot,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,paper,1,3,"O4 found, name fine",,thing,in no relation,1,,,paper,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,pot,1,3,"O4 found, name fine",,thing,in no relation,1,,,bottle;box;pan;pot,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,rack,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,box;cabinet;drawer,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,rag,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,socks;towel,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,shelf,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,board;cabinet;countertop;drawer,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,simmering,1,0,O1 never mentioned,,thing,in no relation,,,,,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,sink,1,3,"O4 found, name fine",,thing,in no relation,1,,,countertop;faucet;sink,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,spatula,1,3,"O4 found, name fine",,thing,in a relation,1,,,knife;rolling pin;spatula;spoon,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,sponge,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,towel,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,spoon,1,3,"O4 found, name fine",,thing,in no relation,1,,,knife;pan;pot;rolling pin,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,stove,1,3,"O4 found, name fine",,thing,in a relation,1,,,countertop;fridge;microwave;oven,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,vegetable,1,2,"O3 found, name only lenient",,thing,in a relation,2,,,condiment,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,wall,1,2,"O3 found, name only lenient",,stuff,in no relation,1,,,floor,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,bag,1,3,"O4 found, name fine",,thing,in a relation,1,,,bag,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,board,1,3,"O4 found, name fine",,thing,in a relation,1,,,board;countertop;rack;tray,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,bottle,1,3,"O4 found, name fine",,thing,in no relation,1,,,bag;bottle;cup;glass,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,cabinet,1,2,"O3 found, name only lenient",,thing,in a relation,1,,,countertop;drawer;dustbin;rack,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,condiment,1,3,"O4 found, name fine",,thing,in a relation,1,,,condiment;grain;meat,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,countertop,1,3,"O4 found, name fine",,thing,in no relation,1,,,board;countertop,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,cup,1,3,"O4 found, name fine",,thing,in a relation,1,,,bottle;cup;fork;glass,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,drawer,1,3,"O4 found, name fine",,thing,in a relation,1,,,bag;countertop;drawer;rack,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,dustbin,1,3,"O4 found, name fine",,thing,in no relation,1,,,bag;dustbin,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,egg,1,2,"O3 found, name only lenient",,thing,in a relation,1,,,grain;meat,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,faucet,1,3,"O4 found, name fine",,thing,in a relation,2,,,faucet,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,floor,1,3,"O4 found, name fine",,stuff,in no relation,1,,,floor;wall,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,fork,1,3,"O4 found, name fine",,thing,in a relation,1,,,fork;knife;spatula;spoon,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,fridge,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,microwave;sink;stove,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,glass,1,3,"O4 found, name fine",,thing,in a relation,1,,,bottle;cup;glass;spoon,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,grain,1,3,"O4 found, name fine",,thing,in a relation,1,,,condiment;grain;meat,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,knife,1,3,"O4 found, name fine",,thing,in no relation,1,,,fork;knife;pan;pot,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,mat,1,1,"O2 mentioned, lost",,thing,in no relation,1,,,,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,microwave,1,3,"O4 found, name fine",,thing,in no relation,1,,,microwave;stove,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,others,1,3,"O4 found, name fine",,thing,in no relation,1,,,bag;board;cup;drawer,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,oven,1,3,"O4 found, name fine",,thing,in no relation,1,,,microwave;stove,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,pan,1,3,"O4 found, name fine",,thing,in a relation,1,,,pan;pot;tray,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,paper,1,3,"O4 found, name fine",,thing,in no relation,1,,,paper,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,pot,1,3,"O4 found, name fine",,thing,in no relation,1,,,bottle;cup;pan;pot,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,rag,1,2,"O3 found, name only lenient",,thing,in no relation,2,,,sponge,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,simmering,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,sink,1,3,"O4 found, name fine",,thing,in no relation,1,,,faucet;sink,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,spatula,1,3,"O4 found, name fine",,thing,in a relation,1,,,fork;knife;spatula;spoon,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,sponge,1,3,"O4 found, name fine",,thing,in no relation,2,,,sponge,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,spoon,1,3,"O4 found, name fine",,thing,in a relation,1,,,cup;fork;glass;knife,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,stove,1,3,"O4 found, name fine",,thing,in no relation,1,,,countertop;microwave;stove,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,wall,1,3,"O4 found, name fine",,stuff,in no relation,1,,,floor;wall,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,water,1,1,"O2 mentioned, lost",,stuff,in a relation,1,,,,False
+ReAct,epic_kitchen/P08_14,epic_kitchen,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,epic_kitchen/P08_14,epic_kitchen,board,1,3,"O4 found, name fine",,thing,in no relation,1,,,board;countertop;shelf,False
+ReAct,epic_kitchen/P08_14,epic_kitchen,bottle,1,3,"O4 found, name fine",,thing,in no relation,1,,,bag;bottle;bowl;bucket,False
+ReAct,epic_kitchen/P08_14,epic_kitchen,bowl,1,3,"O4 found, name fine",,thing,in no relation,1,,,bottle;bowl;bucket;cup,False
+ReAct,epic_kitchen/P08_14,epic_kitchen,cabinet,1,3,"O4 found, name fine",,thing,in no relation,1,,,cabinet;countertop;fridge;shelf,False
+ReAct,epic_kitchen/P08_14,epic_kitchen,countertop,1,3,"O4 found, name fine",,thing,in no relation,1,,,board;cabinet;countertop;shelf,False
+ReAct,epic_kitchen/P08_14,epic_kitchen,cup,1,3,"O4 found, name fine",,thing,in a relation,1,,,bottle;bowl;bucket;cup,False
+ReAct,epic_kitchen/P08_14,epic_kitchen,dustbin,1,3,"O4 found, name fine",,thing,in a relation,1,,,bag;bucket;dustbin,False
+ReAct,epic_kitchen/P08_14,epic_kitchen,faucet,1,3,"O4 found, name fine",,thing,in a relation,1,,,faucet;sink,False
+ReAct,epic_kitchen/P08_14,epic_kitchen,floor,1,3,"O4 found, name fine",,stuff,in no relation,1,,,board;floor,False
+ReAct,epic_kitchen/P08_14,epic_kitchen,fridge,1,3,"O4 found, name fine",,thing,in no relation,1,,,cabinet;fridge;microwave;oven,False
+ReAct,epic_kitchen/P08_14,epic_kitchen,fruit,1,3,"O4 found, name fine",,thing,in a relation,1,,,fruit;vegetable,False
+ReAct,epic_kitchen/P08_14,epic_kitchen,glove,1,2,"O3 found, name only lenient",,thing,in no relation,3,,,shoe;sweater,False
+ReAct,epic_kitchen/P08_14,epic_kitchen,knife,1,3,"O4 found, name fine",,thing,in no relation,1,,,knife;pan,False
+ReAct,epic_kitchen/P08_14,epic_kitchen,microwave,1,3,"O4 found, name fine",,thing,in no relation,1,,,fridge;microwave;oven;stove,False
+ReAct,epic_kitchen/P08_14,epic_kitchen,others,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,epic_kitchen/P08_14,epic_kitchen,oven,1,3,"O4 found, name fine",,thing,in no relation,1,,,fridge;microwave;oven;stove,False
+ReAct,epic_kitchen/P08_14,epic_kitchen,pan,1,3,"O4 found, name fine",,thing,in a relation,1,,,bowl;pan;teapot,False
+ReAct,epic_kitchen/P08_14,epic_kitchen,paper,1,3,"O4 found, name fine",,thing,in no relation,1,,,paper;towel,False
+ReAct,epic_kitchen/P08_14,epic_kitchen,pot,1,3,"O4 found, name fine",,thing,in no relation,1,,,bottle;bowl;bucket;cup,False
+ReAct,epic_kitchen/P08_14,epic_kitchen,scissor,1,2,"O3 found, name only lenient",,thing,in no relation,2,,,knife,False
+ReAct,epic_kitchen/P08_14,epic_kitchen,sink,1,3,"O4 found, name fine",,thing,in no relation,1,,,bowl;bucket;countertop;faucet,False
+ReAct,epic_kitchen/P08_14,epic_kitchen,stove,1,3,"O4 found, name fine",,thing,in no relation,1,,,fridge;microwave;oven;pan,False
+ReAct,epic_kitchen/P08_14,epic_kitchen,teapot,1,3,"O4 found, name fine",,thing,in no relation,1,,,bottle;bowl;cup;glass,False
+ReAct,epic_kitchen/P08_14,epic_kitchen,towel,1,3,"O4 found, name fine",,thing,in no relation,1,,,cloth;sponge;towel,False
+ReAct,epic_kitchen/P08_14,epic_kitchen,vegetable,1,3,"O4 found, name fine",,thing,in a relation,1,,,fruit;vegetable,False
+ReAct,epic_kitchen/P08_14,epic_kitchen,wall,1,2,"O3 found, name only lenient",,stuff,in no relation,1,,,floor,False
+ReAct,epic_kitchen/P08_14,epic_kitchen,washer,1,3,"O4 found, name fine",,thing,in a relation,1,,,fridge;microwave;oven;sink,False
+ReAct,epic_kitchen/P13_02,epic_kitchen,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,epic_kitchen/P13_02,epic_kitchen,bag,1,3,"O4 found, name fine",,thing,in a relation,1,,,bag;bottle;box;dustbin,False
+ReAct,epic_kitchen/P13_02,epic_kitchen,beverage,1,3,"O4 found, name fine",,thing,in no relation,1,,,bottle;cup;noodle;water,False
+ReAct,epic_kitchen/P13_02,epic_kitchen,box,1,3,"O4 found, name fine",,thing,in no relation,1,,,bag;bottle;box;cabinet,False
+ReAct,epic_kitchen/P13_02,epic_kitchen,cabinet,1,3,"O4 found, name fine",,thing,in no relation,1,,,box;cabinet;countertop;fridge,False
+ReAct,epic_kitchen/P13_02,epic_kitchen,cake,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,noodle,False
+ReAct,epic_kitchen/P13_02,epic_kitchen,can,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,bag;bottle;box;cup,False
+ReAct,epic_kitchen/P13_02,epic_kitchen,countertop,1,3,"O4 found, name fine",,thing,in no relation,1,,,cabinet;countertop;stove,False
+ReAct,epic_kitchen/P13_02,epic_kitchen,drawer,1,2,"O3 found, name only lenient",,thing,in a relation,1,,,box;cabinet;countertop;rack,False
+ReAct,epic_kitchen/P13_02,epic_kitchen,dustbin,1,3,"O4 found, name fine",,thing,in a relation,1,,,box;dustbin,False
+ReAct,epic_kitchen/P13_02,epic_kitchen,faucet,1,3,"O4 found, name fine",,thing,in no relation,1,,,faucet;sink,False
+ReAct,epic_kitchen/P13_02,epic_kitchen,floor,1,3,"O4 found, name fine",,stuff,in no relation,1,,,floor,False
+ReAct,epic_kitchen/P13_02,epic_kitchen,fridge,1,3,"O4 found, name fine",,thing,in no relation,1,,,cabinet;fridge;microwave;stove,False
+ReAct,epic_kitchen/P13_02,epic_kitchen,glass,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,bottle;cup;plate,False
+ReAct,epic_kitchen/P13_02,epic_kitchen,mat,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,cloth;cover;towel,False
+ReAct,epic_kitchen/P13_02,epic_kitchen,microwave,1,3,"O4 found, name fine",,thing,in no relation,1,,,fridge;microwave;stove,False
+ReAct,epic_kitchen/P13_02,epic_kitchen,noodle,1,3,"O4 found, name fine",,thing,in a relation,1,,,noodle,False
+ReAct,epic_kitchen/P13_02,epic_kitchen,oven,1,3,"O4 found, name fine",,thing,in no relation,1,,,cabinet;fridge;microwave;pan,False
+ReAct,epic_kitchen/P13_02,epic_kitchen,pan,1,3,"O4 found, name fine",,thing,in no relation,1,,,pan;plate;pot,False
+ReAct,epic_kitchen/P13_02,epic_kitchen,plate,1,3,"O4 found, name fine",,thing,in no relation,1,,,cup;pan;plate;pot,False
+ReAct,epic_kitchen/P13_02,epic_kitchen,pot,1,3,"O4 found, name fine",,thing,in no relation,1,,,cup;pan;plate;pot,False
+ReAct,epic_kitchen/P13_02,epic_kitchen,rack,1,3,"O4 found, name fine",,thing,in no relation,1,,,cabinet;rack,False
+ReAct,epic_kitchen/P13_02,epic_kitchen,rag,1,3,"O4 found, name fine",,thing,in no relation,1,,,cloth;sponge;towel,False
+ReAct,epic_kitchen/P13_02,epic_kitchen,shelf,1,2,"O3 found, name only lenient",,thing,in a relation,1,,,cabinet;countertop;rack,False
+ReAct,epic_kitchen/P13_02,epic_kitchen,simmering,1,0,O1 never mentioned,,thing,in no relation,,,,,False
+ReAct,epic_kitchen/P13_02,epic_kitchen,sink,1,3,"O4 found, name fine",,thing,in no relation,1,,,cabinet;faucet;sink,False
+ReAct,epic_kitchen/P13_02,epic_kitchen,spatula,1,2,"O3 found, name only lenient",,thing,in a relation,1,,,pan;plate;spoon,False
+ReAct,epic_kitchen/P13_02,epic_kitchen,sponge,1,3,"O4 found, name fine",,thing,in no relation,1,,,cloth;sponge;towel,False
+ReAct,epic_kitchen/P13_02,epic_kitchen,spoon,1,3,"O4 found, name fine",,thing,in no relation,1,,,cup;pan;plate;spoon,False
+ReAct,epic_kitchen/P13_02,epic_kitchen,stove,1,3,"O4 found, name fine",,thing,in no relation,1,,,countertop;fridge;microwave;pan,False
+ReAct,epic_kitchen/P13_02,epic_kitchen,wall,1,1,"O2 mentioned, lost",,stuff,in no relation,1,,,,False
+ReAct,epic_kitchen/P13_06,epic_kitchen,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,epic_kitchen/P13_06,epic_kitchen,bag,1,3,"O4 found, name fine",,thing,in no relation,1,,,bag;box,False
+ReAct,epic_kitchen/P13_06,epic_kitchen,beverage,1,3,"O4 found, name fine",,thing,in no relation,1,,,beverage;pizza,False
+ReAct,epic_kitchen/P13_06,epic_kitchen,box,1,3,"O4 found, name fine",,thing,in a relation,1,,,bag;box;cabinet;drawer,False
+ReAct,epic_kitchen/P13_06,epic_kitchen,cabinet,1,3,"O4 found, name fine",,thing,in no relation,1,,,box;cabinet;countertop;drawer,False
+ReAct,epic_kitchen/P13_06,epic_kitchen,cake,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,beverage;pizza,False
+ReAct,epic_kitchen/P13_06,epic_kitchen,countertop,1,3,"O4 found, name fine",,thing,in no relation,1,,,cabinet;countertop;drawer;stove,False
+ReAct,epic_kitchen/P13_06,epic_kitchen,cup,1,3,"O4 found, name fine",,thing,in no relation,1,,,cup;pan;pot,False
+ReAct,epic_kitchen/P13_06,epic_kitchen,drawer,1,3,"O4 found, name fine",,thing,in a relation,1,,,bag;box;cabinet;drawer,False
+ReAct,epic_kitchen/P13_06,epic_kitchen,dustbin,1,3,"O4 found, name fine",,thing,in a relation,1,,,bag;box;dustbin,False
+ReAct,epic_kitchen/P13_06,epic_kitchen,faucet,1,0,O1 never mentioned,,thing,in no relation,,,,,False
+ReAct,epic_kitchen/P13_06,epic_kitchen,floor,1,3,"O4 found, name fine",,stuff,in no relation,1,,,floor,False
+ReAct,epic_kitchen/P13_06,epic_kitchen,fridge,1,3,"O4 found, name fine",,thing,in no relation,1,,,cabinet;countertop;fridge;microwave,False
+ReAct,epic_kitchen/P13_06,epic_kitchen,glass,1,3,"O4 found, name fine",,thing,in no relation,1,,,cup,False
+ReAct,epic_kitchen/P13_06,epic_kitchen,glove,1,3,"O4 found, name fine",,thing,in a relation,1,,,cloth;cover;glove,False
+ReAct,epic_kitchen/P13_06,epic_kitchen,microwave,1,3,"O4 found, name fine",,thing,in no relation,1,,,fridge;microwave;oven;stove,False
+ReAct,epic_kitchen/P13_06,epic_kitchen,oven,1,3,"O4 found, name fine",,thing,in a relation,1,,,fridge;microwave;oven;pot,False
+ReAct,epic_kitchen/P13_06,epic_kitchen,pan,1,3,"O4 found, name fine",,thing,in no relation,1,,,cup;pan;pot,False
+ReAct,epic_kitchen/P13_06,epic_kitchen,pizza,1,3,"O4 found, name fine",,thing,in a relation,1,,,pizza,False
+ReAct,epic_kitchen/P13_06,epic_kitchen,pot,1,3,"O4 found, name fine",,thing,in no relation,1,,,cup;pan;pot,False
+ReAct,epic_kitchen/P13_06,epic_kitchen,rag,1,3,"O4 found, name fine",,thing,in no relation,1,,,cloth,False
+ReAct,epic_kitchen/P13_06,epic_kitchen,scissor,1,3,"O4 found, name fine",,thing,in no relation,1,,,scissor,False
+ReAct,epic_kitchen/P13_06,epic_kitchen,shoe,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,glove,False
+ReAct,epic_kitchen/P13_06,epic_kitchen,sink,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,countertop;stove,False
+ReAct,epic_kitchen/P13_06,epic_kitchen,sponge,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,cloth,False
+ReAct,epic_kitchen/P13_06,epic_kitchen,stove,1,3,"O4 found, name fine",,thing,in no relation,1,,,countertop;fridge;microwave;oven,False
+ReAct,epic_kitchen/P13_06,epic_kitchen,wall,1,2,"O3 found, name only lenient",,stuff,in no relation,1,,,floor,False
+ReAct,epic_kitchen/P14_05,epic_kitchen,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,epic_kitchen/P14_05,epic_kitchen,beverage,1,3,"O4 found, name fine",,thing,in no relation,2,,,beverage;egg;grain,False
+ReAct,epic_kitchen/P14_05,epic_kitchen,board,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,countertop,False
+ReAct,epic_kitchen/P14_05,epic_kitchen,bottle,1,3,"O4 found, name fine",,thing,in no relation,1,,,beverage;bottle;bowl;box,False
+ReAct,epic_kitchen/P14_05,epic_kitchen,bowl,1,3,"O4 found, name fine",,thing,in a relation,1,,,bottle;bowl;carton;cup,False
+ReAct,epic_kitchen/P14_05,epic_kitchen,box,1,3,"O4 found, name fine",,thing,in a relation,1,,,bottle;bowl;box;carton,False
+ReAct,epic_kitchen/P14_05,epic_kitchen,cabinet,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,box;countertop;fridge;rack,False
+ReAct,epic_kitchen/P14_05,epic_kitchen,carpet,1,3,"O4 found, name fine",,thing,in no relation,1,,,cover;floor,False
+ReAct,epic_kitchen/P14_05,epic_kitchen,countertop,1,3,"O4 found, name fine",,thing,in no relation,1,,,countertop,False
+ReAct,epic_kitchen/P14_05,epic_kitchen,cover,1,3,"O4 found, name fine",,thing,in no relation,,,,cover,False
+ReAct,epic_kitchen/P14_05,epic_kitchen,cup,1,3,"O4 found, name fine",,thing,in no relation,1,,,bottle;bowl;box;carton,False
+ReAct,epic_kitchen/P14_05,epic_kitchen,door,1,1,"O2 mentioned, lost",,thing,in no relation,1,,,,False
+ReAct,epic_kitchen/P14_05,epic_kitchen,dustbin,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,box,False
+ReAct,epic_kitchen/P14_05,epic_kitchen,faucet,1,2,"O3 found, name only lenient",,thing,in no relation,2,,,sink,False
+ReAct,epic_kitchen/P14_05,epic_kitchen,floor,1,3,"O4 found, name fine",,stuff,in no relation,1,,,floor,False
+ReAct,epic_kitchen/P14_05,epic_kitchen,flower,1,0,O1 never mentioned,,thing,in no relation,,,,,False
+ReAct,epic_kitchen/P14_05,epic_kitchen,fridge,1,3,"O4 found, name fine",,thing,in a relation,1,,,fridge,False
+ReAct,epic_kitchen/P14_05,epic_kitchen,grain,1,3,"O4 found, name fine",,thing,in no relation,2,,,beverage;egg;grain,False
+ReAct,epic_kitchen/P14_05,epic_kitchen,plate,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,bowl;cup;spoon,False
+ReAct,epic_kitchen/P14_05,epic_kitchen,rack,1,3,"O4 found, name fine",,thing,in no relation,2,,,rack,False
+ReAct,epic_kitchen/P14_05,epic_kitchen,scissor,1,3,"O4 found, name fine",,thing,in no relation,1,,,scissor;spoon,False
+ReAct,epic_kitchen/P14_05,epic_kitchen,shelf,1,3,"O4 found, name fine",,thing,in no relation,1,,,countertop;rack,False
+ReAct,epic_kitchen/P14_05,epic_kitchen,sink,1,3,"O4 found, name fine",,thing,in no relation,1,,,fridge;sink,False
+ReAct,epic_kitchen/P14_05,epic_kitchen,spoon,1,3,"O4 found, name fine",,thing,in a relation,1,,,bowl;spoon,False
+ReAct,epic_kitchen/P14_05,epic_kitchen,stairs,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,floor,False
+ReAct,epic_kitchen/P14_05,epic_kitchen,stand,1,3,"O4 found, name fine",,thing,in no relation,1,,,countertop;rack,False
+ReAct,epic_kitchen/P14_05,epic_kitchen,table,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,countertop;rack,False
+ReAct,epic_kitchen/P14_05,epic_kitchen,wall,1,2,"O3 found, name only lenient",,stuff,in no relation,1,,,floor,False
+ReAct,epic_kitchen/P14_05,epic_kitchen,window,1,0,O1 never mentioned,,thing,in no relation,,,,,False
+ReAct,epic_kitchen/P15_01,epic_kitchen,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,epic_kitchen/P15_01,epic_kitchen,bag,1,3,"O4 found, name fine",,thing,in a relation,1,,,bag;bottle;bowl;cereal box,False
+ReAct,epic_kitchen/P15_01,epic_kitchen,beverage,1,3,"O4 found, name fine",,thing,in a relation,1,,,cereal;chocolate bar;milk,False
+ReAct,epic_kitchen/P15_01,epic_kitchen,board,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,countertop;shelf,False
+ReAct,epic_kitchen/P15_01,epic_kitchen,bowl,1,3,"O4 found, name fine",,thing,in a relation,1,,,bag;bottle;bowl;glass,False
+ReAct,epic_kitchen/P15_01,epic_kitchen,box,1,3,"O4 found, name fine",,thing,in a relation,1,,,bag;bottle;bowl;cabinet,False
+ReAct,epic_kitchen/P15_01,epic_kitchen,cabinet,1,3,"O4 found, name fine",,thing,in a relation,1,,,cabinet;countertop;drawer;fridge,False
+ReAct,epic_kitchen/P15_01,epic_kitchen,chair,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,cabinet,False
+ReAct,epic_kitchen/P15_01,epic_kitchen,countertop,1,3,"O4 found, name fine",,thing,in a relation,1,,,cabinet;countertop;floor;shelf,False
+ReAct,epic_kitchen/P15_01,epic_kitchen,drawer,1,3,"O4 found, name fine",,thing,in a relation,1,,,cabinet;countertop;drawer;rack,False
+ReAct,epic_kitchen/P15_01,epic_kitchen,faucet,1,0,O1 never mentioned,,thing,in no relation,,,,,False
+ReAct,epic_kitchen/P15_01,epic_kitchen,floor,1,3,"O4 found, name fine",,stuff,in no relation,1,,,floor,False
+ReAct,epic_kitchen/P15_01,epic_kitchen,fridge,1,3,"O4 found, name fine",,thing,in a relation,1,,,cabinet;fridge;stove;toaster,False
+ReAct,epic_kitchen/P15_01,epic_kitchen,glass,1,3,"O4 found, name fine",,thing,in no relation,1,,,bottle;bowl;glass;kettle,False
+ReAct,epic_kitchen/P15_01,epic_kitchen,knife,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,bowl;spoon,False
+ReAct,epic_kitchen/P15_01,epic_kitchen,oven,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,fridge;kettle;stove;toaster,False
+ReAct,epic_kitchen/P15_01,epic_kitchen,pan,1,3,"O4 found, name fine",,thing,in no relation,1,,,bowl;kettle;pan;plate,False
+ReAct,epic_kitchen/P15_01,epic_kitchen,plate,1,3,"O4 found, name fine",,thing,in no relation,1,,,bowl;glass;kettle;pan,False
+ReAct,epic_kitchen/P15_01,epic_kitchen,pot,1,3,"O4 found, name fine",,thing,in no relation,1,,,bottle;bowl;kettle;pan,False
+ReAct,epic_kitchen/P15_01,epic_kitchen,rack,1,3,"O4 found, name fine",,thing,in no relation,1,,,cabinet;drawer;rack;shelf,False
+ReAct,epic_kitchen/P15_01,epic_kitchen,shoe,1,3,"O4 found, name fine",,thing,in no relation,1,,,pants;shoe;t-shirt,False
+ReAct,epic_kitchen/P15_01,epic_kitchen,sink,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,countertop,False
+ReAct,epic_kitchen/P15_01,epic_kitchen,spoon,1,3,"O4 found, name fine",,thing,in a relation,1,,,bowl;glass;kettle;pan,False
+ReAct,epic_kitchen/P15_01,epic_kitchen,stove,1,3,"O4 found, name fine",,thing,in no relation,1,,,countertop;fridge;stove;toaster,False
+ReAct,epic_kitchen/P15_01,epic_kitchen,wall,1,2,"O3 found, name only lenient",,stuff,in no relation,1,,,floor,False
+ReAct,epic_kitchen/P15_05,epic_kitchen,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,epic_kitchen/P15_05,epic_kitchen,board,1,3,"O4 found, name fine",,thing,in no relation,1,,,board;countertop;rack,False
+ReAct,epic_kitchen/P15_05,epic_kitchen,bottle,1,3,"O4 found, name fine",,thing,in a relation,1,,,bottle;box;glass;kettle,False
+ReAct,epic_kitchen/P15_05,epic_kitchen,bread,1,3,"O4 found, name fine",,thing,in a relation,1,,,bread;condiment;fruit;vegetable,False
+ReAct,epic_kitchen/P15_05,epic_kitchen,cabinet,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,box;countertop;fridge;rack,False
+ReAct,epic_kitchen/P15_05,epic_kitchen,countertop,1,3,"O4 found, name fine",,thing,in no relation,1,,,board;countertop,False
+ReAct,epic_kitchen/P15_05,epic_kitchen,cover,1,3,"O4 found, name fine",,thing,in a relation,3,,,cover,False
+ReAct,epic_kitchen/P15_05,epic_kitchen,faucet,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,epic_kitchen/P15_05,epic_kitchen,floor,1,3,"O4 found, name fine",,stuff,in no relation,1,,,floor,False
+ReAct,epic_kitchen/P15_05,epic_kitchen,fridge,1,3,"O4 found, name fine",,thing,in a relation,1,,,fridge;kettle;sink;stove,False
+ReAct,epic_kitchen/P15_05,epic_kitchen,glass,1,3,"O4 found, name fine",,thing,in no relation,1,,,bottle;glass,False
+ReAct,epic_kitchen/P15_05,epic_kitchen,knife,1,3,"O4 found, name fine",,thing,in a relation,1,,,knife;pan;pot;spatula,False
+ReAct,epic_kitchen/P15_05,epic_kitchen,others,1,3,"O4 found, name fine",,thing,in no relation,1,,,board;cover;floor;fruit,False
+ReAct,epic_kitchen/P15_05,epic_kitchen,oven,1,3,"O4 found, name fine",,thing,in no relation,1,,,fridge;kettle;stove;toaster,False
+ReAct,epic_kitchen/P15_05,epic_kitchen,pan,1,3,"O4 found, name fine",,thing,in a relation,1,,,kettle;pan;pot,False
+ReAct,epic_kitchen/P15_05,epic_kitchen,plate,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,board;glass;knife;pan,False
+ReAct,epic_kitchen/P15_05,epic_kitchen,pot,1,3,"O4 found, name fine",,thing,in no relation,1,,,bottle;kettle;pan;pot,False
+ReAct,epic_kitchen/P15_05,epic_kitchen,rack,1,3,"O4 found, name fine",,thing,in no relation,1,,,rack,False
+ReAct,epic_kitchen/P15_05,epic_kitchen,shoe,1,1,"O2 mentioned, lost",,thing,in no relation,1,,,,False
+ReAct,epic_kitchen/P15_05,epic_kitchen,simmering,1,0,O1 never mentioned,,thing,in no relation,,,,,False
+ReAct,epic_kitchen/P15_05,epic_kitchen,sink,1,3,"O4 found, name fine",,thing,in no relation,1,,,sink,False
+ReAct,epic_kitchen/P15_05,epic_kitchen,spatula,1,3,"O4 found, name fine",,thing,in a relation,1,,,knife;spatula,False
+ReAct,epic_kitchen/P15_05,epic_kitchen,stove,1,3,"O4 found, name fine",,thing,in a relation,1,,,countertop;fridge;kettle;stove,False
+ReAct,epic_kitchen/P15_05,epic_kitchen,towel,1,3,"O4 found, name fine",,thing,in no relation,1,,,cover;towel,False
+ReAct,epic_kitchen/P15_05,epic_kitchen,wall,1,2,"O3 found, name only lenient",,stuff,in no relation,1,,,floor,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,bottle,1,3,"O4 found, name fine",,thing,in a relation,1,,,bag;bottle;bowl;box,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,cabinet,1,2,"O3 found, name only lenient",,thing,in a relation,1,,,box;countertop;fridge;table,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,cellphone,1,3,"O4 found, name fine",,thing,in no relation,2,,,cellphone,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,chair,1,2,"O3 found, name only lenient",,thing,in no relation,2,,,table,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,cloth,1,3,"O4 found, name fine",,thing,in no relation,1,,,cover;mat;paper;towel,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,condiment,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,countertop,1,3,"O4 found, name fine",,thing,in no relation,1,,,countertop;table,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,cover,1,3,"O4 found, name fine",,thing,in a relation,1,,,cover;mat;towel,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,drawer,1,2,"O3 found, name only lenient",,thing,in a relation,1,,,bag;box,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,faucet,1,3,"O4 found, name fine",,thing,in a relation,3,,,faucet;sink,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor;mat,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,fridge,1,3,"O4 found, name fine",,thing,in a relation,1,,,fridge;stove,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,glass,1,3,"O4 found, name fine",,thing,in a relation,1,,,bottle;bowl;can;glass,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,knife,1,3,"O4 found, name fine",,thing,in no relation,1,,,knife;spoon,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,others,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,oven,1,3,"O4 found, name fine",,thing,in no relation,1,,,fridge;pot;stove,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,plate,1,2,"O3 found, name only lenient",,thing,in a relation,1,,,bowl;glass;knife;pot,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,pot,1,3,"O4 found, name fine",,thing,in no relation,1,,,bottle;bowl;box;can,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,simmering,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,sink,1,3,"O4 found, name fine",,thing,in no relation,1,,,bowl;countertop;faucet;sink,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,spoon,1,3,"O4 found, name fine",,thing,in a relation,1,,,bowl;glass;knife;pot,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,stove,1,3,"O4 found, name fine",,thing,in a relation,1,,,fridge;pot;sink;stove,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,table,1,3,"O4 found, name fine",,thing,in no relation,1,,,countertop;table,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,teapot,1,3,"O4 found, name fine",,thing,in no relation,1,,,bottle;bowl;glass;pot,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,towel,1,3,"O4 found, name fine",,thing,in no relation,1,,,mat;towel,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,wall,1,2,"O3 found, name only lenient",,stuff,in no relation,1,,,floor,False
+ReAct,vidor/0054_2971876369,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/0054_2971876369,vidor,bag,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,bottle;box,False
+ReAct,vidor/0054_2971876369,vidor,book,1,3,"O4 found, name fine",,thing,in no relation,1,,,book;paper,False
+ReAct,vidor/0054_2971876369,vidor,bottle,1,3,"O4 found, name fine",,thing,in a relation,1,,,bottle;bowl;box;cup,False
+ReAct,vidor/0054_2971876369,vidor,box,1,3,"O4 found, name fine",,thing,in no relation,1,,,bottle;bowl;box;cabinet,False
+ReAct,vidor/0054_2971876369,vidor,cabinet,1,3,"O4 found, name fine",,thing,in no relation,1,,,box;cabinet;chair;shelf,False
+ReAct,vidor/0054_2971876369,vidor,carpet,1,3,"O4 found, name fine",,thing,in a relation,1,,,blanket;carpet;floor,False
+ReAct,vidor/0054_2971876369,vidor,chair,1,3,"O4 found, name fine",,thing,in no relation,1,,,cabinet;chair;sofa;table,False
+ReAct,vidor/0054_2971876369,vidor,cloth,1,3,"O4 found, name fine",,thing,in no relation,1,,,blanket;carpet;pillow,False
+ReAct,vidor/0054_2971876369,vidor,computer,1,3,"O4 found, name fine",,thing,in a relation,3,,,computer,False
+ReAct,vidor/0054_2971876369,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/0054_2971876369,vidor,door,1,1,"O2 mentioned, lost",,thing,in no relation,1,,,,False
+ReAct,vidor/0054_2971876369,vidor,fence,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,wall,False
+ReAct,vidor/0054_2971876369,vidor,floor,1,3,"O4 found, name fine",,stuff,in no relation,1,,,carpet;floor;stairs;wall,False
+ReAct,vidor/0054_2971876369,vidor,fruit,1,3,"O4 found, name fine",,thing,in a relation,3,,,fruit,False
+ReAct,vidor/0054_2971876369,vidor,light,1,3,"O4 found, name fine",,thing,in no relation,1,,,light,False
+ReAct,vidor/0054_2971876369,vidor,others,1,3,"O4 found, name fine",,thing,in no relation,3,,,others,False
+ReAct,vidor/0054_2971876369,vidor,pillow,1,3,"O4 found, name fine",,thing,in no relation,1,,,blanket;pillow,False
+ReAct,vidor/0054_2971876369,vidor,shelf,1,3,"O4 found, name fine",,thing,in no relation,1,,,cabinet;shelf;table;tray,False
+ReAct,vidor/0054_2971876369,vidor,sofa,1,3,"O4 found, name fine",,thing,in a relation,1,,,cabinet;chair;sofa;table,False
+ReAct,vidor/0054_2971876369,vidor,stairs,1,3,"O4 found, name fine",,thing,in no relation,1,,,floor;stairs,False
+ReAct,vidor/0054_2971876369,vidor,table,1,3,"O4 found, name fine",,thing,in no relation,1,,,cabinet;chair;shelf;sofa,False
+ReAct,vidor/0054_2971876369,vidor,wall,1,3,"O4 found, name fine",,stuff,in no relation,1,,,wall,False
+ReAct,vidor/0054_2971876369,vidor,window,1,1,"O2 mentioned, lost",,thing,in no relation,1,,,,False
+ReAct,vidor/0078_4964516093,vidor,basket,1,3,"O4 found, name fine",,thing,in no relation,2,,,basket,False
+ReAct,vidor/0078_4964516093,vidor,carpet,1,3,"O4 found, name fine",,thing,in a relation,1,,,carpet;cloth;floor,False
+ReAct,vidor/0078_4964516093,vidor,chair,1,3,"O4 found, name fine",,thing,in no relation,1,,,cabinet;chair;stand,False
+ReAct,vidor/0078_4964516093,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/0078_4964516093,vidor,floor,1,3,"O4 found, name fine",,stuff,in no relation,1,,,carpet;floor,False
+ReAct,vidor/0078_4964516093,vidor,hat,1,3,"O4 found, name fine",,thing,in a relation,1,,,cloth;hat,False
+ReAct,vidor/0078_4964516093,vidor,others,1,0,O1 never mentioned,,thing,in no relation,,,,,False
+ReAct,vidor/0078_4964516093,vidor,shelf,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,cabinet;stand,False
+ReAct,vidor/0078_4964516093,vidor,tv,1,3,"O4 found, name fine",,thing,in no relation,3,,,tv,False
+ReAct,vidor/0078_4964516093,vidor,wall,1,2,"O3 found, name only lenient",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/0078_4964516093,vidor,window,1,1,"O2 mentioned, lost",,thing,in no relation,1,,,,False
+ReAct,vidor/1005_4247712487,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1005_4247712487,vidor,chair,1,3,"O4 found, name fine",,thing,in no relation,1,,,chair;table,False
+ReAct,vidor/1005_4247712487,vidor,door,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/1005_4247712487,vidor,floor,1,2,"O3 found, name only lenient",,stuff,in no relation,1,,,wall,False
+ReAct,vidor/1005_4247712487,vidor,glasses,1,3,"O4 found, name fine",,thing,in no relation,1,,,glasses,False
+ReAct,vidor/1005_4247712487,vidor,microphone,1,3,"O4 found, name fine",,thing,in a relation,1,,,camera;microphone,False
+ReAct,vidor/1005_4247712487,vidor,paper,1,3,"O4 found, name fine",,thing,in a relation,1,,,paper;poster,False
+ReAct,vidor/1005_4247712487,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair;stand;table,False
+ReAct,vidor/1005_4247712487,vidor,wall,1,3,"O4 found, name fine",,stuff,in a relation,1,,,wall,False
+ReAct,vidor/1005_4247712487,vidor,water,1,1,"O2 mentioned, lost",,stuff,in a relation,1,,,,False
+ReAct,vidor/1006_4323033143,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,,,,adult,False
+ReAct,vidor/1006_4323033143,vidor,cabinet,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,box;table,False
+ReAct,vidor/1006_4323033143,vidor,camera,1,3,"O4 found, name fine",,thing,in a relation,1,,,camera;cellphone,False
+ReAct,vidor/1006_4323033143,vidor,cellphone,1,3,"O4 found, name fine",,thing,in a relation,1,,,camera;cellphone,False
+ReAct,vidor/1006_4323033143,vidor,chair,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,table,False
+ReAct,vidor/1006_4323033143,vidor,floor,1,2,"O3 found, name only lenient",,stuff,in no relation,1,,,mat,False
+ReAct,vidor/1006_4323033143,vidor,others,1,0,O1 never mentioned,,thing,in no relation,,,,,False
+ReAct,vidor/1006_4323033143,vidor,sponge,1,3,"O4 found, name fine",,thing,in a relation,1,,,sponge,False
+ReAct,vidor/1006_4323033143,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,table,False
+ReAct,vidor/1006_4323033143,vidor,wall,1,0,O1 never mentioned,,stuff,in no relation,,,,,False
+ReAct,vidor/1008_5901839398,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult;baby,False
+ReAct,vidor/1008_5901839398,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball;toy,False
+ReAct,vidor/1008_5901839398,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult;baby,False
+ReAct,vidor/1008_5901839398,vidor,dog,1,3,"O4 found, name fine",,thing,in no relation,1,,,dog,False
+ReAct,vidor/1008_5901839398,vidor,ground,1,3,"O4 found, name fine",,stuff,in a relation,1,,,ground,False
+ReAct,vidor/1008_5901839398,vidor,ring,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/1008_5901839398,vidor,water,1,3,"O4 found, name fine",,stuff,in a relation,1,,,water,False
+ReAct,vidor/1008_8843452460,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult;baby,False
+ReAct,vidor/1008_8843452460,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball;toy,False
+ReAct,vidor/1008_8843452460,vidor,bed,1,3,"O4 found, name fine",,thing,in a relation,1,,,bed,False
+ReAct,vidor/1008_8843452460,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult;baby,False
+ReAct,vidor/1008_8843452460,vidor,pillow,1,3,"O4 found, name fine",,thing,in a relation,1,,,bed;cloth;pillow,False
+ReAct,vidor/1008_8843452460,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball;toy,False
+ReAct,vidor/1010_6234926253,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1010_6234926253,vidor,camera,1,3,"O4 found, name fine",,thing,in a relation,2,,,camera,False
+ReAct,vidor/1010_6234926253,vidor,grass,1,3,"O4 found, name fine",,stuff,in no relation,1,,,grass;ground;tree,False
+ReAct,vidor/1010_6234926253,vidor,ground,1,3,"O4 found, name fine",,stuff,in a relation,1,,,grass;ground;rock,False
+ReAct,vidor/1010_6234926253,vidor,water,1,3,"O4 found, name fine",,stuff,in no relation,1,,,water,False
+ReAct,vidor/1011_8212773822,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult;child,False
+ReAct,vidor/1011_8212773822,vidor,book,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,paper,False
+ReAct,vidor/1011_8212773822,vidor,cabinet,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,box;sofa;stand;table,False
+ReAct,vidor/1011_8212773822,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult;child,False
+ReAct,vidor/1011_8212773822,vidor,cup,1,3,"O4 found, name fine",,thing,in no relation,1,,,cup;tray,False
+ReAct,vidor/1011_8212773822,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1011_8212773822,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor;mat,False
+ReAct,vidor/1011_8212773822,vidor,hat,1,3,"O4 found, name fine",,thing,in a relation,1,,,hat,False
+ReAct,vidor/1011_8212773822,vidor,others,1,3,"O4 found, name fine",,thing,in a relation,,,,others,False
+ReAct,vidor/1011_8212773822,vidor,pillow,1,3,"O4 found, name fine",,thing,in a relation,1,,,blanket;pillow,False
+ReAct,vidor/1011_8212773822,vidor,sofa,1,3,"O4 found, name fine",,thing,in a relation,1,,,sofa;table,False
+ReAct,vidor/1011_8212773822,vidor,table,1,3,"O4 found, name fine",,thing,in no relation,1,,,sofa;stand;table;tray,False
+ReAct,vidor/1011_8212773822,vidor,tv,1,3,"O4 found, name fine",,thing,in no relation,1,,,tv,False
+ReAct,vidor/1011_8212773822,vidor,wall,1,2,"O3 found, name only lenient",,stuff,in no relation,1,,,floor,False
+ReAct,vidor/1011_8212773822,vidor,window,1,1,"O2 mentioned, lost",,thing,in no relation,1,,,,False
+ReAct,vidor/1014_7161607459,vidor,adult,1,2,"O3 found, name only lenient",,thing,in a relation,1,,,child,False
+ReAct,vidor/1014_7161607459,vidor,camera,1,3,"O4 found, name fine",,thing,in a relation,1,,,camera,False
+ReAct,vidor/1014_7161607459,vidor,cat,1,3,"O4 found, name fine",,thing,in no relation,1,,,cat,False
+ReAct,vidor/1014_7161607459,vidor,chair,1,3,"O4 found, name fine",,thing,in no relation,1,,,chair,False
+ReAct,vidor/1014_7161607459,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,child,False
+ReAct,vidor/1014_7161607459,vidor,floor,1,3,"O4 found, name fine",,stuff,in no relation,1,,,carpet;floor,False
+ReAct,vidor/1014_7161607459,vidor,others,1,3,"O4 found, name fine",,thing,in no relation,1,,,blanket;camera;carpet;cat,False
+ReAct,vidor/1014_7161607459,vidor,wall,1,2,"O3 found, name only lenient",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1014_7161607459,vidor,window,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/1018_5618504780,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1018_5618504780,vidor,ball,1,3,"O4 found, name fine",,thing,in a relation,1,,,ball,False
+ReAct,vidor/1018_5618504780,vidor,grass,1,3,"O4 found, name fine",,stuff,in a relation,1,,,grass,False
+ReAct,vidor/1018_5618504780,vidor,sky,1,1,"O2 mentioned, lost",,stuff,in a relation,1,,,,False
+ReAct,vidor/1020_14022514063,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult;child,False
+ReAct,vidor/1020_14022514063,vidor,ball,1,3,"O4 found, name fine",,thing,in no relation,4,,,ball,False
+ReAct,vidor/1020_14022514063,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult;child,False
+ReAct,vidor/1020_14022514063,vidor,fence,1,3,"O4 found, name fine",,thing,in a relation,1,,,fence,False
+ReAct,vidor/1020_14022514063,vidor,flower,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,grass;tree,False
+ReAct,vidor/1020_14022514063,vidor,grass,1,3,"O4 found, name fine",,stuff,in a relation,1,,,grass;ground;tree,False
+ReAct,vidor/1020_14022514063,vidor,ground,1,3,"O4 found, name fine",,stuff,in a relation,1,,,grass;ground,False
+ReAct,vidor/1020_14022514063,vidor,rock,1,2,"O3 found, name only lenient",,stuff,in a relation,1,,,ground,False
+ReAct,vidor/1020_14022514063,vidor,sky,1,1,"O2 mentioned, lost",,stuff,in no relation,1,,,,False
+ReAct,vidor/1020_14022514063,vidor,tree,1,3,"O4 found, name fine",,stuff,in no relation,1,,,grass;tree,False
+ReAct,vidor/1020_14022514063,vidor,wall,1,2,"O3 found, name only lenient",,stuff,in a relation,1,,,fence,False
+ReAct,vidor/1020_14022514063,vidor,window,1,1,"O2 mentioned, lost",,thing,in a relation,1,,,,False
+ReAct,vidor/1021_8019115246,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1021_8019115246,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1021_8019115246,vidor,grass,1,2,"O3 found, name only lenient",,stuff,in a relation,1,,,ground,False
+ReAct,vidor/1021_8019115246,vidor,ground,1,3,"O4 found, name fine",,stuff,in a relation,1,,,ground,False
+ReAct,vidor/1021_8019115246,vidor,sky,1,1,"O2 mentioned, lost",,stuff,in no relation,1,,,,False
+ReAct,vidor/1021_8019115246,vidor,tree,1,1,"O2 mentioned, lost",,stuff,in a relation,1,,,,False
+ReAct,vidor/1023_5104630083,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1023_5104630083,vidor,bed,1,3,"O4 found, name fine",,thing,in a relation,1,,,bed;cabinet;mat,False
+ReAct,vidor/1023_5104630083,vidor,cabinet,1,3,"O4 found, name fine",,thing,in a relation,1,,,bed;cabinet,False
+ReAct,vidor/1023_5104630083,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1023_5104630083,vidor,drawer,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,cabinet,False
+ReAct,vidor/1023_5104630083,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor;mat;wall,False
+ReAct,vidor/1023_5104630083,vidor,wall,1,3,"O4 found, name fine",,stuff,in no relation,1,,,wall,False
+ReAct,vidor/1027_5254866216,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1027_5254866216,vidor,basket,1,3,"O4 found, name fine",,thing,in a relation,1,,,basket,False
+ReAct,vidor/1027_5254866216,vidor,cabinet,1,2,"O3 found, name only lenient",,thing,in a relation,1,,,basket;chair;sofa;table,False
+ReAct,vidor/1027_5254866216,vidor,computer,1,3,"O4 found, name fine",,thing,in a relation,1,,,computer,False
+ReAct,vidor/1027_5254866216,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1027_5254866216,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor;wall,False
+ReAct,vidor/1027_5254866216,vidor,sofa,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair;sofa;table,False
+ReAct,vidor/1027_5254866216,vidor,wall,1,3,"O4 found, name fine",,stuff,in no relation,1,,,floor;wall,False
+ReAct,vidor/1099_2403283676,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult;baby,False
+ReAct,vidor/1099_2403283676,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult;baby,False
+ReAct,vidor/1099_2403283676,vidor,floor,1,0,O1 never mentioned,,stuff,in no relation,,,,,False
+ReAct,vidor/1099_2403283676,vidor,others,1,0,O1 never mentioned,,thing,in no relation,,,,,False
+ReAct,vidor/1099_2403283676,vidor,sofa,1,3,"O4 found, name fine",,thing,in a relation,1,,,sofa,False
+ReAct,vidor/1099_2403283676,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/1099_2403283676,vidor,wall,1,1,"O2 mentioned, lost",,stuff,in no relation,1,,,,False
+ReAct,vidor/1103_6593447729,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1103_6593447729,vidor,bowl,1,2,"O3 found, name only lenient",,thing,in a relation,1,,,box;cup,False
+ReAct,vidor/1103_6593447729,vidor,box,1,3,"O4 found, name fine",,thing,in no relation,1,,,box,False
+ReAct,vidor/1103_6593447729,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/1103_6593447729,vidor,candle,1,3,"O4 found, name fine",,thing,in a relation,1,,,candle,False
+ReAct,vidor/1103_6593447729,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair;table,False
+ReAct,vidor/1103_6593447729,vidor,cup,1,3,"O4 found, name fine",,thing,in no relation,1,,,cup;glasses,False
+ReAct,vidor/1103_6593447729,vidor,floor,1,2,"O3 found, name only lenient",,stuff,in a relation,1,,,wall,False
+ReAct,vidor/1103_6593447729,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair;stand;table,False
+ReAct,vidor/1103_6593447729,vidor,wall,1,3,"O4 found, name fine",,stuff,in a relation,1,,,wall,False
+ReAct,vidor/1120_7471812372,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult,False
+ReAct,vidor/1120_7471812372,vidor,bag,1,3,"O4 found, name fine",,thing,in a relation,3,,,bag,False
+ReAct,vidor/1120_7471812372,vidor,dog,1,3,"O4 found, name fine",,thing,in a relation,1,,,dog,False
+ReAct,vidor/1120_7471812372,vidor,toy,1,3,"O4 found, name fine",,thing,in a relation,1,,,toy,False
+ReAct,vidor/1120_7471812372,vidor,wall,1,3,"O4 found, name fine",,stuff,in no relation,1,,,wall,False
+ReAct,vidor/1122_4999127441,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult;child,False
+ReAct,vidor/1122_4999127441,vidor,box,1,3,"O4 found, name fine",,thing,in a relation,1,,,box;cover,False
+ReAct,vidor/1122_4999127441,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/1122_4999127441,vidor,candle,1,3,"O4 found, name fine",,thing,in a relation,1,,,candle,False
+ReAct,vidor/1122_4999127441,vidor,carpet,1,3,"O4 found, name fine",,thing,in no relation,1,,,carpet;cover;floor,False
+ReAct,vidor/1122_4999127441,vidor,chair,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,sofa,False
+ReAct,vidor/1122_4999127441,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult;child,False
+ReAct,vidor/1122_4999127441,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,carpet;floor,False
+ReAct,vidor/1122_4999127441,vidor,sofa,1,3,"O4 found, name fine",,thing,in a relation,1,,,sofa,False
+ReAct,vidor/1122_4999127441,vidor,toy,1,3,"O4 found, name fine",,thing,in no relation,1,,,toy,False
+ReAct,vidor/1122_4999127441,vidor,wall,1,2,"O3 found, name only lenient",,stuff,in no relation,1,,,floor,False
+ReAct,vidor/1130_3863283218,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult;child,False
+ReAct,vidor/1130_3863283218,vidor,bottle,1,2,"O3 found, name only lenient",,thing,in a relation,1,,,cup;plate,False
+ReAct,vidor/1130_3863283218,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/1130_3863283218,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair;table,False
+ReAct,vidor/1130_3863283218,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult;child,False
+ReAct,vidor/1130_3863283218,vidor,door,1,0,O1 never mentioned,,thing,in no relation,,,,,False
+ReAct,vidor/1130_3863283218,vidor,floor,1,3,"O4 found, name fine",,stuff,in a relation,1,,,floor,False
+ReAct,vidor/1130_3863283218,vidor,fork,1,3,"O4 found, name fine",,thing,in a relation,1,,,cup;fork;plate,False
+ReAct,vidor/1130_3863283218,vidor,plate,1,3,"O4 found, name fine",,thing,in a relation,1,,,cup;fork;plate,False
+ReAct,vidor/1130_3863283218,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,chair;table,False
+ReAct,vidor/1130_3863283218,vidor,wall,1,2,"O3 found, name only lenient",,stuff,in no relation,1,,,ceiling,False
+ReAct,vidor/1201_6947096991,vidor,adult,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult;child,False
+ReAct,vidor/1201_6947096991,vidor,bottle,1,2,"O3 found, name only lenient",,thing,in no relation,1,,,can;cup,False
+ReAct,vidor/1201_6947096991,vidor,cake,1,3,"O4 found, name fine",,thing,in a relation,1,,,cake,False
+ReAct,vidor/1201_6947096991,vidor,candle,1,3,"O4 found, name fine",,thing,in a relation,1,,,candle,False
+ReAct,vidor/1201_6947096991,vidor,chair,1,3,"O4 found, name fine",,thing,in a relation,1,,,cabinet;chair;table,False
+ReAct,vidor/1201_6947096991,vidor,child,1,3,"O4 found, name fine",,thing,in a relation,1,,,adult;child,False
+ReAct,vidor/1201_6947096991,vidor,door,1,0,O1 never mentioned,,thing,in a relation,,,,,False
+ReAct,vidor/1201_6947096991,vidor,knife,1,3,"O4 found, name fine",,thing,in no relation,1,,,knife,False
+ReAct,vidor/1201_6947096991,vidor,plate,1,3,"O4 found, name fine",,thing,in a relation,1,,,cup;knife;plate,False
+ReAct,vidor/1201_6947096991,vidor,table,1,3,"O4 found, name fine",,thing,in a relation,1,,,cabinet;chair;table,False

@@ -1,0 +1,200 @@
+id,kind,human_label,agent_label,acceptable,note,_judge_class
+0,object,cabinet,rack,,,semantic overlap
+1,object,cup,glass,,,semantic overlap
+2,object,stove,oven,,,synonym
+3,object,others,oven,,,hypernym/hyponym
+4,predicate,beside,next to,,,synonym
+5,predicate,standing on,running on,,,synonym
+6,object,others,computer,,,hypernym/hyponym
+7,predicate,running on,walking on,,,synonym
+8,object,others,paper,,,hypernym/hyponym
+9,predicate,touching,standing on,,,hypernym/hyponym
+10,object,grass,ground,,,semantic overlap
+11,predicate,touching,wearing,,,hypernym/hyponym
+12,predicate,stepping on,on,,,synonym
+13,object,box,glass,,,semantic overlap
+14,predicate,carrying,holding,,,hypernym/hyponym
+15,predicate,picking,touching,,,hypernym/hyponym
+16,object,box,bottle,,,semantic overlap
+17,predicate,running on,lying on,,,synonym
+18,object,sink,drawer,,,semantic overlap
+19,object,bowl,glass,,,semantic overlap
+20,object,washer,sink,,,semantic overlap
+21,object,basket,tray,,,semantic overlap
+22,predicate,playing,playing with,,,synonym
+23,object,curtain,cloth,,,hypernym/hyponym
+24,object,grain,vegetable,,,semantic overlap
+25,object,towel,mat,,,semantic overlap
+26,predicate,sitting on,lying on,,,synonym
+27,predicate,biting,touching,,,hypernym/hyponym
+28,predicate,stirring,cooking,,,hypernym/hyponym
+29,predicate,licking,touching,,,hypernym/hyponym
+30,object,bowl,kettle,,,semantic overlap
+31,predicate,standing on,walking on,,,semantic overlap
+32,predicate,throwing,touching,,,semantic overlap
+33,object,others,microwave,,,hypernym/hyponym
+34,object,knife,pan,,,semantic overlap
+35,object,countertop,shelf,,,semantic overlap
+36,object,child,baby,,,hypernym/hyponym
+37,predicate,on,kneeling on,,,synonym
+38,object,others,mat,,,hypernym/hyponym
+39,object,grain,condiment,,,semantic overlap
+40,object,bowl,box,,,semantic overlap
+41,predicate,carrying,touching,,,hypernym/hyponym
+42,object,bucket,basket,,,semantic overlap
+43,object,spatula,spoon,,,semantic overlap
+44,predicate,picking,grabbing,,,synonym
+45,object,box,cereal box,,,hypernym/hyponym
+46,object,others,plate,,,hypernym/hyponym
+47,object,spoon,plate,,,semantic overlap
+48,object,egg,condiment,,,semantic overlap
+49,object,mop,cloth,,,semantic overlap
+50,object,pan,cup,,,semantic overlap
+51,object,cabinet,chair,,,semantic overlap
+52,predicate,running on,sitting on,,,synonym
+53,predicate,touching,folding,,,hypernym/hyponym
+54,object,pillow,bed,,,semantic overlap
+55,predicate,sitting on,standing on,,,synonym
+56,predicate,beside,next to,,,identical
+57,predicate,closing,holding,,,semantic overlap
+58,object,toy,ball,,,hypernym/hyponym
+59,predicate,lying on,standing on,,,synonym
+60,object,pot,bucket,,,semantic overlap
+61,predicate,running on,on,,,synonym
+62,predicate,on,walking on,,,synonym
+63,predicate,standing on,walking on,,,synonym
+64,object,beverage,water,,,hypernym/hyponym
+65,object,chair,sofa,,,semantic overlap
+66,object,curtain,cover,,,hypernym/hyponym
+67,predicate,touching,cleaning,,,semantic overlap
+68,object,vegetable,condiment,,,semantic overlap
+69,object,microwave,tv,,,semantic overlap
+70,object,spatula,pot,,,semantic overlap
+71,predicate,closing,folding,,,semantic overlap
+72,object,pot,teapot,,,hypernym/hyponym
+73,predicate,kissing,touching,,,hypernym/hyponym
+74,predicate,sitting on,on,,,synonym
+75,object,door,cabinet,,,semantic overlap
+76,object,oven,stove,,,synonym
+77,predicate,holding,opening,,,semantic overlap
+78,predicate,on,stepping on,,,synonym
+79,predicate,playing,touching,,,semantic overlap
+80,predicate,touching,opening,,,hypernym/hyponym
+81,predicate,on,touching,,,hypernym/hyponym
+82,object,ring,toy,,,semantic overlap
+83,predicate,holding,pouring water into,,,semantic overlap
+84,object,cloth,carpet,,,semantic overlap
+85,object,shelf,board,,,semantic overlap
+86,predicate,cutting,touching,,,semantic overlap
+87,object,floor,carpet,,,semantic overlap
+88,predicate,touching,placing,,,hypernym/hyponym
+89,object,cup,bottle,,,semantic overlap
+90,predicate,running on,standing on,,,synonym
+91,object,glass,spoon,,,semantic overlap
+92,predicate,walking on,stepping on,,,synonym
+93,predicate,holding,guiding,,,semantic overlap
+94,predicate,kissing,caressing,,,semantic overlap
+95,object,towel,cloth,,,hypernym/hyponym
+96,object,drawer,table,,,semantic overlap
+97,object,ball,toy,,,hypernym/hyponym
+98,object,stove,microwave,,,semantic overlap
+99,object,table,countertop,,,semantic overlap
+100,object,glass,cup,,,hypernym/hyponym
+101,object,paper,cloth,,,semantic overlap
+102,object,teapot,pot,,,hypernym/hyponym
+103,predicate,on,riding,,,hypernym/hyponym
+104,object,window,glass,,,semantic overlap
+105,predicate,sitting on,touching,,,hypernym/hyponym
+106,predicate,pointing to,toward,,,semantic overlap
+107,predicate,sitting on,walking on,,,synonym
+108,object,fork,strainer,,,semantic overlap
+109,predicate,holding,carrying,,,synonym
+110,object,cup,glasses,,,semantic overlap
+111,object,others,hat,,,hypernym/hyponym
+112,object,teapot,cup,,,semantic overlap
+113,predicate,walking on,on,,,synonym
+114,predicate,touching,ironing,,,semantic overlap
+115,predicate,touching,sitting on,,,hypernym/hyponym
+116,predicate,playing with,touching,,,semantic overlap
+117,predicate,touching,carrying,,,hypernym/hyponym
+118,predicate,holding,caressing,,,semantic overlap
+119,predicate,touching,holding,,,hypernym/hyponym
+120,object,camera,cellphone,,,semantic overlap
+121,predicate,on,over,,,semantic overlap
+122,predicate,brushing,touching,,,hypernym/hyponym
+123,object,spoon,knife,,,semantic overlap
+124,predicate,caressing,touching,,,hypernym/hyponym
+125,object,oven,kettle,,,semantic overlap
+126,predicate,walking on,riding,,,semantic overlap
+127,predicate,hugging,touching,,,hypernym/hyponym
+128,object,floor,countertop,,,semantic overlap
+129,predicate,on,lying on,,,synonym
+130,object,microwave,oven,,,hypernym/hyponym
+131,predicate,running on,touching,,,semantic overlap
+132,object,ground,floor,,,synonym
+133,predicate,pouring,pouring water from,,,hypernym/hyponym
+134,predicate,standing on,stepping on,,,semantic overlap
+135,object,pot,basket,,,semantic overlap
+136,predicate,touching,hanging from,,,hypernym/hyponym
+137,object,grass,plant,,,hypernym/hyponym
+138,object,plate,bottle,,,semantic overlap
+139,predicate,sitting on,over,,,semantic overlap
+140,object,teapot,plate,,,semantic overlap
+141,object,plate,knife,,,semantic overlap
+142,object,bowl,bottle,,,semantic overlap
+143,object,others,carpet,,,hypernym/hyponym
+144,object,others,floor,,,hypernym/hyponym
+145,object,others,pot,,,hypernym/hyponym
+146,object,glass,bottle,,,semantic overlap
+147,object,paper,towel,,,semantic overlap
+148,object,others,pillow,,,hypernym/hyponym
+149,predicate,hugging,holding,,,semantic overlap
+150,object,egg,grain,,,semantic overlap
+151,predicate,touching,walking on,,,hypernym/hyponym
+152,object,carpet,cover,,,hypernym/hyponym
+153,predicate,touching,on,,,hypernym/hyponym
+154,object,bucket,bottle,,,semantic overlap
+155,object,table,chair,,,semantic overlap
+156,predicate,standing on,sitting on,,,synonym
+157,object,mat,cloth,,,semantic overlap
+158,object,pot,plate,,,semantic overlap
+159,predicate,throwing,carrying,,,semantic overlap
+160,object,rag,cloth,,,hypernym/hyponym
+161,object,others,blanket,,,hypernym/hyponym
+162,object,bread,condiment,,,semantic overlap
+163,object,rag,towel,,,synonym
+164,predicate,walking on,standing on,,,synonym
+165,object,scissor,knife,,,semantic overlap
+166,predicate,holding,carrying,,,hypernym/hyponym
+167,object,stove,sink,,,semantic overlap
+168,predicate,caressing,holding,,,semantic overlap
+169,predicate,touching,lying on,,,hypernym/hyponym
+170,predicate,lying on,on,,,synonym
+171,object,cup,tray,,,semantic overlap
+172,predicate,on,standing on,,,synonym
+173,object,shelf,drawer,,,semantic overlap
+174,object,spatula,fork,,,semantic overlap
+175,object,board,shelf,,,semantic overlap
+176,predicate,pushing,touching,,,hypernym/hyponym
+177,predicate,walking on,touching,,,hypernym/hyponym
+178,object,vegetable,fruit,,,semantic overlap
+179,predicate,on,sitting on,,,synonym
+180,predicate,holding,touching,,,hypernym/hyponym
+181,object,knife,spoon,,,semantic overlap
+182,predicate,standing on,on,,,synonym
+183,object,pot,bottle,,,semantic overlap
+184,object,carpet,mat,,,synonym
+185,predicate,standing on,touching,,,hypernym/hyponym
+186,object,fridge,oven,,,semantic overlap
+187,object,wall,floor,,,semantic overlap
+188,predicate,touching,grabbing,,,hypernym/hyponym
+189,object,pot,kettle,,,semantic overlap
+190,object,countertop,drawer,,,semantic overlap
+191,object,mat,cover,,,hypernym/hyponym
+192,predicate,touching,stepping on,,,hypernym/hyponym
+193,object,glove,cover,,,hypernym/hyponym
+194,object,cup,fork,,,semantic overlap
+195,object,others,fridge,,,hypernym/hyponym
+196,object,cloth,blanket,,,hypernym/hyponym
+197,object,cup,teapot,,,semantic overlap
+198,predicate,pulling,touching,,,semantic overlap

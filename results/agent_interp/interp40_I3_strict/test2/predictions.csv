@@ -1,0 +1,1139 @@
+run,video,source,pred_index,subject,predicate,object,spans,bucket,bucket_name,why,support_step,human,rel_type
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,0,adult,holding,mop,"[[0.0, 10.6]]",0,correct,tIoU 0.90,,"adult - holding - mop [[0.0, 11.8]]",action
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,1,adult,cleaning,floor,"[[0.0, 10.6]]",2,wrong word,human: walking on,,"adult - walking on - floor [[2.0, 9.2], [14.2, 19.0], [23.4, 29.2]]",action
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,2,adult,holding,plate,"[[21.2, 26.6]]",1,wrong time,tIoU 0.43,,"adult - holding - plate [[20.6, 30.0], [46.0, 49.2]]",action
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,3,adult,sitting on,chair,"[[32.0, 315.8]]",0,correct,tIoU 1.00,,"adult - sitting on - chair [[30.8, 316.0]]",spatial
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,4,adult,looking at,cellphone,"[[37.2, 315.8]]",2,wrong word,human: holding,,"adult - holding - cellphone [[40.4, 44.6]]",action
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,5,adult,holding,spoon,"[[53.2, 96.0], [112.0, 168.0], [192.0, 246.2], [284.8, 292.6], [308.0, 315.8]]",0,correct,tIoU 0.75,,"adult - holding - spoon [[23.4, 25.6], [50.2, 98.0], [108.4, 246.8], [264.0, 276.4], [281.6, 296.6], [308.4, 316.0]]",action
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,6,adult,eating,grain,"[[53.2, 96.0], [112.0, 168.0], [192.0, 246.2], [284.8, 292.6], [308.0, 315.8]]",5,"unlabelled, unsupported",no reply says it,,,action
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,7,adult,wearing,others,"[[37.2, 42.6], [104.0, 176.0], [207.6, 315.8]]",5,"unlabelled, unsupported",no reply says it,,,action
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,8,basket,on,floor,"[[26.6, 32.0]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,9,cloth,in,basket,"[[26.6, 32.0]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,10,chair,on,floor,"[[26.6, 32.0], [200.0, 315.8]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,11,table,on,floor,"[[26.6, 32.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,12,mat,on,floor,"[[10.6, 16.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,13,spoon,on,plate,"[[26.6, 48.0]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,14,plate,on,table,"[[32.0, 80.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,15,glass,on,table,"[[32.0, 80.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,16,box,on,table,"[[32.0, 80.0], [200.0, 315.8]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,17,cellphone,on,table,"[[37.2, 80.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,18,cover,on,table,"[[37.2, 315.8]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,19,cup,on,table,"[[37.2, 315.8]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,20,teapot,on,table,"[[37.2, 315.8]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,21,mat,on,table,"[[37.2, 315.8]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,22,adult,touching,mat,"[[112.0, 176.0]]",2,wrong word,human: standing on,,"adult - standing on - mat [[10.8, 13.6]]",action
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,23,adult,in front of,table,"[[80.0, 200.0]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,24,plate,on,mat,"[[80.0, 315.8]]",0,correct,tIoU 0.82,,"plate - on - mat [[29.8, 316.0]]",spatial
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,25,mat,on,table,"[[80.0, 315.8]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,26,glass,on,mat,"[[80.0, 168.0], [184.0, 292.6], [308.0, 315.8]]",4,"unlabelled, supported",said at step 4,4,,spatial
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,27,cellphone,on,mat,"[[80.0, 315.8]]",0,correct,tIoU 0.75,,"cellphone - on - mat [[0.0, 316.0]]",spatial
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,28,cellphone,in front of,cover,"[[80.0, 200.0]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,29,cup,next to,teapot,"[[80.0, 200.0]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,30,fruit,on,table,"[[80.0, 200.0]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,31,box,on,mat,"[[80.0, 200.0]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,32,bottle,on,table,"[[80.0, 315.8]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,33,box,on,table,"[[80.0, 200.0]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,34,rack,on,cloth,"[[80.0, 200.0]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,35,cloth,on,table,"[[80.0, 200.0]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,36,chair,next to,table,"[[80.0, 200.0]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,37,sofa,in front of,wall,"[[80.0, 200.0]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,38,condiment,on,table,"[[200.0, 315.8]]",4,"unlabelled, supported",said at step 4,4,,spatial
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,39,bottle,on,table,"[[246.2, 315.8]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,40,sofa,on,floor,"[[200.0, 315.8]]",4,"unlabelled, supported",said at step 4,4,,spatial
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,0,adult,wearing,glove,"[[0.0, 87.8]]",4,"unlabelled, supported",said at step 2,2,,action
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,1,adult,wearing,glove,"[[1.0, 87.8]]",4,"unlabelled, supported",said at step 2,2,,action
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,2,adult,wearing,shoe,"[[0.0, 1.0], [24.4, 87.8]]",4,"unlabelled, supported",said at step 2,2,,action
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,3,adult,standing on,floor,"[[0.0, 1.0], [76.0, 83.0]]",2,wrong word,"human: cleaning, walking on",,"adult - cleaning - floor [[10.0, 20.6], [33.8, 43.8], [45.8, 59.6], [86.2, 88.0]]",spatial
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,4,adult,walking on,floor,"[[59.6, 73.6]]",1,wrong time,tIoU 0.04,,"adult - walking on - floor [[73.0, 76.6]]",action
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,5,adult,cleaning,floor,"[[10.4, 19.6], [33.8, 40.8], [45.4, 57.2]]",0,correct,tIoU 0.75,,"adult - cleaning - floor [[10.0, 20.6], [33.8, 43.8], [45.8, 59.6], [86.2, 88.0]]",action
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,6,adult,touching,floor,"[[13.8, 17.4], [36.0, 38.4], [45.4, 50.2]]",2,wrong word,"human: cleaning, walking on",,"adult - cleaning - floor [[10.0, 20.6], [33.8, 43.8], [45.8, 59.6], [86.2, 88.0]]",action
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,7,adult,picking,rag,"[[3.4, 4.6]]",2,wrong word,"human: cleaning, holding",,"adult - holding - rag [[3.2, 61.6]]",action
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,8,adult,holding,rag,"[[4.6, 5.8], [9.2, 19.6], [22.0, 40.8], [45.4, 57.2], [78.4, 87.8]]",0,correct,tIoU 0.62,,"adult - holding - rag [[3.2, 61.6]]",action
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,9,adult,cleaning,rag,"[[22.0, 31.4], [78.4, 83.0]]",0,correct,tIoU 0.70,,"adult - cleaning - rag [[21.4, 31.2], [76.6, 84.8], [20.4, 32.2]]",action
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,10,adult,touching,bucket,"[[22.0, 24.4]]",2,wrong word,human: holding,,"adult - holding - bucket [[71.6, 79.2]]",action
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,11,adult,holding,bucket,"[[76.0, 78.4]]",1,wrong time,tIoU 0.32,,"adult - holding - bucket [[71.6, 79.2]]",action
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,12,bucket,on,floor,"[[0.0, 9.2], [19.6, 33.8], [52.6, 73.6], [76.0, 83.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,13,rag,in,bucket,"[[0.0, 3.4], [5.8, 8.0], [71.2, 78.4]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,14,rag,on,floor,"[[10.4, 19.6], [33.8, 57.2]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,15,water,in,bucket,"[[19.6, 33.8]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,16,chair,on,floor,"[[0.0, 1.0], [5.8, 12.6], [17.4, 24.4], [36.0, 52.6], [59.6, 73.6], [85.4, 87.8]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,17,bag,hanging from,chair,"[[0.0, 1.0], [5.8, 12.6], [19.6, 36.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,18,table,on,floor,"[[0.0, 1.0], [11.6, 17.4], [38.4, 52.6], [61.8, 73.6], [85.4, 87.8]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,19,cup,on,table,"[[64.2, 69.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,20,sofa,on,floor,"[[3.4, 10.4], [19.6, 31.4], [69.0, 76.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,21,pillow,on,sofa,"[[3.4, 9.2], [26.6, 29.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,22,pillow,on,sofa,"[[3.4, 5.8], [26.6, 29.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,23,table,on,floor,"[[3.4, 9.2], [22.0, 31.4]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,24,computer,on,table,"[[3.4, 5.8], [26.6, 29.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,25,table,on,floor,"[[3.4, 4.6], [24.4, 31.4], [69.0, 71.2]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,26,chair,on,floor,"[[3.4, 4.6], [26.6, 29.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,27,pillow,on,chair,"[[3.4, 4.6], [26.6, 29.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,28,cloth,on,chair,"[[26.6, 29.0]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,29,vaccum,on,floor,"[[3.4, 10.4], [19.6, 33.8], [57.2, 61.8], [69.0, 76.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,30,others,on,floor,"[[3.4, 10.4], [19.6, 31.4]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,31,bottle,on,floor,"[[40.8, 45.4], [61.8, 66.6], [73.6, 78.4], [85.4, 87.8]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,32,basket,on,floor,"[[73.6, 78.4]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,0,adult,standing on,floor,"[[0.0, 43.0], [52.6, 62.2]]",1,wrong time,tIoU 0.00,,"adult - standing on - floor [[72.0, 73.0]]",spatial
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,1,adult,walking on,floor,"[[45.0, 50.6], [64.2, 73.8]]",1,wrong time,tIoU 0.23,,"adult - walking on - floor [[2.0, 11.6], [43.2, 45.2], [46.4, 49.0], [66.6, 70.0]]",action
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,2,adult,holding,mop,"[[0.0, 2.0], [8.0, 9.0], [46.8, 52.6]]",1,wrong time,tIoU 0.47,,"adult - holding - mop [[0.0, 9.8], [45.2, 54.2]]",action
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,3,adult,stepping on,mop,"[[0.0, 1.0]]",2,wrong word,"human: cleaning, holding",,"adult - holding - mop [[0.0, 9.8], [45.2, 54.2]]",action
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,4,mop,on,floor,"[[0.0, 3.0]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,5,bucket,on,floor,"[[0.0, 5.0], [19.0, 43.0], [46.8, 54.6]]",1,wrong time,tIoU 0.13,,"bucket - on - floor [[0.0, 5.4]]",spatial
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,6,water,in,bucket,"[[0.0, 12.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,7,adult,holding,bucket,"[[5.0, 19.0]]",0,correct,tIoU 0.81,,"adult - holding - bucket [[4.8, 20.0], [49.0, 51.0]]",action
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,8,adult,carrying,bucket,"[[6.0, 10.0]]",2,wrong word,"human: holding, pouring",,"adult - holding - bucket [[4.8, 20.0], [49.0, 51.0]]",action
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,9,washer,on,floor,"[[9.0, 11.0], [46.8, 52.6]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,10,bag,on,sink,"[[9.0, 43.0]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,11,bag,next to,sink,"[[46.8, 64.2]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,12,cloth,on,sink,"[[11.0, 15.0], [46.8, 62.2]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,13,cloth,on,faucet,"[[15.0, 43.0], [46.8, 62.2]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,14,bucket,over,sink,"[[11.0, 15.0]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,15,water,in,sink,"[[12.0, 15.0], [23.0, 35.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,16,adult,pouring water from,bucket,"[[12.0, 14.0]]",2,wrong word,"human: holding, pouring",,"adult - holding - bucket [[4.8, 20.0], [49.0, 51.0]]",action
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,17,adult,in front of,sink,"[[15.0, 43.0], [52.6, 62.2]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,18,faucet,on,sink,"[[15.0, 43.0]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,19,rag,in,sink,"[[17.0, 43.0]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,20,mop,in,sink,"[[17.0, 43.0], [46.8, 64.2]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,21,bucket,next to,sink,"[[19.0, 43.0]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,22,washer,next to,sink,"[[17.0, 43.0]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,23,adult,holding,mop,"[[17.0, 21.0], [23.0, 33.0]]",0,correct,tIoU 0.50,,"adult - holding - mop [[15.0, 42.8]]",action
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,24,adult,cleaning,mop,"[[25.0, 33.0]]",0,correct,tIoU 0.74,,"adult - cleaning - mop [[24.2, 35.0]]",action
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,25,adult,closing,faucet,"[[35.0, 37.0]]",1,wrong time,tIoU 0.09,,"adult - closing - faucet [[36.6, 38.2], [62.0, 63.4]]",action
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,26,mop,in,bucket,"[[52.6, 54.6]]",4,"unlabelled, supported",said at step 4,4,,spatial
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,27,others,on,cloth,"[[54.6, 62.2]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,28,others,on,sink,"[[54.6, 62.2]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,29,shoe,on,floor,"[[46.8, 52.6]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,30,adult,wearing,shoe,"[[48.8, 54.6], [64.2, 71.8]]",5,"unlabelled, unsupported",no reply says it,,,action
+ReAct,ego4d/6f874e09-ea55-460c-8796-0ceae180bebc,ego4d,0,adult,holding,iron,"[[0.0, 20.2], [32.8, 64.0]]",0,correct,tIoU 0.94,,"adult - holding - iron [[0.0, 21.8], [32.8, 65.4]]",action
+ReAct,ego4d/6f874e09-ea55-460c-8796-0ceae180bebc,ego4d,1,iron,on,stand,"[[22.8, 32.8], [66.6, 77.2]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/6f874e09-ea55-460c-8796-0ceae180bebc,ego4d,2,adult,ironing,cloth,"[[35.4, 38.0]]",2,wrong word,"human: holding, touching",,"adult - holding - cloth [[0.0, 71.0]]",action
+ReAct,ego4d/6f874e09-ea55-460c-8796-0ceae180bebc,ego4d,3,iron,on,cloth,"[[35.4, 38.0], [43.2, 48.4]]",2,wrong word,human: touching,,"iron - touching - cloth [[3.0, 6.2], [10.2, 14.4], [34.0, 38.8], [42.6, 48.6], [49.4, 50.4], [59.4, 64.0]]",spatial
+ReAct,ego4d/6f874e09-ea55-460c-8796-0ceae180bebc,ego4d,4,adult,holding,cloth,"[[15.2, 17.6], [27.8, 30.4], [51.0, 56.2], [66.6, 74.4]]",1,wrong time,tIoU 0.20,,"adult - holding - cloth [[0.0, 71.0]]",action
+ReAct,ego4d/6f874e09-ea55-460c-8796-0ceae180bebc,ego4d,5,adult,touching,cloth,"[[2.4, 12.6], [20.2, 25.2], [32.8, 48.4], [58.8, 64.0]]",1,wrong time,tIoU 0.00,,"adult - touching - cloth [[72.6, 77.4]]",action
+ReAct,ego4d/6f874e09-ea55-460c-8796-0ceae180bebc,ego4d,6,cloth,on,board,"[[2.4, 12.6], [20.2, 25.2], [32.8, 48.4], [58.8, 64.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/6f874e09-ea55-460c-8796-0ceae180bebc,ego4d,7,adult,standing on,mat,"[[0.0, 38.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/6f874e09-ea55-460c-8796-0ceae180bebc,ego4d,8,adult,standing on,floor,"[[38.0, 77.2]]",2,wrong word,human: walking on,,"adult - walking on - floor [[70.4, 72.6], [74.8, 77.2]]",spatial
+ReAct,ego4d/6f874e09-ea55-460c-8796-0ceae180bebc,ego4d,9,mat,on,floor,"[[0.0, 38.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/6f874e09-ea55-460c-8796-0ceae180bebc,ego4d,10,adult,in front of,board,"[[0.0, 38.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/6f874e09-ea55-460c-8796-0ceae180bebc,ego4d,11,board,in front of,adult,"[[38.0, 69.2]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/6f874e09-ea55-460c-8796-0ceae180bebc,ego4d,12,stand,next to,board,"[[0.0, 38.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/6f874e09-ea55-460c-8796-0ceae180bebc,ego4d,13,adult,wearing,cloth,"[[0.0, 77.2]]",2,wrong word,"human: holding, touching",,"adult - holding - cloth [[0.0, 71.0]]",action
+ReAct,ego4d/6f874e09-ea55-460c-8796-0ceae180bebc,ego4d,14,adult,wearing,cloth,"[[0.0, 77.2]]",2,wrong word,"human: holding, touching",,"adult - holding - cloth [[0.0, 71.0]]",action
+ReAct,ego4d/6f874e09-ea55-460c-8796-0ceae180bebc,ego4d,15,basket,on,mat,"[[0.0, 69.2], [74.4, 77.2]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/6f874e09-ea55-460c-8796-0ceae180bebc,ego4d,16,mat,on,floor,"[[0.0, 38.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/6f874e09-ea55-460c-8796-0ceae180bebc,ego4d,17,others,next to,wall,"[[53.6, 77.2]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,ego4d/a906a4c6-a0ad-41a3-ba79-59f151d955e4,ego4d,0,adult,sitting on,chair,"[[0.0, 4.2], [46.2, 315.8]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,ego4d/a906a4c6-a0ad-41a3-ba79-59f151d955e4,ego4d,1,adult,next to,table,"[[0.0, 4.2], [46.2, 63.0], [252.6, 315.8]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,ego4d/a906a4c6-a0ad-41a3-ba79-59f151d955e4,ego4d,2,adult,in front of,table,"[[189.4, 252.6]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,ego4d/a906a4c6-a0ad-41a3-ba79-59f151d955e4,ego4d,3,table,on,floor,"[[0.0, 252.6]]",0,correct,tIoU 0.80,,"table - on - floor [[0.0, 316.2]]",spatial
+ReAct,ego4d/a906a4c6-a0ad-41a3-ba79-59f151d955e4,ego4d,4,chair,on,floor,"[[0.0, 4.2], [37.8, 46.2], [54.6, 252.6]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/a906a4c6-a0ad-41a3-ba79-59f151d955e4,ego4d,5,card,on,table,"[[0.0, 37.8], [54.6, 227.2]]",0,correct,tIoU 0.81,,"card - on - table [[56.0, 228.2]]",spatial
+ReAct,ego4d/a906a4c6-a0ad-41a3-ba79-59f151d955e4,ego4d,6,glass,on,table,"[[4.2, 126.2], [130.4, 189.4], [193.6, 244.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/a906a4c6-a0ad-41a3-ba79-59f151d955e4,ego4d,7,cellphone,on,table,"[[4.2, 8.4], [16.8, 29.4], [37.8, 218.8], [252.6, 273.6], [282.0, 315.8]]",0,correct,tIoU 0.80,,"cellphone - on - table [[0.0, 316.2]]",spatial
+ReAct,ego4d/a906a4c6-a0ad-41a3-ba79-59f151d955e4,ego4d,8,cellphone,on,table,"[[67.2, 113.4], [130.4, 214.6], [223.0, 252.6], [286.2, 290.4], [307.2, 315.8]]",0,correct,tIoU 0.55,,"cellphone - on - table [[0.0, 316.2]]",spatial
+ReAct,ego4d/a906a4c6-a0ad-41a3-ba79-59f151d955e4,ego4d,9,plant,on,table,"[[46.2, 126.2], [130.4, 273.6], [282.0, 315.8]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,ego4d/a906a4c6-a0ad-41a3-ba79-59f151d955e4,ego4d,10,computer,on,table,"[[67.2, 113.4], [189.4, 273.6], [282.0, 315.8]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/a906a4c6-a0ad-41a3-ba79-59f151d955e4,ego4d,11,box,on,table,"[[252.6, 273.6], [282.0, 315.8]]",4,"unlabelled, supported",said at step 6,6,,spatial
+ReAct,ego4d/a906a4c6-a0ad-41a3-ba79-59f151d955e4,ego4d,12,box,on,table,"[[252.6, 273.6], [282.0, 315.8]]",4,"unlabelled, supported",said at step 6,6,,spatial
+ReAct,ego4d/a906a4c6-a0ad-41a3-ba79-59f151d955e4,ego4d,13,adult,holding,card,"[[12.6, 75.6], [147.2, 151.4], [180.8, 185.0]]",2,wrong word,human: playing,,"adult - playing - card [[0.0, 54.2]]",action
+ReAct,ego4d/a906a4c6-a0ad-41a3-ba79-59f151d955e4,ego4d,14,adult,touching,card,"[[0.0, 63.0], [79.8, 84.0], [96.6, 100.8], [113.4, 126.2], [151.4, 176.6], [180.8, 185.0], [193.6, 223.0]]",2,wrong word,human: playing,,"adult - playing - card [[0.0, 54.2]]",action
+ReAct,ego4d/a906a4c6-a0ad-41a3-ba79-59f151d955e4,ego4d,15,adult,playing with,card,"[[0.0, 63.0]]",2,wrong word,human: playing,,"adult - playing - card [[0.0, 54.2]]",action
+ReAct,ego4d/a906a4c6-a0ad-41a3-ba79-59f151d955e4,ego4d,16,adult,touching,card,"[[58.8, 79.8], [88.2, 92.4], [100.8, 105.0], [164.0, 172.4], [193.6, 202.0]]",2,wrong word,human: playing,,"adult - playing - card [[0.0, 54.2]]",action
+ReAct,ego4d/a906a4c6-a0ad-41a3-ba79-59f151d955e4,ego4d,17,adult,playing with,card,"[[58.8, 63.0], [252.6, 273.6], [282.0, 315.8]]",2,wrong word,human: playing,,"adult - playing - card [[0.0, 54.2]]",action
+ReAct,ego4d/a906a4c6-a0ad-41a3-ba79-59f151d955e4,ego4d,18,adult,picking,card,"[[58.8, 63.0]]",2,wrong word,human: playing,,"adult - playing - card [[0.0, 54.2]]",action
+ReAct,ego4d/a906a4c6-a0ad-41a3-ba79-59f151d955e4,ego4d,19,adult,holding,card,"[[231.4, 273.6], [282.0, 315.8]]",2,wrong word,human: playing,,"adult - playing - card [[0.0, 54.2]]",action
+ReAct,ego4d/a906a4c6-a0ad-41a3-ba79-59f151d955e4,ego4d,20,adult,touching,table,"[[303.0, 307.2]]",4,"unlabelled, supported",said at step 1,1,,action
+ReAct,ego4d/a906a4c6-a0ad-41a3-ba79-59f151d955e4,ego4d,21,adult,looking at,adult,"[[252.6, 273.6], [282.0, 315.8]]",4,"unlabelled, supported",said at step 6,6,,action
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,0,adult,standing on,floor,"[[4.0, 61.4], [131.2, 135.2], [176.2, 184.6]]",2,wrong word,human: on,,"adult - on - floor [[0.0, 307.8]]",spatial
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,1,adult,wearing,shoe,"[[36.8, 40.8], [45.0, 61.4], [123.0, 176.2]]",4,"unlabelled, supported",said at step 2,2,,action
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,2,stove,on,countertop,"[[8.0, 16.2], [131.2, 135.2]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,3,oven,in,cabinet,"[[0.0, 8.0], [36.8, 61.4]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,4,dustbin,on,floor,"[[0.0, 8.0], [36.8, 61.4], [123.0, 176.2]]",1,wrong time,tIoU 0.28,,"dustbin - on - floor [[0.0, 307.8]]",spatial
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,5,dustbin,in front of,cabinet,"[[0.0, 8.0], [36.8, 61.4]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,6,board,on,countertop,"[[20.4, 36.8], [180.4, 307.8]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,7,knife,on,board,"[[20.4, 28.6], [184.6, 188.6], [233.8, 246.2], [295.4, 307.8]]",1,wrong time,tIoU 0.06,,"knife - on - board [[0.0, 29.8], [37.6, 191.2]]",spatial
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,8,board,on,countertop,"[[20.4, 36.8], [184.6, 307.8]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,9,sink,in,countertop,"[[20.4, 32.6], [180.4, 307.8]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,10,faucet,on,sink,"[[20.4, 32.6], [180.4, 307.8]]",1,wrong time,tIoU 0.45,,"faucet - on - sink [[0.0, 307.8]]",spatial
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,11,bottle,on,countertop,"[[8.0, 12.2], [20.4, 40.8], [131.2, 135.2], [180.4, 307.8]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,12,teapot,on,countertop,"[[0.0, 8.0]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,13,paper,on,countertop,"[[12.2, 16.2]]",1,wrong time,tIoU 0.21,,"paper - on - countertop [[0.0, 19.2]]",spatial
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,14,bag,on,countertop,"[[12.2, 16.2]]",1,wrong time,tIoU 0.21,,"bag - on - countertop [[0.0, 19.2]]",spatial
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,15,cloth,on,countertop,"[[12.2, 16.2]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,16,vegetable,on,board,"[[28.6, 36.8], [180.4, 307.8]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,17,adult,holding,vegetable,"[[20.4, 24.4], [45.0, 61.4], [123.0, 172.2], [180.4, 188.6], [192.8, 229.6], [233.8, 291.2], [303.6, 307.8]]",0,correct,tIoU 0.61,,"adult - holding - vegetable [[17.6, 293.6]]",action
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,18,adult,touching,vegetable,"[[28.6, 32.6]]",2,wrong word,"human: cutting, holding",,"adult - holding - vegetable [[17.6, 293.6]]",action
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,19,adult,holding,knife,"[[192.8, 229.6], [250.2, 291.2]]",4,"unlabelled, supported",said at step 4,4,,action
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,20,adult,cutting,vegetable,"[[201.0, 225.6], [250.2, 291.2]]",0,correct,tIoU 0.60,,"adult - cutting - vegetable [[29.6, 37.0], [191.0, 293.0]]",action
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,21,adult,holding,others,"[[40.8, 61.4], [123.0, 176.2]]",1,wrong time,tIoU 0.44,,"adult - holding - others [[38.4, 163.2]]",action
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,22,adult,peeling,vegetable,"[[45.0, 61.4], [123.0, 127.0], [139.4, 172.2]]",2,wrong word,"human: cutting, holding",,"adult - holding - vegetable [[17.6, 293.6]]",action
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,23,adult,cleaning,vegetable,"[[184.6, 188.6]]",2,wrong word,"human: cutting, holding",,"adult - holding - vegetable [[17.6, 293.6]]",action
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,24,bag,in,dustbin,"[[123.0, 176.2]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,25,others,on,countertop,"[[180.4, 184.6]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,26,knife,on,countertop,"[[180.4, 184.6]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,27,sponge,on,countertop,"[[180.4, 307.8]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,28,rack,on,countertop,"[[180.4, 184.6]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,29,others,on,board,"[[184.6, 307.8]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,30,bottle,on,countertop,"[[184.6, 246.2]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,31,sponge,on,countertop,"[[184.6, 246.2]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,32,others,on,countertop,"[[184.6, 307.8]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,33,adult,wearing,cloth,"[[192.8, 307.8]]",5,"unlabelled, unsupported",no reply says it,,,action
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,34,adult,looking at,vegetable,"[[233.8, 237.8]]",2,wrong word,"human: cutting, holding",,"adult - holding - vegetable [[17.6, 293.6]]",action
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,35,bowl,on,countertop,"[[299.4, 307.8]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,36,vegetable,in,bowl,"[[303.6, 307.8]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,37,adult,picking,vegetable,"[[303.6, 307.8]]",2,wrong word,"human: cutting, holding",,"adult - holding - vegetable [[17.6, 293.6]]",action
+ReAct,ego4d/b0df76ae-085a-4e4e-869a-61062dbb717f,ego4d,0,cover,on,floor,"[[0.0, 307.8]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,ego4d/b0df76ae-085a-4e4e-869a-61062dbb717f,ego4d,1,can,on,cover,"[[0.0, 154.0], [287.2, 297.4]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,ego4d/b0df76ae-085a-4e4e-869a-61062dbb717f,ego4d,2,fence,next to,floor,"[[0.0, 154.0]]",2,wrong word,human: on,,"fence - on - floor [[0.0, 307.8]]",spatial
+ReAct,ego4d/b0df76ae-085a-4e4e-869a-61062dbb717f,ego4d,3,fence,on,floor,"[[154.0, 307.8]]",1,wrong time,tIoU 0.50,,"fence - on - floor [[0.0, 307.8]]",spatial
+ReAct,ego4d/b0df76ae-085a-4e4e-869a-61062dbb717f,ego4d,4,adult,standing on,floor,"[[0.0, 10.2]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/b0df76ae-085a-4e4e-869a-61062dbb717f,ego4d,5,adult,wearing,shoe,"[[0.0, 184.6], [215.4, 225.6], [256.4, 297.4]]",4,"unlabelled, supported",said at step 2,2,,action
+ReAct,ego4d/b0df76ae-085a-4e4e-869a-61062dbb717f,ego4d,6,adult,holding,brush,"[[30.8, 236.0], [256.4, 307.8]]",0,correct,tIoU 0.85,,"adult - holding - brush [[1.6, 17.0], [21.8, 307.2], [282.2, 286.4]]",action
+ReAct,ego4d/b0df76ae-085a-4e4e-869a-61062dbb717f,ego4d,7,brush,in,can,"[[287.2, 297.4]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,ego4d/b0df76ae-085a-4e4e-869a-61062dbb717f,ego4d,8,adult,brushing,fence,"[[51.2, 82.0], [102.6, 123.2], [143.6, 164.2], [184.6, 205.2], [225.6, 236.0]]",4,"unlabelled, supported",said at step 2,2,,action
+ReAct,ego4d/b0df76ae-085a-4e4e-869a-61062dbb717f,ego4d,9,adult,touching,cover,"[[154.0, 164.2]]",5,"unlabelled, unsupported",no reply says it,,,action
+ReAct,ego4d/b0df76ae-085a-4e4e-869a-61062dbb717f,ego4d,10,others,on,cover,"[[287.2, 297.4]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,ego4d/b0df76ae-085a-4e4e-869a-61062dbb717f,ego4d,11,adult,sitting on,cover,"[[287.2, 297.4]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,ego4d/b0df76ae-085a-4e4e-869a-61062dbb717f,ego4d,12,can,next to,adult,"[[287.2, 297.4]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,0,adult,touching,bowl,"[[0.0, 1.0]]",2,wrong word,human: holding,,"adult - holding - bowl [[20.4, 25.0]]",action
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,1,adult,picking,plate,"[[3.0, 5.0]]",2,wrong word,human: holding,,"adult - holding - plate [[3.6, 11.2]]",action
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,2,adult,holding,plate,"[[4.0, 13.0], [24.2, 25.6], [44.8, 47.8], [53.4, 56.4]]",1,wrong time,tIoU 0.43,,"adult - holding - plate [[3.6, 11.2]]",action
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,3,adult,carrying,plate,"[[5.0, 10.0]]",2,wrong word,human: holding,,"adult - holding - plate [[3.6, 11.2]]",action
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,4,adult,touching,cup,"[[14.0, 15.0]]",2,wrong word,human: holding,,"adult - holding - cup [[15.0, 17.6]]",action
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,5,adult,touching,plate,"[[15.0, 16.2]]",2,wrong word,human: holding,,"adult - holding - plate [[3.6, 11.2]]",action
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,6,adult,looking at,table,"[[0.0, 6.0]]",4,"unlabelled, supported",said at step 2,2,,action
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,7,adult,looking at,cabinet,"[[6.0, 15.0]]",4,"unlabelled, supported",said at step 1,1,,action
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,8,adult,in front of,cabinet,"[[5.0, 16.2], [23.0, 25.6], [31.0, 42.0], [47.8, 56.4]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,9,adult,in front of,table,"[[19.0, 20.2], [28.2, 29.6], [43.4, 46.4]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,10,adult,carrying,bowl,"[[29.6, 32.2]]",2,wrong word,human: holding,,"adult - holding - bowl [[20.4, 25.0]]",action
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,11,adult,holding,bowl,"[[29.6, 32.2], [50.6, 52.0]]",1,wrong time,tIoU 0.48,,"adult - holding - bowl [[29.6, 33.6]]",action
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,12,adult,touching,glass,"[[35.0, 40.6]]",4,"unlabelled, supported",said at step 3,3,,action
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,13,cloth,on,table,"[[0.0, 9.0]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,14,teapot,on,table,"[[0.0, 8.0]]",1,wrong time,tIoU 0.14,,"teapot - on - table [[0.0, 56.6]]",spatial
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,15,bowl,on,table,"[[0.0, 8.0], [17.6, 28.2]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,16,plate,on,table,"[[0.0, 3.0], [17.6, 20.2], [28.2, 29.6]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,17,teapot,on,cabinet,"[[6.0, 16.2], [24.2, 27.0], [31.0, 42.0], [47.8, 56.4]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,18,glass,on,cabinet,"[[5.0, 16.2], [21.6, 27.0], [31.0, 42.0], [47.8, 56.4]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,19,cup,on,cabinet,"[[5.0, 16.2], [23.0, 27.0], [31.0, 42.0], [47.8, 56.4]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,20,plate,on,cabinet,"[[11.0, 16.2], [21.6, 27.0], [31.0, 35.0], [49.2, 52.0]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,21,plate,in,cabinet,"[[10.0, 15.0]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,22,bowl,on,cabinet,"[[32.2, 35.0], [37.8, 42.0], [47.8, 49.2]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,23,bowl,on,plate,"[[52.0, 56.4]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,24,cup,on,table,"[[19.0, 20.2]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,25,chair,next to,table,"[[0.0, 7.0], [19.0, 20.2], [28.2, 29.6], [43.4, 44.8]]",2,wrong word,human: on,,"chair - on - table [[0.0, 56.6]]",spatial
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,26,door,on,cabinet,"[[21.6, 23.0], [31.0, 35.0]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,27,stairs,next to,cabinet,"[[21.6, 23.0], [33.6, 35.0]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,28,table,on,floor,"[[17.6, 21.6], [28.2, 29.6]]",1,wrong time,tIoU 0.10,,"table - on - floor [[0.0, 56.6]]",spatial
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,29,cabinet,on,floor,"[[21.6, 23.0], [31.0, 35.0]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,0,rack,on,countertop,"[[0.0, 90.8]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,1,board,on,countertop,"[[0.0, 98.2]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,2,board,next to,rack,"[[0.0, 65.6]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,3,bottle,on,countertop,"[[0.0, 105.4]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,4,tray,on,countertop,"[[0.0, 105.4]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,5,sponge,in,tray,"[[0.0, 65.6]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,6,sponge,on,countertop,"[[65.6, 105.4]]",1,wrong time,tIoU 0.00,,"sponge - on - countertop [[9.4, 16.2]]",spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,7,tray,on,countertop,"[[0.0, 105.4]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,8,bottle,in,tray,"[[0.0, 105.4]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,9,bottle,in,tray,"[[0.0, 105.4]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,10,bottle,on,countertop,"[[0.0, 65.6]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,11,box,on,countertop,"[[0.0, 65.6]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,12,teapot,on,countertop,"[[98.2, 105.4], [120.0, 152.4]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,13,cellphone,on,countertop,"[[98.2, 105.4], [120.0, 152.4]]",1,wrong time,tIoU 0.26,,"cellphone - on - countertop [[0.0, 154.2]]",spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,14,cloth,on,countertop,"[[43.6, 56.8], [76.4, 83.6]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,15,bowl,in,sink,"[[0.0, 26.2], [30.6, 43.6]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,16,adult,holding,spatula,"[[0.0, 13.0]]",0,correct,tIoU 0.92,,"adult - holding - spatula [[0.0, 14.2]]",action
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,17,adult,cleaning,spatula,"[[0.0, 8.6]]",2,wrong word,human: holding,,"adult - holding - spatula [[0.0, 14.2]]",action
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,18,adult,holding,sponge,"[[34.8, 39.2], [61.2, 65.6]]",1,wrong time,tIoU 0.19,,"adult - holding - sponge [[0.0, 4.0], [7.0, 9.8], [16.0, 19.0], [22.8, 26.4], [33.8, 67.8]]",action
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,19,adult,holding,cloth,"[[83.6, 87.2]]",5,"unlabelled, unsupported",no reply says it,,,action
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,20,adult,cleaning,sponge,"[[61.2, 65.6]]",2,wrong word,human: holding,,"adult - holding - sponge [[0.0, 4.0], [7.0, 9.8], [16.0, 19.0], [22.8, 26.4], [33.8, 67.8]]",action
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,21,adult,cleaning,pot,"[[65.6, 76.4], [83.6, 87.2]]",4,"unlabelled, supported",said at step 3,3,,action
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,22,adult,holding,pot,"[[69.2, 94.6]]",4,"unlabelled, supported",said at step 3,3,,action
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,23,adult,walking on,floor,"[[116.2, 120.0]]",4,"unlabelled, supported",said at step 3,3,,action
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,24,pot,in,sink,"[[65.6, 76.4]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,25,plate,in,rack,"[[65.6, 90.8]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,26,others,in,rack,"[[65.6, 98.2]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,27,faucet,on,countertop,"[[65.6, 90.8], [98.2, 105.4]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,28,pot,on,stove,"[[109.0, 112.6]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,29,pot,on,stove,"[[109.0, 112.6]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,30,paper,on,countertop,"[[109.0, 112.6]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,31,table,on,floor,"[[98.2, 101.8], [116.2, 155.2]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,32,chair,on,floor,"[[98.2, 101.8], [116.2, 155.2]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,33,dustbin,on,floor,"[[116.2, 152.4]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,34,cloth,hanging from,wall,"[[116.2, 155.2]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,35,sofa,on,floor,"[[131.6, 164.2]]",4,"unlabelled, supported",said at step 4,4,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,36,chair,on,floor,"[[131.6, 164.2]]",4,"unlabelled, supported",said at step 4,4,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,37,tv,on,cabinet,"[[131.6, 161.2]]",4,"unlabelled, supported",said at step 4,4,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,38,adult,opening,fridge,"[[125.8, 128.8]]",2,wrong word,human: touching,,"adult - touching - fridge [[123.0, 129.2]]",action
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,39,adult,holding,cellphone,"[[158.2, 164.2]]",0,correct,tIoU 0.58,,"adult - holding - cellphone [[154.0, 164.4]]",action
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,40,adult,looking at,cellphone,"[[158.2, 164.2]]",2,wrong word,human: holding,,"adult - holding - cellphone [[154.0, 164.4]]",action
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,41,chair,next to,table,"[[120.0, 155.2]]",2,wrong word,"human: beside, in front of",,"chair - in front of - table [[0.0, 164.4]]",spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,42,others,on,table,"[[120.0, 155.2]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,43,box,on,table,"[[120.0, 155.2]]",4,"unlabelled, supported",said at step 4,4,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,44,paper,on,fridge,"[[122.8, 128.8]]",4,"unlabelled, supported",said at step 4,4,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,45,toy,on,fridge,"[[122.8, 128.8]]",4,"unlabelled, supported",said at step 4,4,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,46,cup,on,table,"[[131.6, 155.2]]",4,"unlabelled, supported",said at step 4,4,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,47,bag,on,table,"[[131.6, 143.4]]",4,"unlabelled, supported",said at step 4,4,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,48,bowl,on,table,"[[149.4, 155.2]]",4,"unlabelled, supported",said at step 4,4,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,49,table,on,floor,"[[131.6, 164.2]]",4,"unlabelled, supported",said at step 4,4,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,50,hat,in,cabinet,"[[134.6, 161.2]]",4,"unlabelled, supported",said at step 4,4,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,51,tray,on,table,"[[131.6, 161.2]]",4,"unlabelled, supported",said at step 4,4,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,52,bowl,on,table,"[[131.6, 161.2]]",4,"unlabelled, supported",said at step 4,4,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,53,others,on,table,"[[131.6, 161.2]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,54,bottle,on,table,"[[131.6, 161.2]]",4,"unlabelled, supported",said at step 4,4,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,55,others,on,table,"[[134.6, 161.2]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,56,book,on,table,"[[134.6, 161.2]]",4,"unlabelled, supported",said at step 4,4,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,57,box,on,table,"[[134.6, 161.2]]",4,"unlabelled, supported",said at step 4,4,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,58,bottle,on,floor,"[[134.6, 161.2]]",4,"unlabelled, supported",said at step 4,4,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,59,pillow,on,sofa,"[[131.6, 158.2]]",4,"unlabelled, supported",said at step 4,4,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,60,pillow,on,sofa,"[[131.6, 158.2]]",4,"unlabelled, supported",said at step 4,4,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,61,bag,on,sofa,"[[131.6, 158.2]]",1,wrong time,tIoU 0.16,,"bag - on - sofa [[0.0, 164.4]]",spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,62,cloth,on,sofa,"[[131.6, 158.2]]",4,"unlabelled, supported",said at step 4,4,,spatial
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,63,pillow,on,chair,"[[131.6, 158.2]]",4,"unlabelled, supported",said at step 4,4,,spatial
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,0,adult,sitting on,sofa,"[[0.0, 315.8]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,1,adult,sitting on,floor,"[[0.0, 126.0]]",1,wrong time,tIoU 0.40,,"adult - sitting on - floor [[0.0, 316.0]]",spatial
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,2,cat,on,adult,"[[0.0, 126.0]]",1,wrong time,tIoU 0.40,,"cat - on - adult [[0.0, 316.0]]",spatial
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,3,cat,lying on,sofa,"[[126.0, 315.8]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,4,bowl,on,adult,"[[0.0, 126.0]]",3,reversed,,,"adult - holding - bowl [[67.6, 69.8]]",spatial
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,5,bowl,on,sofa,"[[126.0, 315.8]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,6,pillow,on,sofa,"[[8.4, 265.0], [290.4, 315.8]]",0,correct,tIoU 0.89,,"pillow - on - sofa [[0.0, 316.0]]",spatial
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,7,pillow,on,sofa,"[[75.6, 239.8], [265.0, 315.8]]",0,correct,tIoU 0.68,,"pillow - on - sofa [[0.0, 316.0]]",spatial
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,8,table,on,floor,"[[0.0, 126.0]]",1,wrong time,tIoU 0.40,,"table - on - floor [[0.0, 316.0]]",spatial
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,9,others,on,floor,"[[0.0, 126.0]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,10,scissor,on,table,"[[75.6, 277.8], [303.0, 315.8]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,11,cellphone,on,table,"[[75.6, 315.8]]",0,correct,tIoU 0.76,,"cellphone - on - table [[0.0, 316.0]]",spatial
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,12,cup,on,table,"[[84.0, 126.0], [176.6, 277.8]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,13,adult,in front of,adult,"[[126.0, 315.8]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,14,adult,holding,bag,"[[67.2, 75.6]]",1,wrong time,tIoU 0.10,,"adult - holding - bag [[0.0, 81.0]]",action
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,15,adult,holding,brush,"[[8.4, 50.4], [67.2, 75.6]]",0,correct,tIoU 0.63,,"adult - holding - brush [[0.0, 80.4]]",action
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,16,adult,brushing,cat,"[[8.4, 50.4]]",2,wrong word,"human: caressing, feeding",,"adult - caressing - cat [[0.0, 269.2]]",action
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,17,adult,holding,brush,"[[84.0, 265.0], [303.0, 315.8]]",0,correct,tIoU 0.82,,"adult - holding - brush [[80.2, 316.0]]",action
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,18,adult,brushing,cat,"[[84.0, 109.2], [126.0, 239.8], [303.0, 315.8]]",2,wrong word,"human: caressing, feeding",,"adult - caressing - cat [[0.0, 269.2]]",action
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,19,cat,eating,bowl,"[[0.0, 75.6], [151.2, 239.8]]",4,"unlabelled, supported",said at step 2,2,,action
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,20,adult,touching,cat,"[[58.8, 75.6], [100.8, 126.0]]",2,wrong word,"human: caressing, feeding",,"adult - caressing - cat [[0.0, 269.2]]",action
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,21,adult,touching,cat,"[[84.0, 109.2]]",2,wrong word,"human: caressing, feeding",,"adult - caressing - cat [[0.0, 269.2]]",action
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,22,adult,caressing,cat,"[[126.0, 239.8]]",1,wrong time,tIoU 0.49,,"adult - caressing - cat [[82.2, 316.0]]",action
+ReAct,epic_kitchen/P01_13,epic_kitchen,0,adult,standing on,floor,"[[0.0, 25.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P01_13,epic_kitchen,1,adult,walking on,floor,"[[29.6, 34.2]]",4,"unlabelled, supported",said at step 3,3,,action
+ReAct,epic_kitchen/P01_13,epic_kitchen,2,mat,on,table,"[[0.0, 27.2]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P01_13,epic_kitchen,3,cup,on,mat,"[[0.0, 16.6]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P01_13,epic_kitchen,4,spoon,in,cup,"[[0.0, 18.2], [36.6, 46.0]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,epic_kitchen/P01_13,epic_kitchen,5,box,on,table,"[[0.0, 8.2]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P01_13,epic_kitchen,6,chair,next to,table,"[[0.0, 8.2], [20.0, 27.2], [75.6, 93.6]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P01_13,epic_kitchen,7,chair,next to,table,"[[0.0, 8.2], [20.0, 27.2], [75.6, 93.6]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P01_13,epic_kitchen,8,towel,hanging from,cabinet,"[[10.0, 15.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P01_13,epic_kitchen,9,adult,holding,bag,"[[1.6, 5.0]]",1,wrong time,tIoU 0.49,,"adult - holding - bag [[0.6, 7.6]]",action
+ReAct,epic_kitchen/P01_13,epic_kitchen,10,adult,folding,bag,"[[1.6, 3.2]]",2,wrong word,human: holding,,"adult - holding - bag [[0.6, 7.6]]",action
+ReAct,epic_kitchen/P01_13,epic_kitchen,11,adult,placing,bag,"[[5.0, 6.6]]",2,wrong word,human: holding,,"adult - holding - bag [[0.6, 7.6]]",action
+ReAct,epic_kitchen/P01_13,epic_kitchen,12,adult,closing,box,"[[6.6, 8.2]]",2,wrong word,human: holding,,"adult - holding - box [[4.6, 15.6]]",action
+ReAct,epic_kitchen/P01_13,epic_kitchen,13,adult,holding,box,"[[8.2, 11.6]]",1,wrong time,tIoU 0.31,,"adult - holding - box [[4.6, 15.6]]",action
+ReAct,epic_kitchen/P01_13,epic_kitchen,14,adult,opening,cabinet,"[[68.8, 71.2]]",1,wrong time,tIoU 0.26,,"adult - opening - cabinet [[11.8, 16.2], [69.0, 70.8]]",action
+ReAct,epic_kitchen/P01_13,epic_kitchen,15,adult,carrying,cup,"[[16.6, 18.2]]",2,wrong word,"human: cleaning, holding",,"adult - holding - cup [[18.0, 20.2]]",action
+ReAct,epic_kitchen/P01_13,epic_kitchen,16,adult,holding,mat,"[[23.2, 27.2]]",1,wrong time,tIoU 0.39,,"adult - holding - mat [[21.8, 32.0]]",action
+ReAct,epic_kitchen/P01_13,epic_kitchen,17,adult,folding,mat,"[[23.2, 25.0]]",2,wrong word,human: holding,,"adult - holding - mat [[21.8, 32.0]]",action
+ReAct,epic_kitchen/P01_13,epic_kitchen,18,table,on,floor,"[[25.0, 27.2]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P01_13,epic_kitchen,19,adult,holding,bottle,"[[36.6, 39.0]]",1,wrong time,tIoU 0.00,,"adult - holding - bottle [[73.6, 86.0]]",action
+ReAct,epic_kitchen/P01_13,epic_kitchen,20,adult,touching,faucet,"[[39.0, 41.2]]",1,wrong time,tIoU 0.32,,"adult - touching - faucet [[39.2, 42.0], [58.6, 61.8]]",action
+ReAct,epic_kitchen/P01_13,epic_kitchen,21,adult,holding,cup,"[[41.2, 48.2], [53.0, 62.2]]",1,wrong time,tIoU 0.00,,"adult - holding - cup [[18.0, 20.2]]",action
+ReAct,epic_kitchen/P01_13,epic_kitchen,22,adult,cleaning,cup,"[[43.6, 50.6], [53.0, 62.2]]",0,correct,tIoU 0.72,,"adult - cleaning - cup [[40.0, 62.0]]",action
+ReAct,epic_kitchen/P01_13,epic_kitchen,23,adult,holding,spoon,"[[43.6, 50.6]]",0,correct,tIoU 0.67,,"adult - holding - spoon [[41.8, 52.2]]",action
+ReAct,epic_kitchen/P01_13,epic_kitchen,24,adult,cleaning,spoon,"[[43.6, 50.6]]",2,wrong word,human: holding,,"adult - holding - spoon [[41.8, 52.2]]",action
+ReAct,epic_kitchen/P01_13,epic_kitchen,25,cup,in,sink,"[[36.6, 50.6]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,epic_kitchen/P01_13,epic_kitchen,26,sponge,on,sink,"[[36.6, 64.4]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P01_13,epic_kitchen,27,cloth,on,sink,"[[36.6, 60.0]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P01_13,epic_kitchen,28,cloth,on,countertop,"[[60.0, 64.4]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P01_13,epic_kitchen,29,rack,on,countertop,"[[36.6, 60.0]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P01_13,epic_kitchen,30,rack,next to,sink,"[[36.6, 60.0]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P01_13,epic_kitchen,31,rack,on,sink,"[[60.0, 64.4]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P01_13,epic_kitchen,32,bottle,on,countertop,"[[39.0, 64.4]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P01_13,epic_kitchen,33,bottle,on,countertop,"[[39.0, 64.4]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P01_13,epic_kitchen,34,water,in,cup,"[[41.2, 50.6]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,epic_kitchen/P01_13,epic_kitchen,35,spoon,in,rack,"[[53.0, 62.2]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P01_13,epic_kitchen,36,kettle,on,countertop,"[[68.8, 71.2]]",4,"unlabelled, supported",said at step 4,4,,spatial
+ReAct,epic_kitchen/P01_13,epic_kitchen,37,microwave,on,countertop,"[[68.8, 71.2]]",4,"unlabelled, supported",said at step 4,4,,spatial
+ReAct,epic_kitchen/P01_13,epic_kitchen,38,adult,holding,bottle,"[[73.4, 84.6]]",0,correct,tIoU 0.87,,"adult - holding - bottle [[73.6, 86.0]]",action
+ReAct,epic_kitchen/P01_13,epic_kitchen,39,adult,holding,glass,"[[73.4, 80.0]]",1,wrong time,tIoU 0.30,,"adult - holding - glass [[70.4, 92.2]]",action
+ReAct,epic_kitchen/P01_13,epic_kitchen,40,adult,pouring water into,glass,"[[75.6, 80.0]]",2,wrong word,human: holding,,"adult - holding - glass [[70.4, 92.2]]",action
+ReAct,epic_kitchen/P01_13,epic_kitchen,41,adult,drinking from,glass,"[[86.8, 89.0]]",2,wrong word,human: holding,,"adult - holding - glass [[70.4, 92.2]]",action
+ReAct,epic_kitchen/P01_13,epic_kitchen,42,candle,on,table,"[[73.4, 93.6]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P01_13,epic_kitchen,43,bottle,on,table,"[[82.4, 84.6], [91.2, 93.6]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P01_13,epic_kitchen,44,glass,on,table,"[[91.2, 93.6]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P01_13,epic_kitchen,45,bowl,on,table,"[[82.4, 89.0]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P01_13,epic_kitchen,46,sofa,on,floor,"[[86.8, 89.0]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P01_13,epic_kitchen,47,cabinet,on,floor,"[[86.8, 89.0]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P01_13,epic_kitchen,48,tray,on,cabinet,"[[86.8, 89.0]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P01_13,epic_kitchen,49,clock,on,cabinet,"[[86.8, 89.0]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P04_07,epic_kitchen,0,adult,opening,cabinet,"[[5.0, 8.2]]",1,wrong time,tIoU 0.00,,"adult - opening - cabinet [[8.2, 8.8], [48.6, 49.4]]",action
+ReAct,epic_kitchen/P04_07,epic_kitchen,1,adult,picking,box,"[[10.0, 11.6]]",2,wrong word,human: holding,,"adult - holding - box [[4.4, 7.0]]",action
+ReAct,epic_kitchen/P04_07,epic_kitchen,2,adult,holding,box,"[[13.2, 18.2], [41.0, 47.0]]",0,correct,tIoU 0.83,,"adult - holding - box [[12.8, 18.6], [40.4, 47.8]]",action
+ReAct,epic_kitchen/P04_07,epic_kitchen,3,adult,opening,box,"[[16.6, 18.2]]",2,wrong word,human: holding,,"adult - holding - box [[4.4, 7.0]]",action
+ReAct,epic_kitchen/P04_07,epic_kitchen,4,adult,holding,pan,"[[20.0, 35.0]]",0,correct,tIoU 0.82,,"adult - holding - pan [[19.0, 37.2]]",action
+ReAct,epic_kitchen/P04_07,epic_kitchen,5,adult,holding,spatula,"[[20.0, 35.0]]",2,wrong word,human: touching,,"adult - touching - spatula [[19.4, 36.8]]",action
+ReAct,epic_kitchen/P04_07,epic_kitchen,6,adult,stirring,pan,"[[20.0, 35.0]]",2,wrong word,human: holding,,"adult - holding - pan [[19.0, 37.2]]",action
+ReAct,epic_kitchen/P04_07,epic_kitchen,7,adult,touching,box,"[[37.0, 39.0]]",2,wrong word,human: holding,,"adult - holding - box [[4.4, 7.0]]",action
+ReAct,epic_kitchen/P04_07,epic_kitchen,8,adult,carrying,box,"[[41.0, 47.0]]",2,wrong word,human: holding,,"adult - holding - box [[4.4, 7.0]]",action
+ReAct,epic_kitchen/P04_07,epic_kitchen,9,adult,opening,fridge,"[[43.0, 45.0], [92.0, 94.2]]",1,wrong time,tIoU 0.18,,"adult - opening - fridge [[5.8, 6.8], [42.6, 44.0]]",action
+ReAct,epic_kitchen/P04_07,epic_kitchen,10,adult,holding,pan,"[[55.0, 71.2]]",0,correct,tIoU 0.72,,"adult - holding - pan [[54.6, 77.2]]",action
+ReAct,epic_kitchen/P04_07,epic_kitchen,11,adult,holding,spatula,"[[55.0, 71.2]]",2,wrong word,human: touching,,"adult - touching - spatula [[19.4, 36.8]]",action
+ReAct,epic_kitchen/P04_07,epic_kitchen,12,adult,touching,stove,"[[73.6, 76.0]]",2,wrong word,human: cleaning,,"adult - cleaning - stove [[83.6, 87.0]]",action
+ReAct,epic_kitchen/P04_07,epic_kitchen,13,adult,holding,towel,"[[83.0, 85.2]]",4,"unlabelled, supported",said at step 4,4,,action
+ReAct,epic_kitchen/P04_07,epic_kitchen,14,adult,holding,condiment,"[[109.6, 118.4]]",5,"unlabelled, unsupported",no reply says it,,,action
+ReAct,epic_kitchen/P04_07,epic_kitchen,15,pan,on,stove,"[[0.0, 90.0], [103.0, 105.2]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,epic_kitchen/P04_07,epic_kitchen,16,pan,on,stove,"[[0.0, 55.0], [76.0, 90.0], [103.0, 105.2]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,epic_kitchen/P04_07,epic_kitchen,17,pan,on,stove,"[[0.0, 20.0], [37.0, 90.0], [103.0, 105.2]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,epic_kitchen/P04_07,epic_kitchen,18,spatula,in,pan,"[[0.0, 20.0], [37.0, 90.0], [103.0, 105.2]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P04_07,epic_kitchen,19,spatula,in,pan,"[[0.0, 55.0], [76.0, 90.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P04_07,epic_kitchen,20,box,on,stove,"[[20.0, 39.0]]",0,correct,tIoU 0.89,,"box - on - stove [[19.4, 37.4]]",spatial
+ReAct,epic_kitchen/P04_07,epic_kitchen,21,box,on,stove,"[[57.2, 87.6]]",1,wrong time,tIoU 0.00,,"box - on - stove [[19.4, 37.4]]",spatial
+ReAct,epic_kitchen/P04_07,epic_kitchen,22,cover,on,countertop,"[[21.6, 25.0], [57.2, 85.2]]",4,"unlabelled, supported",said at step 4,4,,spatial
+ReAct,epic_kitchen/P04_07,epic_kitchen,23,pot,on,countertop,"[[0.0, 16.6], [41.0, 90.0]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,epic_kitchen/P04_07,epic_kitchen,24,kettle,on,countertop,"[[0.0, 55.0], [57.2, 90.0], [103.0, 105.2]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P04_07,epic_kitchen,25,board,on,countertop,"[[0.0, 90.0]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,epic_kitchen/P04_07,epic_kitchen,26,microwave,on,countertop,"[[0.0, 15.0], [73.6, 85.2]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P04_07,epic_kitchen,27,condiment,on,countertop,"[[0.0, 55.0], [57.2, 94.2], [103.0, 105.2]]",4,"unlabelled, supported",said at step 4,4,,spatial
+ReAct,epic_kitchen/P04_07,epic_kitchen,28,condiment,in,drawer,"[[109.6, 120.6]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P04_07,epic_kitchen,29,bottle,on,countertop,"[[25.0, 90.0], [103.0, 105.2]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,epic_kitchen/P04_07,epic_kitchen,30,towel,hanging from,oven,"[[0.0, 25.0]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P04_07,epic_kitchen,31,towel,hanging from,oven,"[[0.0, 25.0]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P04_07,epic_kitchen,32,towel,on,countertop,"[[57.2, 94.2], [103.0, 105.2]]",4,"unlabelled, supported",said at step 4,4,,spatial
+ReAct,epic_kitchen/P04_07,epic_kitchen,33,spoon,on,board,"[[25.0, 55.0]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,epic_kitchen/P04_07,epic_kitchen,34,knife,on,board,"[[25.0, 55.0]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,epic_kitchen/P04_07,epic_kitchen,35,fork,on,countertop,"[[25.0, 55.0]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,epic_kitchen/P04_07,epic_kitchen,36,stove,on,countertop,"[[55.0, 90.0]]",4,"unlabelled, supported",said at step 4,4,,spatial
+ReAct,epic_kitchen/P04_07,epic_kitchen,37,bag,on,floor,"[[107.4, 114.0]]",4,"unlabelled, supported",said at step 5,5,,spatial
+ReAct,epic_kitchen/P04_16,epic_kitchen,0,adult,holding,glass,"[[5.6, 14.4], [118.4, 130.0], [199.4, 202.2]]",0,correct,tIoU 0.65,,"adult - holding - glass [[2.0, 15.2], [114.2, 132.0], [199.6, 204.0]]",action
+ReAct,epic_kitchen/P04_16,epic_kitchen,1,adult,holding,pan,"[[17.2, 34.4], [63.4, 66.2], [95.2, 112.6], [135.6, 138.6]]",2,wrong word,human: touching,,"adult - touching - pan [[16.4, 35.2], [62.4, 68.2], [94.4, 113.6]]",action
+ReAct,epic_kitchen/P04_16,epic_kitchen,2,adult,holding,spatula,"[[17.2, 34.4], [63.4, 66.2], [95.2, 112.6], [127.0, 147.2]]",2,wrong word,human: touching,,"adult - touching - spatula [[15.2, 36.0], [61.6, 68.2], [93.4, 113.8], [126.0, 149.6], [155.6, 158.2]]",action
+ReAct,epic_kitchen/P04_16,epic_kitchen,3,adult,stirring,meat,"[[17.2, 34.4], [130.0, 138.6]]",5,"unlabelled, unsupported",no reply says it,,,action
+ReAct,epic_kitchen/P04_16,epic_kitchen,4,adult,stirring,vegetable,"[[17.2, 34.4]]",5,"unlabelled, unsupported",no reply says it,,,action
+ReAct,epic_kitchen/P04_16,epic_kitchen,5,adult,holding,cup,"[[43.2, 51.8], [72.0, 75.0]]",0,correct,tIoU 0.56,,"adult - holding - cup [[36.6, 39.4], [41.2, 53.0], [70.4, 76.4]]",action
+ReAct,epic_kitchen/P04_16,epic_kitchen,6,adult,pouring,grain,"[[43.2, 51.8], [72.0, 75.0]]",4,"unlabelled, supported",said at step 2,2,,action
+ReAct,epic_kitchen/P04_16,epic_kitchen,7,adult,holding,bag,"[[40.2, 60.4], [69.2, 89.4]]",0,correct,tIoU 0.90,,"adult - holding - bag [[39.6, 61.6], [68.6, 91.4]]",action
+ReAct,epic_kitchen/P04_16,epic_kitchen,8,adult,stirring,grain,"[[63.4, 66.2]]",5,"unlabelled, unsupported",no reply says it,,,action
+ReAct,epic_kitchen/P04_16,epic_kitchen,9,adult,stirring,pan,"[[95.2, 112.6]]",2,wrong word,human: touching,,"adult - touching - pan [[16.4, 35.2], [62.4, 68.2], [94.4, 113.6]]",action
+ReAct,epic_kitchen/P04_16,epic_kitchen,10,adult,holding,fork,"[[115.4, 124.2]]",2,wrong word,human: touching,,"adult - touching - fork [[114.6, 125.8]]",action
+ReAct,epic_kitchen/P04_16,epic_kitchen,11,adult,pouring,glass,"[[118.4, 121.2]]",2,wrong word,human: holding,,"adult - holding - glass [[2.0, 15.2], [114.2, 132.0], [199.6, 204.0]]",action
+ReAct,epic_kitchen/P04_16,epic_kitchen,12,adult,holding,condiment,"[[150.2, 153.0], [187.8, 196.4]]",1,wrong time,tIoU 0.30,,"adult - holding - condiment [[158.4, 172.8], [185.2, 196.2]]",action
+ReAct,epic_kitchen/P04_16,epic_kitchen,13,adult,holding,spoon,"[[176.2, 182.0]]",0,correct,tIoU 0.60,,"adult - holding - spoon [[173.8, 183.4]]",action
+ReAct,epic_kitchen/P04_16,epic_kitchen,14,pan,on,stove,"[[0.0, 2.8], [11.4, 37.4], [43.2, 57.6], [63.4, 66.2], [72.0, 80.8], [92.2, 158.8], [176.2, 216.8]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,epic_kitchen/P04_16,epic_kitchen,15,spatula,in,pan,"[[0.0, 2.8], [11.4, 37.4], [43.2, 57.6], [63.4, 66.2], [72.0, 80.8], [92.2, 112.6], [118.4, 124.2]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,epic_kitchen/P04_16,epic_kitchen,16,meat,in,pan,"[[0.0, 2.8], [11.4, 37.4], [130.0, 158.8]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P04_16,epic_kitchen,17,vegetable,in,pan,"[[0.0, 2.8], [11.4, 37.4]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P04_16,epic_kitchen,18,stove,on,countertop,"[[0.0, 2.8], [11.4, 66.2], [72.0, 80.8], [176.2, 216.8]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,epic_kitchen/P04_16,epic_kitchen,19,teapot,on,countertop,"[[0.0, 2.8], [11.4, 37.4], [43.2, 57.6], [63.4, 66.2], [72.0, 77.8], [92.2, 141.4], [147.2, 158.8], [176.2, 216.8]]",4,"unlabelled, supported",said at step 4,4,,spatial
+ReAct,epic_kitchen/P04_16,epic_kitchen,20,paper,on,countertop,"[[0.0, 2.8], [11.4, 37.4], [130.0, 158.8], [176.2, 216.8]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P04_16,epic_kitchen,21,bottle,on,countertop,"[[0.0, 2.8], [11.4, 43.2], [92.2, 141.4], [147.2, 150.2], [176.2, 216.8]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,epic_kitchen/P04_16,epic_kitchen,22,bottle,on,countertop,"[[43.2, 66.2], [72.0, 80.8], [176.2, 216.8]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,epic_kitchen/P04_16,epic_kitchen,23,bottle,on,countertop,"[[43.2, 66.2], [72.0, 80.8], [176.2, 216.8]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,epic_kitchen/P04_16,epic_kitchen,24,pot,on,countertop,"[[0.0, 2.8], [11.4, 40.2], [43.2, 60.4], [92.2, 124.2], [130.0, 144.4], [156.0, 158.8], [176.2, 216.8]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,epic_kitchen/P04_16,epic_kitchen,25,board,on,countertop,"[[0.0, 2.8], [11.4, 37.4], [40.2, 80.8], [92.2, 112.6], [132.8, 144.4], [153.0, 158.8], [176.2, 216.8]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P04_16,epic_kitchen,26,knife,on,board,"[[11.4, 34.4], [48.8, 66.2], [72.0, 80.8], [92.2, 112.6], [132.8, 144.4], [153.0, 158.8], [176.2, 216.8]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P04_16,epic_kitchen,27,glass,on,countertop,"[[31.6, 37.4], [141.4, 153.0], [176.2, 199.4], [205.2, 216.8]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P04_16,epic_kitchen,28,grain,in,pan,"[[43.2, 57.6], [63.4, 66.2], [72.0, 80.8]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P04_16,epic_kitchen,29,cup,on,board,"[[54.6, 66.2]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,epic_kitchen/P04_16,epic_kitchen,30,spoon,on,board,"[[184.8, 216.8]]",4,"unlabelled, supported",said at step 6,6,,spatial
+ReAct,epic_kitchen/P04_16,epic_kitchen,31,condiment,on,countertop,"[[43.2, 57.6], [63.4, 66.2], [72.0, 77.8]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P04_16,epic_kitchen,32,dustbin,on,floor,"[[83.6, 86.6]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,epic_kitchen/P04_16,epic_kitchen,33,spoon,in,drawer,"[[83.6, 86.6]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,epic_kitchen/P04_16,epic_kitchen,34,knife,on,countertop,"[[86.6, 89.4]]",4,"unlabelled, supported",said at step 4,4,,spatial
+ReAct,epic_kitchen/P04_16,epic_kitchen,35,fork,in,glass,"[[115.4, 124.2]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P04_16,epic_kitchen,36,fork,on,board,"[[132.8, 144.4], [153.0, 158.8], [176.2, 216.8]]",4,"unlabelled, supported",said at step 5,5,,spatial
+ReAct,epic_kitchen/P04_16,epic_kitchen,37,strainer,on,countertop,"[[161.8, 164.6]]",4,"unlabelled, supported",said at step 5,5,,spatial
+ReAct,epic_kitchen/P04_16,epic_kitchen,38,bag,on,floor,"[[161.8, 170.4]]",4,"unlabelled, supported",said at step 5,5,,spatial
+ReAct,epic_kitchen/P04_16,epic_kitchen,39,condiment,in,drawer,"[[167.6, 170.4]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P04_16,epic_kitchen,40,condiment,on,board,"[[176.2, 184.8], [196.4, 216.8]]",4,"unlabelled, supported",said at step 6,6,,spatial
+ReAct,epic_kitchen/P04_16,epic_kitchen,41,spatula,on,board,"[[184.8, 216.8]]",1,wrong time,tIoU 0.00,,"spatula - on - board [[148.8, 154.4]]",spatial
+ReAct,epic_kitchen/P08_14,epic_kitchen,0,adult,standing on,floor,"[[2.0, 151.8]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P08_14,epic_kitchen,1,adult,wearing,cloth,"[[2.0, 151.8]]",5,"unlabelled, unsupported",no reply says it,,,action
+ReAct,epic_kitchen/P08_14,epic_kitchen,2,adult,wearing,shoe,"[[38.2, 54.4], [91.0, 147.6]]",4,"unlabelled, supported",said at step 5,5,,action
+ReAct,epic_kitchen/P08_14,epic_kitchen,3,adult,holding,teapot,"[[10.0, 16.0], [131.4, 139.6]]",5,"unlabelled, unsupported",no reply says it,,,action
+ReAct,epic_kitchen/P08_14,epic_kitchen,4,adult,touching,faucet,"[[14.0, 16.0]]",2,wrong word,human: holding,,"adult - holding - faucet [[12.6, 16.0], [12.6, 16.0]]",action
+ReAct,epic_kitchen/P08_14,epic_kitchen,5,adult,holding,pan,"[[20.0, 22.0]]",0,correct,tIoU 0.53,,"adult - holding - pan [[19.0, 22.8]]",action
+ReAct,epic_kitchen/P08_14,epic_kitchen,6,adult,holding,cup,"[[147.6, 151.8]]",1,wrong time,tIoU 0.00,,"adult - holding - cup [[26.6, 27.8]]",action
+ReAct,epic_kitchen/P08_14,epic_kitchen,7,adult,carrying,cup,"[[147.6, 151.8]]",2,wrong word,human: holding,,"adult - holding - cup [[26.6, 27.8]]",action
+ReAct,epic_kitchen/P08_14,epic_kitchen,8,adult,picking,vegetable,"[[34.2, 36.2], [40.2, 46.4]]",2,wrong word,human: holding,,"adult - holding - vegetable [[35.6, 49.6], [53.0, 54.2], [55.0, 66.2]]",action
+ReAct,epic_kitchen/P08_14,epic_kitchen,9,adult,holding,vegetable,"[[36.2, 38.2], [56.4, 64.6]]",1,wrong time,tIoU 0.39,,"adult - holding - vegetable [[35.6, 49.6], [53.0, 54.2], [55.0, 66.2]]",action
+ReAct,epic_kitchen/P08_14,epic_kitchen,10,adult,cleaning,vegetable,"[[58.4, 62.6]]",2,wrong word,human: holding,,"adult - holding - vegetable [[35.6, 49.6], [53.0, 54.2], [55.0, 66.2]]",action
+ReAct,epic_kitchen/P08_14,epic_kitchen,11,adult,holding,fruit,"[[72.6, 74.6], [76.8, 82.8]]",1,wrong time,tIoU 0.00,,"adult - holding - fruit [[49.0, 50.4], [53.0, 54.2]]",action
+ReAct,epic_kitchen/P08_14,epic_kitchen,12,adult,cutting,fruit,"[[72.6, 74.6]]",2,wrong word,human: holding,,"adult - holding - fruit [[49.0, 50.4], [53.0, 54.2]]",action
+ReAct,epic_kitchen/P08_14,epic_kitchen,13,adult,holding,knife,"[[70.6, 74.6]]",4,"unlabelled, supported",said at step 4,4,,action
+ReAct,epic_kitchen/P08_14,epic_kitchen,14,adult,touching,board,"[[101.0, 103.0]]",5,"unlabelled, unsupported",no reply says it,,,action
+ReAct,epic_kitchen/P08_14,epic_kitchen,15,adult,holding,paper,"[[88.8, 93.0], [123.4, 127.4]]",5,"unlabelled, unsupported",no reply says it,,,action
+ReAct,epic_kitchen/P08_14,epic_kitchen,16,adult,cleaning,sink,"[[123.4, 125.4]]",4,"unlabelled, supported",said at step 6,6,,action
+ReAct,epic_kitchen/P08_14,epic_kitchen,17,teapot,on,stove,"[[93.0, 109.2]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P08_14,epic_kitchen,18,stove,on,countertop,"[[38.2, 46.4], [52.4, 54.4]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P08_14,epic_kitchen,19,sink,in,countertop,"[[0.0, 26.0], [56.4, 60.6]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P08_14,epic_kitchen,20,faucet,on,sink,"[[10.0, 16.0], [56.4, 60.6]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P08_14,epic_kitchen,21,pan,on,sink,"[[0.0, 18.0], [56.4, 64.6], [68.6, 70.6], [84.8, 131.4], [139.6, 141.6]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P08_14,epic_kitchen,22,rag,on,sink,"[[0.0, 4.0], [20.0, 22.0], [84.8, 91.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P08_14,epic_kitchen,23,bottle,on,countertop,"[[8.0, 18.0], [56.4, 64.6], [68.6, 70.6], [91.0, 121.4]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P08_14,epic_kitchen,24,towel,hanging from,cabinet,"[[0.0, 2.0], [76.8, 84.8], [88.8, 123.4], [149.6, 151.8]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P08_14,epic_kitchen,25,dustbin,on,floor,"[[0.0, 6.0], [149.6, 151.8]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P08_14,epic_kitchen,26,paper,on,countertop,"[[18.0, 22.0], [86.8, 88.8], [93.0, 113.2], [117.2, 121.4], [149.6, 151.8]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P08_14,epic_kitchen,27,board,on,countertop,"[[8.0, 22.0], [56.4, 60.6], [72.6, 84.8], [91.0, 113.2], [133.4, 137.6], [143.6, 145.6]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,epic_kitchen/P08_14,epic_kitchen,28,water,in,teapot,"[[14.0, 16.0]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P08_14,epic_kitchen,29,fridge,in,countertop,"[[30.2, 52.4]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,epic_kitchen/P08_14,epic_kitchen,30,bottle,on,shelf,"[[40.2, 50.4]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P08_14,epic_kitchen,31,bowl,on,shelf,"[[32.2, 36.2]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P08_14,epic_kitchen,32,fruit,on,shelf,"[[32.2, 36.2]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P08_14,epic_kitchen,33,vegetable,on,shelf,"[[32.2, 34.2]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P08_14,epic_kitchen,34,vegetable,on,countertop,"[[38.2, 46.4]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P08_14,epic_kitchen,35,microwave,on,countertop,"[[48.4, 50.4]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,epic_kitchen/P08_14,epic_kitchen,36,water,in,sink,"[[58.4, 60.6]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,epic_kitchen/P08_14,epic_kitchen,37,cup,on,countertop,"[[64.6, 84.8], [91.0, 121.4], [129.4, 145.6]]",4,"unlabelled, supported",said at step 4,4,,spatial
+ReAct,epic_kitchen/P08_14,epic_kitchen,38,vegetable,in,cup,"[[66.6, 84.8], [93.0, 115.2]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P08_14,epic_kitchen,39,fruit,on,board,"[[72.6, 74.6], [80.8, 84.8], [93.0, 113.2], [133.4, 137.6], [143.6, 145.6]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P08_14,epic_kitchen,40,knife,on,board,"[[76.8, 82.8]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P08_14,epic_kitchen,41,paper,on,sink,"[[91.0, 121.4]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P08_14,epic_kitchen,42,knife,on,countertop,"[[93.0, 111.2], [133.4, 137.6], [143.6, 147.6]]",4,"unlabelled, supported",said at step 5,5,,spatial
+ReAct,epic_kitchen/P08_14,epic_kitchen,43,teapot,on,countertop,"[[103.0, 121.4]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P08_14,epic_kitchen,44,bucket,on,floor,"[[149.6, 151.8]]",4,"unlabelled, supported",said at step 6,6,,spatial
+ReAct,epic_kitchen/P08_14,epic_kitchen,45,bottle,in,bucket,"[[149.6, 151.8]]",4,"unlabelled, supported",said at step 6,6,,spatial
+ReAct,epic_kitchen/P08_14,epic_kitchen,46,towel,on,countertop,"[[133.4, 137.6], [143.6, 147.6]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P13_02,epic_kitchen,0,adult,touching,countertop,"[[0.8, 1.8]]",5,"unlabelled, unsupported",no reply says it,,,action
+ReAct,epic_kitchen/P13_02,epic_kitchen,1,adult,walking on,floor,"[[0.0, 3.6], [56.4, 65.4]]",4,"unlabelled, supported",said at step 4,4,,action
+ReAct,epic_kitchen/P13_02,epic_kitchen,2,adult,standing on,floor,"[[14.0, 42.0]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,epic_kitchen/P13_02,epic_kitchen,3,adult,in front of,stove,"[[14.0, 30.8], [40.0, 42.0]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,epic_kitchen/P13_02,epic_kitchen,4,adult,opening,cabinet,"[[5.6, 6.4]]",5,"unlabelled, unsupported",no reply says it,,,action
+ReAct,epic_kitchen/P13_02,epic_kitchen,5,adult,closing,cabinet,"[[12.0, 13.0]]",5,"unlabelled, unsupported",no reply says it,,,action
+ReAct,epic_kitchen/P13_02,epic_kitchen,6,adult,picking,bag,"[[7.4, 8.4], [54.6, 56.4]]",2,wrong word,"human: holding, opening",,"adult - holding - bag [[7.4, 30.4], [54.6, 63.2]]",action
+ReAct,epic_kitchen/P13_02,epic_kitchen,7,adult,holding,bag,"[[7.4, 28.8], [54.6, 61.8]]",0,correct,tIoU 0.91,,"adult - holding - bag [[7.4, 30.4], [54.6, 63.2]]",action
+ReAct,epic_kitchen/P13_02,epic_kitchen,8,adult,opening,bag,"[[8.4, 10.2], [15.8, 17.6]]",1,wrong time,tIoU 0.17,,"adult - opening - bag [[9.6, 10.2]]",action
+ReAct,epic_kitchen/P13_02,epic_kitchen,9,adult,grabbing,noodle,"[[17.6, 19.6]]",2,wrong word,human: holding,,"adult - holding - noodle [[18.2, 23.4]]",action
+ReAct,epic_kitchen/P13_02,epic_kitchen,10,adult,holding,noodle,"[[19.6, 23.2]]",0,correct,tIoU 0.69,,"adult - holding - noodle [[18.2, 23.4]]",action
+ReAct,epic_kitchen/P13_02,epic_kitchen,11,adult,opening,drawer,"[[34.4, 36.4]]",1,wrong time,tIoU 0.42,,"adult - opening - drawer [[35.4, 36.8]]",action
+ReAct,epic_kitchen/P13_02,epic_kitchen,12,adult,holding,spoon,"[[38.2, 54.6]]",4,"unlabelled, supported",said at step 3,3,,action
+ReAct,epic_kitchen/P13_02,epic_kitchen,13,adult,stirring,pot,"[[42.0, 54.6]]",4,"unlabelled, supported",said at step 4,4,,action
+ReAct,epic_kitchen/P13_02,epic_kitchen,14,dustbin,on,floor,"[[0.0, 2.8], [58.2, 63.6]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P13_02,epic_kitchen,15,dustbin,on,floor,"[[0.0, 2.8], [58.2, 63.6]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P13_02,epic_kitchen,16,dustbin,next to,dustbin,"[[58.2, 63.6]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,epic_kitchen/P13_02,epic_kitchen,17,pot,on,stove,"[[3.6, 54.6], [65.4, 69.0]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,epic_kitchen/P13_02,epic_kitchen,18,water,in,pot,"[[14.0, 42.0]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,epic_kitchen/P13_02,epic_kitchen,19,pan,on,countertop,"[[4.6, 52.8]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,epic_kitchen/P13_02,epic_kitchen,20,microwave,on,countertop,"[[4.6, 14.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P13_02,epic_kitchen,21,cover,on,microwave,"[[4.6, 13.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P13_02,epic_kitchen,22,box,on,countertop,"[[4.6, 11.2]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P13_02,epic_kitchen,23,bottle,on,countertop,"[[4.6, 13.0]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,epic_kitchen/P13_02,epic_kitchen,24,box,on,countertop,"[[4.6, 14.0]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,epic_kitchen/P13_02,epic_kitchen,25,noodle,in,bag,"[[8.4, 19.6]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P13_02,epic_kitchen,26,noodle,in,pot,"[[23.2, 54.6]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,epic_kitchen/P13_02,epic_kitchen,27,stove,next to,fridge,"[[2.8, 3.6]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P13_02,epic_kitchen,28,microwave,next to,pan,"[[4.6, 13.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P13_02,epic_kitchen,29,cloth,on,countertop,"[[15.8, 54.6]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,epic_kitchen/P13_02,epic_kitchen,30,towel,on,countertop,"[[15.8, 38.2], [63.6, 69.0]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,epic_kitchen/P13_02,epic_kitchen,31,bag,on,countertop,"[[30.8, 54.6]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,epic_kitchen/P13_02,epic_kitchen,32,rack,on,countertop,"[[63.6, 69.0]]",4,"unlabelled, supported",said at step 4,4,,spatial
+ReAct,epic_kitchen/P13_02,epic_kitchen,33,spoon,on,countertop,"[[63.6, 69.0]]",4,"unlabelled, supported",said at step 4,4,,spatial
+ReAct,epic_kitchen/P13_02,epic_kitchen,34,stove,next to,countertop,"[[42.0, 54.6], [63.6, 69.0]]",4,"unlabelled, supported",said at step 4,4,,spatial
+ReAct,epic_kitchen/P13_02,epic_kitchen,35,sink,in,countertop,"[[42.0, 54.6], [63.6, 69.0]]",4,"unlabelled, supported",said at step 4,4,,spatial
+ReAct,epic_kitchen/P13_06,epic_kitchen,0,adult,standing on,floor,"[[10.2, 44.4], [56.2, 111.2]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P13_06,epic_kitchen,1,adult,walking on,floor,"[[99.2, 100.6], [105.2, 106.6], [109.6, 111.2]]",4,"unlabelled, supported",said at step 6,6,,action
+ReAct,epic_kitchen/P13_06,epic_kitchen,2,adult,in front of,fridge,"[[2.8, 7.4]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P13_06,epic_kitchen,3,adult,opening,fridge,"[[2.8, 4.4]]",4,"unlabelled, supported",said at step 2,2,,action
+ReAct,epic_kitchen/P13_06,epic_kitchen,4,adult,in front of,countertop,"[[11.8, 71.0], [82.8, 88.8]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P13_06,epic_kitchen,5,adult,touching,countertop,"[[28.0, 31.0]]",4,"unlabelled, supported",said at step 3,3,,action
+ReAct,epic_kitchen/P13_06,epic_kitchen,6,adult,in front of,oven,"[[72.4, 81.4]]",2,wrong word,"human: closing, opening",,"adult - opening - oven [[74.8, 77.4]]",spatial
+ReAct,epic_kitchen/P13_06,epic_kitchen,7,adult,opening,oven,"[[74.0, 75.4]]",1,wrong time,tIoU 0.18,,"adult - opening - oven [[74.8, 77.4]]",action
+ReAct,epic_kitchen/P13_06,epic_kitchen,8,adult,picking,box,"[[5.8, 7.4]]",2,wrong word,"human: cutting, holding, opening",,"adult - holding - box [[6.0, 12.4], [103.8, 108.4]]",action
+ReAct,epic_kitchen/P13_06,epic_kitchen,9,adult,holding,box,"[[5.8, 22.2], [105.2, 106.6]]",1,wrong time,tIoU 0.37,,"adult - holding - box [[6.0, 12.4], [103.8, 108.4]]",action
+ReAct,epic_kitchen/P13_06,epic_kitchen,10,adult,carrying,box,"[[5.8, 13.2], [105.2, 106.6]]",2,wrong word,"human: cutting, holding, opening",,"adult - holding - box [[6.0, 12.4], [103.8, 108.4]]",action
+ReAct,epic_kitchen/P13_06,epic_kitchen,11,adult,opening,box,"[[14.8, 20.6]]",0,correct,tIoU 0.72,,"adult - opening - box [[12.6, 20.6]]",action
+ReAct,epic_kitchen/P13_06,epic_kitchen,12,adult,touching,box,"[[14.8, 23.6]]",2,wrong word,"human: cutting, holding, opening",,"adult - holding - box [[6.0, 12.4], [103.8, 108.4]]",action
+ReAct,epic_kitchen/P13_06,epic_kitchen,13,adult,holding,pizza,"[[23.6, 25.0], [51.8, 54.6], [71.0, 76.8]]",1,wrong time,tIoU 0.11,,"adult - holding - pizza [[21.6, 25.2]]",action
+ReAct,epic_kitchen/P13_06,epic_kitchen,14,adult,picking,pizza,"[[51.8, 53.2], [69.4, 71.0]]",2,wrong word,human: holding,,"adult - holding - pizza [[21.6, 25.2]]",action
+ReAct,epic_kitchen/P13_06,epic_kitchen,15,adult,carrying,pizza,"[[71.0, 72.4]]",2,wrong word,human: holding,,"adult - holding - pizza [[21.6, 25.2]]",action
+ReAct,epic_kitchen/P13_06,epic_kitchen,16,adult,opening,drawer,"[[26.6, 28.0], [93.2, 94.6]]",2,wrong word,"human: pulling, pushing",,"adult - pulling - drawer [[27.8, 29.2], [58.8, 59.6], [90.4, 92.8]]",action
+ReAct,epic_kitchen/P13_06,epic_kitchen,17,adult,opening,drawer,"[[59.2, 60.6], [85.8, 87.2]]",2,wrong word,"human: pulling, pushing",,"adult - pulling - drawer [[27.8, 29.2], [58.8, 59.6], [90.4, 92.8]]",action
+ReAct,epic_kitchen/P13_06,epic_kitchen,18,adult,holding,scissor,"[[31.0, 44.4], [90.2, 94.6]]",4,"unlabelled, supported",said at step 3,3,,action
+ReAct,epic_kitchen/P13_06,epic_kitchen,19,adult,holding,cover,"[[34.0, 50.2], [97.6, 99.2]]",4,"unlabelled, supported",said at step 4,4,,action
+ReAct,epic_kitchen/P13_06,epic_kitchen,20,adult,cutting,cover,"[[34.0, 42.8]]",5,"unlabelled, unsupported",no reply says it,,,action
+ReAct,epic_kitchen/P13_06,epic_kitchen,21,adult,pulling,cover,"[[45.8, 50.2]]",4,"unlabelled, supported",said at step 4,4,,action
+ReAct,epic_kitchen/P13_06,epic_kitchen,22,adult,carrying,cover,"[[97.6, 99.2]]",5,"unlabelled, unsupported",no reply says it,,,action
+ReAct,epic_kitchen/P13_06,epic_kitchen,23,scissor,cutting,cover,"[[34.0, 42.8]]",5,"unlabelled, unsupported",no reply says it,,,action
+ReAct,epic_kitchen/P13_06,epic_kitchen,24,adult,holding,glove,"[[62.0, 63.6], [82.8, 87.2]]",0,correct,tIoU 0.54,,"adult - holding - glove [[62.6, 63.6], [81.0, 89.4]]",action
+ReAct,epic_kitchen/P13_06,epic_kitchen,25,adult,wearing,glove,"[[63.6, 81.4]]",0,correct,tIoU 0.96,,"adult - wearing - glove [[63.6, 82.2]]",action
+ReAct,epic_kitchen/P13_06,epic_kitchen,26,adult,holding,glove,"[[62.0, 63.6], [84.2, 87.2]]",1,wrong time,tIoU 0.40,,"adult - holding - glove [[62.6, 63.6], [81.0, 89.4]]",action
+ReAct,epic_kitchen/P13_06,epic_kitchen,27,adult,wearing,glove,"[[63.6, 68.0]]",1,wrong time,tIoU 0.24,,"adult - wearing - glove [[63.6, 82.2]]",action
+ReAct,epic_kitchen/P13_06,epic_kitchen,28,adult,wearing,shirt,"[[2.8, 44.4]]",4,"unlabelled, supported",said at step 3,3,,action
+ReAct,epic_kitchen/P13_06,epic_kitchen,29,box,on,countertop,"[[11.8, 103.6]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,epic_kitchen/P13_06,epic_kitchen,30,pizza,on,box,"[[25.0, 51.8], [54.6, 69.4]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,epic_kitchen/P13_06,epic_kitchen,31,pizza,in,oven,"[[76.8, 78.4]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P13_06,epic_kitchen,32,cover,on,pizza,"[[23.6, 44.4]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P13_06,epic_kitchen,33,cover,on,countertop,"[[54.6, 85.8], [90.2, 97.6]]",4,"unlabelled, supported",said at step 4,4,,spatial
+ReAct,epic_kitchen/P13_06,epic_kitchen,34,scissor,in,drawer,"[[93.2, 94.6]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P13_06,epic_kitchen,35,scissor,on,countertop,"[[44.4, 71.0], [82.8, 90.2]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,epic_kitchen/P13_06,epic_kitchen,36,glove,on,cover,"[[69.4, 71.0], [82.8, 84.2]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P13_06,epic_kitchen,37,cup,on,countertop,"[[22.2, 28.0], [31.0, 51.8], [56.2, 57.6], [62.0, 68.0], [82.8, 84.2], [90.2, 91.6]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P13_06,epic_kitchen,38,towel,on,countertop,"[[22.2, 23.6], [26.6, 28.0], [31.0, 32.4], [56.2, 57.6], [62.0, 66.6], [82.8, 84.2]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,epic_kitchen/P13_06,epic_kitchen,39,towel,in,drawer,"[[60.6, 62.0], [87.2, 90.2]]",4,"unlabelled, supported",said at step 4,4,,spatial
+ReAct,epic_kitchen/P13_06,epic_kitchen,40,pot,on,oven,"[[0.0, 1.4], [79.8, 81.4]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P13_06,epic_kitchen,41,pan,on,countertop,"[[2.8, 4.4]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P13_06,epic_kitchen,42,pan,on,oven,"[[106.6, 108.2]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P13_06,epic_kitchen,43,microwave,on,countertop,"[[4.4, 7.4]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P13_06,epic_kitchen,44,dustbin,on,floor,"[[99.2, 100.6]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P13_06,epic_kitchen,45,dustbin,on,floor,"[[99.2, 100.6]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P13_06,epic_kitchen,46,dustbin,next to,dustbin,"[[99.2, 100.6]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P14_05,epic_kitchen,0,adult,walking on,floor,"[[0.0, 2.6], [9.2, 14.6]]",5,"unlabelled, unsupported",no reply says it,,,action
+ReAct,epic_kitchen/P14_05,epic_kitchen,1,adult,standing on,floor,"[[0.0, 45.0]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,epic_kitchen/P14_05,epic_kitchen,2,adult,wearing,cloth,"[[0.0, 71.0]]",5,"unlabelled, unsupported",no reply says it,,,action
+ReAct,epic_kitchen/P14_05,epic_kitchen,3,adult,in front of,countertop,"[[0.0, 1.2]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P14_05,epic_kitchen,4,adult,in front of,sink,"[[2.6, 9.2]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P14_05,epic_kitchen,5,adult,in front of,fridge,"[[13.2, 20.0]]",2,wrong word,"human: closing, opening",,"adult - opening - fridge [[14.0, 16.2], [48.8, 50.4]]",spatial
+ReAct,epic_kitchen/P14_05,epic_kitchen,6,adult,holding,bowl,"[[4.0, 12.0], [25.0, 26.6], [35.0, 43.2]]",1,wrong time,tIoU 0.43,,"adult - holding - bowl [[3.4, 12.4]]",action
+ReAct,epic_kitchen/P14_05,epic_kitchen,7,adult,carrying,bowl,"[[9.2, 12.0]]",2,wrong word,human: holding,,"adult - holding - bowl [[3.4, 12.4]]",action
+ReAct,epic_kitchen/P14_05,epic_kitchen,8,adult,opening,fridge,"[[48.4, 50.2]]",1,wrong time,tIoU 0.33,,"adult - opening - fridge [[14.0, 16.2], [48.8, 50.4]]",action
+ReAct,epic_kitchen/P14_05,epic_kitchen,9,adult,grabbing,beverage,"[[17.2, 18.6]]",5,"unlabelled, unsupported",no reply says it,,,action
+ReAct,epic_kitchen/P14_05,epic_kitchen,10,adult,holding,beverage,"[[18.6, 23.2], [33.2, 51.8]]",5,"unlabelled, unsupported",no reply says it,,,action
+ReAct,epic_kitchen/P14_05,epic_kitchen,11,adult,opening,beverage,"[[30.0, 31.6]]",5,"unlabelled, unsupported",no reply says it,,,action
+ReAct,epic_kitchen/P14_05,epic_kitchen,12,adult,holding,box,"[[57.0, 64.0]]",0,correct,tIoU 0.83,,"adult - holding - box [[55.6, 64.0]]",action
+ReAct,epic_kitchen/P14_05,epic_kitchen,13,adult,holding,spoon,"[[65.8, 69.2]]",0,correct,tIoU 0.82,,"adult - holding - spoon [[66.4, 69.2]]",action
+ReAct,epic_kitchen/P14_05,epic_kitchen,14,box,on,countertop,"[[0.0, 12.0], [23.2, 55.4], [64.0, 71.0]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P14_05,epic_kitchen,15,others,on,countertop,"[[0.0, 1.2], [23.2, 71.0]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P14_05,epic_kitchen,16,scissor,on,countertop,"[[0.0, 1.2], [10.6, 12.0], [23.2, 71.0]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P14_05,epic_kitchen,17,rack,on,countertop,"[[2.6, 9.2]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P14_05,epic_kitchen,18,bowl,on,countertop,"[[23.2, 71.0]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P14_05,epic_kitchen,19,beverage,on,fridge,"[[17.2, 18.6]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P14_05,epic_kitchen,20,beverage,on,countertop,"[[23.2, 33.2], [45.0, 46.6]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P14_05,epic_kitchen,21,beverage,in,bowl,"[[35.0, 71.0]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P14_05,epic_kitchen,22,grain,in,bowl,"[[58.8, 71.0]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P14_05,epic_kitchen,23,spoon,in,bowl,"[[69.2, 71.0]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P15_01,epic_kitchen,0,adult,wearing,cloth,"[[0.0, 24.0]]",5,"unlabelled, unsupported",no reply says it,,,action
+ReAct,epic_kitchen/P15_01,epic_kitchen,1,adult,standing on,floor,"[[0.0, 46.6]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,epic_kitchen/P15_01,epic_kitchen,2,adult,walking on,floor,"[[0.0, 3.2]]",4,"unlabelled, supported",said at step 1,1,,action
+ReAct,epic_kitchen/P15_01,epic_kitchen,3,adult,opening,cabinet,"[[3.2, 4.8]]",0,correct,tIoU 0.67,,"adult - opening - cabinet [[3.0, 4.4]]",action
+ReAct,epic_kitchen/P15_01,epic_kitchen,4,adult,picking,bowl,"[[4.8, 6.4]]",2,wrong word,human: holding,,"adult - holding - bowl [[4.8, 9.0]]",action
+ReAct,epic_kitchen/P15_01,epic_kitchen,5,adult,holding,bowl,"[[4.8, 8.0]]",0,correct,tIoU 0.76,,"adult - holding - bowl [[4.8, 9.0]]",action
+ReAct,epic_kitchen/P15_01,epic_kitchen,6,adult,closing,cabinet,"[[6.4, 8.0]]",1,wrong time,tIoU 0.30,,"adult - closing - cabinet [[6.0, 7.0]]",action
+ReAct,epic_kitchen/P15_01,epic_kitchen,7,adult,opening,fridge,"[[9.6, 11.2]]",0,correct,tIoU 0.75,,"adult - opening - fridge [[9.8, 11.0]]",action
+ReAct,epic_kitchen/P15_01,epic_kitchen,8,adult,picking,milk carton,"[[11.2, 12.8]]",4,"unlabelled, supported",said at step 1,1,,action
+ReAct,epic_kitchen/P15_01,epic_kitchen,9,adult,holding,milk carton,"[[11.2, 14.4], [28.4, 37.4]]",4,"unlabelled, supported",said at step 1,1,,action
+ReAct,epic_kitchen/P15_01,epic_kitchen,10,adult,closing,fridge,"[[12.8, 14.4]]",0,correct,tIoU 0.70,,"adult - closing - fridge [[12.4, 14.2]]",action
+ReAct,epic_kitchen/P15_01,epic_kitchen,11,adult,picking,cereal box,"[[16.0, 17.6]]",4,"unlabelled, supported",said at step 2,2,,action
+ReAct,epic_kitchen/P15_01,epic_kitchen,12,adult,holding,cereal box,"[[16.0, 17.6]]",4,"unlabelled, supported",said at step 2,2,,action
+ReAct,epic_kitchen/P15_01,epic_kitchen,13,adult,opening,drawer,"[[20.8, 22.4]]",1,wrong time,tIoU 0.40,,"adult - opening - drawer [[20.4, 21.6]]",action
+ReAct,epic_kitchen/P15_01,epic_kitchen,14,adult,picking,spoon,"[[22.4, 24.0]]",2,wrong word,human: holding,,"adult - holding - spoon [[24.0, 27.4]]",action
+ReAct,epic_kitchen/P15_01,epic_kitchen,15,adult,in front of,countertop,"[[24.0, 46.6]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,epic_kitchen/P15_01,epic_kitchen,16,adult,holding,spoon,"[[25.4, 27.0]]",1,wrong time,tIoU 0.47,,"adult - holding - spoon [[24.0, 27.4]]",action
+ReAct,epic_kitchen/P15_01,epic_kitchen,17,adult,holding,cap,"[[31.4, 36.0]]",4,"unlabelled, supported",said at step 3,3,,action
+ReAct,epic_kitchen/P15_01,epic_kitchen,18,adult,pouring,milk carton,"[[33.0, 34.4]]",4,"unlabelled, supported",said at step 1,1,,action
+ReAct,epic_kitchen/P15_01,epic_kitchen,19,adult,holding,bag,"[[39.0, 43.4]]",0,correct,tIoU 0.73,,"adult - holding - bag [[39.0, 45.0]]",action
+ReAct,epic_kitchen/P15_01,epic_kitchen,20,bowl,in,cabinet,"[[0.0, 4.8]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P15_01,epic_kitchen,21,bowl,on,countertop,"[[8.0, 46.6]]",0,correct,tIoU 0.98,,"bowl - on - countertop [[8.4, 46.8]]",spatial
+ReAct,epic_kitchen/P15_01,epic_kitchen,22,milk carton,in,fridge,"[[0.0, 11.2]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P15_01,epic_kitchen,23,milk carton,on,countertop,"[[14.4, 27.0], [37.4, 46.6]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,epic_kitchen/P15_01,epic_kitchen,24,milk carton,next to,bowl,"[[14.4, 24.0]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P15_01,epic_kitchen,25,cereal box,on,fridge,"[[0.0, 16.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P15_01,epic_kitchen,26,cereal box,on,countertop,"[[17.6, 46.6]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,epic_kitchen/P15_01,epic_kitchen,27,cereal box,next to,milk carton,"[[17.6, 24.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P15_01,epic_kitchen,28,glass,on,countertop,"[[0.0, 46.6]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,epic_kitchen/P15_01,epic_kitchen,29,water pitcher,on,countertop,"[[8.0, 46.6]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,epic_kitchen/P15_01,epic_kitchen,30,toaster,on,countertop,"[[8.0, 46.6]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,epic_kitchen/P15_01,epic_kitchen,31,chocolate bar,on,countertop,"[[25.4, 46.6]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,epic_kitchen/P15_01,epic_kitchen,32,spoon,in,bowl,"[[27.0, 46.6]]",0,correct,tIoU 0.99,,"spoon - in - bowl [[27.0, 46.8]]",spatial
+ReAct,epic_kitchen/P15_01,epic_kitchen,33,bag,in,cereal box,"[[25.4, 37.4]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,epic_kitchen/P15_01,epic_kitchen,34,bag,on,cereal box,"[[45.0, 46.6]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,epic_kitchen/P15_01,epic_kitchen,35,pan,on,rack,"[[0.0, 4.8]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P15_01,epic_kitchen,36,kettle,on,countertop,"[[0.0, 6.4]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,epic_kitchen/P15_01,epic_kitchen,37,pot,on,countertop,"[[0.0, 6.4]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P15_01,epic_kitchen,38,towel,hanging from,oven,"[[1.6, 16.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P15_05,epic_kitchen,0,adult,standing on,floor,"[[0.0, 102.2]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P15_05,epic_kitchen,1,adult,wearing,cloth,"[[0.0, 105.2]]",5,"unlabelled, unsupported",no reply says it,,,action
+ReAct,epic_kitchen/P15_05,epic_kitchen,2,adult,wearing,shoe,"[[0.0, 21.0], [71.4, 105.2]]",5,"unlabelled, unsupported",no reply says it,,,action
+ReAct,epic_kitchen/P15_05,epic_kitchen,3,adult,walking on,floor,"[[1.4, 2.8]]",4,"unlabelled, supported",said at step 2,2,,action
+ReAct,epic_kitchen/P15_05,epic_kitchen,4,adult,opening,fridge,"[[2.8, 4.2]]",0,correct,tIoU 0.50,,"adult - opening - fridge [[2.6, 3.6]]",action
+ReAct,epic_kitchen/P15_05,epic_kitchen,5,adult,grabbing,bread,"[[4.2, 5.6]]",2,wrong word,"human: cutting, holding, picking",,"adult - holding - bread [[5.0, 44.8]]",action
+ReAct,epic_kitchen/P15_05,epic_kitchen,6,adult,holding,bread,"[[5.6, 43.4], [57.4, 63.0]]",0,correct,tIoU 0.83,,"adult - holding - bread [[5.0, 44.8]]",action
+ReAct,epic_kitchen/P15_05,epic_kitchen,7,adult,closing,fridge,"[[5.6, 7.0]]",0,correct,tIoU 0.60,,"adult - closing - fridge [[5.8, 7.6]]",action
+ReAct,epic_kitchen/P15_05,epic_kitchen,8,adult,holding,knife,"[[9.8, 35.0]]",0,correct,tIoU 0.91,,"adult - holding - knife [[8.8, 36.4]]",action
+ReAct,epic_kitchen/P15_05,epic_kitchen,9,adult,cleaning,knife,"[[11.2, 12.6]]",0,correct,tIoU 0.62,,"adult - cleaning - knife [[11.6, 12.8]]",action
+ReAct,epic_kitchen/P15_05,epic_kitchen,10,adult,cutting,bread,"[[14.0, 32.2]]",0,correct,tIoU 0.73,,"adult - cutting - bread [[14.6, 24.8], [27.6, 34.4]]",action
+ReAct,epic_kitchen/P15_05,epic_kitchen,11,adult,in front of,sink,"[[21.0, 35.0]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,epic_kitchen/P15_05,epic_kitchen,12,adult,in front of,stove,"[[37.8, 102.2]]",2,wrong word,human: opening,,"adult - opening - stove [[70.4, 80.4]]",spatial
+ReAct,epic_kitchen/P15_05,epic_kitchen,13,adult,holding,bottle,"[[46.2, 54.6]]",0,correct,tIoU 0.75,,"adult - holding - bottle [[44.6, 55.8]]",action
+ReAct,epic_kitchen/P15_05,epic_kitchen,14,adult,holding,spatula,"[[82.6, 102.2]]",0,correct,tIoU 0.86,,"adult - holding - spatula [[81.2, 104.0]]",action
+ReAct,epic_kitchen/P15_05,epic_kitchen,15,adult,touching,stove,"[[71.4, 79.8]]",2,wrong word,human: opening,,"adult - opening - stove [[70.4, 80.4]]",action
+ReAct,epic_kitchen/P15_05,epic_kitchen,16,adult,holding,pan,"[[82.6, 96.6]]",2,wrong word,human: stirring,,"adult - stirring - pan [[82.0, 102.0]]",action
+ReAct,epic_kitchen/P15_05,epic_kitchen,17,adult,stirring,vegetable,"[[82.6, 99.4]]",5,"unlabelled, unsupported",no reply says it,,,action
+ReAct,epic_kitchen/P15_05,epic_kitchen,18,rack,on,countertop,"[[0.0, 1.4], [9.8, 21.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P15_05,epic_kitchen,19,pot,on,countertop,"[[0.0, 1.4], [9.8, 54.6]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P15_05,epic_kitchen,20,teapot,on,countertop,"[[0.0, 1.4], [9.8, 54.6]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P15_05,epic_kitchen,21,sink,in,countertop,"[[0.0, 1.4], [9.8, 21.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P15_05,epic_kitchen,22,faucet,on,countertop,"[[11.2, 21.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P15_05,epic_kitchen,23,bottle,on,countertop,"[[11.2, 102.2]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P15_05,epic_kitchen,24,fruit,on,countertop,"[[11.2, 102.2]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,epic_kitchen/P15_05,epic_kitchen,25,condiment,on,countertop,"[[11.2, 102.2]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,epic_kitchen/P15_05,epic_kitchen,26,board,on,countertop,"[[0.0, 1.4], [7.0, 8.4]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P15_05,epic_kitchen,27,knife,on,board,"[[7.0, 8.4]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P15_05,epic_kitchen,28,glass,on,countertop,"[[0.0, 1.4], [7.0, 8.4]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,epic_kitchen/P15_05,epic_kitchen,29,box,on,countertop,"[[0.0, 1.4], [7.0, 8.4]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,epic_kitchen/P15_05,epic_kitchen,30,pan,on,stove,"[[1.4, 2.8], [11.2, 102.2]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,epic_kitchen/P15_05,epic_kitchen,31,vegetable,in,pan,"[[1.4, 2.8], [11.2, 102.2]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P15_05,epic_kitchen,32,pan,on,stove,"[[21.0, 102.2]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,epic_kitchen/P15_05,epic_kitchen,33,bread,on,stove,"[[46.2, 54.6]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,epic_kitchen/P15_05,epic_kitchen,34,bread,in,pan,"[[57.4, 102.2]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,epic_kitchen/P15_05,epic_kitchen,35,cover,on,stove,"[[40.6, 63.0]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,epic_kitchen/P15_05,epic_kitchen,36,cover,on,pan,"[[68.6, 102.2]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P15_05,epic_kitchen,37,spatula,on,stove,"[[14.0, 79.8]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,epic_kitchen/P15_05,epic_kitchen,38,towel,hanging from,stove,"[[1.4, 2.8], [11.2, 102.2]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P26_36,epic_kitchen,0,stove,on,countertop,"[[0.0, 53.2], [64.4, 209.6]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,epic_kitchen/P26_36,epic_kitchen,1,pot,on,stove,"[[0.0, 53.2], [64.4, 209.6]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P26_36,epic_kitchen,2,pot,on,stove,"[[0.0, 53.2], [64.4, 209.6]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P26_36,epic_kitchen,3,bottle,on,countertop,"[[0.0, 53.2], [64.4, 109.2], [120.4, 209.6]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P26_36,epic_kitchen,4,cloth,on,countertop,"[[0.0, 42.0], [148.2, 209.6]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P26_36,epic_kitchen,5,knife,on,countertop,"[[0.0, 53.2], [64.4, 86.8], [148.2, 209.6]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P26_36,epic_kitchen,6,teapot,on,countertop,"[[0.0, 42.0], [114.8, 120.4], [148.2, 209.6]]",4,"unlabelled, supported",said at step 4,4,,spatial
+ReAct,epic_kitchen/P26_36,epic_kitchen,7,spoon,next to,pot,"[[0.0, 42.0]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,epic_kitchen/P26_36,epic_kitchen,8,spoon,on,countertop,"[[42.0, 53.2], [64.4, 98.0], [114.8, 209.6]]",4,"unlabelled, supported",said at step 4,4,,spatial
+ReAct,epic_kitchen/P26_36,epic_kitchen,9,can,on,countertop,"[[0.0, 2.8]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P26_36,epic_kitchen,10,lighter,on,countertop,"[[0.0, 2.8], [8.4, 42.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,epic_kitchen/P26_36,epic_kitchen,11,condiment,in,can,"[[0.0, 36.4]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P26_36,epic_kitchen,12,condiment,in,pot,"[[25.2, 42.0]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,epic_kitchen/P26_36,epic_kitchen,13,adult,touching,stove,"[[2.8, 5.6]]",1,wrong time,tIoU 0.00,,"adult - touching - stove [[201.8, 204.4]]",action
+ReAct,epic_kitchen/P26_36,epic_kitchen,14,adult,holding,can,"[[8.4, 14.0], [22.4, 36.4]]",4,"unlabelled, supported",said at step 2,2,,action
+ReAct,epic_kitchen/P26_36,epic_kitchen,15,adult,opening,can,"[[8.4, 14.0]]",4,"unlabelled, supported",said at step 2,2,,action
+ReAct,epic_kitchen/P26_36,epic_kitchen,16,adult,holding,spoon,"[[25.2, 53.2], [70.0, 75.6], [103.6, 109.2], [120.4, 142.6], [170.4, 187.2]]",1,wrong time,tIoU 0.42,,"adult - holding - spoon [[67.0, 89.8], [100.2, 148.2], [169.6, 189.2]]",action
+ReAct,epic_kitchen/P26_36,epic_kitchen,17,adult,cooking,pot,"[[25.2, 33.6]]",4,"unlabelled, supported",said at step 2,2,,action
+ReAct,epic_kitchen/P26_36,epic_kitchen,18,adult,stirring,pot,"[[36.4, 53.2], [70.0, 75.6], [103.6, 109.2], [120.4, 131.4], [176.0, 187.2]]",4,"unlabelled, supported",said at step 1,1,,action
+ReAct,epic_kitchen/P26_36,epic_kitchen,19,adult,stirring,condiment,"[[36.4, 42.0]]",2,wrong word,human: holding,,"adult - holding - condiment [[91.2, 101.4]]",action
+ReAct,epic_kitchen/P26_36,epic_kitchen,20,bowl,on,countertop,"[[64.4, 209.6]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,epic_kitchen/P26_36,epic_kitchen,21,spoon,in,bowl,"[[92.4, 98.0], [153.8, 165.0], [198.4, 209.6]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,epic_kitchen/P26_36,epic_kitchen,22,glass,on,countertop,"[[81.2, 86.8]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,epic_kitchen/P26_36,epic_kitchen,23,adult,holding,glass,"[[58.8, 64.4]]",0,correct,tIoU 0.51,,"adult - holding - glass [[57.2, 68.2], [61.6, 66.0]]",action
+ReAct,epic_kitchen/P26_36,epic_kitchen,24,adult,holding,box,"[[92.4, 98.0]]",4,"unlabelled, supported",said at step 3,3,,action
+ReAct,epic_kitchen/P26_36,epic_kitchen,25,cover,on,pot,"[[126.0, 209.6]]",4,"unlabelled, supported",said at step 4,4,,spatial
+ReAct,epic_kitchen/P26_36,epic_kitchen,26,cover,on,pot,"[[198.4, 209.6]]",4,"unlabelled, supported",said at step 4,4,,spatial
+ReAct,vidor/0054_2971876369,vidor,0,adult,wearing,glasses,"[[0.0, 12.0]]",4,"unlabelled, supported",said at step 2,2,,action
+ReAct,vidor/0054_2971876369,vidor,1,adult,standing on,carpet,"[[0.0, 6.0]]",2,wrong word,human: walking on,,"adult - walking on - carpet [[5.0, 12.8]]",spatial
+ReAct,vidor/0054_2971876369,vidor,2,adult,touching,computer,"[[0.0, 1.2]]",2,wrong word,human: looking at,,"adult - looking at - computer [[3.2, 10.6]]",action
+ReAct,vidor/0054_2971876369,vidor,3,adult,looking at,computer,"[[0.0, 1.2]]",1,wrong time,tIoU 0.00,,"adult - looking at - computer [[3.2, 10.6]]",action
+ReAct,vidor/0054_2971876369,vidor,4,adult,next to,table,"[[0.0, 6.0]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,vidor/0054_2971876369,vidor,5,adult,next to,sofa,"[[0.0, 6.0]]",2,wrong word,human: on,,"adult - on - sofa [[0.0, 90.2]]",spatial
+ReAct,vidor/0054_2971876369,vidor,6,adult,walking on,carpet,"[[7.2, 9.6]]",1,wrong time,tIoU 0.31,,"adult - walking on - carpet [[5.0, 12.8]]",action
+ReAct,vidor/0054_2971876369,vidor,7,adult,walking on,floor,"[[10.8, 12.0]]",4,"unlabelled, supported",said at step 2,2,,action
+ReAct,vidor/0054_2971876369,vidor,8,adult,walking on,stairs,"[[54.0, 57.6]]",4,"unlabelled, supported",said at step 1,1,,action
+ReAct,vidor/0054_2971876369,vidor,9,adult,sitting on,chair,"[[0.0, 9.6], [14.4, 18.0], [39.6, 50.4], [61.2, 85.2]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,vidor/0054_2971876369,vidor,10,adult,holding,fruit,"[[0.0, 9.6], [14.4, 18.0], [39.6, 50.4], [61.2, 85.2]]",2,wrong word,human: eating,,"adult - eating - fruit [[6.6, 9.2]]",action
+ReAct,vidor/0054_2971876369,vidor,11,adult,eating,fruit,"[[0.0, 9.6], [14.4, 18.0]]",1,wrong time,tIoU 0.20,,"adult - eating - fruit [[6.6, 9.2]]",action
+ReAct,vidor/0054_2971876369,vidor,12,adult,looking at,fruit,"[[39.6, 41.4]]",2,wrong word,human: eating,,"adult - eating - fruit [[6.6, 9.2]]",action
+ReAct,vidor/0054_2971876369,vidor,13,adult,wearing,glasses,"[[39.6, 43.2], [66.6, 85.2]]",4,"unlabelled, supported",said at step 3,3,,action
+ReAct,vidor/0054_2971876369,vidor,14,adult,holding,others,"[[48.6, 50.4], [61.2, 78.0], [81.6, 84.0]]",4,"unlabelled, supported",said at step 5,5,,action
+ReAct,vidor/0054_2971876369,vidor,15,adult,looking at,others,"[[72.0, 78.0]]",4,"unlabelled, supported",said at step 5,5,,action
+ReAct,vidor/0054_2971876369,vidor,16,adult,wearing,cloth,"[[72.0, 85.2]]",4,"unlabelled, supported",said at step 5,5,,action
+ReAct,vidor/0054_2971876369,vidor,17,adult,wearing,glasses,"[[3.6, 8.4], [16.8, 34.2], [88.8, 90.0]]",4,"unlabelled, supported",said at step 2,2,,action
+ReAct,vidor/0054_2971876369,vidor,18,adult,sitting on,chair,"[[3.6, 8.4], [16.8, 36.0], [61.2, 64.8], [88.8, 90.0]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,vidor/0054_2971876369,vidor,19,adult,holding,fruit,"[[3.6, 8.4], [16.8, 36.0], [61.2, 64.8], [88.8, 90.0]]",2,wrong word,human: eating,,"adult - eating - fruit [[6.6, 9.2]]",action
+ReAct,vidor/0054_2971876369,vidor,20,adult,eating,fruit,"[[7.2, 8.4]]",1,wrong time,tIoU 0.46,,"adult - eating - fruit [[6.6, 9.2]]",action
+ReAct,vidor/0054_2971876369,vidor,21,adult,looking at,fruit,"[[18.0, 19.8], [21.6, 23.4], [28.8, 34.2]]",2,wrong word,human: eating,,"adult - eating - fruit [[6.6, 9.2]]",action
+ReAct,vidor/0054_2971876369,vidor,22,adult,looking at,computer,"[[61.2, 64.8], [88.8, 90.0]]",1,wrong time,tIoU 0.00,,"adult - looking at - computer [[3.2, 10.6]]",action
+ReAct,vidor/0054_2971876369,vidor,23,adult,wearing,cloth,"[[88.8, 90.0]]",4,"unlabelled, supported",said at step 5,5,,action
+ReAct,vidor/0054_2971876369,vidor,24,dog,lying on,carpet,"[[0.0, 3.6]]",2,wrong word,human: running on,,"dog - running on - carpet [[46.4, 48.0]]",spatial
+ReAct,vidor/0054_2971876369,vidor,25,dog,walking on,carpet,"[[7.2, 8.4]]",2,wrong word,human: running on,,"dog - running on - carpet [[46.4, 48.0]]",action
+ReAct,vidor/0054_2971876369,vidor,26,dog,on,carpet,"[[16.8, 18.0]]",2,wrong word,human: running on,,"dog - running on - carpet [[46.4, 48.0]]",spatial
+ReAct,vidor/0054_2971876369,vidor,27,table,on,carpet,"[[0.0, 10.8], [14.4, 18.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/0054_2971876369,vidor,28,sofa,on,carpet,"[[0.0, 9.6], [15.6, 18.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/0054_2971876369,vidor,29,sofa,on,floor,"[[18.0, 19.8], [36.0, 43.2], [87.6, 90.0]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,vidor/0054_2971876369,vidor,30,chair,on,carpet,"[[0.0, 9.6], [14.4, 18.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/0054_2971876369,vidor,31,chair,on,floor,"[[39.6, 45.0]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,vidor/0054_2971876369,vidor,32,chair,on,floor,"[[18.0, 36.0]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,vidor/0054_2971876369,vidor,33,carpet,on,floor,"[[39.6, 45.0], [87.6, 88.8]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,vidor/0054_2971876369,vidor,34,computer,on,table,"[[0.0, 10.8], [14.4, 18.0]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,vidor/0054_2971876369,vidor,35,book,on,table,"[[0.0, 10.8], [14.4, 18.0], [39.6, 45.0], [61.2, 64.8]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/0054_2971876369,vidor,36,book,on,floor,"[[39.6, 43.2]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,vidor/0054_2971876369,vidor,37,tray,on,table,"[[0.0, 10.8], [14.4, 18.0]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,vidor/0054_2971876369,vidor,38,computer,on,table,"[[3.6, 10.8], [15.6, 19.8], [61.2, 64.8], [88.8, 90.0]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,vidor/0054_2971876369,vidor,39,bottle,on,table,"[[6.0, 10.8], [15.6, 18.0], [61.2, 64.8]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/0054_2971876369,vidor,40,book,on,table,"[[6.0, 10.8], [15.6, 18.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/0054_2971876369,vidor,41,pillow,on,sofa,"[[2.4, 9.6], [15.6, 19.8], [36.0, 43.2], [61.2, 64.8], [86.4, 90.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/0054_2971876369,vidor,42,pillow,on,chair,"[[3.6, 8.4], [16.8, 34.2]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,vidor/0054_2971876369,vidor,43,pillow,on,chair,"[[72.0, 85.2]]",4,"unlabelled, supported",said at step 5,5,,spatial
+ReAct,vidor/0054_2971876369,vidor,44,blanket,on,chair,"[[6.0, 8.4], [18.0, 34.2], [88.8, 90.0]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,vidor/0054_2971876369,vidor,45,blanket,on,chair,"[[39.6, 45.0], [61.2, 85.2]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,vidor/0054_2971876369,vidor,46,others,on,chair,"[[39.6, 43.2]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,vidor/0054_2971876369,vidor,47,others,on,table,"[[85.2, 86.4]]",4,"unlabelled, supported",said at step 5,5,,spatial
+ReAct,vidor/0078_4964516093,vidor,0,child,wearing,hat,"[[0.0, 21.8], [25.4, 43.6]]",0,correct,tIoU 0.85,,"child - wearing - hat [[0.0, 35.8], [38.8, 43.6]]",action
+ReAct,vidor/0078_4964516093,vidor,1,child,wearing,others,"[[0.0, 49.0]]",5,"unlabelled, unsupported",no reply says it,,,action
+ReAct,vidor/0078_4964516093,vidor,2,child,hugging,child,"[[0.0, 23.6], [27.4, 31.0]]",0,correct,tIoU 0.77,,"child - hugging - child [[0.0, 24.2], [26.4, 34.2], [40.4, 43.8]]",action
+ReAct,vidor/0078_4964516093,vidor,3,child,hugging,child,"[[0.0, 23.6], [27.4, 31.0]]",0,correct,tIoU 0.77,,"child - hugging - child [[0.0, 24.2], [26.4, 34.2], [40.4, 43.8]]",action
+ReAct,vidor/0078_4964516093,vidor,4,child,standing on,floor,"[[0.0, 27.4]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/0078_4964516093,vidor,5,child,standing on,floor,"[[0.0, 27.4]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/0078_4964516093,vidor,6,child,next to,child,"[[0.0, 34.6], [40.0, 54.6]]",2,wrong word,"human: hugging, kissing",,"child - kissing - child [[16.8, 19.0]]",spatial
+ReAct,vidor/0078_4964516093,vidor,7,fan,on,floor,"[[0.0, 27.4]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,vidor/0078_4964516093,vidor,8,basket,on,floor,"[[0.0, 27.4]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/0078_4964516093,vidor,9,cabinet,on,floor,"[[0.0, 27.4]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/0078_4964516093,vidor,10,child,holding,others,"[[50.8, 54.6]]",5,"unlabelled, unsupported",no reply says it,,,action
+ReAct,vidor/0078_4964516093,vidor,11,child,holding,hat,"[[50.8, 54.6]]",0,correct,tIoU 0.90,,"child - holding - hat [[51.0, 54.8]]",action
+ReAct,vidor/0078_4964516093,vidor,12,child,standing on,carpet,"[[38.2, 41.8], [52.6, 54.6]]",2,wrong word,human: lying on,,"child - lying on - carpet [[43.8, 49.2]]",spatial
+ReAct,vidor/0078_4964516093,vidor,13,child,standing on,carpet,"[[40.0, 41.8], [52.6, 54.6]]",2,wrong word,human: lying on,,"child - lying on - carpet [[43.8, 49.2]]",spatial
+ReAct,vidor/0078_4964516093,vidor,14,child,lying on,carpet,"[[43.6, 49.0]]",0,correct,tIoU 0.93,,"child - lying on - carpet [[43.8, 49.2]]",spatial
+ReAct,vidor/0078_4964516093,vidor,15,child,lying on,carpet,"[[43.6, 49.0]]",0,correct,tIoU 0.93,,"child - lying on - carpet [[43.8, 49.2]]",spatial
+ReAct,vidor/0078_4964516093,vidor,16,hat,on,carpet,"[[45.4, 49.0]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,vidor/1005_4247712487,vidor,0,adult,holding,paper,"[[0.0, 52.0]]",0,correct,tIoU 0.77,,"adult - holding - paper [[0.0, 67.2]]",action
+ReAct,vidor/1005_4247712487,vidor,1,adult,in front of,table,"[[0.0, 35.0]]",3,reversed,,,"table - in front of - adult [[0.0, 67.2]]",spatial
+ReAct,vidor/1005_4247712487,vidor,2,adult,looking at,adult,"[[0.0, 11.6], [16.2, 25.6], [47.8, 52.0]]",2,wrong word,"human: shaking hand with, talking to",,"adult - talking to - adult [[0.0, 50.4]]",action
+ReAct,vidor/1005_4247712487,vidor,3,adult,looking at,paper,"[[28.0, 45.6]]",2,wrong word,human: holding,,"adult - holding - paper [[0.0, 67.2]]",action
+ReAct,vidor/1005_4247712487,vidor,4,adult,talking to,adult,"[[2.2, 52.0]]",0,correct,tIoU 0.93,,"adult - talking to - adult [[0.0, 50.4]]",action
+ReAct,vidor/1005_4247712487,vidor,5,adult,standing on,floor,"[[35.0, 52.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/1005_4247712487,vidor,6,adult,sitting on,chair,"[[62.6, 67.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/1005_4247712487,vidor,7,adult,looking at,table,"[[62.6, 67.0]]",3,reversed,,,"table - in front of - adult [[0.0, 67.2]]",action
+ReAct,vidor/1005_4247712487,vidor,8,adult,walking on,floor,"[[54.2, 60.6]]",4,"unlabelled, supported",said at step 2,2,,action
+ReAct,vidor/1005_4247712487,vidor,9,adult,holding,paper,"[[0.0, 52.0]]",0,correct,tIoU 0.77,,"adult - holding - paper [[0.0, 67.2]]",action
+ReAct,vidor/1005_4247712487,vidor,10,adult,in front of,table,"[[2.2, 35.0]]",3,reversed,,,"table - in front of - adult [[0.0, 67.2]]",spatial
+ReAct,vidor/1005_4247712487,vidor,11,adult,looking at,adult,"[[2.2, 52.0]]",2,wrong word,"human: shaking hand with, talking to",,"adult - talking to - adult [[0.0, 50.4]]",action
+ReAct,vidor/1005_4247712487,vidor,12,adult,standing on,floor,"[[35.0, 52.0], [62.6, 67.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/1005_4247712487,vidor,13,adult,sitting on,chair,"[[2.2, 56.2], [58.4, 62.6], [64.8, 67.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/1005_4247712487,vidor,14,adult,looking at,adult,"[[2.2, 35.0]]",2,wrong word,"human: shaking hand with, talking to",,"adult - talking to - adult [[0.0, 50.4]]",action
+ReAct,vidor/1005_4247712487,vidor,15,adult,in front of,table,"[[35.0, 62.6]]",3,reversed,,,"table - in front of - adult [[0.0, 67.2]]",spatial
+ReAct,vidor/1005_4247712487,vidor,16,adult,standing on,floor,"[[62.6, 67.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/1005_4247712487,vidor,17,adult,walking on,floor,"[[37.0, 39.2], [56.2, 60.6]]",4,"unlabelled, supported",said at step 2,2,,action
+ReAct,vidor/1005_4247712487,vidor,18,microphone,on,table,"[[0.0, 67.0]]",0,correct,tIoU 1.00,,"microphone - on - table [[0.0, 67.2]]",spatial
+ReAct,vidor/1005_4247712487,vidor,19,paper,on,table,"[[0.0, 67.0]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,vidor/1005_4247712487,vidor,20,bottle,on,table,"[[2.2, 67.0]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,vidor/1005_4247712487,vidor,21,can,on,table,"[[52.0, 67.0]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,vidor/1005_4247712487,vidor,22,board,on,wall,"[[0.0, 60.6]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,vidor/1006_4323033143,vidor,0,camera,on,table,"[[0.0, 9.8]]",0,correct,tIoU 0.52,,"camera - on - table [[0.0, 19.0]]",spatial
+ReAct,vidor/1006_4323033143,vidor,1,sponge,on,table,"[[0.0, 18.8]]",0,correct,tIoU 0.99,,"sponge - on - table [[0.0, 19.0]]",spatial
+ReAct,vidor/1006_4323033143,vidor,2,cellphone,on,table,"[[0.0, 18.8]]",0,correct,tIoU 0.99,,"cellphone - on - table [[0.0, 19.0]]",spatial
+ReAct,vidor/1006_4323033143,vidor,3,mat,on,table,"[[0.0, 8.6]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,vidor/1006_4323033143,vidor,4,box,on,table,"[[0.0, 11.4]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,vidor/1006_4323033143,vidor,5,sponge,next to,camera,"[[0.0, 9.8]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,vidor/1006_4323033143,vidor,6,cellphone,next to,sponge,"[[0.0, 18.8]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,vidor/1006_4323033143,vidor,7,adult,touching,cellphone,"[[12.0, 13.2]]",1,wrong time,tIoU 0.43,,"adult - touching - cellphone [[12.6, 13.4]]",action
+ReAct,vidor/1008_5901839398,vidor,0,adult,in,water,"[[0.0, 46.4]]",0,correct,tIoU 1.00,,"adult - in - water [[0.0, 46.6]]",spatial
+ReAct,vidor/1008_5901839398,vidor,1,adult,in,water,"[[0.0, 46.4]]",0,correct,tIoU 1.00,,"adult - in - water [[0.0, 46.6]]",spatial
+ReAct,vidor/1008_5901839398,vidor,2,adult,on,toy,"[[0.0, 23.0]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,vidor/1008_5901839398,vidor,3,adult,in,toy,"[[23.0, 46.4]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,vidor/1008_5901839398,vidor,4,adult,next to,adult,"[[0.0, 23.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/1008_5901839398,vidor,5,baby,sitting on,stairs,"[[0.0, 1.4], [9.2, 10.6], [21.4, 23.0]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,vidor/1008_5901839398,vidor,6,baby,walking on,ground,"[[3.0, 7.6], [13.8, 19.8], [26.0, 30.8], [38.6, 46.4]]",4,"unlabelled, supported",said at step 2,2,,action
+ReAct,vidor/1008_5901839398,vidor,7,adult,holding,ball,"[[6.0, 9.2], [16.8, 23.0]]",0,correct,tIoU 0.62,,"adult - holding - ball [[15.2, 24.0], [4.0, 10.4]]",action
+ReAct,vidor/1008_5901839398,vidor,8,adult,throwing,ball,"[[23.0, 24.4]]",2,wrong word,human: holding,,"adult - holding - ball [[31.2, 32.6]]",action
+ReAct,vidor/1008_5901839398,vidor,9,adult,looking at,baby,"[[0.0, 23.0]]",4,"unlabelled, supported",said at step 2,2,,action
+ReAct,vidor/1008_5901839398,vidor,10,baby,looking at,adult,"[[3.0, 4.6]]",4,"unlabelled, supported",said at step 2,2,,action
+ReAct,vidor/1008_5901839398,vidor,11,toy,on,water,"[[23.0, 46.4]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,vidor/1008_5901839398,vidor,12,toy,on,water,"[[23.0, 46.4]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,vidor/1008_5901839398,vidor,13,toy,on,water,"[[23.0, 46.4]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,vidor/1008_5901839398,vidor,14,baby,on,stairs,"[[23.0, 24.4]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/1008_5901839398,vidor,15,baby,on,ground,"[[26.0, 46.4]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,vidor/1008_5901839398,vidor,16,ball,on,ground,"[[33.8, 35.4], [38.6, 46.4]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,vidor/1008_5901839398,vidor,17,ball,in,water,"[[27.6, 30.8]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,vidor/1008_5901839398,vidor,18,plant,on,stand,"[[23.0, 46.4]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,vidor/1008_5901839398,vidor,19,plant,on,stand,"[[23.0, 46.4]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,vidor/1008_5901839398,vidor,20,adult,in,water,"[[29.2, 46.4]]",1,wrong time,tIoU 0.37,,"adult - in - water [[0.0, 46.6]]",spatial
+ReAct,vidor/1008_5901839398,vidor,21,dog,standing on,toy,"[[43.2, 46.4]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,vidor/1008_5901839398,vidor,22,baby,looking at,ball,"[[26.0, 29.2], [33.8, 35.4]]",4,"unlabelled, supported",said at step 1,1,,action
+ReAct,vidor/1008_5901839398,vidor,23,baby,toward,adult,"[[27.6, 30.8]]",4,"unlabelled, supported",said at step 3,3,,action
+ReAct,vidor/1008_5901839398,vidor,24,baby,picking,ball,"[[35.4, 37.0]]",4,"unlabelled, supported",said at step 1,1,,action
+ReAct,vidor/1008_5901839398,vidor,25,baby,dropping,ball,"[[37.0, 38.6]]",4,"unlabelled, supported",said at step 1,1,,action
+ReAct,vidor/1008_5901839398,vidor,26,baby,toward,toy,"[[43.2, 46.4]]",4,"unlabelled, supported",said at step 3,3,,action
+ReAct,vidor/1008_8843452460,vidor,0,adult,sitting on,bed,"[[0.0, 15.0]]",1,wrong time,tIoU 0.40,,"adult - sitting on - bed [[0.0, 37.6]]",spatial
+ReAct,vidor/1008_8843452460,vidor,1,adult,on,bed,"[[15.0, 37.4]]",2,wrong word,human: sitting on,,"adult - sitting on - bed [[0.0, 37.6]]",spatial
+ReAct,vidor/1008_8843452460,vidor,2,adult,wearing,glasses,"[[0.0, 7.0]]",4,"unlabelled, supported",said at step 2,2,,action
+ReAct,vidor/1008_8843452460,vidor,3,adult,next to,baby,"[[0.0, 15.0]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,vidor/1008_8843452460,vidor,4,baby,lying on,bed,"[[0.0, 37.4]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,vidor/1008_8843452460,vidor,5,ball,on,bed,"[[8.0, 29.8]]",1,wrong time,tIoU 0.00,,"ball - on - bed [[35.0, 134.0]]",spatial
+ReAct,vidor/1008_8843452460,vidor,6,ball,in front of,baby,"[[9.0, 15.0]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,vidor/1008_8843452460,vidor,7,pillow,on,bed,"[[0.0, 37.4]]",0,correct,tIoU 0.99,,"pillow - on - bed [[0.0, 37.6]]",spatial
+ReAct,vidor/1008_8843452460,vidor,8,pillow,on,bed,"[[0.0, 15.0]]",1,wrong time,tIoU 0.40,,"pillow - on - bed [[0.0, 37.6]]",spatial
+ReAct,vidor/1008_8843452460,vidor,9,toy,on,pillow,"[[0.0, 15.0]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,vidor/1008_8843452460,vidor,10,cloth,on,bed,"[[9.0, 37.4]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,vidor/1008_8843452460,vidor,11,cloth,on,bed,"[[15.0, 37.4]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,vidor/1008_8843452460,vidor,12,bed,in front of,wall,"[[0.0, 15.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/1008_8843452460,vidor,13,adult,holding,ball,"[[0.0, 6.0]]",0,correct,tIoU 0.81,,"adult - holding - ball [[0.0, 1.2], [2.0, 6.4]]",action
+ReAct,vidor/1008_8843452460,vidor,14,adult,looking at,baby,"[[0.0, 7.0]]",4,"unlabelled, supported",said at step 1,1,,action
+ReAct,vidor/1008_8843452460,vidor,15,baby,looking at,ball,"[[0.0, 6.0]]",4,"unlabelled, supported",said at step 2,2,,action
+ReAct,vidor/1008_8843452460,vidor,16,baby,touching,ball,"[[4.0, 6.0], [19.4, 20.8]]",4,"unlabelled, supported",said at step 2,2,,action
+ReAct,vidor/1008_8843452460,vidor,17,baby,touching,cloth,"[[15.0, 37.4]]",4,"unlabelled, supported",said at step 3,3,,action
+ReAct,vidor/1008_8843452460,vidor,18,adult,holding,toy,"[[23.8, 37.4]]",1,wrong time,tIoU 0.41,,"adult - holding - toy [[22.8, 27.6], [29.4, 31.6]]",action
+ReAct,vidor/1008_8843452460,vidor,19,adult,playing with,baby,"[[23.8, 37.4]]",4,"unlabelled, supported",said at step 3,3,,action
+ReAct,vidor/1008_8843452460,vidor,20,baby,looking at,toy,"[[25.4, 28.4]]",4,"unlabelled, supported",said at step 3,3,,action
+ReAct,vidor/1010_6234926253,vidor,0,adult,standing on,ground,"[[0.0, 8.4]]",1,wrong time,tIoU 0.00,,"adult - standing on - ground [[11.0, 19.6]]",spatial
+ReAct,vidor/1010_6234926253,vidor,1,adult,on,ground,"[[9.6, 28.2], [66.6, 70.0]]",2,wrong word,"human: jumping from, standing on, walking on",,"adult - walking on - ground [[0.0, 9.0]]",spatial
+ReAct,vidor/1010_6234926253,vidor,2,adult,wearing,hat,"[[0.0, 20.8]]",4,"unlabelled, supported",said at step 2,2,,action
+ReAct,vidor/1010_6234926253,vidor,3,adult,wearing,glasses,"[[14.4, 19.4]]",4,"unlabelled, supported",said at step 1,1,,action
+ReAct,vidor/1010_6234926253,vidor,4,adult,in front of,water,"[[0.0, 18.0]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,vidor/1010_6234926253,vidor,5,cloth,on,plant,"[[0.0, 2.4]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/1010_6234926253,vidor,6,plant,on,ground,"[[0.0, 40.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/1010_6234926253,vidor,7,adult,standing on,ground,"[[4.8, 22.4]]",1,wrong time,tIoU 0.49,,"adult - standing on - ground [[11.0, 19.6]]",spatial
+ReAct,vidor/1010_6234926253,vidor,8,adult,in front of,water,"[[4.8, 18.0]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,vidor/1010_6234926253,vidor,9,adult,standing on,ground,"[[4.8, 20.8]]",0,correct,tIoU 0.54,,"adult - standing on - ground [[11.0, 19.6]]",spatial
+ReAct,vidor/1010_6234926253,vidor,10,adult,in front of,water,"[[4.8, 18.0]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,vidor/1010_6234926253,vidor,11,adult,next to,adult,"[[9.6, 20.8], [40.0, 56.6], [66.6, 90.0]]",2,wrong word,human: hugging,,"adult - hugging - adult [[9.0, 19.8]]",spatial
+ReAct,vidor/1010_6234926253,vidor,12,adult,holding,camera,"[[6.0, 14.4], [19.4, 20.8], [66.6, 70.0]]",1,wrong time,tIoU 0.15,,"adult - holding - camera [[0.0, 90.2]]",action
+ReAct,vidor/1010_6234926253,vidor,13,adult,looking at,adult,"[[9.6, 14.4], [18.0, 28.2], [66.6, 70.0]]",2,wrong word,human: hugging,,"adult - hugging - adult [[9.0, 19.8]]",action
+ReAct,vidor/1010_6234926253,vidor,14,adult,looking at,adult,"[[9.6, 14.4], [18.0, 28.2], [66.6, 70.0]]",2,wrong word,human: hugging,,"adult - hugging - adult [[9.0, 19.8]]",action
+ReAct,vidor/1010_6234926253,vidor,15,adult,touching,adult,"[[10.8, 18.0]]",2,wrong word,human: hugging,,"adult - hugging - adult [[9.0, 19.8]]",action
+ReAct,vidor/1010_6234926253,vidor,16,adult,looking at,adult,"[[10.8, 18.0]]",2,wrong word,human: hugging,,"adult - hugging - adult [[9.0, 19.8]]",action
+ReAct,vidor/1010_6234926253,vidor,17,adult,looking at,adult,"[[10.8, 18.0]]",2,wrong word,human: hugging,,"adult - hugging - adult [[9.0, 19.8]]",action
+ReAct,vidor/1010_6234926253,vidor,18,adult,in,water,"[[23.8, 56.6], [66.6, 90.0]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,vidor/1010_6234926253,vidor,19,adult,in,water,"[[22.4, 90.0]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,vidor/1010_6234926253,vidor,20,adult,entering,water,"[[20.8, 22.4]]",4,"unlabelled, supported",said at step 1,1,,action
+ReAct,vidor/1010_6234926253,vidor,21,adult,looking at,adult,"[[76.6, 80.0]]",2,wrong word,human: hugging,,"adult - hugging - adult [[9.0, 19.8]]",action
+ReAct,vidor/1010_6234926253,vidor,22,adult,entering,water,"[[23.8, 25.2]]",4,"unlabelled, supported",said at step 1,1,,action
+ReAct,vidor/1010_6234926253,vidor,23,adult,swimming in,water,"[[22.4, 90.0]]",4,"unlabelled, supported",said at step 1,1,,action
+ReAct,vidor/1010_6234926253,vidor,24,adult,swimming in,water,"[[25.2, 56.6], [66.6, 90.0]]",4,"unlabelled, supported",said at step 1,1,,action
+ReAct,vidor/1010_6234926253,vidor,25,adult,looking at,adult,"[[76.6, 80.0]]",2,wrong word,human: hugging,,"adult - hugging - adult [[9.0, 19.8]]",action
+ReAct,vidor/1011_8212773822,vidor,0,adult,sitting on,sofa,"[[0.0, 56.6]]",0,correct,tIoU 0.93,,"adult - sitting on - sofa [[0.0, 61.0]]",spatial
+ReAct,vidor/1011_8212773822,vidor,1,adult,holding,cup,"[[0.0, 56.6]]",4,"unlabelled, supported",said at step 2,2,,action
+ReAct,vidor/1011_8212773822,vidor,2,adult,looking at,adult,"[[0.0, 10.0], [16.0, 36.0], [40.2, 56.6]]",4,"unlabelled, supported",said at step 2,2,,action
+ReAct,vidor/1011_8212773822,vidor,3,adult,looking at,child,"[[0.0, 10.0], [16.0, 26.0], [30.0, 36.0], [40.2, 56.6]]",2,wrong word,human: carrying,,"adult - carrying - child [[0.0, 27.2], [38.8, 61.0]]",action
+ReAct,vidor/1011_8212773822,vidor,4,adult,looking at,dog,"[[20.0, 30.0]]",4,"unlabelled, supported",said at step 2,2,,action
+ReAct,vidor/1011_8212773822,vidor,5,adult,on,floor,"[[0.0, 30.0]]",1,wrong time,tIoU 0.49,,"adult - on - floor [[0.0, 61.0]]",spatial
+ReAct,vidor/1011_8212773822,vidor,6,adult,kneeling on,floor,"[[34.0, 60.8]]",2,wrong word,human: on,,"adult - on - floor [[0.0, 61.0]]",action
+ReAct,vidor/1011_8212773822,vidor,7,adult,carrying,child,"[[0.0, 26.0], [34.0, 56.6]]",0,correct,tIoU 0.81,,"adult - carrying - child [[0.0, 27.2], [38.8, 61.0]]",action
+ReAct,vidor/1011_8212773822,vidor,8,adult,playing with,child,"[[0.0, 28.0], [34.0, 56.6]]",2,wrong word,human: carrying,,"adult - carrying - child [[0.0, 27.2], [38.8, 61.0]]",action
+ReAct,vidor/1011_8212773822,vidor,9,adult,looking at,child,"[[28.0, 30.0]]",2,wrong word,human: carrying,,"adult - carrying - child [[0.0, 27.2], [38.8, 61.0]]",action
+ReAct,vidor/1011_8212773822,vidor,10,adult,holding,child,"[[48.4, 56.6]]",2,wrong word,human: carrying,,"adult - carrying - child [[0.0, 27.2], [38.8, 61.0]]",action
+ReAct,vidor/1011_8212773822,vidor,11,child,lying on,adult,"[[0.0, 2.0]]",2,wrong word,"human: climbing, sitting on",,"child - climbing - adult [[34.0, 39.0]]",spatial
+ReAct,vidor/1011_8212773822,vidor,12,child,sitting on,adult,"[[4.0, 20.0], [40.2, 56.6]]",0,correct,tIoU 0.73,,"child - sitting on - adult [[0.0, 24.6], [39.0, 55.0]]",spatial
+ReAct,vidor/1011_8212773822,vidor,13,child,riding,adult,"[[4.0, 20.0], [40.2, 56.6]]",2,wrong word,"human: climbing, sitting on",,"child - climbing - adult [[34.0, 39.0]]",action
+ReAct,vidor/1011_8212773822,vidor,14,child,on,adult,"[[22.0, 26.0], [34.0, 36.0]]",2,wrong word,"human: climbing, sitting on",,"child - climbing - adult [[34.0, 39.0]]",spatial
+ReAct,vidor/1011_8212773822,vidor,15,child,lying on,blanket,"[[28.0, 30.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/1011_8212773822,vidor,16,dog,standing on,floor,"[[20.0, 34.0]]",2,wrong word,human: walking on,,"dog - walking on - floor [[19.2, 34.2]]",spatial
+ReAct,vidor/1011_8212773822,vidor,17,dog,in front of,sofa,"[[20.0, 30.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/1011_8212773822,vidor,18,dog,in front of,adult,"[[20.0, 30.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/1011_8212773822,vidor,19,dog,looking at,adult,"[[20.0, 26.0]]",4,"unlabelled, supported",said at step 2,2,,action
+ReAct,vidor/1011_8212773822,vidor,20,dog,looking at,child,"[[20.0, 30.0]]",4,"unlabelled, supported",said at step 2,2,,action
+ReAct,vidor/1011_8212773822,vidor,21,sofa,on,floor,"[[0.0, 30.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/1011_8212773822,vidor,22,pillow,on,sofa,"[[0.0, 38.2]]",0,correct,tIoU 0.63,,"pillow - on - sofa [[0.0, 61.0]]",spatial
+ReAct,vidor/1011_8212773822,vidor,23,blanket,on,floor,"[[0.0, 60.8]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/1011_8212773822,vidor,24,blanket,on,blanket,"[[0.0, 30.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/1011_8212773822,vidor,25,hat,on,blanket,"[[0.0, 30.0], [32.0, 54.6]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/1011_8212773822,vidor,26,tv,on,stand,"[[0.0, 56.6]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/1011_8212773822,vidor,27,stand,on,floor,"[[0.0, 30.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/1011_8212773822,vidor,28,table,on,floor,"[[0.0, 30.0], [40.2, 54.6]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/1011_8212773822,vidor,29,plant,next to,table,"[[0.0, 30.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/1011_8212773822,vidor,30,plant,on,floor,"[[32.0, 54.6]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,vidor/1011_8212773822,vidor,31,paper,on,table,"[[30.0, 38.2], [58.6, 60.8]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,vidor/1011_8212773822,vidor,32,cup,on,table,"[[56.6, 60.8]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,vidor/1011_8212773822,vidor,33,cup,on,table,"[[58.6, 60.8]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,vidor/1011_8212773822,vidor,34,others,on,table,"[[56.6, 60.8]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,vidor/1014_7161607459,vidor,0,child,holding,camera,"[[0.0, 2.0], [9.0, 13.0], [17.8, 24.8], [27.6, 36.0]]",0,correct,tIoU 0.77,,"child - holding - camera [[0.0, 2.6], [8.0, 13.0], [17.0, 35.2]]",action
+ReAct,vidor/1014_7161607459,vidor,1,child,looking at,camera,"[[0.0, 2.0], [19.2, 20.6], [33.2, 36.0]]",2,wrong word,human: holding,,"child - holding - camera [[1.6, 4.2]]",action
+ReAct,vidor/1014_7161607459,vidor,2,child,playing with,camera,"[[17.8, 24.8], [27.6, 36.0]]",2,wrong word,human: holding,,"child - holding - camera [[1.6, 4.2]]",action
+ReAct,vidor/1014_7161607459,vidor,3,child,in front of,wall,"[[0.0, 2.0]]",1,wrong time,tIoU 0.06,,"child - in front of - wall [[0.0, 36.2]]",spatial
+ReAct,vidor/1014_7161607459,vidor,4,child,next to,child,"[[9.0, 10.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/1014_7161607459,vidor,5,child,standing on,carpet,"[[17.8, 36.0]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,vidor/1014_7161607459,vidor,6,child,wearing,bag,"[[2.0, 10.0]]",4,"unlabelled, supported",said at step 1,1,,action
+ReAct,vidor/1014_7161607459,vidor,7,child,holding,camera,"[[4.0, 5.0]]",1,wrong time,tIoU 0.06,,"child - holding - camera [[1.6, 4.2]]",action
+ReAct,vidor/1014_7161607459,vidor,8,child,in front of,door,"[[2.0, 4.0], [15.0, 16.4]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,vidor/1014_7161607459,vidor,9,adult,holding,camera,"[[4.0, 13.0], [17.8, 23.4], [27.6, 34.6]]",0,correct,tIoU 0.82,,"adult - holding - camera [[3.2, 13.2], [16.6, 24.0], [26.8, 33.6]]",action
+ReAct,vidor/1014_7161607459,vidor,10,camera,next to,camera,"[[9.0, 13.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/1014_7161607459,vidor,11,switch,on,wall,"[[0.0, 2.0]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,vidor/1014_7161607459,vidor,12,carpet,on,floor,"[[4.0, 13.0]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,vidor/1014_7161607459,vidor,13,bike,on,floor,"[[0.0, 1.0], [10.0, 13.0]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,vidor/1014_7161607459,vidor,14,chair,on,floor,"[[11.0, 13.0]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,vidor/1018_5618504780,vidor,0,adult,standing on,grass,"[[0.0, 23.6]]",0,correct,tIoU 0.99,,"adult - standing on - grass [[0.0, 23.8]]",spatial
+ReAct,vidor/1018_5618504780,vidor,1,adult,throwing,ball,"[[0.0, 1.0], [12.0, 13.0], [18.2, 19.2]]",1,wrong time,tIoU 0.19,,"adult - throwing - ball [[0.0, 0.6], [4.0, 13.6], [17.0, 19.8]]",action
+ReAct,vidor/1018_5618504780,vidor,2,adult,picking,ball,"[[6.4, 8.6]]",2,wrong word,"human: holding, throwing",,"adult - throwing - ball [[0.0, 0.6], [4.0, 13.6], [17.0, 19.8]]",action
+ReAct,vidor/1018_5618504780,vidor,3,adult,holding,ball,"[[9.8, 12.0], [17.2, 18.2]]",1,wrong time,tIoU 0.00,,"adult - holding - ball [[14.6, 16.0]]",action
+ReAct,vidor/1018_5618504780,vidor,4,adult,looking at,adult,"[[12.0, 16.2]]",4,"unlabelled, supported",said at step 1,1,,action
+ReAct,vidor/1018_5618504780,vidor,5,adult,looking at,adult,"[[17.2, 20.4]]",4,"unlabelled, supported",said at step 1,1,,action
+ReAct,vidor/1018_5618504780,vidor,6,adult,wearing,helmet,"[[0.0, 21.4]]",4,"unlabelled, supported",said at step 1,1,,action
+ReAct,vidor/1018_5618504780,vidor,7,adult,running on,grass,"[[0.0, 3.2], [18.2, 21.4]]",1,wrong time,tIoU 0.33,,"adult - running on - grass [[0.0, 12.0], [14.6, 21.8]]",action
+ReAct,vidor/1018_5618504780,vidor,8,adult,walking on,grass,"[[4.2, 12.0]]",2,wrong word,"human: running on, standing on",,"adult - running on - grass [[0.0, 12.0], [14.6, 21.8]]",action
+ReAct,vidor/1018_5618504780,vidor,9,adult,standing on,grass,"[[12.0, 17.2]]",0,correct,tIoU 0.50,,"adult - standing on - grass [[12.0, 14.6]]",spatial
+ReAct,vidor/1018_5618504780,vidor,10,adult,wearing,helmet,"[[0.0, 13.0], [16.2, 22.4]]",4,"unlabelled, supported",said at step 1,1,,action
+ReAct,vidor/1018_5618504780,vidor,11,adult,running on,grass,"[[0.0, 3.2], [5.4, 8.6], [13.0, 22.4]]",0,correct,tIoU 0.68,,"adult - running on - grass [[0.0, 23.2]]",action
+ReAct,vidor/1018_5618504780,vidor,12,adult,walking on,grass,"[[4.2, 12.0], [19.2, 23.6]]",2,wrong word,"human: running on, standing on",,"adult - running on - grass [[0.0, 12.0], [14.6, 21.8]]",action
+ReAct,vidor/1018_5618504780,vidor,13,adult,standing on,grass,"[[1.0, 8.6], [12.0, 18.2]]",0,correct,tIoU 0.58,,"adult - standing on - grass [[0.0, 23.8]]",spatial
+ReAct,vidor/1018_5618504780,vidor,14,adult,wearing,helmet,"[[0.0, 23.6]]",4,"unlabelled, supported",said at step 1,1,,action
+ReAct,vidor/1018_5618504780,vidor,15,adult,throwing,ball,"[[15.0, 16.2]]",1,wrong time,tIoU 0.10,,"adult - throwing - ball [[16.0, 17.0]]",action
+ReAct,vidor/1018_5618504780,vidor,16,others,on,grass,"[[0.0, 23.6]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,vidor/1018_5618504780,vidor,17,others,on,grass,"[[0.0, 23.6]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,vidor/1018_5618504780,vidor,18,others,on,grass,"[[2.0, 23.6]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,vidor/1020_14022514063,vidor,0,adult,standing on,grass,"[[0.0, 48.8], [68.2, 73.2]]",2,wrong word,human: running on,,"adult - running on - grass [[54.6, 68.2]]",spatial
+ReAct,vidor/1020_14022514063,vidor,1,child,standing on,grass,"[[24.4, 26.8], [31.6, 39.0], [68.2, 73.2]]",1,wrong time,tIoU 0.13,,"child - standing on - grass [[22.8, 26.6]]",spatial
+ReAct,vidor/1020_14022514063,vidor,2,adult,next to,child,"[[24.4, 39.0], [68.2, 73.2]]",2,wrong word,"human: carrying, holding, throwing",,"adult - throwing - child [[0.0, 22.8], [46.8, 67.4]]",spatial
+ReAct,vidor/1020_14022514063,vidor,3,child,next to,adult,"[[24.4, 39.0], [68.2, 73.2]]",3,reversed,,,"adult - throwing - child [[0.0, 22.8], [46.8, 67.4]]",spatial
+ReAct,vidor/1020_14022514063,vidor,4,child,in front of,adult,"[[24.4, 41.4], [68.2, 73.2]]",3,reversed,,,"adult - throwing - child [[0.0, 22.8], [46.8, 67.4]]",spatial
+ReAct,vidor/1020_14022514063,vidor,5,adult,holding,child,"[[0.0, 7.2], [12.2, 21.8], [29.2, 34.0], [48.8, 65.8]]",1,wrong time,tIoU 0.10,,"adult - holding - child [[29.4, 33.2]]",action
+ReAct,vidor/1020_14022514063,vidor,6,adult,playing with,child,"[[0.0, 7.2], [12.2, 21.8], [29.2, 34.0]]",2,wrong word,"human: carrying, holding, throwing",,"adult - throwing - child [[0.0, 22.8], [46.8, 67.4]]",action
+ReAct,vidor/1020_14022514063,vidor,7,adult,looking at,child,"[[0.0, 7.2], [14.6, 21.8], [29.2, 41.4], [48.8, 51.2], [68.2, 73.2]]",2,wrong word,"human: carrying, holding, throwing",,"adult - throwing - child [[0.0, 22.8], [46.8, 67.4]]",action
+ReAct,vidor/1020_14022514063,vidor,8,child,looking at,adult,"[[0.0, 4.8], [17.0, 21.8]]",3,reversed,,,"adult - throwing - child [[0.0, 22.8], [46.8, 67.4]]",action
+ReAct,vidor/1020_14022514063,vidor,9,adult,guiding,child,"[[29.2, 34.0]]",2,wrong word,"human: carrying, holding, throwing",,"adult - throwing - child [[0.0, 22.8], [46.8, 67.4]]",action
+ReAct,vidor/1020_14022514063,vidor,10,child,walking on,grass,"[[41.4, 46.2]]",2,wrong word,"human: running on, sitting on, standing on",,"child - standing on - grass [[22.8, 26.6]]",action
+ReAct,vidor/1020_14022514063,vidor,11,adult,touching,child,"[[48.8, 65.8]]",2,wrong word,"human: carrying, holding, throwing",,"adult - throwing - child [[0.0, 22.8], [46.8, 67.4]]",action
+ReAct,vidor/1020_14022514063,vidor,12,adult,carrying,child,"[[51.2, 65.8]]",1,wrong time,tIoU 0.00,,"adult - carrying - child [[43.2, 46.4]]",action
+ReAct,vidor/1020_14022514063,vidor,13,adult,walking on,grass,"[[51.2, 65.8]]",2,wrong word,human: running on,,"adult - running on - grass [[54.6, 68.2]]",action
+ReAct,vidor/1021_8019115246,vidor,0,adult,wearing,cloth,"[[0.0, 36.6]]",5,"unlabelled, unsupported",no reply says it,,,action
+ReAct,vidor/1021_8019115246,vidor,1,adult,wearing,cloth,"[[0.0, 36.6]]",5,"unlabelled, unsupported",no reply says it,,,action
+ReAct,vidor/1021_8019115246,vidor,2,adult,holding,dog,"[[0.0, 36.6]]",0,correct,tIoU 0.99,,"adult - holding - dog [[0.0, 36.8]]",action
+ReAct,vidor/1021_8019115246,vidor,3,adult,carrying,dog,"[[18.0, 36.6]]",2,wrong word,"human: caressing, holding, kissing",,"adult - holding - dog [[0.0, 36.8]]",action
+ReAct,vidor/1021_8019115246,vidor,4,adult,standing on,ground,"[[0.0, 19.2], [34.0, 36.6]]",0,correct,tIoU 0.59,,"adult - standing on - ground [[0.0, 36.8]]",spatial
+ReAct,vidor/1021_8019115246,vidor,5,adult,caressing,dog,"[[2.4, 4.8], [20.4, 27.8], [31.6, 32.8]]",1,wrong time,tIoU 0.30,,"adult - caressing - dog [[0.0, 36.8]]",action
+ReAct,vidor/1021_8019115246,vidor,6,adult,looking at,dog,"[[6.0, 16.8]]",2,wrong word,"human: caressing, holding, kissing",,"adult - holding - dog [[0.0, 36.8]]",action
+ReAct,vidor/1021_8019115246,vidor,7,dog,looking at,adult,"[[29.0, 30.4]]",2,wrong word,human: licking,,"dog - licking - adult [[31.0, 31.8]]",action
+ReAct,vidor/1021_8019115246,vidor,8,dog,touching,adult,"[[21.6, 24.2], [29.0, 30.4]]",2,wrong word,human: licking,,"dog - licking - adult [[31.0, 31.8]]",action
+ReAct,vidor/1023_5104630083,vidor,0,dog,lying on,bed,"[[0.0, 36.0]]",1,wrong time,tIoU 0.40,,"dog - lying on - bed [[0.0, 90.0]]",spatial
+ReAct,vidor/1023_5104630083,vidor,1,dog,on,bed,"[[0.0, 36.0]]",2,wrong word,"human: climbing, jumping from, lying on",,"dog - climbing - bed [[16.0, 37.8]]",spatial
+ReAct,vidor/1023_5104630083,vidor,2,dog,next to,dog,"[[0.0, 36.0]]",2,wrong word,"human: in front of, jumping from, lying on",,"dog - lying on - dog [[38.4, 56.2]]",spatial
+ReAct,vidor/1023_5104630083,vidor,3,dog,over,dog,"[[0.0, 12.0]]",2,wrong word,"human: in front of, jumping from, lying on",,"dog - lying on - dog [[38.4, 56.2]]",spatial
+ReAct,vidor/1023_5104630083,vidor,4,blanket,on,bed,"[[0.0, 72.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/1023_5104630083,vidor,5,cabinet,next to,bed,"[[0.0, 36.0]]",3,reversed,,,"bed - in front of - cabinet [[0.0, 90.0]]",spatial
+ReAct,vidor/1023_5104630083,vidor,6,adult,next to,bed,"[[33.6, 57.6]]",2,wrong word,human: sitting on,,"adult - sitting on - bed [[0.0, 90.0]]",spatial
+ReAct,vidor/1023_5104630083,vidor,7,adult,wearing,cloth,"[[33.6, 57.6]]",4,"unlabelled, supported",said at step 2,2,,action
+ReAct,vidor/1023_5104630083,vidor,8,dog,playing with,dog,"[[0.0, 55.2], [75.4, 86.2]]",0,correct,tIoU 0.73,,"dog - playing with - dog [[0.0, 90.0]]",action
+ReAct,vidor/1023_5104630083,vidor,9,dog,playing with,dog,"[[0.0, 55.2], [60.0, 72.0], [75.4, 86.2]]",0,correct,tIoU 0.87,,"dog - playing with - dog [[0.0, 90.0]]",action
+ReAct,vidor/1023_5104630083,vidor,10,dog,biting,dog,"[[0.0, 12.0], [16.8, 19.2], [76.6, 79.0]]",2,wrong word,"human: in front of, jumping from, lying on",,"dog - lying on - dog [[38.4, 56.2]]",action
+ReAct,vidor/1023_5104630083,vidor,11,dog,touching,dog,"[[24.0, 26.4]]",2,wrong word,"human: in front of, jumping from, lying on",,"dog - lying on - dog [[38.4, 56.2]]",action
+ReAct,vidor/1023_5104630083,vidor,12,dog,biting,dog,"[[33.6, 45.6]]",2,wrong word,"human: in front of, jumping from, lying on",,"dog - lying on - dog [[38.4, 56.2]]",action
+ReAct,vidor/1023_5104630083,vidor,13,dog,lying on,bed,"[[36.0, 72.0]]",1,wrong time,tIoU 0.40,,"dog - lying on - bed [[0.0, 90.0]]",spatial
+ReAct,vidor/1023_5104630083,vidor,14,dog,on,bed,"[[36.0, 55.2]]",2,wrong word,"human: climbing, jumping from, lying on",,"dog - climbing - bed [[16.0, 37.8]]",spatial
+ReAct,vidor/1023_5104630083,vidor,15,dog,next to,bed,"[[60.0, 72.0]]",2,wrong word,"human: climbing, jumping from, lying on",,"dog - climbing - bed [[16.0, 37.8]]",spatial
+ReAct,vidor/1023_5104630083,vidor,16,dog,on,floor,"[[60.0, 72.0]]",1,wrong time,tIoU 0.39,,"dog - on - floor [[57.4, 88.2]]",spatial
+ReAct,vidor/1023_5104630083,vidor,17,dog,looking at,dog,"[[60.0, 72.0], [76.6, 86.2]]",2,wrong word,"human: in front of, jumping from, lying on",,"dog - lying on - dog [[38.4, 56.2]]",action
+ReAct,vidor/1023_5104630083,vidor,18,dog,looking at,dog,"[[60.0, 72.0]]",2,wrong word,"human: in front of, jumping from, lying on",,"dog - lying on - dog [[38.4, 56.2]]",action
+ReAct,vidor/1023_5104630083,vidor,19,dog,standing on,floor,"[[72.0, 88.6]]",2,wrong word,human: on,,"dog - on - floor [[57.4, 88.2]]",spatial
+ReAct,vidor/1023_5104630083,vidor,20,dog,lying on,carpet,"[[72.0, 88.6]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,vidor/1023_5104630083,vidor,21,dog,lying on,blanket,"[[72.0, 88.6]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,vidor/1023_5104630083,vidor,22,dog,in front of,cabinet,"[[72.0, 74.2]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,vidor/1023_5104630083,vidor,23,carpet,on,floor,"[[72.0, 88.6]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,vidor/1027_5254866216,vidor,0,adult,caressing,dog,"[[0.0, 50.2]]",0,correct,tIoU 1.00,,"adult - caressing - dog [[0.0, 50.4]]",action
+ReAct,vidor/1027_5254866216,vidor,1,adult,looking at,dog,"[[0.0, 11.6], [25.0, 50.2]]",2,wrong word,human: caressing,,"adult - caressing - dog [[0.0, 50.4]]",action
+ReAct,vidor/1027_5254866216,vidor,2,adult,sitting on,chair,"[[0.0, 50.2]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,vidor/1027_5254866216,vidor,3,adult,wearing,glasses,"[[25.0, 50.2]]",4,"unlabelled, supported",said at step 3,3,,action
+ReAct,vidor/1027_5254866216,vidor,4,adult,holding,dog,"[[25.0, 50.2]]",2,wrong word,human: caressing,,"adult - caressing - dog [[0.0, 50.4]]",action
+ReAct,vidor/1027_5254866216,vidor,5,dog,lying on,adult,"[[0.0, 50.2]]",0,correct,tIoU 1.00,,"dog - lying on - adult [[0.0, 50.4]]",spatial
+ReAct,vidor/1027_5254866216,vidor,6,dog,looking at,adult,"[[38.4, 41.8]]",2,wrong word,human: lying on,,"dog - lying on - adult [[0.0, 50.4]]",action
+ReAct,vidor/1027_5254866216,vidor,7,adult,sitting on,sofa,"[[0.0, 50.2]]",0,correct,tIoU 1.00,,"adult - sitting on - sofa [[0.0, 50.4]]",spatial
+ReAct,vidor/1027_5254866216,vidor,8,adult,sitting on,sofa,"[[3.2, 25.0]]",1,wrong time,tIoU 0.43,,"adult - sitting on - sofa [[0.0, 50.4]]",spatial
+ReAct,vidor/1027_5254866216,vidor,9,adult,lying on,sofa,"[[25.0, 31.6]]",2,wrong word,human: sitting on,,"adult - sitting on - sofa [[0.0, 50.4]]",spatial
+ReAct,vidor/1027_5254866216,vidor,10,dog,lying on,floor,"[[5.0, 33.4]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,vidor/1027_5254866216,vidor,11,dog,next to,adult,"[[3.2, 33.4]]",2,wrong word,human: lying on,,"dog - lying on - adult [[0.0, 50.4]]",spatial
+ReAct,vidor/1027_5254866216,vidor,12,computer,on,table,"[[1.6, 50.2]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,vidor/1027_5254866216,vidor,13,paper,on,table,"[[0.0, 25.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/1027_5254866216,vidor,14,paper,on,chair,"[[25.0, 50.2]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,vidor/1027_5254866216,vidor,15,chair,on,floor,"[[1.6, 31.6]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/1027_5254866216,vidor,16,table,on,floor,"[[1.6, 25.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/1027_5254866216,vidor,17,basket,on,floor,"[[1.6, 31.6]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,vidor/1027_5254866216,vidor,18,basket,next to,table,"[[25.0, 31.6]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,vidor/1027_5254866216,vidor,19,table,on,floor,"[[1.6, 25.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/1027_5254866216,vidor,20,sofa,on,floor,"[[1.6, 25.0]]",1,wrong time,tIoU 0.46,,"sofa - on - floor [[0.0, 50.4]]",spatial
+ReAct,vidor/1099_2403283676,vidor,0,baby,sitting on,sofa,"[[0.0, 89.4]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,vidor/1099_2403283676,vidor,1,adult,sitting on,sofa,"[[0.0, 16.0], [22.0, 75.6], [85.4, 89.4]]",0,correct,tIoU 0.82,,"adult - sitting on - sofa [[0.0, 89.6]]",spatial
+ReAct,vidor/1099_2403283676,vidor,2,adult,next to,baby,"[[0.0, 16.0], [22.0, 60.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/1099_2403283676,vidor,3,ball,on,sofa,"[[0.0, 18.0], [22.0, 44.0], [58.0, 75.6], [87.4, 89.4]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/1099_2403283676,vidor,4,toy,on,sofa,"[[0.0, 4.0], [12.0, 18.0], [22.0, 44.0], [58.0, 89.4]]",0,correct,tIoU 0.71,,"toy - on - sofa [[0.0, 89.6]]",spatial
+ReAct,vidor/1099_2403283676,vidor,5,toy,on,adult,"[[12.0, 16.0]]",3,reversed,,,"adult - holding - toy [[31.6, 37.4]]",spatial
+ReAct,vidor/1099_2403283676,vidor,6,toy,on,sofa,"[[22.0, 44.0], [58.0, 60.0]]",1,wrong time,tIoU 0.27,,"toy - on - sofa [[0.0, 89.6]]",spatial
+ReAct,vidor/1099_2403283676,vidor,7,toy,on,sofa,"[[12.0, 18.0], [22.0, 32.0], [38.0, 44.0], [58.0, 60.0], [67.8, 71.6], [87.4, 89.4]]",1,wrong time,tIoU 0.33,,"toy - on - sofa [[0.0, 89.6]]",spatial
+ReAct,vidor/1099_2403283676,vidor,8,cloth,on,sofa,"[[30.0, 44.0], [56.0, 60.0]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,vidor/1099_2403283676,vidor,9,toy,on,baby,"[[69.8, 75.6]]",4,"unlabelled, supported",said at step 4,4,,spatial
+ReAct,vidor/1099_2403283676,vidor,10,toy,on,toy,"[[71.6, 75.6]]",4,"unlabelled, supported",said at step 4,4,,spatial
+ReAct,vidor/1099_2403283676,vidor,11,adult,holding,toy,"[[69.8, 71.6]]",1,wrong time,tIoU 0.23,,"adult - holding - toy [[45.0, 46.2], [65.8, 71.4]]",action
+ReAct,vidor/1099_2403283676,vidor,12,baby,looking at,adult,"[[2.0, 10.0], [36.0, 40.0], [50.0, 63.8], [71.6, 75.6]]",4,"unlabelled, supported",said at step 2,2,,action
+ReAct,vidor/1099_2403283676,vidor,13,adult,holding,toy,"[[67.8, 69.8]]",1,wrong time,tIoU 0.29,,"adult - holding - toy [[45.0, 46.2], [65.8, 71.4]]",action
+ReAct,vidor/1099_2403283676,vidor,14,adult,looking at,baby,"[[24.0, 28.0], [38.0, 42.0], [56.0, 75.6], [87.4, 89.4]]",4,"unlabelled, supported",said at step 2,2,,action
+ReAct,vidor/1099_2403283676,vidor,15,adult,touching,toy,"[[63.8, 65.8]]",2,wrong word,human: holding,,"adult - holding - toy [[31.6, 37.4]]",action
+ReAct,vidor/1099_2403283676,vidor,16,adult,holding,cloth,"[[30.0, 32.0]]",5,"unlabelled, unsupported",no reply says it,,,action
+ReAct,vidor/1099_2403283676,vidor,17,adult,holding,toy,"[[34.0, 36.0], [73.6, 75.6]]",1,wrong time,tIoU 0.26,,"adult - holding - toy [[31.6, 37.4]]",action
+ReAct,vidor/1099_2403283676,vidor,18,adult,playing with,baby,"[[58.0, 60.0]]",4,"unlabelled, supported",said at step 3,3,,action
+ReAct,vidor/1099_2403283676,vidor,19,baby,holding,toy,"[[87.4, 89.4]]",4,"unlabelled, supported",said at step 4,4,,action
+ReAct,vidor/1099_2403283676,vidor,20,baby,playing with,toy,"[[87.4, 89.4]]",4,"unlabelled, supported",said at step 4,4,,action
+ReAct,vidor/1103_6593447729,vidor,0,cake,on,stand,"[[0.0, 14.6]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,vidor/1103_6593447729,vidor,1,stand,on,table,"[[0.0, 14.6]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,vidor/1103_6593447729,vidor,2,cake,on,table,"[[14.6, 55.6], [59.6, 73.4]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,vidor/1103_6593447729,vidor,3,candle,on,cake,"[[0.0, 55.6], [59.6, 73.4]]",0,correct,tIoU 0.94,,"candle - on - cake [[0.0, 73.6]]",spatial
+ReAct,vidor/1103_6593447729,vidor,4,cloth,on,table,"[[14.6, 44.0]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,vidor/1103_6593447729,vidor,5,cup,on,table,"[[0.0, 6.8]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,vidor/1103_6593447729,vidor,6,others,on,table,"[[0.0, 6.8]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,vidor/1103_6593447729,vidor,7,box,on,table,"[[0.0, 3.8]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,vidor/1103_6593447729,vidor,8,paper,on,table,"[[0.0, 6.8]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,vidor/1103_6593447729,vidor,9,adult,sitting on,chair,"[[4.8, 14.6]]",2,wrong word,human: in front of,,"adult - in front of - chair [[0.0, 73.6]]",spatial
+ReAct,vidor/1103_6593447729,vidor,10,adult,wearing,glasses,"[[4.8, 55.6], [59.6, 73.4]]",4,"unlabelled, supported",said at step 1,1,,action
+ReAct,vidor/1103_6593447729,vidor,11,adult,next to,table,"[[4.8, 55.6], [59.6, 73.4]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,vidor/1103_6593447729,vidor,12,chair,next to,table,"[[0.0, 10.6], [59.6, 73.4]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,vidor/1103_6593447729,vidor,13,adult,in front of,cake,"[[44.0, 55.6], [59.6, 73.4]]",2,wrong word,human: looking at,,"adult - looking at - cake [[4.4, 5.8], [7.0, 7.8]]",spatial
+ReAct,vidor/1103_6593447729,vidor,14,adult,holding,lighter,"[[0.0, 3.8]]",4,"unlabelled, supported",said at step 2,2,,action
+ReAct,vidor/1103_6593447729,vidor,15,adult,lighting,candle,"[[0.0, 2.8]]",0,correct,tIoU 0.86,,"adult - lighting - candle [[0.0, 2.4]]",action
+ReAct,vidor/1103_6593447729,vidor,16,adult,touching,cake,"[[5.8, 7.6]]",2,wrong word,human: looking at,,"adult - looking at - cake [[4.4, 5.8], [7.0, 7.8]]",action
+ReAct,vidor/1103_6593447729,vidor,17,adult,touching,cake,"[[5.8, 8.6]]",2,wrong word,human: looking at,,"adult - looking at - cake [[4.4, 5.8], [7.0, 7.8]]",action
+ReAct,vidor/1103_6593447729,vidor,18,adult,looking at,cake,"[[4.8, 7.6], [14.6, 55.6], [59.6, 73.4]]",1,wrong time,tIoU 0.03,,"adult - looking at - cake [[4.4, 5.8], [7.0, 7.8]]",action
+ReAct,vidor/1103_6593447729,vidor,19,adult,looking at,candle,"[[14.6, 44.0]]",2,wrong word,"human: blowing, lighting",,"adult - lighting - candle [[0.0, 2.4]]",action
+ReAct,vidor/1103_6593447729,vidor,20,adult,blowing,candle,"[[63.6, 69.4]]",0,correct,tIoU 0.81,,"adult - blowing - candle [[55.0, 56.2], [63.4, 69.4]]",action
+ReAct,vidor/1120_7471812372,vidor,0,adult,holding,toy,"[[0.0, 1.8], [11.2, 20.4], [39.6, 43.4]]",0,correct,tIoU 0.71,,"adult - holding - toy [[0.4, 2.2], [3.8, 7.0], [11.6, 21.0], [39.4, 43.0]]",action
+ReAct,vidor/1120_7471812372,vidor,1,adult,playing with,dog,"[[0.0, 1.8], [18.6, 20.4], [39.6, 43.4]]",1,wrong time,tIoU 0.13,,"adult - playing with - dog [[0.0, 57.2]]",action
+ReAct,vidor/1120_7471812372,vidor,2,dog,playing with,toy,"[[0.0, 1.8], [18.6, 20.4]]",2,wrong word,human: biting,,"dog - biting - toy [[1.0, 2.8], [5.4, 7.2], [9.8, 11.6], [42.0, 44.4], [45.4, 57.2]]",action
+ReAct,vidor/1120_7471812372,vidor,3,dog,biting,toy,"[[0.0, 1.8], [18.6, 20.4], [53.0, 57.0]]",1,wrong time,tIoU 0.21,,"dog - biting - toy [[1.0, 2.8], [5.4, 7.2], [9.8, 11.6], [42.0, 44.4], [45.4, 57.2]]",action
+ReAct,vidor/1120_7471812372,vidor,4,adult,caressing,dog,"[[13.0, 16.8], [29.8, 35.6]]",1,wrong time,tIoU 0.40,,"adult - caressing - dog [[23.0, 25.8], [29.4, 37.2]]",action
+ReAct,vidor/1120_7471812372,vidor,5,adult,touching,dog,"[[13.0, 16.8]]",2,wrong word,"human: caressing, feeding, holding",,"adult - playing with - dog [[0.0, 57.2]]",action
+ReAct,vidor/1120_7471812372,vidor,6,dog,touching,adult,"[[11.2, 13.0], [18.6, 20.4]]",3,reversed,,,"adult - playing with - dog [[0.0, 57.2]]",action
+ReAct,vidor/1120_7471812372,vidor,7,dog,looking at,adult,"[[13.0, 16.8]]",3,reversed,,,"adult - playing with - dog [[0.0, 57.2]]",action
+ReAct,vidor/1120_7471812372,vidor,8,adult,looking at,dog,"[[0.0, 1.8], [11.2, 20.4], [24.2, 28.0]]",2,wrong word,"human: caressing, feeding, holding",,"adult - playing with - dog [[0.0, 57.2]]",action
+ReAct,vidor/1120_7471812372,vidor,9,adult,touching,bag,"[[7.4, 9.2], [24.2, 26.0]]",2,wrong word,human: carrying,,"adult - carrying - bag [[0.0, 57.2]]",action
+ReAct,vidor/1120_7471812372,vidor,10,adult,in front of,wall,"[[0.0, 57.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/1120_7471812372,vidor,11,dog,in front of,wall,"[[0.0, 1.8], [9.2, 35.6], [39.6, 43.4], [53.0, 57.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/1120_7471812372,vidor,12,dog,next to,adult,"[[0.0, 1.8], [9.2, 28.0]]",3,reversed,,,"adult - playing with - dog [[0.0, 57.2]]",spatial
+ReAct,vidor/1120_7471812372,vidor,13,adult,holding,dog,"[[53.0, 57.0]]",0,correct,tIoU 0.74,,"adult - holding - dog [[51.8, 57.2]]",action
+ReAct,vidor/1120_7471812372,vidor,14,dog,holding,toy,"[[53.0, 57.0]]",2,wrong word,human: biting,,"dog - biting - toy [[1.0, 2.8], [5.4, 7.2], [9.8, 11.6], [42.0, 44.4], [45.4, 57.2]]",action
+ReAct,vidor/1122_4999127441,vidor,0,child,sitting on,cover,"[[0.0, 26.2]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,vidor/1122_4999127441,vidor,1,adult,sitting on,sofa,"[[0.0, 26.2]]",2,wrong word,human: on,,"adult - on - sofa [[0.0, 26.4]]",spatial
+ReAct,vidor/1122_4999127441,vidor,2,cake,on,plate,"[[0.0, 26.2]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,vidor/1122_4999127441,vidor,3,candle,on,cake,"[[0.0, 26.2]]",0,correct,tIoU 0.99,,"candle - on - cake [[0.0, 26.4]]",spatial
+ReAct,vidor/1122_4999127441,vidor,4,plate,on,carpet,"[[0.0, 26.2]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,vidor/1122_4999127441,vidor,5,cover,lying on,carpet,"[[0.0, 26.2]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,vidor/1122_4999127441,vidor,6,carpet,lying on,floor,"[[0.0, 26.2]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,vidor/1122_4999127441,vidor,7,sofa,on,floor,"[[0.0, 26.2]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,vidor/1122_4999127441,vidor,8,box,on,floor,"[[0.0, 26.2]]",0,correct,tIoU 0.99,,"box - on - floor [[0.0, 26.4]]",spatial
+ReAct,vidor/1122_4999127441,vidor,9,toy,lying on,carpet,"[[0.0, 26.2]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,vidor/1122_4999127441,vidor,10,cup,on,carpet,"[[5.2, 26.2]]",5,"unlabelled, unsupported",no reply says it,,,spatial
+ReAct,vidor/1122_4999127441,vidor,11,ball,on,floor,"[[20.8, 26.2]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,vidor/1122_4999127441,vidor,12,child,blowing,candle,"[[20.8, 21.4]]",1,wrong time,tIoU 0.12,,"child - blowing - candle [[18.2, 23.2]]",action
+ReAct,vidor/1122_4999127441,vidor,13,child,toward,cake,"[[20.8, 23.0]]",2,wrong word,human: looking at,,"child - looking at - cake [[2.4, 4.6], [13.8, 16.0], [16.4, 24.2]]",action
+ReAct,vidor/1130_3863283218,vidor,0,child,sitting on,chair,"[[0.0, 56.4]]",2,wrong word,human: on,,"child - on - chair [[0.0, 56.6]]",spatial
+ReAct,vidor/1130_3863283218,vidor,1,chair,on,floor,"[[0.0, 56.4]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/1130_3863283218,vidor,2,table,on,floor,"[[0.0, 15.0], [35.0, 56.4]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/1130_3863283218,vidor,3,plate,on,table,"[[0.0, 54.8]]",0,correct,tIoU 0.97,,"plate - on - table [[0.0, 56.6]]",spatial
+ReAct,vidor/1130_3863283218,vidor,4,cake,on,plate,"[[0.0, 54.8]]",0,correct,tIoU 0.97,,"cake - on - plate [[0.0, 56.6]]",spatial
+ReAct,vidor/1130_3863283218,vidor,5,cup,on,table,"[[4.0, 6.0], [9.0, 17.6], [50.6, 54.8]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,vidor/1130_3863283218,vidor,6,toy,on,table,"[[2.0, 16.2], [43.4, 54.8]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,vidor/1130_3863283218,vidor,7,mat,on,table,"[[4.0, 15.0]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,vidor/1130_3863283218,vidor,8,sofa,on,floor,"[[10.0, 12.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/1130_3863283218,vidor,9,chair,next to,table,"[[15.0, 35.0]]",4,"unlabelled, supported",said at step 1,1,,spatial
+ReAct,vidor/1130_3863283218,vidor,10,adult,standing on,floor,"[[4.0, 6.0], [9.0, 24.2], [49.2, 54.8]]",2,wrong word,human: walking on,,"adult - walking on - floor [[23.0, 26.8], [45.8, 50.2]]",spatial
+ReAct,vidor/1130_3863283218,vidor,11,adult,next to,chair,"[[15.0, 24.2]]",4,"unlabelled, supported",said at step 3,3,,spatial
+ReAct,vidor/1130_3863283218,vidor,12,adult,holding,cellphone,"[[5.0, 6.0], [10.0, 16.2]]",4,"unlabelled, supported",said at step 3,3,,action
+ReAct,vidor/1130_3863283218,vidor,13,adult,walking on,floor,"[[17.6, 24.2]]",1,wrong time,tIoU 0.09,,"adult - walking on - floor [[23.0, 26.8], [45.8, 50.2]]",action
+ReAct,vidor/1130_3863283218,vidor,14,adult,standing on,floor,"[[2.0, 3.0], [6.0, 8.0]]",2,wrong word,human: walking on,,"adult - walking on - floor [[23.0, 26.8], [45.8, 50.2]]",spatial
+ReAct,vidor/1130_3863283218,vidor,15,child,wearing,cloth,"[[0.0, 15.0], [35.0, 56.4]]",5,"unlabelled, unsupported",no reply says it,,,action
+ReAct,vidor/1130_3863283218,vidor,16,child,wearing,cloth,"[[0.0, 15.0], [35.0, 54.8]]",5,"unlabelled, unsupported",no reply says it,,,action
+ReAct,vidor/1130_3863283218,vidor,17,child,holding,fork,"[[2.0, 4.0], [7.0, 42.0], [52.0, 54.8]]",0,correct,tIoU 0.70,,"child - holding - fork [[0.0, 56.6]]",action
+ReAct,vidor/1130_3863283218,vidor,18,child,eating,cake,"[[7.0, 9.0], [15.0, 37.8]]",1,wrong time,tIoU 0.44,,"child - eating - cake [[0.0, 56.6]]",action
+ReAct,vidor/1130_3863283218,vidor,19,child,touching,cake,"[[11.0, 15.0], [39.2, 40.6]]",2,wrong word,human: eating,,"child - eating - cake [[0.0, 56.6]]",action
+ReAct,vidor/1130_3863283218,vidor,20,fork,touching,cake,"[[15.0, 17.6], [21.6, 28.2]]",4,"unlabelled, supported",said at step 3,3,,action
+ReAct,vidor/1130_3863283218,vidor,21,child,looking at,cake,"[[15.0, 17.6], [20.2, 28.2], [32.2, 40.6]]",2,wrong word,human: eating,,"child - eating - cake [[0.0, 56.6]]",action
+ReAct,vidor/1130_3863283218,vidor,22,child,licking,fork,"[[53.4, 54.8]]",2,wrong word,human: holding,,"child - holding - fork [[0.0, 56.6]]",action
+ReAct,vidor/1130_3863283218,vidor,23,child,standing on,floor,"[[42.0, 54.8]]",2,wrong word,human: walking on,,"child - walking on - floor [[41.2, 45.4]]",spatial
+ReAct,vidor/1130_3863283218,vidor,24,child,wearing,cloth,"[[42.0, 49.2]]",5,"unlabelled, unsupported",no reply says it,,,action
+ReAct,vidor/1130_3863283218,vidor,25,child,behind,chair,"[[49.2, 54.8]]",2,wrong word,human: on,,"child - on - chair [[0.0, 56.6]]",spatial
+ReAct,vidor/1201_6947096991,vidor,0,cake,on,table,"[[0.0, 37.0]]",0,correct,tIoU 0.99,,"cake - on - table [[0.0, 37.2]]",spatial
+ReAct,vidor/1201_6947096991,vidor,1,candle,on,cake,"[[0.0, 18.0]]",1,wrong time,tIoU 0.48,,"candle - on - cake [[0.0, 37.2]]",spatial
+ReAct,vidor/1201_6947096991,vidor,2,plate,on,table,"[[0.0, 37.0]]",0,correct,tIoU 0.99,,"plate - on - table [[0.0, 37.2]]",spatial
+ReAct,vidor/1201_6947096991,vidor,3,cup,on,table,"[[0.0, 28.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/1201_6947096991,vidor,4,cake,on,table,"[[0.0, 28.0]]",0,correct,tIoU 0.75,,"cake - on - table [[0.0, 37.2]]",spatial
+ReAct,vidor/1201_6947096991,vidor,5,cloth,on,table,"[[0.0, 18.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/1201_6947096991,vidor,6,adult,standing on,floor,"[[0.0, 18.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/1201_6947096991,vidor,7,adult,wearing,glasses,"[[0.0, 37.0]]",4,"unlabelled, supported",said at step 2,2,,action
+ReAct,vidor/1201_6947096991,vidor,8,adult,standing on,floor,"[[0.0, 37.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/1201_6947096991,vidor,9,adult,holding,can,"[[0.0, 37.0]]",4,"unlabelled, supported",said at step 1,1,,action
+ReAct,vidor/1201_6947096991,vidor,10,adult,touching,chair,"[[0.0, 37.0]]",0,correct,tIoU 0.87,,"adult - touching - chair [[4.8, 37.2]]",action
+ReAct,vidor/1201_6947096991,vidor,11,adult,standing on,floor,"[[0.0, 18.0]]",4,"unlabelled, supported",said at step 2,2,,spatial
+ReAct,vidor/1201_6947096991,vidor,12,adult,wearing,hat,"[[0.0, 28.0]]",4,"unlabelled, supported",said at step 2,2,,action
+ReAct,vidor/1201_6947096991,vidor,13,adult,sitting on,chair,"[[0.0, 28.0]]",2,wrong word,human: touching,,"adult - touching - chair [[4.8, 37.2]]",spatial
+ReAct,vidor/1201_6947096991,vidor,14,child,sitting on,chair,"[[0.0, 14.4], [20.4, 37.0]]",0,correct,tIoU 0.96,,"child - sitting on - chair [[0.0, 15.0], [20.0, 37.2]]",spatial
+ReAct,vidor/1201_6947096991,vidor,15,child,wearing,hat,"[[0.0, 37.0]]",5,"unlabelled, unsupported",no reply says it,,,action
+ReAct,vidor/1201_6947096991,vidor,16,child,sitting on,chair,"[[0.0, 26.8]]",0,correct,tIoU 0.59,,"child - sitting on - chair [[0.0, 15.0], [20.0, 37.2]]",spatial
+ReAct,vidor/1201_6947096991,vidor,17,adult,looking at,cake,"[[0.0, 13.2], [18.0, 37.0]]",2,wrong word,human: cutting,,"adult - cutting - cake [[23.6, 32.0]]",action
+ReAct,vidor/1201_6947096991,vidor,18,adult,looking at,cake,"[[0.0, 28.0]]",2,wrong word,human: cutting,,"adult - cutting - cake [[23.6, 32.0]]",action
+ReAct,vidor/1201_6947096991,vidor,19,adult,looking at,cake,"[[0.0, 28.0]]",2,wrong word,human: cutting,,"adult - cutting - cake [[23.6, 32.0]]",action
+ReAct,vidor/1201_6947096991,vidor,20,child,looking at,cake,"[[0.0, 18.0]]",4,"unlabelled, supported",said at step 2,2,,action
+ReAct,vidor/1201_6947096991,vidor,21,adult,toward,cake,"[[14.4, 18.0]]",2,wrong word,human: cutting,,"adult - cutting - cake [[23.6, 32.0]]",action
+ReAct,vidor/1201_6947096991,vidor,22,adult,holding,child,"[[15.6, 19.2]]",0,correct,tIoU 0.72,,"adult - holding - child [[15.0, 20.0]]",action
+ReAct,vidor/1201_6947096991,vidor,23,adult,blowing,candle,"[[16.8, 18.0]]",0,correct,tIoU 0.67,,"adult - blowing - candle [[16.8, 18.6]]",action
+ReAct,vidor/1201_6947096991,vidor,24,child,blowing,candle,"[[16.8, 18.0]]",0,correct,tIoU 0.67,,"child - blowing - candle [[16.8, 18.6]]",action
+ReAct,vidor/1201_6947096991,vidor,25,child,looking at,cake,"[[18.0, 37.0]]",4,"unlabelled, supported",said at step 1,1,,action
+ReAct,vidor/1201_6947096991,vidor,26,adult,holding,knife,"[[23.0, 37.0]]",4,"unlabelled, supported",said at step 3,3,,action
+ReAct,vidor/1201_6947096991,vidor,27,adult,cutting,cake,"[[23.0, 29.4]]",0,correct,tIoU 0.64,,"adult - cutting - cake [[23.6, 32.0]]",action
+ReAct,vidor/1201_6947096991,vidor,28,adult,picking,cake,"[[30.6, 31.8]]",2,wrong word,human: cutting,,"adult - cutting - cake [[23.6, 32.0]]",action
+ReAct,vidor/1201_6947096991,vidor,29,cake,on,plate,"[[31.8, 37.0]]",0,correct,tIoU 0.93,,"cake - on - plate [[31.6, 37.2]]",spatial
+ReAct,vidor/1201_6947096991,vidor,30,adult,pushing,plate,"[[33.2, 35.6]]",2,wrong word,human: holding,,"adult - holding - plate [[23.2, 29.2]]",action
+ReAct,vidor/1201_6947096991,vidor,31,child,looking at,cake,"[[35.6, 37.0]]",4,"unlabelled, supported",said at step 3,3,,action

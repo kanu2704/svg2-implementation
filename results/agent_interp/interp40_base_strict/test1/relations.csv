@@ -1,0 +1,489 @@
+run,video,source,rel_index,subject,predicate,object,spans,stage,stage_name,why,method,rel_type,length,position,answered,frames_estimated
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,0,adult,holding,mop,"[[0.0, 11.8]]",6,right,tIoU 0.76,triplets,action,short (<10% of video),start third,True,False
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,1,adult,walking on,floor,"[[2.0, 9.2], [14.2, 19.0], [23.4, 29.2]]",4,F4 word wrong,"wrote cleaning, standing on",triplets,action,short (<10% of video),start third,True,False
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,2,adult,standing on,mat,"[[10.8, 13.6]]",0,F0 not looked at,"no frame inside [[10.8, 13.6]]",frames,spatial,short (<10% of video),start third,True,False
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,3,adult,holding,plate,"[[20.6, 30.0], [46.0, 49.2]]",3,F3 not written,no relation between them in the answer,triplets,action,short (<10% of video),start third,True,False
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,4,adult,holding,spoon,"[[23.4, 25.6], [50.2, 98.0], [108.4, 246.8], [264.0, 276.4], [281.6, 296.6], [308.4, 316.0]]",5,F5 time wrong,best tIoU 0.36,triplets,action,long (>50%),middle third,True,False
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,5,adult,sitting on,chair,"[[30.8, 316.0]]",5,F5 time wrong,best tIoU 0.09,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,6,adult,holding,cellphone,"[[40.4, 44.6]]",0,F0 not looked at,"no frame inside [[40.4, 44.6]]",frames,action,short (<10% of video),start third,True,False
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,7,adult,holding,bottle,"[[252.0, 263.0]]",3,F3 not written,no relation between them in the answer,triplets,action,short (<10% of video),end third,True,False
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,8,adult,pouring,bottle,"[[256.4, 259.4]]",0,F0 not looked at,"no frame inside [[256.4, 259.4]]",frames,action,short (<10% of video),end third,True,False
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,9,adult,holding,glass,"[[98.4, 103.2], [247.0, 251.6], [277.0, 281.2], [298.8, 304.2]]",3,F3 not written,no relation between them in the answer,triplets,action,short (<10% of video),middle third,True,False
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,10,simmering,on,plate,"[[46.0, 316.0]]",1,F1 not noticed,4 tool call(s) saw it; no reply links simmering and plate,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,11,cellphone,on,mat,"[[0.0, 316.0]]",6,right,tIoU 0.80,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,12,cellphone,on,mat,"[[0.0, 316.0]]",6,right,tIoU 0.80,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8,ego4d,13,plate,on,mat,"[[29.8, 316.0]]",6,right,tIoU 0.98,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,0,adult,holding,chair,"[[0.8, 2.0], [64.0, 68.8]]",1,F1 not noticed,1 tool call(s) saw it; no reply links adult and chair,triplets,action,short (<10% of video),middle third,True,False
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,1,adult,holding,rag,"[[3.2, 61.6]]",5,F5 time wrong,best tIoU 0.41,triplets,action,long (>50%),middle third,True,False
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,2,adult,cleaning,rag,"[[21.4, 31.2], [76.6, 84.8], [20.4, 32.2]]",4,F4 word wrong,wrote holding,triplets,action,medium (10-50%),start third,True,False
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,3,adult,holding,chair,"[[43.6, 45.8]]",0,F0 not looked at,"no frame inside [[43.6, 45.8]]",frames,action,short (<10% of video),middle third,True,False
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,4,adult,cleaning,floor,"[[10.0, 20.6], [33.8, 43.8], [45.8, 59.6], [86.2, 88.0]]",5,F5 time wrong,best tIoU 0.42,triplets,action,medium (10-50%),middle third,True,False
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,5,adult,holding,bucket,"[[71.6, 79.2]]",6,right,tIoU 0.66,triplets,action,short (<10% of video),end third,True,False
+ReAct,ego4d/1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2,ego4d,6,adult,walking on,floor,"[[73.0, 76.6]]",0,F0 not looked at,"no frame inside [[73.0, 76.6]]",frames,action,short (<10% of video),end third,True,False
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,0,bucket,on,floor,"[[0.0, 5.4]]",5,F5 time wrong,best tIoU 0.10,triplets,spatial,short (<10% of video),start third,True,False
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,1,adult,holding,bucket,"[[4.8, 20.0], [49.0, 51.0]]",5,F5 time wrong,best tIoU 0.24,triplets,action,medium (10-50%),middle third,True,False
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,2,adult,holding,mop,"[[0.0, 9.8], [45.2, 54.2]]",6,right,tIoU 0.55,triplets,action,medium (10-50%),middle third,True,False
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,3,adult,walking on,floor,"[[2.0, 11.6], [43.2, 45.2], [46.4, 49.0], [66.6, 70.0]]",6,right,tIoU 0.52,triplets,action,medium (10-50%),middle third,True,False
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,4,adult,pouring,bucket,"[[11.6, 15.0]]",4,F4 word wrong,"wrote carrying, holding",triplets,action,short (<10% of video),start third,True,False
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,5,adult,holding,mop,"[[15.0, 42.8]]",6,right,tIoU 0.54,triplets,action,medium (10-50%),middle third,True,False
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,6,adult,opening,faucet,"[[20.6, 21.6], [54.2, 55.2]]",4,F4 word wrong,wrote touching,triplets,action,short (<10% of video),middle third,True,False
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,7,adult,holding,bag,"[[22.2, 24.2]]",3,F3 not written,no relation between them in the answer,triplets,action,short (<10% of video),start third,True,False
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,8,adult,cleaning,mop,"[[24.2, 35.0]]",5,F5 time wrong,best tIoU 0.43,triplets,action,medium (10-50%),middle third,True,False
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,9,adult,touching,faucet,"[[34.8, 36.0]]",5,F5 time wrong,best tIoU 0.13,triplets,action,short (<10% of video),middle third,True,False
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,10,adult,closing,faucet,"[[36.6, 38.2], [62.0, 63.4]]",4,F4 word wrong,wrote touching,triplets,action,short (<10% of video),end third,True,False
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,11,adult,touching,wall,"[[66.8, 68.2]]",1,F1 not noticed,1 tool call(s) saw it; no reply links adult and wall,triplets,action,short (<10% of video),end third,True,False
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,12,adult,closing,door,"[[70.0, 72.0]]",3,F3 not written,no relation between them in the answer,triplets,action,short (<10% of video),end third,True,False
+ReAct,ego4d/6e0a6558-c212-4cab-b374-007671edb59c_1,ego4d,13,adult,standing on,floor,"[[72.0, 73.0]]",0,F0 not looked at,"no frame inside [[72.0, 73.0]]",frames,spatial,short (<10% of video),end third,True,False
+ReAct,ego4d/6f874e09-ea55-460c-8796-0ceae180bebc,ego4d,0,adult,holding,iron,"[[0.0, 21.8], [32.8, 65.4]]",6,right,tIoU 0.92,triplets,action,long (>50%),middle third,True,False
+ReAct,ego4d/6f874e09-ea55-460c-8796-0ceae180bebc,ego4d,1,iron,touching,cloth,"[[3.0, 6.2], [10.2, 14.4], [34.0, 38.8], [42.6, 48.6], [49.4, 50.4], [59.4, 64.0]]",1,F1 not noticed,3 tool call(s) saw it; no reply links iron and cloth,triplets,action,medium (10-50%),middle third,True,False
+ReAct,ego4d/6f874e09-ea55-460c-8796-0ceae180bebc,ego4d,2,adult,holding,cloth,"[[0.0, 71.0]]",5,F5 time wrong,best tIoU 0.42,triplets,action,long (>50%),middle third,True,False
+ReAct,ego4d/6f874e09-ea55-460c-8796-0ceae180bebc,ego4d,3,adult,walking on,floor,"[[70.4, 72.6], [74.8, 77.2]]",4,F4 word wrong,wrote standing on,triplets,action,short (<10% of video),end third,True,False
+ReAct,ego4d/6f874e09-ea55-460c-8796-0ceae180bebc,ego4d,4,adult,touching,cloth,"[[72.6, 77.4]]",1,F1 not noticed,2 tool call(s) saw it; no reply links adult and cloth,triplets,action,short (<10% of video),end third,True,False
+ReAct,ego4d/a906a4c6-a0ad-41a3-ba79-59f151d955e4,ego4d,0,adult,playing,card,"[[0.0, 54.2]]",1,F1 not noticed,2 tool call(s) saw it; no reply links adult and card,triplets,action,medium (10-50%),start third,True,False
+ReAct,ego4d/a906a4c6-a0ad-41a3-ba79-59f151d955e4,ego4d,1,adult,playing,card,"[[0.0, 54.2]]",1,F1 not noticed,2 tool call(s) saw it; no reply links adult and card,triplets,action,medium (10-50%),start third,True,False
+ReAct,ego4d/a906a4c6-a0ad-41a3-ba79-59f151d955e4,ego4d,2,adult,playing,card,"[[0.0, 54.2]]",1,F1 not noticed,2 tool call(s) saw it; no reply links adult and card,triplets,action,medium (10-50%),start third,True,False
+ReAct,ego4d/a906a4c6-a0ad-41a3-ba79-59f151d955e4,ego4d,3,adult,playing,card,"[[0.0, 54.2]]",1,F1 not noticed,2 tool call(s) saw it; no reply links adult and card,triplets,action,medium (10-50%),start third,True,False
+ReAct,ego4d/a906a4c6-a0ad-41a3-ba79-59f151d955e4,ego4d,4,card,on,table,"[[55.0, 80.2], [66.0, 84.6], [100.0, 220.2]]",6,right,tIoU 0.66,triplets,spatial,medium (10-50%),middle third,True,False
+ReAct,ego4d/a906a4c6-a0ad-41a3-ba79-59f151d955e4,ego4d,5,card,on,table,"[[100.0, 226.2]]",6,right,tIoU 0.56,triplets,spatial,medium (10-50%),middle third,True,False
+ReAct,ego4d/a906a4c6-a0ad-41a3-ba79-59f151d955e4,ego4d,6,card,on,table,"[[56.0, 153.6]]",1,F1 not noticed,2 tool call(s) saw it; no reply links card and table,triplets,spatial,medium (10-50%),start third,True,False
+ReAct,ego4d/a906a4c6-a0ad-41a3-ba79-59f151d955e4,ego4d,7,card,on,table,"[[56.0, 228.2]]",6,right,tIoU 0.74,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/a906a4c6-a0ad-41a3-ba79-59f151d955e4,ego4d,8,card,on,table,"[[56.0, 82.2], [83.8, 102.6]]",1,F1 not noticed,2 tool call(s) saw it; no reply links card and table,triplets,spatial,medium (10-50%),start third,True,False
+ReAct,ego4d/a906a4c6-a0ad-41a3-ba79-59f151d955e4,ego4d,9,card,on,table,"[[60.0, 82.2]]",1,F1 not noticed,2 tool call(s) saw it; no reply links card and table,triplets,spatial,short (<10% of video),start third,True,False
+ReAct,ego4d/a906a4c6-a0ad-41a3-ba79-59f151d955e4,ego4d,10,card,on,table,"[[102.6, 128.6]]",1,F1 not noticed,2 tool call(s) saw it; no reply links card and table,triplets,spatial,short (<10% of video),middle third,True,False
+ReAct,ego4d/a906a4c6-a0ad-41a3-ba79-59f151d955e4,ego4d,11,adult,playing,card,"[[230.0, 316.2]]",4,F4 word wrong,"wrote holding, playing with, touching",triplets,action,medium (10-50%),end third,True,False
+ReAct,ego4d/a906a4c6-a0ad-41a3-ba79-59f151d955e4,ego4d,12,cellphone,on,table,"[[0.0, 316.2]]",6,right,tIoU 0.86,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/a906a4c6-a0ad-41a3-ba79-59f151d955e4,ego4d,13,table,on,floor,"[[0.0, 316.2]]",6,right,tIoU 1.00,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,0,adult,on,floor,"[[0.0, 307.8]]",4,F4 word wrong,"wrote standing on, walking on",triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,1,paper,on,countertop,"[[0.0, 19.2]]",1,F1 not noticed,2 tool call(s) saw it; no reply links paper and countertop,triplets,spatial,short (<10% of video),start third,True,False
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,2,bag,on,countertop,"[[0.0, 19.2]]",1,F1 not noticed,2 tool call(s) saw it; no reply links bag and countertop,triplets,spatial,short (<10% of video),start third,True,False
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,3,adult,holding,vegetable,"[[17.6, 293.6]]",6,right,tIoU 0.51,triplets,action,long (>50%),middle third,True,False
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,4,adult,cutting,vegetable,"[[29.6, 37.0], [191.0, 293.0]]",6,right,tIoU 0.64,triplets,action,medium (10-50%),middle third,True,False
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,5,adult,holding,others,"[[38.4, 163.2]]",1,F1 not noticed,3 tool call(s) saw it; no reply links adult and others,triplets,action,medium (10-50%),start third,True,False
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,6,dustbin,on,floor,"[[0.0, 307.8]]",5,F5 time wrong,best tIoU 0.37,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,7,board,on,table,"[[0.0, 307.8]]",1,F1 not noticed,5 tool call(s) saw it; no reply links board and table,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,8,knife,on,board,"[[0.0, 29.8], [37.6, 191.2]]",1,F1 not noticed,4 tool call(s) saw it; no reply links knife and board,triplets,spatial,long (>50%),start third,True,False
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,9,board,in front of,wall,"[[0.0, 307.8]]",1,F1 not noticed,5 tool call(s) saw it; no reply links board and wall,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,10,vegetable,on,plate,"[[301.2, 307.8]]",1,F1 not noticed,2 tool call(s) saw it; no reply links vegetable and plate,triplets,spatial,short (<10% of video),end third,True,False
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,11,sink,on,table,"[[0.0, 307.8]]",1,F1 not noticed,5 tool call(s) saw it; no reply links sink and table,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,12,faucet,on,sink,"[[0.0, 307.8]]",5,F5 time wrong,best tIoU 0.29,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,13,board,in front of,board,"[[19.6, 307.8]]",1,F1 not noticed,5 tool call(s) saw it; no reply links board and board,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/a95dcb11-e878-47c0-9a3a-c2252aae40ba,ego4d,14,dustbin,in front of,adult,"[[41.6, 131.4], [137.0, 176.0]]",1,F1 not noticed,3 tool call(s) saw it; no reply links dustbin and adult,triplets,spatial,medium (10-50%),middle third,True,False
+ReAct,ego4d/b0df76ae-085a-4e4e-869a-61062dbb717f,ego4d,0,brush,on,mat,"[[0.0, 1.8], [17.0, 21.8]]",1,F1 not noticed,2 tool call(s) saw it; no reply links brush and mat,triplets,spatial,short (<10% of video),start third,True,False
+ReAct,ego4d/b0df76ae-085a-4e4e-869a-61062dbb717f,ego4d,1,mat,on,floor,"[[0.0, 307.8]]",1,F1 not noticed,5 tool call(s) saw it; no reply links mat and floor,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/b0df76ae-085a-4e4e-869a-61062dbb717f,ego4d,2,bucket,on,mat,"[[0.0, 307.8]]",1,F1 not noticed,5 tool call(s) saw it; no reply links bucket and mat,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/b0df76ae-085a-4e4e-869a-61062dbb717f,ego4d,3,bucket,on,mat,"[[0.0, 307.8]]",1,F1 not noticed,5 tool call(s) saw it; no reply links bucket and mat,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/b0df76ae-085a-4e4e-869a-61062dbb717f,ego4d,4,adult,holding,brush,"[[1.6, 17.0], [21.8, 307.2], [282.2, 286.4]]",6,right,tIoU 0.93,triplets,action,long (>50%),middle third,True,False
+ReAct,ego4d/b0df76ae-085a-4e4e-869a-61062dbb717f,ego4d,5,adult,holding,book,"[[24.0, 25.4]]",0,F0 not looked at,"no frame inside [[24.0, 25.4]]",frames,action,short (<10% of video),start third,True,False
+ReAct,ego4d/b0df76ae-085a-4e4e-869a-61062dbb717f,ego4d,6,adult,walking on,ground,"[[0.0, 11.6]]",1,F1 not noticed,2 tool call(s) saw it; no reply links adult and ground,triplets,action,short (<10% of video),start third,True,False
+ReAct,ego4d/b0df76ae-085a-4e4e-869a-61062dbb717f,ego4d,7,adult,sitting on,others,"[[11.4, 307.2]]",1,F1 not noticed,5 tool call(s) saw it; no reply links adult and others,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/b0df76ae-085a-4e4e-869a-61062dbb717f,ego4d,8,adult,holding,cellphone,"[[19.4, 20.2]]",0,F0 not looked at,"no frame inside [[19.4, 20.2]]",frames,action,short (<10% of video),start third,True,False
+ReAct,ego4d/b0df76ae-085a-4e4e-869a-61062dbb717f,ego4d,9,brush,brushing,fence,"[[42.4, 85.2], [102.8, 124.6], [141.4, 170.2], [182.8, 208.2], [42.4, 85.2], [221.8, 264.6], [302.2, 307.2]]",1,F1 not noticed,5 tool call(s) saw it; no reply links brush and fence,triplets,action,long (>50%),middle third,True,False
+ReAct,ego4d/b0df76ae-085a-4e4e-869a-61062dbb717f,ego4d,10,others,on,mat,"[[0.0, 307.2]]",1,F1 not noticed,5 tool call(s) saw it; no reply links others and mat,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/b0df76ae-085a-4e4e-869a-61062dbb717f,ego4d,11,others,on,mat,"[[0.0, 307.2]]",1,F1 not noticed,5 tool call(s) saw it; no reply links others and mat,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/b0df76ae-085a-4e4e-869a-61062dbb717f,ego4d,12,fence,on,floor,"[[0.0, 307.8]]",1,F1 not noticed,5 tool call(s) saw it; no reply links fence and floor,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/b0df76ae-085a-4e4e-869a-61062dbb717f,ego4d,13,chair,on,floor,"[[0.0, 307.8]]",1,F1 not noticed,5 tool call(s) saw it; no reply links chair and floor,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,0,adult,on,floor,"[[0.0, 56.6]]",1,F1 not noticed,3 tool call(s) saw it; no reply links adult and floor,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,1,adult,holding,plate,"[[3.6, 11.2]]",1,F1 not noticed,2 tool call(s) saw it; no reply links adult and plate,triplets,action,medium (10-50%),start third,True,False
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,2,adult,holding,plate,"[[11.0, 15.0]]",1,F1 not noticed,2 tool call(s) saw it; no reply links adult and plate,triplets,action,short (<10% of video),start third,True,False
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,3,adult,holding,cup,"[[15.0, 17.6]]",1,F1 not noticed,1 tool call(s) saw it; no reply links adult and cup,triplets,action,short (<10% of video),start third,True,False
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,4,adult,holding,bowl,"[[20.4, 25.0]]",1,F1 not noticed,2 tool call(s) saw it; no reply links adult and bowl,triplets,action,short (<10% of video),middle third,True,False
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,5,adult,holding,bowl,"[[29.6, 33.6]]",3,F3 not written,no relation between them in the answer,triplets,action,short (<10% of video),middle third,True,False
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,6,adult,holding,bowl,"[[44.2, 49.4]]",1,F1 not noticed,2 tool call(s) saw it; no reply links adult and bowl,triplets,action,short (<10% of video),end third,True,False
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,7,adult,walking on,floor,"[[108.0, 125.4]]",0,F0 not looked at,"no frame inside [[108.0, 125.4]]",frames,action,medium (10-50%),end third,True,False
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,8,table,on,floor,"[[0.0, 56.6]]",3,F3 not written,no relation between them in the answer,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,9,teapot,on,table,"[[0.0, 56.6]]",1,F1 not noticed,3 tool call(s) saw it; no reply links teapot and table,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,10,chair,on,table,"[[0.0, 56.6]]",4,F4 word wrong,wrote next to,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,11,chair,on,table,"[[0.0, 56.6]]",4,F4 word wrong,wrote next to,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/c2e6d807-d903-4b64-98e1-2c07ca700c78_3,ego4d,12,chair,on,table,"[[0.0, 56.6]]",4,F4 word wrong,wrote next to,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,0,sink,on,countertop,"[[0.0, 164.4]]",4,F4 word wrong,wrote in,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,1,faucet,on,sink,"[[0.0, 164.4]]",5,F5 time wrong,best tIoU 0.23,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,2,adult,holding,sponge,"[[0.0, 4.0], [7.0, 9.8], [16.0, 19.0], [22.8, 26.4], [33.8, 67.8]]",6,right,tIoU 0.66,triplets,action,medium (10-50%),start third,True,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,3,adult,closing,faucet,"[[11.8, 12.4]]",0,F0 not looked at,"no frame inside [[11.8, 12.4]]",frames,action,short (<10% of video),start third,True,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,4,adult,opening,faucet,"[[19.2, 19.8]]",0,F0 not looked at,"no frame inside [[19.2, 19.8]]",frames,action,short (<10% of video),start third,True,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,5,adult,holding,rag,"[[26.8, 33.2], [85.2, 106.4]]",1,F1 not noticed,3 tool call(s) saw it; no reply links adult and rag,triplets,action,medium (10-50%),middle third,True,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,6,rag,on,countertop,"[[30.4, 85.4], [91.8, 92.8], [106.2, 164.4]]",1,F1 not noticed,4 tool call(s) saw it; no reply links rag and countertop,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,7,adult,holding,bottle,"[[35.8, 38.6]]",1,F1 not noticed,1 tool call(s) saw it; no reply links adult and bottle,triplets,action,short (<10% of video),start third,True,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,8,adult,holding,spatula,"[[0.0, 14.2]]",6,right,tIoU 0.65,triplets,action,short (<10% of video),start third,True,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,9,adult,holding,bowl,"[[23.8, 26.4], [40.8, 60.0], [67.0, 96.2]]",5,F5 time wrong,best tIoU 0.18,triplets,action,medium (10-50%),middle third,True,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,10,bowl,on,stove,"[[96.0, 164.4]]",1,F1 not noticed,3 tool call(s) saw it; no reply links bowl and stove,triplets,spatial,medium (10-50%),end third,True,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,11,adult,holding,towel,"[[108.8, 111.8]]",0,F0 not looked at,"no frame inside [[108.8, 111.8]]",frames,action,short (<10% of video),end third,True,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,12,adult,holding,box,"[[119.0, 128.0]]",1,F1 not noticed,1 tool call(s) saw it; no reply links adult and box,triplets,action,short (<10% of video),end third,True,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,13,adult,touching,fridge,"[[123.0, 129.2]]",0,F0 not looked at,"no frame inside [[123.0, 129.2]]",frames,action,short (<10% of video),end third,True,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,14,box,in,fridge,"[[127.8, 164.4]]",1,F1 not noticed,3 tool call(s) saw it; no reply links box and fridge,triplets,spatial,medium (10-50%),end third,True,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,15,adult,holding,box,"[[133.4, 143.2]]",1,F1 not noticed,1 tool call(s) saw it; no reply links adult and box,triplets,action,short (<10% of video),end third,True,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,16,adult,holding,bag,"[[143.2, 149.0]]",1,F1 not noticed,1 tool call(s) saw it; no reply links adult and bag,triplets,action,short (<10% of video),end third,True,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,17,adult,holding,cellphone,"[[154.0, 164.4]]",3,F3 not written,no relation between them in the answer,triplets,action,short (<10% of video),end third,True,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,18,sponge,on,countertop,"[[9.4, 16.2]]",0,F0 not looked at,"no frame inside [[9.4, 16.2]]",frames,spatial,short (<10% of video),start third,True,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,19,curtain,in front of,window,"[[0.0, 164.4]]",5,F5 time wrong,best tIoU 0.06,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,20,sofa,beside,sofa,"[[0.0, 164.4]]",1,F1 not noticed,4 tool call(s) saw it; no reply links sofa and sofa,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,21,sofa,beside,sofa,"[[0.0, 164.4]]",1,F1 not noticed,4 tool call(s) saw it; no reply links sofa and sofa,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,22,bag,on,sofa,"[[0.0, 164.4]]",1,F1 not noticed,4 tool call(s) saw it; no reply links bag and sofa,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,23,table,in front of,sofa,"[[0.0, 164.4]]",1,F1 not noticed,4 tool call(s) saw it; no reply links table and sofa,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,24,chair,in front of,table,"[[0.0, 164.4]]",1,F1 not noticed,4 tool call(s) saw it; no reply links chair and table,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,25,table,in front of,chair,"[[0.0, 164.4]]",1,F1 not noticed,4 tool call(s) saw it; no reply links table and chair,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,26,chair,beside,table,"[[0.0, 164.4]]",1,F1 not noticed,4 tool call(s) saw it; no reply links chair and table,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,27,chair,beside,table,"[[0.0, 164.4]]",1,F1 not noticed,4 tool call(s) saw it; no reply links chair and table,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,28,chair,in front of,table,"[[0.0, 164.4]]",1,F1 not noticed,4 tool call(s) saw it; no reply links chair and table,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,29,cellphone,on,countertop,"[[0.0, 154.2]]",3,F3 not written,no relation between them in the answer,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,30,tv,in front of,curtain,"[[0.0, 164.4]]",1,F1 not noticed,4 tool call(s) saw it; no reply links tv and curtain,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/d62f9c1c-7d01-4350-a0fb-ec553dad8cf2,ego4d,31,adult,on,sofa,"[[161.0, 164.4]]",3,F3 not written,no relation between them in the answer,triplets,spatial,short (<10% of video),end third,True,False
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,0,cat,on,adult,"[[0.0, 316.0]]",4,F4 word wrong,wrote lying on,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,1,adult,caressing,cat,"[[0.0, 269.2]]",5,F5 time wrong,best tIoU 0.33,triplets,action,long (>50%),middle third,True,False
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,2,adult,caressing,cat,"[[82.2, 316.0]]",5,F5 time wrong,best tIoU 0.38,triplets,action,long (>50%),middle third,True,False
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,3,adult,holding,brush,"[[0.0, 80.4]]",1,F1 not noticed,2 tool call(s) saw it; no reply links adult and brush,triplets,action,medium (10-50%),start third,True,False
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,4,adult,holding,brush,"[[80.2, 316.0]]",6,right,tIoU 0.95,triplets,action,long (>50%),middle third,True,False
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,5,adult,feeding,cat,"[[60.0, 76.2]]",4,F4 word wrong,"wrote brushing, caressing, touching",triplets,action,short (<10% of video),start third,True,False
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,6,adult,holding,bowl,"[[67.6, 69.8]]",1,F1 not noticed,1 tool call(s) saw it; no reply links adult and bowl,triplets,action,short (<10% of video),start third,True,False
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,7,adult,holding,bag,"[[0.0, 81.0]]",1,F1 not noticed,2 tool call(s) saw it; no reply links adult and bag,triplets,action,medium (10-50%),start third,True,False
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,8,adult,holding,bag,"[[80.8, 96.6]]",1,F1 not noticed,1 tool call(s) saw it; no reply links adult and bag,triplets,action,short (<10% of video),start third,True,False
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,9,adult,sitting on,floor,"[[0.0, 316.0]]",6,right,tIoU 0.93,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,10,carpet,on,sofa,"[[0.0, 316.0]]",1,F1 not noticed,3 tool call(s) saw it; no reply links carpet and sofa,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,11,pillow,on,sofa,"[[0.0, 316.0]]",5,F5 time wrong,best tIoU 0.49,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,12,table,on,floor,"[[0.0, 316.0]]",6,right,tIoU 0.93,triplets,spatial,long (>50%),middle third,True,False
+ReAct,ego4d/f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11,ego4d,13,cellphone,on,table,"[[0.0, 316.0]]",6,right,tIoU 0.71,triplets,spatial,long (>50%),middle third,True,False
+ReAct,epic_kitchen/P01_13,epic_kitchen,0,adult,holding,bag,"[[0.6, 7.6]]",5,F5 time wrong,best tIoU 0.40,triplets,action,short (<10% of video),start third,True,False
+ReAct,epic_kitchen/P01_13,epic_kitchen,1,adult,holding,box,"[[4.6, 15.6]]",5,F5 time wrong,best tIoU 0.25,triplets,action,medium (10-50%),start third,True,False
+ReAct,epic_kitchen/P01_13,epic_kitchen,2,adult,opening,cabinet,"[[11.8, 16.2], [69.0, 70.8]]",3,F3 not written,no relation between them in the answer,triplets,action,short (<10% of video),middle third,True,False
+ReAct,epic_kitchen/P01_13,epic_kitchen,3,adult,holding,cup,"[[18.0, 20.2]]",5,F5 time wrong,best tIoU 0.00,triplets,action,short (<10% of video),start third,True,False
+ReAct,epic_kitchen/P01_13,epic_kitchen,4,adult,holding,mat,"[[21.8, 32.0]]",1,F1 not noticed,1 tool call(s) saw it; no reply links adult and mat,triplets,action,medium (10-50%),start third,True,False
+ReAct,epic_kitchen/P01_13,epic_kitchen,5,adult,cleaning,cup,"[[40.0, 62.0]]",6,right,tIoU 0.52,triplets,action,medium (10-50%),middle third,True,False
+ReAct,epic_kitchen/P01_13,epic_kitchen,6,adult,touching,faucet,"[[39.2, 42.0], [58.6, 61.8]]",3,F3 not written,no relation between them in the answer,triplets,action,short (<10% of video),middle third,True,False
+ReAct,epic_kitchen/P01_13,epic_kitchen,7,adult,holding,spoon,"[[41.8, 52.2]]",6,right,tIoU 0.54,triplets,action,medium (10-50%),middle third,True,False
+ReAct,epic_kitchen/P01_13,epic_kitchen,8,adult,touching,towel,"[[65.4, 68.4]]",0,F0 not looked at,"no frame inside [[65.4, 68.4]]",frames,action,short (<10% of video),end third,True,False
+ReAct,epic_kitchen/P01_13,epic_kitchen,9,adult,closing,cabinet,"[[70.8, 71.6]]",0,F0 not looked at,"no frame inside [[70.8, 71.6]]",frames,action,short (<10% of video),end third,True,False
+ReAct,epic_kitchen/P01_13,epic_kitchen,10,adult,holding,glass,"[[70.4, 92.2]]",6,right,tIoU 0.66,triplets,action,medium (10-50%),end third,True,False
+ReAct,epic_kitchen/P01_13,epic_kitchen,11,adult,holding,bottle,"[[73.6, 86.0]]",6,right,tIoU 0.77,triplets,action,medium (10-50%),end third,True,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,0,adult,holding,cover,"[[1.2, 3.8]]",0,F0 not looked at,"no frame inside [[1.2, 3.8]]",frames,action,short (<10% of video),start third,True,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,1,adult,holding,box,"[[4.4, 7.0]]",0,F0 not looked at,"no frame inside [[4.4, 7.0]]",frames,action,short (<10% of video),start third,True,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,2,adult,opening,fridge,"[[5.8, 6.8], [42.6, 44.0]]",3,F3 not written,no relation between them in the answer,triplets,action,short (<10% of video),start third,True,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,3,box,in,fridge,"[[6.8, 7.8]]",0,F0 not looked at,"no frame inside [[6.8, 7.8]]",frames,spatial,short (<10% of video),start third,True,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,4,adult,closing,fridge,"[[7.6, 8.0], [47.8, 48.2]]",0,F0 not looked at,"no frame inside [[7.6, 8.0], [47.8, 48.2]]",frames,action,short (<10% of video),start third,True,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,5,adult,opening,cabinet,"[[8.2, 8.8], [48.6, 49.4]]",3,F3 not written,no relation between them in the answer,triplets,action,short (<10% of video),start third,True,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,6,adult,holding,box,"[[12.8, 18.6], [40.4, 47.8]]",3,F3 not written,no relation between them in the answer,triplets,action,medium (10-50%),start third,True,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,7,adult,holding,box,"[[50.2, 94.0]]",1,F1 not noticed,4 tool call(s) saw it; no reply links adult and box,triplets,action,medium (10-50%),middle third,True,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,8,box,on,stove,"[[19.4, 37.4]]",6,right,tIoU 0.84,triplets,spatial,medium (10-50%),start third,True,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,9,adult,touching,spatula,"[[19.4, 36.8]]",4,F4 word wrong,wrote holding,triplets,action,medium (10-50%),start third,True,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,10,adult,holding,pan,"[[19.0, 37.2]]",6,right,tIoU 0.70,triplets,action,medium (10-50%),start third,True,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,11,vegetable,in,box,"[[21.6, 36.0]]",1,F1 not noticed,3 tool call(s) saw it; no reply links vegetable and box,triplets,spatial,medium (10-50%),start third,True,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,12,box,in,fridge,"[[47.4, 47.8]]",0,F0 not looked at,"no frame inside [[47.4, 47.8]]",frames,spatial,short (<10% of video),middle third,True,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,13,adult,touching,spatula,"[[55.2, 73.4]]",4,F4 word wrong,wrote holding,triplets,action,medium (10-50%),middle third,True,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,14,adult,holding,pan,"[[54.6, 77.2]]",6,right,tIoU 0.76,triplets,action,medium (10-50%),middle third,True,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,15,adult,cleaning,stove,"[[83.6, 87.0]]",1,F1 not noticed,1 tool call(s) saw it; no reply links adult and stove,triplets,action,short (<10% of video),end third,True,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,16,adult,stepping on,dustbin,"[[99.0, 100.2]]",3,F3 not written,no relation between them in the answer,triplets,action,short (<10% of video),end third,True,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,17,adult,picking,bottle,"[[102.2, 109.6]]",1,F1 not noticed,1 tool call(s) saw it; no reply links adult and bottle,triplets,action,short (<10% of video),end third,True,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,18,adult,opening,drawer,"[[107.6, 109.0]]",3,F3 not written,no relation between them in the answer,triplets,action,short (<10% of video),end third,True,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,19,bottle,in,drawer,"[[109.2, 121.0]]",1,F1 not noticed,1 tool call(s) saw it; no reply links bottle and drawer,triplets,spatial,short (<10% of video),end third,True,False
+ReAct,epic_kitchen/P04_07,epic_kitchen,20,adult,closing,drawer,"[[121.0, 122.4]]",0,F0 not looked at,"no frame inside [[121.0, 122.4]]",frames,action,short (<10% of video),end third,True,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,0,adult,opening,cabinet,"[[0.6, 1.4]]",0,F0 not looked at,"no frame inside [[0.6, 1.4]]",frames,action,short (<10% of video),start third,True,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,1,adult,holding,glass,"[[2.0, 15.2], [114.2, 132.0], [199.6, 204.0]]",3,F3 not written,no relation between them in the answer,triplets,action,medium (10-50%),middle third,True,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,2,adult,opening,faucet,"[[4.8, 7.2]]",3,F3 not written,no relation between them in the answer,triplets,action,short (<10% of video),start third,True,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,3,adult,closing,faucet,"[[7.6, 8.4]]",0,F0 not looked at,"no frame inside [[7.6, 8.4]]",frames,action,short (<10% of video),start third,True,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,4,water,in,glass,"[[6.4, 9.0]]",2,F2 object missing,missing from final list: water,triplets,spatial,short (<10% of video),start third,True,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,5,adult,touching,spatula,"[[15.2, 36.0], [61.6, 68.2], [93.4, 113.8], [126.0, 149.6], [155.6, 158.2]]",4,F4 word wrong,wrote holding,triplets,action,medium (10-50%),middle third,True,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,6,adult,touching,pan,"[[16.4, 35.2], [62.4, 68.2], [94.4, 113.6]]",4,F4 word wrong,wrote holding,triplets,action,medium (10-50%),start third,True,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,7,adult,holding,cup,"[[36.6, 39.4], [41.2, 53.0], [70.4, 76.4]]",6,right,tIoU 0.53,triplets,action,short (<10% of video),start third,True,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,8,grain,in,cup,"[[36.6, 37.4]]",0,F0 not looked at,"no frame inside [[36.6, 37.4]]",frames,spatial,short (<10% of video),start third,True,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,9,adult,holding,bag,"[[39.6, 61.6], [68.6, 91.4]]",6,right,tIoU 0.64,triplets,action,medium (10-50%),start third,True,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,10,adult,touching,fork,"[[114.6, 125.8]]",3,F3 not written,no relation between them in the answer,triplets,action,short (<10% of video),middle third,True,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,11,adult,stirring,egg,"[[114.8, 118.2]]",0,F0 not looked at,"no frame inside [[114.8, 118.2]]",frames,action,short (<10% of video),middle third,True,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,12,egg,in,simmering,"[[118.2, 124.2]]",1,F1 not noticed,1 tool call(s) saw it; no reply links egg and simmering,triplets,spatial,short (<10% of video),middle third,True,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,13,adult,stirring,simmering,"[[132.2, 144.0]]",1,F1 not noticed,1 tool call(s) saw it; no reply links adult and simmering,triplets,action,short (<10% of video),middle third,True,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,14,spatula,on,board,"[[148.8, 154.4]]",0,F0 not looked at,"no frame inside [[148.8, 154.4]]",frames,spatial,short (<10% of video),end third,True,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,15,adult,holding,condiment,"[[158.4, 172.8], [185.2, 196.2]]",1,F1 not noticed,1 tool call(s) saw it; no reply links adult and condiment,triplets,action,medium (10-50%),end third,True,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,16,adult,opening,drawer,"[[167.4, 168.8]]",0,F0 not looked at,"no frame inside [[167.4, 168.8]]",frames,action,short (<10% of video),end third,True,False
+ReAct,epic_kitchen/P04_16,epic_kitchen,17,adult,holding,spoon,"[[173.8, 183.4]]",3,F3 not written,no relation between them in the answer,triplets,action,short (<10% of video),end third,True,False
+ReAct,epic_kitchen/P08_14,epic_kitchen,0,adult,closing,washer,"[[2.8, 4.6]]",1,F1 not noticed,1 tool call(s) saw it; no reply links adult and washer,triplets,action,short (<10% of video),start third,True,False
+ReAct,epic_kitchen/P08_14,epic_kitchen,1,adult,holding,dustbin,"[[5.0, 7.0]]",0,F0 not looked at,"no frame inside [[5.0, 7.0]]",frames,action,short (<10% of video),start third,True,False
+ReAct,epic_kitchen/P08_14,epic_kitchen,2,adult,holding,dustbin,"[[5.0, 7.0]]",0,F0 not looked at,"no frame inside [[5.0, 7.0]]",frames,action,short (<10% of video),start third,True,False
+ReAct,epic_kitchen/P08_14,epic_kitchen,3,adult,holding,others,"[[8.0, 18.6]]",1,F1 not noticed,1 tool call(s) saw it; no reply links adult and others,triplets,action,short (<10% of video),start third,True,False
+ReAct,epic_kitchen/P08_14,epic_kitchen,4,adult,holding,faucet,"[[12.6, 16.0], [12.6, 16.0]]",3,F3 not written,no relation between them in the answer,triplets,action,short (<10% of video),start third,True,False
+ReAct,epic_kitchen/P08_14,epic_kitchen,5,adult,holding,pan,"[[19.0, 22.8]]",3,F3 not written,no relation between them in the answer,triplets,action,short (<10% of video),start third,True,False
+ReAct,epic_kitchen/P08_14,epic_kitchen,6,adult,holding,cup,"[[26.6, 27.8]]",0,F0 not looked at,"no frame inside [[26.6, 27.8]]",frames,action,short (<10% of video),start third,True,False
+ReAct,epic_kitchen/P08_14,epic_kitchen,7,adult,holding,vegetable,"[[35.6, 49.6], [53.0, 54.2], [55.0, 66.2]]",5,F5 time wrong,best tIoU 0.33,triplets,action,medium (10-50%),middle third,True,False
+ReAct,epic_kitchen/P08_14,epic_kitchen,8,adult,holding,fruit,"[[49.0, 50.4], [53.0, 54.2]]",0,F0 not looked at,"no frame inside [[49.0, 50.4], [53.0, 54.2]]",frames,action,short (<10% of video),middle third,True,False
+ReAct,epic_kitchen/P13_02,epic_kitchen,0,adult,opening,shelf,"[[5.4, 6.8]]",0,F0 not looked at,"no frame inside [[5.4, 6.8]]",frames,action,short (<10% of video),start third,True,False
+ReAct,epic_kitchen/P13_02,epic_kitchen,1,adult,holding,bag,"[[7.4, 30.4], [54.6, 63.2]]",6,right,tIoU 0.63,triplets,action,medium (10-50%),middle third,True,False
+ReAct,epic_kitchen/P13_02,epic_kitchen,2,adult,opening,bag,"[[9.6, 10.2]]",0,F0 not looked at,"no frame inside [[9.6, 10.2]]",frames,action,short (<10% of video),start third,True,False
+ReAct,epic_kitchen/P13_02,epic_kitchen,3,adult,closing,shelf,"[[11.2, 13.0]]",1,F1 not noticed,1 tool call(s) saw it; no reply links adult and shelf,triplets,action,short (<10% of video),start third,True,False
+ReAct,epic_kitchen/P13_02,epic_kitchen,4,adult,holding,noodle,"[[18.2, 23.4]]",4,F4 word wrong,"wrote cooking, stirring",triplets,action,short (<10% of video),start third,True,False
+ReAct,epic_kitchen/P13_02,epic_kitchen,5,adult,opening,drawer,"[[35.4, 36.8]]",0,F0 not looked at,"no frame inside [[35.4, 36.8]]",frames,action,short (<10% of video),middle third,True,False
+ReAct,epic_kitchen/P13_02,epic_kitchen,6,adult,holding,spatula,"[[37.2, 56.2]]",1,F1 not noticed,2 tool call(s) saw it; no reply links adult and spatula,triplets,action,medium (10-50%),end third,True,False
+ReAct,epic_kitchen/P13_02,epic_kitchen,7,adult,opening,dustbin,"[[61.0, 61.8]]",0,F0 not looked at,"no frame inside [[61.0, 61.8]]",frames,action,short (<10% of video),end third,True,False
+ReAct,epic_kitchen/P13_02,epic_kitchen,8,adult,closing,dustbin,"[[63.0, 63.6]]",3,F3 not written,no relation between them in the answer,triplets,action,short (<10% of video),end third,True,False
+ReAct,epic_kitchen/P13_06,epic_kitchen,0,adult,holding,box,"[[6.0, 12.4], [103.8, 108.4]]",1,F1 not noticed,2 tool call(s) saw it; no reply links adult and box,triplets,action,short (<10% of video),middle third,True,False
+ReAct,epic_kitchen/P13_06,epic_kitchen,1,adult,opening,box,"[[12.6, 20.6]]",1,F1 not noticed,1 tool call(s) saw it; no reply links adult and box,triplets,action,short (<10% of video),start third,True,False
+ReAct,epic_kitchen/P13_06,epic_kitchen,2,adult,holding,pizza,"[[21.6, 25.2]]",1,F1 not noticed,3 tool call(s) saw it; no reply links adult and pizza,triplets,action,short (<10% of video),start third,True,False
+ReAct,epic_kitchen/P13_06,epic_kitchen,3,adult,pulling,drawer,"[[27.8, 29.2], [58.8, 59.6], [90.4, 92.8]]",4,F4 word wrong,wrote touching,triplets,action,short (<10% of video),middle third,True,False
+ReAct,epic_kitchen/P13_06,epic_kitchen,4,adult,pushing,drawer,"[[30.2, 31.8], [59.6, 60.6], [94.0, 96.0]]",4,F4 word wrong,wrote touching,triplets,action,short (<10% of video),middle third,True,False
+ReAct,epic_kitchen/P13_06,epic_kitchen,5,adult,cutting,box,"[[33.6, 55.4]]",1,F1 not noticed,3 tool call(s) saw it; no reply links adult and box,triplets,action,medium (10-50%),middle third,True,False
+ReAct,epic_kitchen/P13_06,epic_kitchen,6,adult,pulling,drawer,"[[61.0, 62.0], [86.4, 87.6]]",0,F0 not looked at,"no frame inside [[61.0, 62.0], [86.4, 87.6]]",frames,action,short (<10% of video),end third,True,False
+ReAct,epic_kitchen/P13_06,epic_kitchen,7,adult,holding,glove,"[[62.6, 63.6], [81.0, 89.4]]",4,F4 word wrong,wrote wearing,triplets,action,short (<10% of video),end third,True,False
+ReAct,epic_kitchen/P13_06,epic_kitchen,8,adult,wearing,glove,"[[63.6, 82.2]]",6,right,tIoU 0.77,triplets,action,medium (10-50%),middle third,True,False
+ReAct,epic_kitchen/P13_06,epic_kitchen,9,adult,opening,oven,"[[74.8, 77.4]]",0,F0 not looked at,"no frame inside [[74.8, 77.4]]",frames,action,short (<10% of video),end third,True,False
+ReAct,epic_kitchen/P13_06,epic_kitchen,10,adult,closing,oven,"[[78.4, 81.2]]",4,F4 word wrong,wrote in front of,triplets,action,short (<10% of video),end third,True,False
+ReAct,epic_kitchen/P13_06,epic_kitchen,11,adult,pushing,drawer,"[[89.2, 90.4]]",0,F0 not looked at,"no frame inside [[89.2, 90.4]]",frames,action,short (<10% of video),end third,True,False
+ReAct,epic_kitchen/P13_06,epic_kitchen,12,adult,opening,dustbin,"[[100.4, 101.2]]",0,F0 not looked at,"no frame inside [[100.4, 101.2]]",frames,action,short (<10% of video),end third,True,False
+ReAct,epic_kitchen/P13_06,epic_kitchen,13,adult,closing,dustbin,"[[101.6, 102.2]]",1,F1 not noticed,1 tool call(s) saw it; no reply links adult and dustbin,triplets,action,short (<10% of video),end third,True,False
+ReAct,epic_kitchen/P14_05,epic_kitchen,0,adult,holding,bowl,"[[3.4, 12.4]]",1,F1 not noticed,1 tool call(s) saw it; no reply links adult and bowl,triplets,action,medium (10-50%),start third,True,False
+ReAct,epic_kitchen/P14_05,epic_kitchen,1,adult,holding,bowl,"[[4.8, 9.8], [24.6, 28.0]]",1,F1 not noticed,1 tool call(s) saw it; no reply links adult and bowl,triplets,action,medium (10-50%),start third,True,False
+ReAct,epic_kitchen/P14_05,epic_kitchen,2,adult,opening,fridge,"[[14.0, 16.2], [48.8, 50.4]]",3,F3 not written,no relation between them in the answer,triplets,action,short (<10% of video),middle third,True,False
+ReAct,epic_kitchen/P14_05,epic_kitchen,3,adult,holding,box,"[[18.2, 25.0], [32.8, 47.2], [46.4, 52.0]]",1,F1 not noticed,3 tool call(s) saw it; no reply links adult and box,triplets,action,medium (10-50%),middle third,True,False
+ReAct,epic_kitchen/P14_05,epic_kitchen,4,adult,closing,fridge,"[[19.4, 20.8], [52.6, 54.2]]",3,F3 not written,no relation between them in the answer,triplets,action,short (<10% of video),middle third,True,False
+ReAct,epic_kitchen/P14_05,epic_kitchen,5,adult,opening,box,"[[29.8, 31.8]]",0,F0 not looked at,"no frame inside [[29.8, 31.8]]",frames,action,short (<10% of video),middle third,True,False
+ReAct,epic_kitchen/P14_05,epic_kitchen,6,adult,holding,box,"[[55.6, 64.0]]",3,F3 not written,no relation between them in the answer,triplets,action,medium (10-50%),end third,True,False
+ReAct,epic_kitchen/P14_05,epic_kitchen,7,adult,holding,spoon,"[[66.4, 69.2]]",0,F0 not looked at,"no frame inside [[66.4, 69.2]]",frames,action,short (<10% of video),end third,True,False
+ReAct,epic_kitchen/P15_01,epic_kitchen,0,adult,opening,cabinet,"[[3.0, 4.4]]",0,F0 not looked at,"no frame inside [[3.0, 4.4]]",frames,action,short (<10% of video),start third,True,False
+ReAct,epic_kitchen/P15_01,epic_kitchen,1,adult,closing,cabinet,"[[6.0, 7.0]]",0,F0 not looked at,"no frame inside [[6.0, 7.0]]",frames,action,short (<10% of video),start third,True,False
+ReAct,epic_kitchen/P15_01,epic_kitchen,2,adult,holding,bowl,"[[4.8, 9.0]]",1,F1 not noticed,1 tool call(s) saw it; no reply links adult and bowl,triplets,action,short (<10% of video),start third,True,False
+ReAct,epic_kitchen/P15_01,epic_kitchen,3,adult,opening,fridge,"[[9.8, 11.0]]",5,F5 time wrong,best tIoU 0.12,triplets,action,short (<10% of video),start third,True,False
+ReAct,epic_kitchen/P15_01,epic_kitchen,4,adult,closing,fridge,"[[12.4, 14.2]]",5,F5 time wrong,best tIoU 0.29,triplets,action,short (<10% of video),start third,True,False
+ReAct,epic_kitchen/P15_01,epic_kitchen,5,adult,holding,beverage,"[[12.0, 15.0], [28.8, 37.6]]",1,F1 not noticed,3 tool call(s) saw it; no reply links adult and beverage,triplets,action,medium (10-50%),middle third,True,False
+ReAct,epic_kitchen/P15_01,epic_kitchen,6,adult,holding,box,"[[16.6, 19.2], [28.8, 29.4], [37.8, 39.0]]",1,F1 not noticed,3 tool call(s) saw it; no reply links adult and box,triplets,action,short (<10% of video),middle third,True,False
+ReAct,epic_kitchen/P15_01,epic_kitchen,7,adult,opening,drawer,"[[20.4, 21.6]]",0,F0 not looked at,"no frame inside [[20.4, 21.6]]",frames,action,short (<10% of video),middle third,True,False
+ReAct,epic_kitchen/P15_01,epic_kitchen,8,adult,closing,drawer,"[[25.2, 26.8]]",3,F3 not written,no relation between them in the answer,triplets,action,short (<10% of video),middle third,True,False
+ReAct,epic_kitchen/P15_01,epic_kitchen,9,adult,opening,beverage,"[[30.2, 30.8]]",1,F1 not noticed,1 tool call(s) saw it; no reply links adult and beverage,triplets,action,short (<10% of video),middle third,True,False
+ReAct,epic_kitchen/P15_01,epic_kitchen,10,adult,closing,beverage,"[[35.4, 37.0]]",0,F0 not looked at,"no frame inside [[35.4, 37.0]]",frames,action,short (<10% of video),end third,True,False
+ReAct,epic_kitchen/P15_01,epic_kitchen,11,adult,holding,spoon,"[[24.0, 27.4]]",3,F3 not written,no relation between them in the answer,triplets,action,short (<10% of video),middle third,True,False
+ReAct,epic_kitchen/P15_01,epic_kitchen,12,adult,holding,bag,"[[39.0, 45.0]]",1,F1 not noticed,1 tool call(s) saw it; no reply links adult and bag,triplets,action,medium (10-50%),end third,True,False
+ReAct,epic_kitchen/P15_01,epic_kitchen,13,bowl,on,countertop,"[[8.4, 46.8]]",6,right,tIoU 0.94,triplets,spatial,long (>50%),middle third,True,False
+ReAct,epic_kitchen/P15_01,epic_kitchen,14,beverage,on,countertop,"[[14.6, 46.8]]",1,F1 not noticed,3 tool call(s) saw it; no reply links beverage and countertop,triplets,spatial,long (>50%),middle third,True,False
+ReAct,epic_kitchen/P15_01,epic_kitchen,15,spoon,in,bowl,"[[27.0, 46.8]]",6,right,tIoU 0.97,triplets,spatial,medium (10-50%),end third,True,False
+ReAct,epic_kitchen/P15_05,epic_kitchen,0,adult,opening,fridge,"[[2.6, 3.6]]",5,F5 time wrong,best tIoU 0.18,triplets,action,short (<10% of video),start third,True,False
+ReAct,epic_kitchen/P15_05,epic_kitchen,1,adult,holding,bread,"[[5.0, 44.8]]",6,right,tIoU 0.90,triplets,action,medium (10-50%),start third,True,False
+ReAct,epic_kitchen/P15_05,epic_kitchen,2,adult,closing,fridge,"[[5.8, 7.6]]",4,F4 word wrong,"wrote holding, in front of, opening",triplets,action,short (<10% of video),start third,True,False
+ReAct,epic_kitchen/P15_05,epic_kitchen,3,adult,holding,knife,"[[8.8, 36.4]]",6,right,tIoU 0.98,triplets,action,medium (10-50%),start third,True,False
+ReAct,epic_kitchen/P15_05,epic_kitchen,4,adult,cleaning,knife,"[[11.6, 12.8]]",4,F4 word wrong,wrote holding,triplets,action,short (<10% of video),start third,True,False
+ReAct,epic_kitchen/P15_05,epic_kitchen,5,adult,touching,faucet,"[[11.4, 12.8]]",1,F1 not noticed,1 tool call(s) saw it; no reply links adult and faucet,triplets,action,short (<10% of video),start third,True,False
+ReAct,epic_kitchen/P15_05,epic_kitchen,6,adult,cutting,bread,"[[14.6, 24.8], [27.6, 34.4]]",6,right,tIoU 0.77,triplets,action,medium (10-50%),start third,True,False
+ReAct,epic_kitchen/P15_05,epic_kitchen,7,adult,holding,cover,"[[39.8, 42.6], [67.8, 69.8]]",3,F3 not written,no relation between them in the answer,triplets,action,short (<10% of video),middle third,True,False
+ReAct,epic_kitchen/P15_05,epic_kitchen,8,adult,holding,bottle,"[[44.6, 55.8]]",6,right,tIoU 0.81,triplets,action,medium (10-50%),middle third,True,False
+ReAct,epic_kitchen/P15_05,epic_kitchen,9,adult,opening,bottle,"[[46.0, 47.8]]",4,F4 word wrong,wrote holding,triplets,action,short (<10% of video),middle third,True,False
+ReAct,epic_kitchen/P15_05,epic_kitchen,10,adult,closing,bottle,"[[51.6, 54.0]]",0,F0 not looked at,"no frame inside [[51.6, 54.0]]",frames,action,short (<10% of video),middle third,True,False
+ReAct,epic_kitchen/P15_05,epic_kitchen,11,adult,picking,bread,"[[56.4, 59.0], [59.6, 67.6]]",4,F4 word wrong,"wrote cutting, holding, looking at",triplets,action,medium (10-50%),middle third,True,False
+ReAct,epic_kitchen/P15_05,epic_kitchen,12,adult,opening,stove,"[[70.4, 80.4]]",4,F4 word wrong,"wrote in front of, touching",triplets,action,short (<10% of video),end third,True,False
+ReAct,epic_kitchen/P15_05,epic_kitchen,13,adult,holding,spatula,"[[81.2, 104.0]]",6,right,tIoU 0.75,triplets,action,medium (10-50%),end third,True,False
+ReAct,epic_kitchen/P15_05,epic_kitchen,14,adult,stirring,pan,"[[82.0, 102.0]]",4,F4 word wrong,"wrote holding, looking at",triplets,action,medium (10-50%),end third,True,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,0,adult,standing on,floor,"[[0.0, 2.8], [204.4, 209.8]]",5,F5 time wrong,best tIoU 0.06,triplets,spatial,short (<10% of video),middle third,True,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,1,adult,holding,others,"[[2.8, 6.2]]",0,F0 not looked at,"no frame inside [[2.8, 6.2]]",frames,action,short (<10% of video),start third,True,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,2,adult,holding,bottle,"[[6.2, 37.2], [24.4, 30.4], [24.6, 30.6], [32.6, 34.6]]",1,F1 not noticed,1 tool call(s) saw it; no reply links adult and bottle,triplets,action,medium (10-50%),start third,True,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,3,adult,opening,bottle,"[[8.4, 16.6]]",1,F1 not noticed,1 tool call(s) saw it; no reply links adult and bottle,triplets,action,short (<10% of video),start third,True,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,4,adult,walking on,floor,"[[16.6, 19.0], [22.6, 24.0], [50.2, 58.0], [60.2, 61.6], [158.0, 159.0], [164.6, 168.0]]",1,F1 not noticed,2 tool call(s) saw it; no reply links adult and floor,triplets,action,short (<10% of video),middle third,True,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,5,adult,opening,drawer,"[[19.0, 20.0]]",1,F1 not noticed,1 tool call(s) saw it; no reply links adult and drawer,triplets,action,short (<10% of video),start third,True,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,6,adult,closing,drawer,"[[21.8, 22.6]]",0,F0 not looked at,"no frame inside [[21.8, 22.6]]",frames,action,short (<10% of video),start third,True,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,7,adult,stirring,simmering,"[[30.6, 32.6], [68.2, 80.0], [81.2, 88.6], [101.6, 146.8], [170.4, 188.8]]",1,F1 not noticed,4 tool call(s) saw it; no reply links adult and simmering,triplets,action,medium (10-50%),middle third,True,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,8,adult,touching,faucet,"[[57.6, 60.2]]",0,F0 not looked at,"no frame inside [[57.6, 60.2]]",frames,action,short (<10% of video),start third,True,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,9,adult,holding,glass,"[[57.2, 68.2], [61.6, 66.0]]",0,F0 not looked at,"no frame inside [[57.2, 68.2], [61.6, 66.0]]",frames,action,short (<10% of video),start third,True,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,10,adult,holding,spoon,"[[67.0, 89.8], [100.2, 148.2], [169.6, 189.2]]",1,F1 not noticed,3 tool call(s) saw it; no reply links adult and spoon,triplets,action,medium (10-50%),middle third,True,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,11,adult,opening,cabinet,"[[89.8, 91.2], [189.2, 191.4]]",0,F0 not looked at,"no frame inside [[89.8, 91.2], [189.2, 191.4]]",frames,action,short (<10% of video),end third,True,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,12,adult,holding,condiment,"[[91.2, 101.4]]",1,F1 not noticed,1 tool call(s) saw it; no reply links adult and condiment,triplets,action,short (<10% of video),middle third,True,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,13,adult,holding,cover,"[[148.6, 153.2], [192.0, 197.8]]",1,F1 not noticed,1 tool call(s) saw it; no reply links adult and cover,triplets,action,short (<10% of video),end third,True,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,14,adult,holding,spoon,"[[148.6, 153.2]]",1,F1 not noticed,1 tool call(s) saw it; no reply links adult and spoon,triplets,action,short (<10% of video),end third,True,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,15,adult,holding,plate,"[[155.8, 162.8]]",0,F0 not looked at,"no frame inside [[155.8, 162.8]]",frames,action,short (<10% of video),end third,True,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,16,adult,opening,fridge,"[[159.0, 160.8]]",0,F0 not looked at,"no frame inside [[159.0, 160.8]]",frames,action,short (<10% of video),end third,True,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,17,adult,closing,fridge,"[[162.8, 164.6]]",3,F3 not written,no relation between them in the answer,triplets,action,short (<10% of video),end third,True,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,18,adult,closing,cabinet,"[[194.6, 196.0]]",0,F0 not looked at,"no frame inside [[194.6, 196.0]]",frames,action,short (<10% of video),end third,True,False
+ReAct,epic_kitchen/P26_36,epic_kitchen,19,adult,touching,stove,"[[201.8, 204.4]]",0,F0 not looked at,"no frame inside [[201.8, 204.4]]",frames,action,short (<10% of video),end third,True,False
+ReAct,vidor/0054_2971876369,vidor,0,adult,on,sofa,"[[0.0, 90.2]]",1,F1 not noticed,4 tool call(s) saw it; no reply links adult and sofa,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/0054_2971876369,vidor,1,adult,on,sofa,"[[0.0, 90.2]]",1,F1 not noticed,4 tool call(s) saw it; no reply links adult and sofa,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/0054_2971876369,vidor,2,adult,eating,fruit,"[[6.6, 9.2]]",1,F1 not noticed,1 tool call(s) saw it; no reply links adult and fruit,triplets,action,short (<10% of video),start third,True,False
+ReAct,vidor/0054_2971876369,vidor,3,adult,talking to,adult,"[[18.4, 24.4]]",1,F1 not noticed,1 tool call(s) saw it; no reply links adult and adult,triplets,action,short (<10% of video),start third,True,False
+ReAct,vidor/0054_2971876369,vidor,4,adult,eating,bottle,"[[67.6, 84.8]]",1,F1 not noticed,2 tool call(s) saw it; no reply links adult and bottle,triplets,action,medium (10-50%),end third,True,False
+ReAct,vidor/0054_2971876369,vidor,5,adult,walking on,carpet,"[[5.0, 12.8]]",5,F5 time wrong,best tIoU 0.33,triplets,action,short (<10% of video),start third,True,False
+ReAct,vidor/0054_2971876369,vidor,6,dog,running on,carpet,"[[46.4, 48.0]]",0,F0 not looked at,"no frame inside [[46.4, 48.0]]",frames,action,short (<10% of video),middle third,True,False
+ReAct,vidor/0054_2971876369,vidor,7,adult,looking at,computer,"[[3.2, 10.6]]",1,F1 not noticed,1 tool call(s) saw it; no reply links adult and computer,triplets,action,short (<10% of video),start third,True,False
+ReAct,vidor/0078_4964516093,vidor,0,child,wearing,hat,"[[0.0, 35.8], [38.8, 43.6]]",6,right,tIoU 0.94,triplets,action,long (>50%),middle third,True,False
+ReAct,vidor/0078_4964516093,vidor,1,child,holding,hat,"[[51.0, 54.8]]",6,right,tIoU 0.58,triplets,action,short (<10% of video),end third,True,False
+ReAct,vidor/0078_4964516093,vidor,2,child,lying on,carpet,"[[43.8, 49.2]]",6,right,tIoU 0.78,triplets,spatial,short (<10% of video),end third,True,False
+ReAct,vidor/0078_4964516093,vidor,3,child,lying on,carpet,"[[43.8, 49.2]]",6,right,tIoU 0.78,triplets,spatial,short (<10% of video),end third,True,False
+ReAct,vidor/0078_4964516093,vidor,4,child,in front of,wall,"[[0.0, 54.8]]",1,F1 not noticed,4 tool call(s) saw it; no reply links child and wall,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/0078_4964516093,vidor,5,child,in front of,wall,"[[0.0, 54.8]]",1,F1 not noticed,4 tool call(s) saw it; no reply links child and wall,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/0078_4964516093,vidor,6,child,kissing,child,"[[16.8, 19.0]]",4,F4 word wrong,"wrote hugging, next to, playing with",triplets,action,short (<10% of video),start third,True,False
+ReAct,vidor/0078_4964516093,vidor,7,child,hugging,child,"[[0.0, 24.2], [26.4, 34.2], [40.4, 43.8]]",6,right,tIoU 0.75,triplets,action,long (>50%),middle third,True,False
+ReAct,vidor/1005_4247712487,vidor,0,door,on,wall,"[[0.0, 67.2]]",2,F2 object missing,missing from final list: door,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1005_4247712487,vidor,1,door,on,wall,"[[0.0, 67.2]]",2,F2 object missing,missing from final list: door,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1005_4247712487,vidor,2,microphone,on,table,"[[0.0, 67.2]]",6,right,tIoU 1.00,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1005_4247712487,vidor,3,microphone,on,table,"[[0.0, 67.2]]",6,right,tIoU 1.00,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1005_4247712487,vidor,4,microphone,on,table,"[[0.0, 67.2]]",6,right,tIoU 1.00,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1005_4247712487,vidor,5,microphone,on,table,"[[0.0, 67.2]]",6,right,tIoU 1.00,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1005_4247712487,vidor,6,water,on,table,"[[0.0, 67.2]]",1,F1 not noticed,4 tool call(s) saw it; no reply links water and table,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1005_4247712487,vidor,7,adult,holding,paper,"[[0.0, 67.2]]",6,right,tIoU 0.77,triplets,action,long (>50%),middle third,True,False
+ReAct,vidor/1005_4247712487,vidor,8,adult,talking to,adult,"[[0.0, 50.4]]",6,right,tIoU 0.72,triplets,action,long (>50%),middle third,True,False
+ReAct,vidor/1005_4247712487,vidor,9,table,in front of,adult,"[[0.0, 67.2]]",1,F1 not noticed,4 tool call(s) saw it; no reply links table and adult,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1005_4247712487,vidor,10,table,in front of,adult,"[[0.0, 67.2]]",1,F1 not noticed,4 tool call(s) saw it; no reply links table and adult,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1005_4247712487,vidor,11,adult,toward,microphone,"[[35.0, 39.8]]",1,F1 not noticed,1 tool call(s) saw it; no reply links adult and microphone,triplets,action,short (<10% of video),middle third,True,False
+ReAct,vidor/1005_4247712487,vidor,12,adult,shaking hand with,adult,"[[51.0, 52.2]]",4,F4 word wrong,"wrote looking at, next to, talking to",triplets,action,short (<10% of video),end third,True,False
+ReAct,vidor/1005_4247712487,vidor,13,adult,shaking hand with,adult,"[[58.4, 59.8]]",4,F4 word wrong,"wrote looking at, next to, talking to",triplets,action,short (<10% of video),end third,True,False
+ReAct,vidor/1005_4247712487,vidor,14,adult,toward,microphone,"[[52.2, 60.8]]",1,F1 not noticed,2 tool call(s) saw it; no reply links adult and microphone,triplets,action,medium (10-50%),end third,True,False
+ReAct,vidor/1005_4247712487,vidor,15,adult,shaking hand with,adult,"[[62.0, 63.0]]",4,F4 word wrong,"wrote looking at, next to, talking to",triplets,action,short (<10% of video),end third,True,False
+ReAct,vidor/1005_4247712487,vidor,16,adult,shaking hand with,adult,"[[63.4, 66.0]]",0,F0 not looked at,"no frame inside [[63.4, 66.0]]",frames,action,short (<10% of video),end third,True,False
+ReAct,vidor/1006_4323033143,vidor,0,camera,on,table,"[[0.0, 19.0]]",5,F5 time wrong,best tIoU 0.46,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1006_4323033143,vidor,1,sponge,on,table,"[[0.0, 19.0]]",6,right,tIoU 0.99,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1006_4323033143,vidor,2,cellphone,on,table,"[[0.0, 19.0]]",6,right,tIoU 0.99,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1006_4323033143,vidor,3,adult,touching,cellphone,"[[12.6, 13.4]]",1,F1 not noticed,1 tool call(s) saw it; no reply links adult and cellphone,triplets,action,short (<10% of video),end third,True,False
+ReAct,vidor/1008_5901839398,vidor,0,child,chasing,ball,"[[0.0, 1.8]]",1,F1 not noticed,2 tool call(s) saw it; no reply links child and ball,triplets,action,short (<10% of video),start third,True,False
+ReAct,vidor/1008_5901839398,vidor,1,child,holding,ball,"[[1.8, 3.6], [13.0, 14.8], [35.6, 37.6]]",1,F1 not noticed,3 tool call(s) saw it; no reply links child and ball,triplets,action,medium (10-50%),middle third,True,False
+ReAct,vidor/1008_5901839398,vidor,2,adult,holding,ball,"[[31.2, 32.6]]",0,F0 not looked at,"no frame inside [[31.2, 32.6]]",frames,action,short (<10% of video),end third,True,False
+ReAct,vidor/1008_5901839398,vidor,3,adult,holding,ball,"[[15.2, 24.0], [4.0, 10.4]]",1,F1 not noticed,3 tool call(s) saw it; no reply links adult and ball,triplets,action,medium (10-50%),start third,True,False
+ReAct,vidor/1008_5901839398,vidor,4,child,on,ground,"[[0.0, 46.6]]",1,F1 not noticed,3 tool call(s) saw it; no reply links child and ground,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1008_5901839398,vidor,5,adult,in,water,"[[0.0, 46.6]]",6,right,tIoU 1.00,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1008_5901839398,vidor,6,adult,on,ring,"[[0.0, 46.6]]",1,F1 not noticed,3 tool call(s) saw it; no reply links adult and ring,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1008_8843452460,vidor,0,adult,holding,ball,"[[0.0, 1.2], [2.0, 6.4]]",6,right,tIoU 0.72,triplets,action,medium (10-50%),start third,True,False
+ReAct,vidor/1008_8843452460,vidor,1,adult,throwing,ball,"[[1.2, 2.0]]",0,F0 not looked at,"no frame inside [[1.2, 2.0]]",frames,action,short (<10% of video),start third,True,False
+ReAct,vidor/1008_8843452460,vidor,2,pillow,on,bed,"[[0.0, 37.6]]",6,right,tIoU 0.99,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1008_8843452460,vidor,3,child,holding,ball,"[[16.2, 29.0]]",1,F1 not noticed,3 tool call(s) saw it; no reply links child and ball,triplets,action,medium (10-50%),middle third,True,False
+ReAct,vidor/1008_8843452460,vidor,4,ball,on,bed,"[[35.0, 134.0]]",5,F5 time wrong,best tIoU 0.00,triplets,spatial,long (>50%),end third,True,False
+ReAct,vidor/1008_8843452460,vidor,5,adult,holding,toy,"[[22.8, 27.6], [29.4, 31.6]]",5,F5 time wrong,best tIoU 0.38,triplets,action,medium (10-50%),end third,True,False
+ReAct,vidor/1008_8843452460,vidor,6,toy,touching,ball,"[[25.8, 26.2]]",0,F0 not looked at,"no frame inside [[25.8, 26.2]]",frames,action,short (<10% of video),end third,True,False
+ReAct,vidor/1008_8843452460,vidor,7,adult,sitting on,bed,"[[0.0, 37.6]]",6,right,tIoU 0.51,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1008_8843452460,vidor,8,child,lying on,bed,"[[0.0, 37.6]]",1,F1 not noticed,3 tool call(s) saw it; no reply links child and bed,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1008_8843452460,vidor,9,pillow,on,bed,"[[0.0, 37.6]]",6,right,tIoU 0.99,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1010_6234926253,vidor,0,adult,walking on,ground,"[[0.0, 9.0]]",5,F5 time wrong,best tIoU 0.39,triplets,action,short (<10% of video),start third,True,False
+ReAct,vidor/1010_6234926253,vidor,1,adult,holding,camera,"[[0.0, 90.2]]",5,F5 time wrong,best tIoU 0.17,triplets,action,long (>50%),middle third,True,False
+ReAct,vidor/1010_6234926253,vidor,2,adult,hugging,adult,"[[9.0, 19.8]]",4,F4 word wrong,"wrote looking at, next to, touching",triplets,action,medium (10-50%),start third,True,False
+ReAct,vidor/1010_6234926253,vidor,3,adult,standing on,ground,"[[11.0, 19.6]]",6,right,tIoU 0.84,triplets,spatial,short (<10% of video),start third,True,False
+ReAct,vidor/1010_6234926253,vidor,4,adult,looking at,camera,"[[11.0, 19.6]]",4,F4 word wrong,wrote holding,triplets,action,short (<10% of video),start third,True,False
+ReAct,vidor/1010_6234926253,vidor,5,adult,jumping from,ground,"[[22.0, 24.2]]",0,F0 not looked at,"no frame inside [[22.0, 24.2]]",frames,action,short (<10% of video),start third,True,False
+ReAct,vidor/1010_6234926253,vidor,6,adult,standing on,ground,"[[11.0, 19.6]]",6,right,tIoU 0.84,triplets,spatial,short (<10% of video),start third,True,False
+ReAct,vidor/1010_6234926253,vidor,7,adult,looking at,camera,"[[11.0, 19.6]]",4,F4 word wrong,wrote holding,triplets,action,short (<10% of video),start third,True,False
+ReAct,vidor/1010_6234926253,vidor,8,adult,jumping from,ground,"[[20.0, 22.2]]",4,F4 word wrong,"wrote on, standing on, walking on",triplets,action,short (<10% of video),start third,True,False
+ReAct,vidor/1011_8212773822,vidor,0,pillow,on,sofa,"[[0.0, 61.0]]",6,right,tIoU 0.71,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1011_8212773822,vidor,1,pillow,on,others,"[[0.0, 61.0]]",1,F1 not noticed,3 tool call(s) saw it; no reply links pillow and others,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1011_8212773822,vidor,2,hat,on,others,"[[0.0, 61.0]]",1,F1 not noticed,3 tool call(s) saw it; no reply links hat and others,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1011_8212773822,vidor,3,child,climbing,adult,"[[34.0, 39.0]]",4,F4 word wrong,"wrote on, riding",triplets,action,short (<10% of video),middle third,True,False
+ReAct,vidor/1011_8212773822,vidor,4,adult,sitting on,sofa,"[[0.0, 61.0]]",6,right,tIoU 1.00,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1011_8212773822,vidor,5,adult,on,floor,"[[0.0, 61.0]]",6,right,tIoU 0.92,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1011_8212773822,vidor,6,adult,carrying,child,"[[0.0, 27.2], [38.8, 61.0]]",6,right,tIoU 0.72,triplets,action,long (>50%),middle third,True,False
+ReAct,vidor/1011_8212773822,vidor,7,child,sitting on,adult,"[[0.0, 24.6], [39.0, 55.0]]",4,F4 word wrong,"wrote on, riding",triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1011_8212773822,vidor,8,dog,walking on,floor,"[[19.2, 34.2]]",4,F4 word wrong,wrote standing on,triplets,action,medium (10-50%),middle third,True,False
+ReAct,vidor/1011_8212773822,vidor,9,sofa,in front of,sofa,"[[0.0, 61.0]]",1,F1 not noticed,3 tool call(s) saw it; no reply links sofa and sofa,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1014_7161607459,vidor,0,child,holding,camera,"[[1.6, 4.2]]",5,F5 time wrong,best tIoU 0.13,triplets,action,short (<10% of video),start third,True,False
+ReAct,vidor/1014_7161607459,vidor,1,wall,enclosing,window,"[[0.0, 36.2]]",1,F1 not noticed,3 tool call(s) saw it; no reply links wall and window,triplets,action,long (>50%),middle third,True,False
+ReAct,vidor/1014_7161607459,vidor,2,child,holding,camera,"[[0.0, 2.6], [8.0, 13.0], [17.0, 35.2]]",6,right,tIoU 0.55,triplets,action,long (>50%),middle third,True,False
+ReAct,vidor/1014_7161607459,vidor,3,adult,holding,camera,"[[3.2, 13.2], [16.6, 24.0], [26.8, 33.6]]",1,F1 not noticed,3 tool call(s) saw it; no reply links adult and camera,triplets,action,long (>50%),middle third,True,False
+ReAct,vidor/1014_7161607459,vidor,4,child,in front of,wall,"[[0.0, 36.2]]",1,F1 not noticed,3 tool call(s) saw it; no reply links child and wall,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1014_7161607459,vidor,5,child,in front of,wall,"[[0.0, 36.2]]",1,F1 not noticed,3 tool call(s) saw it; no reply links child and wall,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1018_5618504780,vidor,0,adult,throwing,ball,"[[0.0, 0.6], [4.0, 13.6], [17.0, 19.8]]",4,F4 word wrong,wrote holding,triplets,action,long (>50%),middle third,True,False
+ReAct,vidor/1018_5618504780,vidor,1,adult,running on,grass,"[[0.0, 12.0], [14.6, 21.8]]",5,F5 time wrong,best tIoU 0.50,triplets,action,long (>50%),middle third,True,False
+ReAct,vidor/1018_5618504780,vidor,2,adult,standing on,grass,"[[12.0, 14.6]]",6,right,tIoU 0.57,triplets,spatial,medium (10-50%),middle third,True,False
+ReAct,vidor/1018_5618504780,vidor,3,adult,running on,grass,"[[0.0, 23.2]]",5,F5 time wrong,best tIoU 0.41,triplets,action,long (>50%),middle third,True,False
+ReAct,vidor/1018_5618504780,vidor,4,adult,running on,grass,"[[0.0, 15.6]]",5,F5 time wrong,best tIoU 0.40,triplets,action,long (>50%),start third,True,False
+ReAct,vidor/1018_5618504780,vidor,5,adult,running on,grass,"[[0.0, 23.8]]",5,F5 time wrong,best tIoU 0.40,triplets,action,long (>50%),middle third,True,False
+ReAct,vidor/1018_5618504780,vidor,6,adult,holding,ball,"[[14.6, 16.0]]",0,F0 not looked at,"no frame inside [[14.6, 16.0]]",frames,action,short (<10% of video),middle third,True,False
+ReAct,vidor/1018_5618504780,vidor,7,adult,running on,grass,"[[0.0, 23.8]]",5,F5 time wrong,best tIoU 0.40,triplets,action,long (>50%),middle third,True,False
+ReAct,vidor/1018_5618504780,vidor,8,adult,throwing,ball,"[[16.0, 17.0]]",4,F4 word wrong,wrote holding,triplets,action,short (<10% of video),end third,True,False
+ReAct,vidor/1018_5618504780,vidor,9,adult,standing on,grass,"[[0.0, 23.8]]",6,right,tIoU 0.99,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1018_5618504780,vidor,10,sky,over,grass,"[[0.0, 23.8]]",1,F1 not noticed,3 tool call(s) saw it; no reply links sky and grass,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1020_14022514063,vidor,0,adult,throwing,child,"[[0.0, 22.8], [46.8, 67.4]]",4,F4 word wrong,"wrote carrying, holding, looking at",triplets,action,long (>50%),middle third,True,False
+ReAct,vidor/1020_14022514063,vidor,1,child,standing on,grass,"[[22.8, 26.6]]",5,F5 time wrong,best tIoU 0.00,triplets,spatial,short (<10% of video),middle third,True,False
+ReAct,vidor/1020_14022514063,vidor,2,child,sitting on,grass,"[[26.6, 29.4]]",4,F4 word wrong,"wrote over, running on, standing on",triplets,spatial,short (<10% of video),middle third,True,False
+ReAct,vidor/1020_14022514063,vidor,3,adult,holding,child,"[[29.4, 33.2]]",5,F5 time wrong,best tIoU 0.00,triplets,action,short (<10% of video),middle third,True,False
+ReAct,vidor/1020_14022514063,vidor,4,child,running on,grass,"[[33.4, 43.2]]",5,F5 time wrong,best tIoU 0.13,triplets,action,medium (10-50%),middle third,True,False
+ReAct,vidor/1020_14022514063,vidor,5,adult,carrying,child,"[[43.2, 46.4]]",5,F5 time wrong,best tIoU 0.00,triplets,action,short (<10% of video),middle third,True,False
+ReAct,vidor/1020_14022514063,vidor,6,adult,running on,grass,"[[54.6, 68.2]]",4,F4 word wrong,wrote standing on,triplets,action,medium (10-50%),end third,True,False
+ReAct,vidor/1020_14022514063,vidor,7,rock,in front of,fence,"[[0.0, 73.4]]",1,F1 not noticed,4 tool call(s) saw it; no reply links rock and fence,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1020_14022514063,vidor,8,adult,in front of,fence,"[[0.0, 73.4]]",5,F5 time wrong,best tIoU 0.28,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1020_14022514063,vidor,9,adult,in front of,window,"[[0.0, 73.4]]",1,F1 not noticed,4 tool call(s) saw it; no reply links adult and window,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1020_14022514063,vidor,10,adult,in front of,window,"[[0.0, 73.4]]",1,F1 not noticed,4 tool call(s) saw it; no reply links adult and window,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1020_14022514063,vidor,11,wall,in front of,rock,"[[0.0, 73.4]]",1,F1 not noticed,4 tool call(s) saw it; no reply links wall and rock,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1020_14022514063,vidor,12,ground,in front of,fence,"[[0.0, 73.4]]",1,F1 not noticed,4 tool call(s) saw it; no reply links ground and fence,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1021_8019115246,vidor,0,adult,holding,dog,"[[0.0, 36.8]]",6,right,tIoU 0.99,triplets,action,long (>50%),middle third,True,False
+ReAct,vidor/1021_8019115246,vidor,1,adult,caressing,dog,"[[0.0, 36.8]]",4,F4 word wrong,"wrote carrying, holding, looking at",triplets,action,long (>50%),middle third,True,False
+ReAct,vidor/1021_8019115246,vidor,2,adult,standing on,ground,"[[0.0, 36.8]]",6,right,tIoU 0.99,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1021_8019115246,vidor,3,grass,in front of,ground,"[[0.0, 36.8]]",1,F1 not noticed,3 tool call(s) saw it; no reply links grass and ground,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1021_8019115246,vidor,4,tree,in front of,grass,"[[0.0, 36.8]]",1,F1 not noticed,3 tool call(s) saw it; no reply links tree and grass,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1021_8019115246,vidor,5,dog,licking,adult,"[[31.0, 31.8]]",5,F5 time wrong,best tIoU 0.07,triplets,action,short (<10% of video),end third,True,False
+ReAct,vidor/1021_8019115246,vidor,6,adult,kissing,dog,"[[32.6, 36.8]]",4,F4 word wrong,"wrote carrying, holding, looking at",triplets,action,medium (10-50%),end third,True,False
+ReAct,vidor/1023_5104630083,vidor,0,dog,lying on,dog,"[[38.4, 56.2]]",4,F4 word wrong,"wrote biting, looking at, on",triplets,spatial,medium (10-50%),middle third,True,False
+ReAct,vidor/1023_5104630083,vidor,1,dog,jumping from,dog,"[[13.2, 13.6]]",0,F0 not looked at,"no frame inside [[13.2, 13.6]]",frames,action,short (<10% of video),start third,True,False
+ReAct,vidor/1023_5104630083,vidor,2,dog,in front of,dog,"[[17.8, 38.4]]",4,F4 word wrong,"wrote biting, looking at, on",triplets,spatial,medium (10-50%),start third,True,False
+ReAct,vidor/1023_5104630083,vidor,3,dog,climbing,bed,"[[16.0, 37.8]]",4,F4 word wrong,"wrote lying on, next to, on",triplets,action,medium (10-50%),start third,True,False
+ReAct,vidor/1023_5104630083,vidor,4,dog,jumping from,bed,"[[55.8, 57.4]]",0,F0 not looked at,"no frame inside [[55.8, 57.4]]",frames,action,short (<10% of video),middle third,True,False
+ReAct,vidor/1023_5104630083,vidor,5,dog,on,floor,"[[57.4, 88.2]]",6,right,tIoU 0.83,triplets,spatial,medium (10-50%),end third,True,False
+ReAct,vidor/1023_5104630083,vidor,6,adult,sitting on,bed,"[[0.0, 90.0]]",4,F4 word wrong,wrote next to,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1023_5104630083,vidor,7,bed,in front of,cabinet,"[[0.0, 90.0]]",1,F1 not noticed,3 tool call(s) saw it; no reply links bed and cabinet,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1023_5104630083,vidor,8,dog,playing with,dog,"[[0.0, 90.0]]",6,right,tIoU 0.64,triplets,action,long (>50%),middle third,True,False
+ReAct,vidor/1023_5104630083,vidor,9,dog,lying on,bed,"[[0.0, 90.0]]",6,right,tIoU 0.57,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1027_5254866216,vidor,0,computer,on,cabinet,"[[0.0, 50.4]]",1,F1 not noticed,3 tool call(s) saw it; no reply links computer and cabinet,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1027_5254866216,vidor,1,sofa,on,floor,"[[0.0, 50.4]]",6,right,tIoU 0.57,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1027_5254866216,vidor,2,sofa,on,floor,"[[0.0, 50.4]]",6,right,tIoU 0.57,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1027_5254866216,vidor,3,sofa,on,floor,"[[0.0, 50.4]]",6,right,tIoU 0.57,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1027_5254866216,vidor,4,adult,sitting on,sofa,"[[0.0, 50.4]]",6,right,tIoU 1.00,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1027_5254866216,vidor,5,adult,sitting on,sofa,"[[0.0, 50.4]]",6,right,tIoU 1.00,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1027_5254866216,vidor,6,adult,sitting on,sofa,"[[0.0, 50.4]]",6,right,tIoU 1.00,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1027_5254866216,vidor,7,cabinet,next to,sofa,"[[0.0, 50.4]]",1,F1 not noticed,3 tool call(s) saw it; no reply links cabinet and sofa,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1027_5254866216,vidor,8,basket,beside,sofa,"[[0.0, 50.4]]",1,F1 not noticed,3 tool call(s) saw it; no reply links basket and sofa,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1027_5254866216,vidor,9,dog,beside,sofa,"[[0.0, 2.6]]",1,F1 not noticed,2 tool call(s) saw it; no reply links dog and sofa,triplets,spatial,short (<10% of video),start third,True,False
+ReAct,vidor/1027_5254866216,vidor,10,dog,in front of,sofa,"[[6.4, 50.4]]",1,F1 not noticed,3 tool call(s) saw it; no reply links dog and sofa,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1027_5254866216,vidor,11,dog,lying on,adult,"[[0.0, 50.4]]",4,F4 word wrong,"wrote next to, on",triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1027_5254866216,vidor,12,adult,caressing,dog,"[[0.0, 50.4]]",5,F5 time wrong,best tIoU 0.50,triplets,action,long (>50%),middle third,True,False
+ReAct,vidor/1027_5254866216,vidor,13,adult,caressing,dog,"[[5.4, 50.4]]",5,F5 time wrong,best tIoU 0.39,triplets,action,long (>50%),middle third,True,False
+ReAct,vidor/1099_2403283676,vidor,0,adult,holding,toy,"[[31.6, 37.4]]",5,F5 time wrong,best tIoU 0.14,triplets,action,short (<10% of video),middle third,True,False
+ReAct,vidor/1099_2403283676,vidor,1,adult,holding,toy,"[[45.0, 46.2], [65.8, 71.4]]",5,F5 time wrong,best tIoU 0.32,triplets,action,short (<10% of video),middle third,True,False
+ReAct,vidor/1099_2403283676,vidor,2,adult,sitting on,sofa,"[[0.0, 89.6]]",6,right,tIoU 1.00,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1099_2403283676,vidor,3,child,sitting on,sofa,"[[0.0, 89.6]]",1,F1 not noticed,4 tool call(s) saw it; no reply links child and sofa,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1099_2403283676,vidor,4,adult,kissing,child,"[[63.6, 65.4]]",1,F1 not noticed,1 tool call(s) saw it; no reply links adult and child,triplets,action,short (<10% of video),end third,True,False
+ReAct,vidor/1099_2403283676,vidor,5,toy,on,child,"[[70.2, 77.2]]",1,F1 not noticed,2 tool call(s) saw it; no reply links toy and child,triplets,spatial,short (<10% of video),end third,True,False
+ReAct,vidor/1099_2403283676,vidor,6,toy,on,sofa,"[[0.0, 89.6]]",6,right,tIoU 0.86,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1099_2403283676,vidor,7,toy,on,sofa,"[[0.0, 89.6]]",6,right,tIoU 0.86,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1099_2403283676,vidor,8,toy,on,sofa,"[[0.0, 89.6]]",6,right,tIoU 0.86,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1099_2403283676,vidor,9,toy,on,sofa,"[[0.0, 89.6]]",6,right,tIoU 0.86,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1103_6593447729,vidor,0,adult,lighting,candle,"[[0.0, 2.4]]",6,right,tIoU 0.83,triplets,action,short (<10% of video),start third,True,False
+ReAct,vidor/1103_6593447729,vidor,1,adult,looking at,cake,"[[4.4, 5.8], [7.0, 7.8]]",0,F0 not looked at,"no frame inside [[4.4, 5.8], [7.0, 7.8]]",frames,action,short (<10% of video),start third,True,False
+ReAct,vidor/1103_6593447729,vidor,2,adult,blowing,candle,"[[55.0, 56.2], [63.4, 69.4]]",6,right,tIoU 0.58,triplets,action,short (<10% of video),end third,True,False
+ReAct,vidor/1103_6593447729,vidor,3,adult,pushing,bowl,"[[4.4, 9.4]]",1,F1 not noticed,1 tool call(s) saw it; no reply links adult and bowl,triplets,action,short (<10% of video),start third,True,False
+ReAct,vidor/1103_6593447729,vidor,4,candle,on,cake,"[[0.0, 73.6]]",5,F5 time wrong,best tIoU 0.48,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1103_6593447729,vidor,5,cake,on,bowl,"[[0.0, 73.6]]",1,F1 not noticed,3 tool call(s) saw it; no reply links cake and bowl,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1103_6593447729,vidor,6,bowl,on,table,"[[0.0, 73.6]]",1,F1 not noticed,3 tool call(s) saw it; no reply links bowl and table,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1103_6593447729,vidor,7,table,on,floor,"[[0.0, 73.6]]",1,F1 not noticed,3 tool call(s) saw it; no reply links table and floor,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1103_6593447729,vidor,8,adult,in front of,chair,"[[0.0, 73.6]]",4,F4 word wrong,wrote sitting on,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1103_6593447729,vidor,9,chair,in front of,wall,"[[0.0, 73.6]]",5,F5 time wrong,best tIoU 0.17,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1103_6593447729,vidor,10,chair,in front of,wall,"[[0.0, 73.6]]",5,F5 time wrong,best tIoU 0.17,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1103_6593447729,vidor,11,chair,on,floor,"[[0.0, 73.6]]",1,F1 not noticed,3 tool call(s) saw it; no reply links chair and floor,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1103_6593447729,vidor,12,chair,on,floor,"[[0.0, 73.6]]",1,F1 not noticed,3 tool call(s) saw it; no reply links chair and floor,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1120_7471812372,vidor,0,adult,carrying,bag,"[[0.0, 57.2]]",4,F4 word wrong,wrote wearing,triplets,action,long (>50%),middle third,True,False
+ReAct,vidor/1120_7471812372,vidor,1,adult,playing with,dog,"[[0.0, 57.2]]",5,F5 time wrong,best tIoU 0.14,triplets,action,long (>50%),middle third,True,False
+ReAct,vidor/1120_7471812372,vidor,2,adult,holding,toy,"[[0.4, 2.2], [3.8, 7.0], [11.6, 21.0], [39.4, 43.0]]",1,F1 not noticed,2 tool call(s) saw it; no reply links adult and toy,triplets,action,medium (10-50%),middle third,True,False
+ReAct,vidor/1120_7471812372,vidor,3,adult,feeding,dog,"[[11.6, 17.2], [27.0, 29.4]]",4,F4 word wrong,"wrote caressing, carrying, holding",triplets,action,medium (10-50%),middle third,True,False
+ReAct,vidor/1120_7471812372,vidor,4,adult,caressing,dog,"[[23.0, 25.8], [29.4, 37.2]]",5,F5 time wrong,best tIoU 0.38,triplets,action,medium (10-50%),middle third,True,False
+ReAct,vidor/1120_7471812372,vidor,5,dog,biting,toy,"[[1.0, 2.8], [5.4, 7.2], [9.8, 11.6], [42.0, 44.4], [45.4, 57.2]]",5,F5 time wrong,best tIoU 0.42,triplets,action,medium (10-50%),middle third,True,False
+ReAct,vidor/1120_7471812372,vidor,6,adult,holding,dog,"[[51.8, 57.2]]",5,F5 time wrong,best tIoU 0.45,triplets,action,short (<10% of video),end third,True,False
+ReAct,vidor/1122_4999127441,vidor,0,child,looking at,cake,"[[2.4, 4.6], [13.8, 16.0], [16.4, 24.2]]",5,F5 time wrong,best tIoU 0.41,triplets,action,medium (10-50%),middle third,True,False
+ReAct,vidor/1122_4999127441,vidor,1,adult,on,sofa,"[[0.0, 26.4]]",1,F1 not noticed,2 tool call(s) saw it; no reply links adult and sofa,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1122_4999127441,vidor,2,adult,pointing to,cake,"[[16.0, 16.6]]",0,F0 not looked at,"no frame inside [[16.0, 16.6]]",frames,action,short (<10% of video),middle third,True,False
+ReAct,vidor/1122_4999127441,vidor,3,child,blowing,candle,"[[18.2, 23.2]]",1,F1 not noticed,2 tool call(s) saw it; no reply links child and candle,triplets,action,medium (10-50%),end third,True,False
+ReAct,vidor/1122_4999127441,vidor,4,candle,on,cake,"[[0.0, 26.4]]",1,F1 not noticed,2 tool call(s) saw it; no reply links candle and cake,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1122_4999127441,vidor,5,cake,on,floor,"[[0.0, 26.4]]",1,F1 not noticed,2 tool call(s) saw it; no reply links cake and floor,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1122_4999127441,vidor,6,child,on,floor,"[[0.0, 26.4]]",1,F1 not noticed,2 tool call(s) saw it; no reply links child and floor,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1122_4999127441,vidor,7,child,in front of,box,"[[0.0, 26.4]]",1,F1 not noticed,2 tool call(s) saw it; no reply links child and box,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1122_4999127441,vidor,8,box,on,floor,"[[0.0, 26.4]]",6,right,tIoU 0.99,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1130_3863283218,vidor,0,adult,walking on,floor,"[[23.0, 26.8], [45.8, 50.2]]",4,F4 word wrong,wrote standing on,triplets,action,medium (10-50%),middle third,True,False
+ReAct,vidor/1130_3863283218,vidor,1,child,walking on,floor,"[[41.2, 45.4]]",3,F3 not written,no relation between them in the answer,triplets,action,short (<10% of video),end third,True,False
+ReAct,vidor/1130_3863283218,vidor,2,child,looking at,adult,"[[0.0, 7.2]]",3,F3 not written,no relation between them in the answer,triplets,action,medium (10-50%),start third,True,False
+ReAct,vidor/1130_3863283218,vidor,3,child,holding,fork,"[[0.0, 56.6]]",6,right,tIoU 0.57,triplets,action,long (>50%),middle third,True,False
+ReAct,vidor/1130_3863283218,vidor,4,child,eating,cake,"[[0.0, 56.6]]",4,F4 word wrong,"wrote looking at, picking",triplets,action,long (>50%),middle third,True,False
+ReAct,vidor/1130_3863283218,vidor,5,cake,on,plate,"[[0.0, 56.6]]",6,right,tIoU 0.92,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1130_3863283218,vidor,6,plate,on,table,"[[0.0, 56.6]]",6,right,tIoU 0.92,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1130_3863283218,vidor,7,bottle,on,table,"[[0.0, 56.6]]",1,F1 not noticed,3 tool call(s) saw it; no reply links bottle and table,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1130_3863283218,vidor,8,plate,in front of,child,"[[0.0, 56.6]]",1,F1 not noticed,3 tool call(s) saw it; no reply links plate and child,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1130_3863283218,vidor,9,chair,in front of,child,"[[0.0, 56.6]]",1,F1 not noticed,3 tool call(s) saw it; no reply links chair and child,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1130_3863283218,vidor,10,child,on,chair,"[[0.0, 56.6]]",4,F4 word wrong,wrote sitting on,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1201_6947096991,vidor,0,child,sitting on,chair,"[[0.0, 15.0], [20.0, 37.2]]",6,right,tIoU 0.85,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1201_6947096991,vidor,1,adult,touching,chair,"[[4.8, 37.2]]",5,F5 time wrong,best tIoU 0.46,triplets,action,long (>50%),middle third,True,False
+ReAct,vidor/1201_6947096991,vidor,2,adult,holding,child,"[[15.0, 20.0]]",6,right,tIoU 0.64,triplets,action,medium (10-50%),middle third,True,False
+ReAct,vidor/1201_6947096991,vidor,3,child,blowing,candle,"[[16.8, 18.6]]",0,F0 not looked at,"no frame inside [[16.8, 18.6]]",frames,action,short (<10% of video),middle third,True,False
+ReAct,vidor/1201_6947096991,vidor,4,adult,blowing,candle,"[[16.8, 18.6]]",0,F0 not looked at,"no frame inside [[16.8, 18.6]]",frames,action,short (<10% of video),middle third,True,False
+ReAct,vidor/1201_6947096991,vidor,5,adult,cutting,cake,"[[23.6, 32.0]]",6,right,tIoU 0.52,triplets,action,medium (10-50%),end third,True,False
+ReAct,vidor/1201_6947096991,vidor,6,adult,holding,plate,"[[23.2, 29.2]]",5,F5 time wrong,best tIoU 0.45,triplets,action,medium (10-50%),end third,True,False
+ReAct,vidor/1201_6947096991,vidor,7,cake,on,table,"[[0.0, 37.2]]",6,right,tIoU 0.99,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1201_6947096991,vidor,8,cake,on,table,"[[0.0, 37.2]]",6,right,tIoU 0.99,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1201_6947096991,vidor,9,plate,on,table,"[[0.0, 37.2]]",6,right,tIoU 0.70,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1201_6947096991,vidor,10,plate,on,table,"[[0.0, 37.2]]",6,right,tIoU 0.70,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1201_6947096991,vidor,11,plate,on,table,"[[0.0, 23.2], [29.2, 37.2]]",6,right,tIoU 0.68,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1201_6947096991,vidor,12,cake,on,plate,"[[31.6, 37.2]]",1,F1 not noticed,2 tool call(s) saw it; no reply links cake and plate,triplets,spatial,medium (10-50%),end third,True,False
+ReAct,vidor/1201_6947096991,vidor,13,candle,on,cake,"[[0.0, 37.2]]",6,right,tIoU 0.59,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1201_6947096991,vidor,14,table,in front of,adult,"[[0.0, 37.2]]",1,F1 not noticed,3 tool call(s) saw it; no reply links table and adult,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1201_6947096991,vidor,15,table,in front of,child,"[[0.0, 37.2]]",1,F1 not noticed,3 tool call(s) saw it; no reply links table and child,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1201_6947096991,vidor,16,table,in front of,chair,"[[0.0, 37.2]]",1,F1 not noticed,3 tool call(s) saw it; no reply links table and chair,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1201_6947096991,vidor,17,chair,in front of,adult,"[[0.0, 37.2]]",1,F1 not noticed,3 tool call(s) saw it; no reply links chair and adult,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1201_6947096991,vidor,18,table,in front of,adult,"[[0.0, 37.2]]",1,F1 not noticed,3 tool call(s) saw it; no reply links table and adult,triplets,spatial,long (>50%),middle third,True,False
+ReAct,vidor/1201_6947096991,vidor,19,adult,in front of,door,"[[0.0, 37.2]]",1,F1 not noticed,3 tool call(s) saw it; no reply links adult and door,triplets,spatial,long (>50%),middle third,True,False
