@@ -41,6 +41,24 @@ Labelling (step 7)      & our repo: \texttt{results/agent\_interp/pvsg\_train\_f
 Our repo (all the interpretability code is in \texttt{tools/agent\_interp/}): \texttt{kanu2704/svg2-implementation},
 branch \texttt{claude/keen-fermi-y8nnbz}.
 
+
+%---------------------------------------------------------------------
+\section*{0. If an AI agent (e.g.\ Antigravity) runs these steps}
+Give it this PDF and these rules:
+\begin{enumerate}[leftmargin=1.4em,itemsep=1pt]
+\item Follow the steps exactly. Do not change any other code, prompt, model or setting; do not ``improve'' commands.
+\item Before steps 4, 5 and 7, run \texttt{agy -p /usage}. If less than 30\% of the weekly quota is left, stop and ask.
+      (The agent's own work may use the same Google quota as the runs.)
+\item Steps 4 and 5 take hours: start them in the background with a log, e.g.\\
+      \texttt{nohup python evaluate\_pvsg\_benchmark.py ... > interp40\_base.log 2>\&1 \&}\\
+      and check the log; do not stop a run that is still working.
+\item If videos start taking $\sim$20\,s and scoring 0, the quota is out: stop the run and ask.
+\item In step 7, use the two models that Aditi names (replace \texttt{<model A>} and \texttt{<model B>}); do not choose them itself.
+\item If a push to \texttt{kanu2704/svg2-implementation} is refused (no access), do not force it: leave the results in
+      place and tell Aditi.
+\item After each step, report what it printed (video counts, errors).
+\end{enumerate}
+
 %---------------------------------------------------------------------
 \section*{1. Setup (once)}
 \begin{lstlisting}
