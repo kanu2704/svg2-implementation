@@ -797,6 +797,66 @@ D11 & Video ends with no graph & 0/338 & not a problem \\
 \end{tabularx}
 \end{center}
 
+\clearpage
+%=====================================================================
+\section{F3 check: why the answer step drops relations (Exp 1, no model calls)}\label{sec:f3}
+%=====================================================================
+\begin{note}
+\textbf{What it does.} It takes every human relation that a tool reply described (passed F1) and whose two objects are in
+the final graph (passed F2), and compares the ones the answer step \textbf{dropped} (F3: no relation between the two in the
+final graph) with the ones it \textbf{kept} (F4, F5 or right). For each, it reads the reply triplets that described it and
+records simple facts: how many times it was described, in which step, how long the whole history was, and so on. If a
+fact goes with a much higher drop rate, it points to a cause. Only the saved logs are read; no agent, no model.
+Files: \texttt{results/agent\_interp/pvsg\_train\_full\_\{strict,paper\}/f3\_check/}.
+\end{note}
+
+Relations described and with both objects in the final graph: \textbf{1,938 / 2,488} (strict / lenient);
+dropped \textbf{208 / 140} = \textbf{10.7\% / 5.6\%}.
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}L{4.4cm} L{3.6cm} CC X@{}}
+\toprule
+\textbf{Fact} & \textbf{Value} & \textbf{Drop rate, strict} & \textbf{lenient} & \textbf{Meaning} \\
+\midrule
+\textbf{Times described by replies} & once & \textbf{32\%} & \textbf{21\%} & said once is often forgotten \\
+ & 2--3 times & 11\% & 7\% & \\
+ & 4 or more & 1.5\% & 1.0\% & said often is almost always kept \\
+\midrule
+\textbf{Step that last described it} & an earlier step & \textbf{17.5\%} & \textbf{10.1\%} & early replies are forgotten \\
+ & the last tool step & 5.9\% & 2.8\% & the latest reply is kept \\
+\midrule
+\textbf{Reply triplets in the whole video} & under 50 & 2\% & 2\% & short history: kept \\
+ & 50--99 & 7\% & 3.5\% & \\
+ & 100--199 & 12\% & 7\% & \\
+ & 200 or more & \textbf{29\%} & \textbf{11\%} & long history: dropped \\
+\midrule
+\textbf{Reply gave a time} & yes / no ([0,0]) & 10\% / 33\% & -- & a triplet with no time is dropped more \\
+\textbf{Reply predicate in the PVSG list} & yes / no & 10\% / 48\% & -- & a word not in the list is dropped (29 cases only) \\
+\textbf{Only the overview described it} & yes / no & 18\% / 10\% & -- & overview-only is dropped more \\
+\textbf{Relation type} & action / spatial & 14\% / 6\% & -- & \\
+\textbf{Source} & VidOR / EPIC / Ego4D & 6.5\% / 30\% / 16\% & -- & EPIC: many one-off hand actions \\
+\textbf{Reversed in the final graph} & & 10 of 208 & -- & not dropped, only turned round \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Is it only one cause in disguise?} Relations said once are also more often in early steps and long histories.
+So the drop rate was also split \emph{within} the same number of mentions (strict): said once, earlier step 37\% vs
+last step 22\%; said once, history $<$100 triplets 22\% vs $\ge$100 36\%; said 2--3 times, earlier 15\% vs last 9\%.
+Each fact still matters on its own.
+
+\textbf{What it says, simply}
+\begin{itemize}[nosep,leftmargin=1.2em]
+\item The answer step works from the \textbf{whole conversation}. A relation mentioned \textbf{once}, in an
+      \textbf{early} step, inside a \textbf{long} history, is the one it forgets. It is a memory problem of the answer
+      step, not a vision problem.
+\item The loss is small overall (F3 is 6\% / 4\% of all human relations), but it is \textbf{easy to fix}: keep a running
+      list of every reply triplet (with its time) and give the answer step that list, instead of only the raw history.
+      Nothing is then ``forgotten'' because it was said once or early.
+\item EPIC-Kitchens loses the most here (30\% strict), which fits its many short, one-off hand actions.
+\end{itemize}
+
+
 %=====================================================================
 \section{What to try next (on train)}
 %=====================================================================
@@ -806,6 +866,7 @@ D11 & Video ends with no graph & 0/338 & not a problem \\
 \item \textbf{Find out why F1 happens before changing anything}: the skim prompt \emph{already} asks for every static
       relation (``mandatory''), so a prompt change is not the obvious fix. Test 5 (model labelling) will say whether F1 is
       the vision model (\emph{vlm\_wrong}), naming, or doubtful human labels.
+\item \textbf{Keep a running list of reply triplets for the answer step} (F3: relations said once, early, in a long history are dropped; Section~\ref{sec:f3}).
 \item \textbf{Run the model labelling} (Section~\ref{sec:auto}) to learn whether the ``unlabelled, supported'' predictions are true.
 \end{enumerate}
 

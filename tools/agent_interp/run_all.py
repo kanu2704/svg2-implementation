@@ -8,6 +8,7 @@ Writes <out>/test1 .. test5 and <out>/INDEX.md. No model calls (the Test 5 LLM r
 import argparse
 from pathlib import Path
 
+from tools.agent_interp import f3_check as f3
 from tools.agent_interp import suspects as sus
 from tools.agent_interp import (test1_relation_funnel as t1, test2_prediction_funnel as t2, test3_object_funnel as t3,
                                 test4_interventions as t4, test5_trace_reader as t5)
@@ -34,6 +35,7 @@ def main(argv=None):
     t5.main(["export", "--relations", str(out / "test1" / "relations.csv")] + runs + gt +
             ["--n", str(a.cases), "--out", str(out / "test5")])
     sus.main(runs + gt + ["--out", str(out / "suspects")])
+    f3.main(runs + gt + ["--level", a.level, "--out", str(out / "f3_check")])
     (out / "INDEX.md").write_text("\n".join([
         "# Agent interpretability run", "", "Runs: " + ", ".join(a.run), "",
         "- suspects/SUSPECTS.md  known problems from before (B4-D11): still showing?",
@@ -41,6 +43,7 @@ def main(argv=None):
         "- test2/REPORT.md  prediction funnel (what each predicted relation is); label_unlabelled.csv for people",
         "- test3/REPORT.md  object funnel; label_objects.csv for people",
         "- test4/NATURAL.md steps, early answers, clipped focus windows; judge_audit.csv for people (I9)",
+        "- f3_check/REPORT.md why the answer step drops relations a reply described (F3)",
         "- test5/cases.jsonl + labels_A.csv / labels_B.csv for two people; then `agree`, `llm`, `check`",
     ]), encoding="utf-8")
     print(f"done: {out}/INDEX.md")
