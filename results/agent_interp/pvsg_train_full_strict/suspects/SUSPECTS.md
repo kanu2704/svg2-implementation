@@ -22,5 +22,5 @@ A flagged signal is a symptom, not proof. Confirm with the Test 4 intervention n
 | C7 | not an Entity-anchored run | - |
 | C8 | n/a: needs --gt_file with object instances (PVSG has them; SVG2 does not) | - |
 | C9 | not an Entity-anchored run | - |
-| D10 | F3 (not written) share: 3% in videos with shorter history vs 5% with longer history; answer step failed in 0/338 videos | YES |
+| D10 | F3 (not written) share: 4% in videos with shorter history vs 7% with longer history; answer step failed in 0/338 videos | YES |
 | D11 | 0/338 videos end with no relations (0 from a failed answer step). They must count as 0 in the official score, not be skipped | - |

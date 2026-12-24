@@ -49,7 +49,7 @@
 \title{\textbf{Where does the scene-graph agent fail?}\\[6pt]
   \large A plan for interpretability tests on the three VideoSeek runs,\\
   and how to turn the results into harness fixes (train split only)}
-\date{}
+\date{First version 21 December 2026; updated 24 December 2026}
 
 \begin{document}
 \maketitle
@@ -58,14 +58,36 @@
 \begin{center}
 \begin{minipage}{0.9\textwidth}
 \small
-\textbf{How to read this.} This is a plan, not a set of results. Section~\ref{sec:known}
-lists what we already found in Aditi's saved outputs; everything after that is a test we
-\emph{could} run, what it would tell us, and which harness change it would point to.
+\textbf{How to read this.} This started as a plan. The red box below says what is done and what changed;
+Section~\ref{sec:found} gives what the tests found. Section~\ref{sec:known} lists what we found earlier in
+Aditi's old outputs; the rest describes each test, what it tells us, and which harness change it points to.
 Blue boxes say the idea in simple words, green boxes are worked examples (made-up numbers),
 orange boxes are warnings, grey boxes say which question a test answers. The three runs
 keep their colours: \Ctrl, \React\ and \Anch.
 \end{minipage}
 \end{center}
+
+\begin{tcolorbox}[colback=red!3,colframe=red!50!black,boxrule=0.6pt,arc=2pt,fonttitle=\bfseries,title={Status on 24 December 2026, and what changed from the first plan}]
+\small
+\textbf{Done} (on Exp 1: Pure ReAct, new code, PVSG \textbf{train}, all 338 videos, strict and lenient; results in
+\texttt{notes/experiments/experiments.pdf}, Section~\ref{sec:found} here):
+logging (Aditi), Tests 1--3, Test 4 natural data, the known-suspects check, the Test 5 cases, the labelling questions.\\[3pt]
+\textbf{Changes from the first plan:}
+\begin{enumerate}[nosep,leftmargin=1.4em]
+\item \textbf{One run, not three.} Only Pure ReAct was re-run with the new code; Controlled and Entity-anchored were not.
+      The three-run comparisons below are kept for later.
+\item \textbf{No people for labelling.} Every check that needed a person (T2, T3, I9, T5) is now done by two
+      different models, checked with control questions whose answer is known from the human labels
+      (\texttt{auto\_label.py}; Sections~\ref{sec:interv} and \ref{sec:traces}).
+\item \textbf{Only one intervention.} I3 (more frames) plus a baseline run, on 40 train videos (80 videos in all),
+      instead of I1--I8 on 600. The others were dropped because Tests 1--3 already answer them (Section~\ref{sec:interv}).
+\item \textbf{No seeds.} The model runs through Antigravity (agy), which ignores temperature and seed. Instead of
+      3 seeds, each intervention is compared with a fresh baseline run on the same videos.
+\item \textbf{One fix in our own tests (24 Dec).} Reply names with a description in brackets (``adult (camera
+      wearer)'') were counted as different names, which made F1 too high. Fixed; all numbers are corrected.
+\end{enumerate}
+\textbf{How to run what is left}: \texttt{notes/interp\_runbook/interp\_runbook.pdf} (written for Aditi).
+\end{tcolorbox}
 
 \tableofcontents
 \newpage
@@ -146,6 +168,34 @@ Lenient judge is loose &
 \end{center}}
 
 %=====================================================================
+\section{What the tests found on Exp 1 (train)}\label{sec:found}
+%=====================================================================
+\begin{simple}
+Objects are found well. Relations are lost because the vision model does not describe quiet relations,
+because short actions fall between the frames, and because the times are off. The answer step is fine. Precision
+may be much higher than it looks: half of the ``wrong'' predictions are described by the model's own replies and
+simply not labelled by the annotators.
+\end{simple}
+
+{\small
+\begin{center}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{5.0cm} X}
+\toprule
+\textbf{Finding (strict / lenient)} & \textbf{Evidence} \\
+\midrule
+Official scores & Triplet R@0.5 21.4 / 34.2; VidOR 23.3 / 37.8, EPIC 13.4 / 18.0, Ego4D 18.8 / 30.6 \\
+Test 1: seen but not described (F1) & 36\% / 22\% of human relations; mostly \emph{on}, \emph{holding}, \emph{in front of} \\
+Test 1: time wrong (F5) & 14\% / \textbf{26\%}: with the judge, the largest loss; 40\% for medium-length relations \\
+Test 1: never looked at (F0) & 9\% overall, \textbf{30\% of short relations}, 27\% in EPIC-Kitchens (opening, closing) \\
+Test 1: answer step (F2 + F3) & about 5\%: not the problem; 0 answer failures \\
+Test 2: predictions & 10\% / 18\% correct; 50\% / 37\% unlabelled but described by a reply; 13\% / 9\% unsupported \\
+Test 3: objects & 74\% found with a fine name; 4\% never mentioned; 17\% only under a loose name \\
+Test 4 natural & 3.5 tool steps per video; 31 focus calls in 338 videos; no focus window cut \\
+\bottomrule
+\end{tabularx}
+\end{center}}
+
+%=====================================================================
 \section{Known suspects: problems to watch for in the new runs}\label{sec:suspects}
 %=====================================================================
 
@@ -161,26 +211,26 @@ costs, and only then we fix them one at a time (Test~4). The script
 \begin{center}
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.7cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}p{2.2cm}}
 \toprule
-\textbf{Id} & \textbf{Problem} & \textbf{Where the tests see it} & \textbf{Seen before (PVSG val)} & \textbf{Confirm} \\
+\textbf{Id} & \textbf{Problem} & \textbf{Where the tests see it} & \textbf{Seen before (PVSG val)} & \textbf{Exp 1 (train)} \\
 \midrule
 B4 & \texttt{focus} cuts the window to 4\,s without telling the agent; the reply shows the
   window it \emph{asked} for & Test~1 F0; Test~4 \texttt{natural}; Test~5
-  \texttt{tool\_mismatch} & ReAct 56/87 and Anch 57/93 focus calls cut (the lost bag) & I2 \\
+  \texttt{tool\_mismatch} & ReAct 56/87 and Anch 57/93 focus calls cut (the lost bag) & gone: 0/31 cut \\
 B5 & Pure ReAct answers after very few steps & Test~1 F0; Test~4 \texttt{natural};
   Test~5 \texttt{answered\_early} & ReAct 17/62, Anch 15/62 videos after $\le$3 steps;
-  ReAct F0 24\% in those vs 11\% & I8 \\
+  ReAct F0 24\% in those vs 11\% & happens (216/338), but not the cause of F0 \\
 B6 & Overview sends 4--6 frames for any video length & Test~3 O1 by video length; Test~1
-  F0/F1 & one frame every 13\,s (median), up to 63\,s & I3 \\
+  F0/F1 & one frame every 13\,s (median), up to 63\,s & yes: one every 10\,s; tested by I3 \\
 C7 & Catalog update reads only the first 2000 characters of a reply (overview 3500) &
-  Test~3 O2 (mentioned, then lost) & Anch: 61 of 279 replies longer than the cut & I5 \\
+  Test~3 O2 (mentioned, then lost) & Anch: 61 of 279 replies longer than the cut & not an Anch run \\
 C8 & Catalog update sees only category names, so a second adult or cup is merged &
-  Test~3 counting (needs instances) & not measured yet & I5 \\
-C9 & One extra catalog call per step & cost only & up to 279 extra calls & cost table \\
+  Test~3 counting (needs instances) & not measured yet & not an Anch run \\
+C9 & One extra catalog call per step & cost only & up to 279 extra calls & not an Anch run \\
 D10 & The whole history goes into one answer prompt: JSON breaks, relations dropped &
   Test~1 F3; Test~2 unsupported; Test~5 \texttt{answer\_step\_broke} & Ctrl F3 37\%,
-  31/62 answer failures; Anch F3 16\% vs 26\% (short vs long history) & I4 \\
+  31/62 answer failures; Anch F3 16\% vs 26\% (short vs long history) & small: F3 4\% vs 7\%, 0 failures \\
 D11 & Answer fails twice, so the video has no graph & Test~4 \texttt{natural} & Ctrl
-  40/62 videos with no relations & count as 0 \\
+  40/62 videos with no relations & gone: 0/338 \\
 \bottomrule
 \end{tabularx}
 \end{center}}
@@ -196,8 +246,8 @@ Without these, the tests still flag the symptom but cannot name the cause.
 \section{Before any test: what must be logged}\label{sec:logging}
 %=====================================================================
 
-Most tests need information the current runs do not save. Add this logging first, once,
-in the shared code, so all three runs produce the same files.
+\textbf{Done}: Aditi added this logging (commit \texttt{d45b48c}); Exp 1 has it for all 1178 tool steps, and
+\texttt{log\_errors.json} is empty. Kept here as the list of what every new run must save.
 
 \begin{enumerate}
   \item \textbf{Every model call, in full}: the exact messages sent (text), the model's
@@ -209,7 +259,8 @@ in the shared code, so all three runs produce the same files.
     catalog update whether the trigger fired.
   \item \textbf{Parsed observations}: each skim and focus reply turned into triplets
     (subject, predicate, object, start, end) by a small text-only extractor, stored next
-    to the raw text. Check the extractor by hand on 30 replies before trusting it.
+    to the raw text. (Its names can carry a description in brackets, ``adult (camera wearer)'':
+    the tests remove it before matching.)
   \item \textbf{Run settings}: model, seed, temperature, max steps, frames per tool,
     vocabulary condition, code version (git commit).
 \end{enumerate}
@@ -277,6 +328,9 @@ for TRASER, adapted to the agent.
   \item \textbf{F2--F6} use the final answer, with the normal scorer.
   \item Use a \textbf{fixed matching level} for every step: strict, and a ``middle''
     lenient (identical, synonym, hypernym; \emph{not} semantic overlap). Report both.
+    (Done on Exp 1 at all three levels: strict, middle and the paper's lenient.)
+  \item \textbf{F6 stays empty in practice}: F1 already needs the names to match, so a reply
+    with other names fails at F1. The fall of F1 from strict to lenient shows the naming part.
 \end{itemize}
 
 \begin{example}[: one video, three runs]
@@ -323,7 +377,8 @@ Every relation the agent \emph{wrote} goes into one bucket:
   \item \textbf{correct}: matches a human relation;
   \item \textbf{right pair, wrong word}; \textbf{right triplet, wrong time};
   \item \textbf{supported but unlabelled}: a tool reply reported it, humans did not
-    label it. Check a sample of 50 by eye: some are true but missing from the labels;
+    label it. A sample of 75 is checked by two models with control questions (T2), to see how
+    many are true but missing from the labels;
   \item \textbf{unsupported}: no tool reply mentions it. It was made up at the answer
     step (habit or filling).
 \end{enumerate}
@@ -348,7 +403,8 @@ Each human object follows the same idea:
 $\rightarrow$ \textbf{in the catalog} (\Anch) $\rightarrow$ \textbf{in the final list}
 $\rightarrow$ \textbf{right name}.
 
-Facts to record per object (PVSG has masks, so these are free):
+Facts to record per object (PVSG has masks, so these are free; \emph{not done yet}: Exp 1 used object
+kinds, thing vs stuff, and whether the object is in a human relation):
 size on screen, time on screen, first appearance time, thing vs stuff, number of other
 objects of the same kind, and whether it takes part in any human relation.
 
@@ -372,6 +428,24 @@ one input and keep everything else fixed. The model is behind an API, so we cann
 it like TRASER; we change what goes \emph{into} it instead (frames, object lists,
 windows, prompts). Run each on a small train sample first (e.g.\ 20 videos).
 \end{simple}
+
+\begin{tcolorbox}[colback=red!3,colframe=red!50!black,boxrule=0.6pt,arc=2pt,fonttitle=\bfseries,title={Decision on 24 December: run only base + I3, on 40 train videos}]
+\small
+The 40 videos: 20 VidOR, 10 EPIC-Kitchens, 10 Ego4D, at random among train videos with at least one short human
+relation (\texttt{results/agent\_interp/interp40/videos.json}; 488 human relations, 202 short).
+\textbf{base} = the unchanged agent on the 40; \textbf{I3} = the same with more frames
+(\texttt{--frame\_sampling\_factor 2}: overview 4 $\to$ 8 frames, skim and focus up to 16 instead of 8; needs a small code change, runbook step A3).
+80 videos in all.
+\begin{itemize}[nosep,leftmargin=1.2em]
+\item \textbf{Run}: base, I3 (targets F0 for short relations and F5; both large).
+\item \textbf{Later, only if I3 helps little}: I2 (needs new code).
+\item \textbf{Dropped}: I1 (objects are not the problem), I4 (answer step fine), I5 (Anch only), I6 (few unsupported
+      predictions), I7 (naming already measured by strict vs lenient), I8 (early answers are not the cause of F0).
+\item \textbf{I9 judge audit}: no run; done by models (\texttt{auto\_label.py}, job T4).
+\item \textbf{Decision rule for I3}: keep it if F0 of short relations falls by $\ge$10 points or F5 (lenient) by
+      $\ge$5 points, and Triplet R@0.5 (lenient) does not fall.
+\end{itemize}
+\end{tcolorbox}
 
 {\small
 \begin{center}
@@ -400,7 +474,7 @@ I7 Vocabulary & Reference + open names / closed list / no list &
   How much naming, not seeing, costs (F6) \\
 I8 Step budget & \React\ with 6, 10, 16 steps &
   Whether ReAct stops too early \\
-I9 Judge audit & Hand-label 100 accepted pairs per judge class &
+I9 Judge audit & Label 100 accepted pairs per judge class (now: by two models with control pairs) &
   How much of ``lenient'' is real; whether to drop semantic overlap \\
 \bottomrule
 \end{tabularx}
@@ -440,15 +514,20 @@ evidence, and one label from a fixed list, for example:
   \item \emph{answer step dropped or broke the output}.
 \end{itemize}
 
-\textbf{Make it trustworthy}
+\textbf{Make it trustworthy} (no people available, so changed on 24 Dec)
 \begin{enumerate}
-  \item Kanu and Aditi each hand-label the same 40 cases.
-  \item Measure agreement between the two of you, then between you and the trace reader.
-  \item Only run it at scale if the agreement is good; otherwise fix the label list or its
-    instructions first.
-  \item Use a different model as the trace reader than the one being studied, so it does
-    not excuse its own habits.
+  \item Two \emph{different} models label the same 40 cases (the trace plus 4 frames from the video around the
+    relation's time), using the fixed list of 11 labels.
+  \item \textbf{Control cases} are mixed in whose answer the logs prove: no tool window covered the time
+    $\rightarrow$ \emph{never\_planned}; a window covered it but no frame was inside $\rightarrow$ \emph{too\_coarse}.
+  \item Trust the labels only if each model gets $\ge$85\% of the controls right and the two agree on the real
+    cases (Cohen's $\kappa \ge 0.6$). Keep only the cases where they agree.
+  \item Neither model may be the one being studied (\texttt{gemini-4-hydrogen-low}) or the judge, so it does not
+    excuse its own habits.
+  \item Optional: one person looks at 10 agreed cases ($\sim$15 minutes).
 \end{enumerate}
+The same scheme covers T2 (are unlabelled predictions true?), T3 (were lost objects visible? are loose names
+fine?) and I9 (is the judge right?): \texttt{tools/agent\_interp/auto\_label.py}.
 
 %=====================================================================
 \section{Comparing the three runs fairly}
@@ -458,7 +537,9 @@ evidence, and one label from a fixed list, for example:
   \item \textbf{Same videos}: report every comparison on the videos all runs answered, and
     separately the empty-video rate.
   \item \textbf{Repeats}: run each method 3 times with different seeds on the train sample.
-    A difference smaller than the run-to-run spread is not real.
+    A difference smaller than the run-to-run spread is not real. \emph{With agy (no seed control) this is
+    replaced by a fresh baseline run on the same videos next to every intervention; the old val runs 1 and 2
+    differ by about 10 points of Triplet R per video, which sets the noise level.}
   \item \textbf{Confidence intervals}: bootstrap over videos (resample videos 1000 times)
     for every number; for ``does run X find relation $r$ and run Y not'', count both
     directions on the same relations.
@@ -533,25 +614,25 @@ precision unchanged $\rightarrow$ keep it.
 %=====================================================================
 
 \begin{enumerate}
-  \item \textbf{Fix and log}: known bugs; the logging in Section~\ref{sec:logging};
-    pick the train sample (e.g.\ 60 PVSG train videos, 20 per source, plus SVG2
-    training videos, never the 100 test ones).
-  \item \textbf{Run all three methods} on the sample, 3 seeds, both vocabulary
-    conditions where relevant.
-  \item \textbf{Funnels} (Tests 1--3). Cheap: they reuse the saved runs, except the
-    reply extractor.
-  \item \textbf{Judge audit} (I9), so every later number uses a trusted lenient level.
-  \item \textbf{Interventions} I1, I3, I4, I5 first (they test the strongest hypotheses:
-    objects, frame density, answer step, catalog); then I2, I6, I7, I8.
-  \item \textbf{Trace reader} on the largest failure stage.
-  \item \textbf{Fix loop} (Section~\ref{sec:fixes}); final val/test measurement.
+  \item[\checkmark] \textbf{Logging} in the shared code (Aditi, \texttt{d45b48c}).
+  \item[\checkmark] \textbf{Exp 1}: Pure ReAct on all 338 PVSG train videos, scored strict and lenient (Aditi).
+  \item[\checkmark] \textbf{Tests 1--3, Test 4 natural, suspects, Test 5 cases}, strict and lenient (Kanu / Claude).
+  \item[\checkmark] \textbf{Labelling questions} for T2, T3, T4 (I9), T5 made, with controls (629 questions).
+  \item \textbf{Model labelling}: two models answer the 629 questions; score them (runbook Part C). Cheap text jobs (T4, T3n) first.
+  \item \textbf{Intervention}: base + I3 on the 40 videos, scored strict and lenient, then Tests 1--3 on both and the comparison (runbook Parts A--B).
+  \item \textbf{Decide} with the I3 rule; if I3 helps little, plan I2.
+  \item \textbf{Fix loop}: make the chosen change in the harness (more frames, or what Test 5 points to for F1).
+  \item \textbf{Final measurement, once}: the unchanged agent (Exp 1 settings) and the improved agent on PVSG
+    \textbf{val} (62 videos), strict and lenient, same judge. The baseline val run is in progress (13 of 62 done).
 \end{enumerate}
 
 \begin{warn}[: limits of these tests]
 \begin{itemize}
-  \item The reply extractor (F1) and the judge are models too; check both by hand.
+  \item The reply extractor (F1) and the judge are models too; the judge is checked by I9, the extractor only
+    indirectly (F1 also uses word matching where triplets are missing).
   \item Human labels miss true relations, so ``unsupported'' and ``supported but
-    unlabelled'' need a manual sample before conclusions.
+    unlabelled'' need the T2 check before conclusions.
+  \item The model labelling is checked by controls that are a little easier than the real questions.
   \item Interventions change the input, not the model's inside. They tell us what the
     harness can fix, not how the model reasons internally.
   \item Small samples (11 videos per PVSG source in val) are too noisy; use enough train

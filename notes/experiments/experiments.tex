@@ -76,6 +76,8 @@ Reply-triplet logging & on \\
 
 
 
+
+
 %=====================================================================
 \section{How to read the interpretability tests}\label{sec:defs}
 %=====================================================================
@@ -159,13 +161,13 @@ Obj R & -- & 61.0 & 71.6 \\
 
 \textbf{What it says.}
 \begin{itemize}[nosep,leftmargin=1.2em]
-\item \textbf{F1 (seen but not described) is the biggest loss}: 44\% strict, 31\% lenient. So about a third of F1 is only
-      naming (``woman'' for ``adult''); the other 31\% are real misses, mostly quiet relations (\emph{on}, \emph{in front of}) and ongoing ones (\emph{holding}).
+\item \textbf{Two big losses.} F1 (seen, not described): 36\% strict, 22\% lenient. F5 (time wrong): 14\% strict, \textbf{26\% lenient}.
+      With the judge, \textbf{timing is the largest real loss}; the drop of F1 from 36\% to 22\% is naming (``woman'' for ``adult'').
 \item \textbf{Short relations are often never looked at} (F0 30\%); also the start (15\%) and end (19\%) of the video, against 4\% in the middle.
-\item \textbf{With the judge, time becomes the second problem} (F5 12\% $\to$ 22\%): the word is accepted, the time is not.
-\item \textbf{The answer step is fine}: F2 + F3 about 4\%.
-\item \textbf{Predictions}: only 10\% / 18\% correct, but 43\% / 32\% are described by a tool reply and unlabelled by humans (maybe true);
-      21\% / 14\% are backed by no reply (maybe made up).
+\item \textbf{Medium-length relations fail on time} (F5 40\% lenient): the agent's times come from few, far-apart frames.
+\item \textbf{The answer step is fine}: F2 + F3 about 5\%.
+\item \textbf{Predictions}: only 10\% / 18\% correct, but 50\% / 37\% are described by a tool reply and not labelled by humans (maybe true);
+      13\% / 9\% are backed by no reply (maybe made up).
 \item \textbf{Objects are not the bottleneck}: 74\% found with a fine name, 4\% never mentioned.
 \end{itemize}
 \end{minipage}
@@ -176,18 +178,18 @@ Obj R & -- & 61.0 & 71.6 \\
 \toprule
 \textbf{Group} & \textbf{Relations} & \textbf{F0} & \textbf{F1} & \textbf{F2} & \textbf{F3} & \textbf{F4} & \textbf{F5} & \textbf{right} \\
 \midrule
-\textbf{All} & 3618 & 9 / 9 & 44 / 31 & 1 / 0 & 4 / 3 & 12 / 6 & 12 / 22 & 18 / 29 \\
+\textbf{All} & 3618 & 9 / 9 & 36 / 22 & 1 / 0 & 6 / 4 & 14 / 7 & 14 / 26 & 20 / 32 \\
 \midrule
-Action & 2104 & 15 / 15 & 39 / 30 & 0 / 0 & 6 / 4 & 15 / 8 & 13 / 25 & 12 / 19 \\
-Spatial & 1514 & 1 / 1 & 50 / 33 & 2 / 0 & 2 / 2 & 9 / 4 & 10 / 18 & 25 / 42 \\
+Action & 2104 & 15 / 15 & 31 / 20 & 0 / 0 & 8 / 4 & 17 / 9 & 15 / 30 & 14 / 22 \\
+Spatial & 1514 & 1 / 1 & 43 / 24 & 2 / 0 & 3 / 3 & 10 / 4 & 13 / 21 & 28 / 47 \\
 \midrule
-Short ($<$10\%) & 1109 & 30 / 30 & 41 / 34 & 0 / 0 & 9 / 5 & 11 / 7 & 6 / 18 & 3 / 5 \\
-Medium (10--50\%) & 919 & 0 / 0 & 44 / 32 & 0 / 0 & 3 / 2 & 19 / 7 & 19 / 33 & 16 / 25 \\
-Long ($>$50\%) & 1590 & 0 / 0 & 46 / 28 & 2 / 0 & 2 / 2 & 9 / 4 & 12 / 18 & 29 / 48 \\
+Short ($<$10\%) & 1109 & 30 / 30 & 34 / 26 & 0 / 0 & 11 / 6 & 13 / 9 & 8 / 24 & 4 / 6 \\
+Medium (10--50\%) & 919 & 0 / 0 & 33 / 20 & 1 / 0 & 4 / 3 & 21 / 8 & 23 / 40 & 18 / 29 \\
+Long ($>$50\%) & 1590 & 0 / 0 & 40 / 20 & 2 / 0 & 3 / 3 & 11 / 5 & 13 / 20 & 32 / 52 \\
 \midrule
-Start third & 770 & 15 / 15 & 43 / 34 & 0 / 0 & 6 / 4 & 14 / 7 & 11 / 23 & 10 / 16 \\
-Middle third & 2143 & 4 / 4 & 44 / 29 & 1 / 0 & 3 / 2 & 11 / 5 & 13 / 22 & 23 / 38 \\
-End third & 705 & 19 / 19 & 44 / 35 & 0 / 0 & 5 / 4 & 13 / 7 & 10 / 20 & 9 / 14 \\
+Start third & 770 & 15 / 15 & 33 / 23 & 1 / 0 & 9 / 5 & 16 / 8 & 15 / 30 & 12 / 19 \\
+Middle third & 2143 & 4 / 4 & 38 / 20 & 1 / 0 & 4 / 3 & 13 / 6 & 14 / 25 & 26 / 42 \\
+End third & 705 & 19 / 19 & 35 / 26 & 0 / 0 & 7 / 4 & 15 / 8 & 12 / 26 & 11 / 17 \\
 \bottomrule
 \end{tabularx}
 }\end{minipage}\hfill
@@ -207,7 +209,7 @@ F1: reply says ``adult walks in''. F4: agent says \emph{carrying}. F5: agent say
 \end{minipage}
 
 
-{\footnotesize \textbf{Most common predicates.} F0 (strict): holding (62), opening (50), closing (45), touching (28). F1: strict on (343), holding (323), in front of (139), sitting on (73); lenient holding (240), on (213), in front of (101), touching (51). F5: strict holding (109), on (80), looking at (42), standing on (38); lenient holding (183), on (134), walking on (71), standing on (48). Right (strict): on (185), holding (141), sitting on (73), standing on (65).}
+{\footnotesize \textbf{Most common predicates.} F0 (strict): holding (62), opening (50), closing (45), touching (28). F1: strict on (296), holding (252), in front of (132), sitting on (59); lenient holding (158), on (150), in front of (88), touching (38). F5: strict holding (135), on (100), standing on (45), looking at (45); lenient holding (233), on (159), walking on (75), standing on (53). Right (strict): on (203), holding (162), sitting on (80), standing on (75).}
 
 \subsection*{Test 2, prediction funnel (\% of the agent's predicted relations; strict / lenient)}
 \noindent\begin{minipage}[t]{0.70\textwidth}\vspace{0pt}{\footnotesize\setlength{\tabcolsep}{3pt}
@@ -215,9 +217,9 @@ F1: reply says ``adult walks in''. F4: agent says \emph{carrying}. F5: agent say
 \toprule
 \textbf{Group} & \textbf{Predicted} & \textbf{correct} & \textbf{wrong time} & \textbf{wrong word} & \textbf{reversed} & \textbf{unlabelled, supported} & \textbf{unlabelled, unsupported} \\
 \midrule
-All & 7198 & 10 / 18 & 9 / 22 & 15 / 13 & 2 / 1 & 43 / 32 & 21 / 14 \\
-Action & 2525 & 13 / 20 & 15 / 31 & 26 / 21 & 2 / 1 & 28 / 18 & 15 / 9 \\
-Spatial & 4673 & 9 / 17 & 5 / 17 & 10 / 8 & 2 / 1 & 51 / 40 & 23 / 16 \\
+All & 7198 & 10 / 18 & 9 / 22 & 15 / 13 & 2 / 1 & 50 / 37 & 13 / 9 \\
+Action & 2525 & 13 / 20 & 15 / 31 & 26 / 21 & 2 / 1 & 32 / 20 & 12 / 7 \\
+Spatial & 4673 & 9 / 17 & 5 / 17 & 10 / 8 & 2 / 1 & 60 / 46 & 14 / 10 \\
 \bottomrule
 \end{tabularx}
 }\end{minipage}\hfill
@@ -292,10 +294,10 @@ Obj R & -- & 63.1 & 72.4 \\
 \textbf{What it says.}
 \begin{itemize}[nosep,leftmargin=1.2em]
 \item The best of the three sources (strict Triplet R@0.5 23.3, lenient 37.8).
-\item \textbf{Almost everything is looked at} (F0 only 4\%); the loss is \textbf{F1} (44\% strict, 30\% lenient): \emph{on}, \emph{in front of}, \emph{holding} not described.
-\item \textbf{Actions fail on the time} once the judge accepts the word (F5 29\% lenient for actions, 36\% for medium-length relations).
-\item \textbf{Spatial relations are the strength}: 46\% right with the judge; long relations 49\%.
-\item Predictions: 41\% / 28\% unlabelled but described; only 17\% / 11\% unsupported.
+\item \textbf{Almost everything is looked at} (F0 only 4\%). The losses: F1 36\% / 20\% (\emph{on}, \emph{in front of}, \emph{holding} not described) and
+      \textbf{time} (F5 26\% lenient; 34\% for actions, 42\% for medium-length relations).
+\item \textbf{Spatial relations are the strength}: 51\% right with the judge; long relations 55\%.
+\item Predictions: 46\% / 31\% unlabelled but described; only 11\% / 8\% unsupported.
 \end{itemize}
 \end{minipage}
 
@@ -305,18 +307,18 @@ Obj R & -- & 63.1 & 72.4 \\
 \toprule
 \textbf{Group} & \textbf{Relations} & \textbf{F0} & \textbf{F1} & \textbf{F2} & \textbf{F3} & \textbf{F4} & \textbf{F5} & \textbf{right} \\
 \midrule
-\textbf{All} & 2456 & 4 / 4 & 44 / 30 & 1 / 0 & 3 / 2 & 14 / 6 & 12 / 22 & 20 / 34 \\
+\textbf{All} & 2456 & 4 / 4 & 36 / 20 & 1 / 0 & 4 / 3 & 17 / 7 & 15 / 26 & 23 / 39 \\
 \midrule
-Action & 1226 & 8 / 8 & 39 / 28 & 0 / 0 & 4 / 2 & 20 / 9 & 15 / 29 & 13 / 23 \\
-Spatial & 1230 & 1 / 1 & 49 / 32 & 2 / 0 & 2 / 2 & 9 / 4 & 10 / 16 & 27 / 46 \\
+Action & 1226 & 8 / 8 & 31 / 18 & 0 / 0 & 4 / 3 & 23 / 10 & 17 / 34 & 16 / 26 \\
+Spatial & 1230 & 1 / 1 & 42 / 23 & 2 / 0 & 3 / 3 & 10 / 4 & 12 / 19 & 30 / 51 \\
 \midrule
-Short ($<$10\%) & 484 & 22 / 22 & 45 / 37 & 0 / 0 & 5 / 3 & 17 / 9 & 7 / 22 & 4 / 7 \\
-Medium (10--50\%) & 629 & 0 / 0 & 42 / 29 & 0 / 0 & 3 / 2 & 24 / 9 & 18 / 36 & 13 / 23 \\
-Long ($>$50\%) & 1343 & 0 / 0 & 45 / 28 & 2 / 0 & 2 / 2 & 9 / 4 & 11 / 16 & 30 / 49 \\
+Short ($<$10\%) & 484 & 22 / 22 & 37 / 26 & 0 / 0 & 6 / 4 & 19 / 10 & 10 / 28 & 6 / 10 \\
+Medium (10--50\%) & 629 & 0 / 0 & 31 / 17 & 1 / 0 & 4 / 3 & 27 / 10 & 22 / 42 & 15 / 27 \\
+Long ($>$50\%) & 1343 & 0 / 0 & 39 / 20 & 2 / 0 & 3 / 2 & 11 / 4 & 13 / 18 & 33 / 55 \\
 \midrule
-Start third & 423 & 9 / 9 & 41 / 31 & 0 / 0 & 4 / 3 & 20 / 7 & 14 / 30 & 12 / 20 \\
-Middle third & 1596 & 2 / 2 & 45 / 28 & 2 / 0 & 3 / 2 & 12 / 5 & 12 / 20 & 26 / 42 \\
-End third & 437 & 11 / 11 & 46 / 36 & 0 / 0 & 3 / 2 & 17 / 9 & 12 / 23 & 10 / 19 \\
+Start third & 423 & 9 / 9 & 30 / 19 & 1 / 0 & 5 / 4 & 23 / 8 & 18 / 37 & 14 / 24 \\
+Middle third & 1596 & 2 / 2 & 37 / 19 & 2 / 0 & 3 / 3 & 14 / 6 & 14 / 23 & 28 / 47 \\
+End third & 437 & 11 / 11 & 38 / 27 & 0 / 0 & 5 / 3 & 21 / 11 & 14 / 28 & 12 / 22 \\
 \bottomrule
 \end{tabularx}
 }\end{minipage}\hfill
@@ -336,7 +338,7 @@ F1: reply says ``adult walks in''. F4: agent says \emph{carrying}. F5: agent say
 \end{minipage}
 
 
-{\footnotesize \textbf{Most common predicates.} F0 (strict): throwing (14), picking (11), holding (9), kissing (7). F1: strict on (253), holding (134), in front of (127), sitting on (65); lenient on (161), in front of (94), holding (87), beside (38). F5: strict on (50), holding (46), looking at (42), standing on (33); lenient on (82), holding (78), walking on (56), looking at (46). Right (strict): on (157), sitting on (71), holding (70), standing on (61).}
+{\footnotesize \textbf{Most common predicates.} F0 (strict): throwing (14), picking (11), holding (9), kissing (7). F1: strict on (217), in front of (122), holding (109), sitting on (53); lenient on (109), in front of (84), holding (58), beside (33). F5: strict on (65), holding (57), looking at (45), standing on (40); lenient on (97), holding (95), walking on (59), looking at (49). Right (strict): on (170), holding (80), sitting on (78), standing on (71).}
 
 \subsection*{Test 2, prediction funnel (\% of the agent's predicted relations; strict / lenient)}
 \noindent\begin{minipage}[t]{0.70\textwidth}\vspace{0pt}{\footnotesize\setlength{\tabcolsep}{3pt}
@@ -344,9 +346,9 @@ F1: reply says ``adult walks in''. F4: agent says \emph{carrying}. F5: agent say
 \toprule
 \textbf{Group} & \textbf{Predicted} & \textbf{correct} & \textbf{wrong time} & \textbf{wrong word} & \textbf{reversed} & \textbf{unlabelled, supported} & \textbf{unlabelled, unsupported} \\
 \midrule
-All & 4899 & 12 / 21 & 9 / 23 & 18 / 15 & 3 / 2 & 41 / 28 & 17 / 11 \\
-Action & 1884 & 12 / 19 & 14 / 29 & 27 / 23 & 3 / 1 & 31 / 20 & 14 / 9 \\
-Spatial & 3015 & 12 / 23 & 7 / 19 & 13 / 10 & 3 / 2 & 47 / 33 & 18 / 13 \\
+All & 4899 & 12 / 21 & 9 / 23 & 18 / 15 & 3 / 2 & 46 / 31 & 11 / 8 \\
+Action & 1884 & 12 / 19 & 14 / 29 & 27 / 23 & 3 / 1 & 34 / 21 & 11 / 7 \\
+Spatial & 3015 & 12 / 23 & 7 / 19 & 13 / 10 & 3 / 2 & 54 / 37 & 12 / 9 \\
 \bottomrule
 \end{tabularx}
 }\end{minipage}\hfill
@@ -423,9 +425,9 @@ Obj R & -- & 53.3 & 66.5 \\
 \item \textbf{The hardest source} (strict Triplet R@0.5 13.4, lenient only 18.0). The judge helps little: names are not the problem here.
 \item \textbf{F0 is the problem} (27\%): \emph{opening}, \emph{closing}, \emph{touching} last 1--2\,s and fall between the skim frames.
       69\% of EPIC relations are short ($<$10\% of the video), and 39\% of those are never looked at; at the end of the video 38\%.
-\item \textbf{The agent looks more but in the wrong way}: 4.3 tool steps per video (most of all), only 8 of 44 answered early, but just 1 focus call in 44 videos.
-\item \textbf{F1 is mostly \emph{holding}} (119 strict): the hands are in view but the reply does not say what they hold.
-\item \textbf{Predictions are mostly about other things}: 63\% of spatial predictions are unlabelled but described (``knife on counter''), 30\% / 20\% of all are unsupported.
+\item \textbf{F3 is highest here} (13\% strict): both objects are in the graph but the action between them is not written.
+\item \textbf{The agent looks more but not closer}: 4.3 tool steps per video, only 8 of 44 answered early, but 1 focus call in 44 videos.
+\item \textbf{Predictions are mostly about other things}: 78\% of spatial predictions are unlabelled but described (``knife on counter'').
       EPIC labels are mostly actions (545 of 589), while the agent predicts mostly spatial relations (936 of 1267).
 \item Objects: well named (Obj P lenient 91.7) but fewer found (Obj R 66.5); 22\% only under a loose name.
 \end{itemize}
@@ -437,18 +439,18 @@ Obj R & -- & 53.3 & 66.5 \\
 \toprule
 \textbf{Group} & \textbf{Relations} & \textbf{F0} & \textbf{F1} & \textbf{F2} & \textbf{F3} & \textbf{F4} & \textbf{F5} & \textbf{right} \\
 \midrule
-\textbf{All} & 589 & 27 / 27 & 38 / 30 & 0 / 0 & 9 / 5 & 6 / 5 & 10 / 19 & 10 / 13 \\
+\textbf{All} & 589 & 27 / 27 & 30 / 21 & 0 / 0 & 13 / 6 & 7 / 6 & 11 / 24 & 12 / 15 \\
 \midrule
-Action & 545 & 28 / 28 & 39 / 31 & 0 / 0 & 9 / 5 & 6 / 5 & 9 / 19 & 9 / 12 \\
-Spatial & 44 & 16 / 16 & 36 / 23 & 0 / 0 & 5 / 5 & 2 / 5 & 16 / 25 & 25 / 27 \\
+Action & 545 & 28 / 28 & 30 / 21 & 0 / 0 & 13 / 6 & 8 / 7 & 11 / 24 & 10 / 14 \\
+Spatial & 44 & 16 / 16 & 34 / 18 & 0 / 0 & 7 / 7 & 2 / 5 & 16 / 27 & 25 / 27 \\
 \midrule
-Short ($<$10\%) & 407 & 39 / 39 & 37 / 30 & 0 / 0 & 12 / 7 & 5 / 6 & 5 / 15 & 1 / 2 \\
-Medium (10--50\%) & 161 & 0 / 0 & 40 / 31 & 0 / 0 & 2 / 2 & 8 / 2 & 21 / 29 & 28 / 35 \\
-Long ($>$50\%) & 21 & 0 / 0 & 48 / 19 & 0 / 0 & 0 / 0 & 5 / 5 & 10 / 24 & 38 / 52 \\
+Short ($<$10\%) & 407 & 39 / 39 & 30 / 23 & 0 / 0 & 16 / 7 & 7 / 8 & 6 / 20 & 2 / 3 \\
+Medium (10--50\%) & 161 & 0 / 0 & 30 / 17 & 0 / 0 & 6 / 3 & 8 / 2 & 24 / 36 & 32 / 41 \\
+Long ($>$50\%) & 21 & 0 / 0 & 38 / 10 & 0 / 0 & 0 / 0 & 14 / 14 & 10 / 24 & 38 / 52 \\
 \midrule
-Start third & 209 & 26 / 26 & 43 / 36 & 0 / 0 & 10 / 6 & 7 / 6 & 8 / 17 & 7 / 10 \\
-Middle third & 208 & 18 / 18 & 39 / 27 & 0 / 0 & 9 / 4 & 7 / 4 & 14 / 26 & 14 / 20 \\
-End third & 172 & 38 / 38 & 32 / 27 & 1 / 0 & 9 / 6 & 5 / 5 & 6 / 14 & 9 / 10 \\
+Start third & 209 & 26 / 26 & 33 / 25 & 0 / 0 & 14 / 7 & 7 / 7 & 10 / 24 & 9 / 11 \\
+Middle third & 208 & 18 / 18 & 32 / 19 & 0 / 0 & 12 / 5 & 8 / 6 & 15 / 30 & 16 / 22 \\
+End third & 172 & 38 / 38 & 25 / 19 & 1 / 0 & 12 / 6 & 6 / 6 & 8 / 19 & 10 / 11 \\
 \bottomrule
 \end{tabularx}
 }\end{minipage}\hfill
@@ -468,7 +470,7 @@ F1: reply says ``adult walks in''. F4: agent says \emph{carrying}. F5: agent say
 \end{minipage}
 
 
-{\footnotesize \textbf{Most common predicates.} F0 (strict): opening (43), closing (36), holding (32), touching (18). F1: strict holding (119), touching (25), opening (23), closing (22); lenient holding (92), touching (21), opening (20), closing (18). F5: strict holding (39), opening (5), on (4), cutting (2); lenient holding (70), opening (10), on (8), touching (5). Right (strict): holding (39), on (8), in (3), stirring (2).}
+{\footnotesize \textbf{Most common predicates.} F0 (strict): opening (43), closing (36), holding (32), touching (18). F1: strict holding (90), opening (20), touching (18), closing (16); lenient holding (59), opening (16), touching (15), closing (13). F5: strict holding (45), opening (6), on (4), touching (3); lenient holding (90), opening (12), on (9), touching (9). Right (strict): holding (47), on (8), in (3), stirring (2).}
 
 \subsection*{Test 2, prediction funnel (\% of the agent's predicted relations; strict / lenient)}
 \noindent\begin{minipage}[t]{0.70\textwidth}\vspace{0pt}{\footnotesize\setlength{\tabcolsep}{3pt}
@@ -476,9 +478,9 @@ F1: reply says ``adult walks in''. F4: agent says \emph{carrying}. F5: agent say
 \toprule
 \textbf{Group} & \textbf{Predicted} & \textbf{correct} & \textbf{wrong time} & \textbf{wrong word} & \textbf{reversed} & \textbf{unlabelled, supported} & \textbf{unlabelled, unsupported} \\
 \midrule
-All & 1267 & 6 / 9 & 7 / 14 & 7 / 7 & 0 / 0 & 51 / 50 & 30 / 20 \\
-Action & 331 & 19 / 27 & 22 / 42 & 22 / 11 & 0 / 0 & 17 / 9 & 20 / 11 \\
-Spatial & 936 & 1 / 3 & 1 / 4 & 2 / 5 & 0 / 0 & 63 / 65 & 33 / 24 \\
+All & 1267 & 6 / 9 & 7 / 14 & 7 / 7 & 0 / 0 & 63 / 59 & 17 / 12 \\
+Action & 331 & 19 / 27 & 22 / 42 & 22 / 11 & 0 / 0 & 22 / 12 & 15 / 8 \\
+Spatial & 936 & 1 / 3 & 1 / 4 & 2 / 5 & 0 / 0 & 78 / 76 & 18 / 13 \\
 \bottomrule
 \end{tabularx}
 }\end{minipage}\hfill
@@ -553,9 +555,9 @@ Obj R & -- & 56.8 & 72.2 \\
 \textbf{What it says.}
 \begin{itemize}[nosep,leftmargin=1.2em]
 \item In between (strict Triplet R@0.5 18.8, lenient 30.6).
-\item \textbf{F1 is the largest} of all three sources: 48\% strict, 36\% lenient; spatial relations 60\% strict. \emph{on} and \emph{holding} not described.
+\item \textbf{F1 is the largest} of all three sources: 41\% strict, 28\% lenient; spatial relations 52\% strict. \emph{on} and \emph{holding} not described.
 \item \textbf{Short relations and the video ends are missed} (F0: short 32\%, start 20\%, end 24\%).
-\item Predictions: 27\% / 18\% unsupported, more than VidOR; 44\% / 33\% unlabelled but described.
+\item Predictions: 17\% / 10\% unsupported, more than VidOR; 54\% / 40\% unlabelled but described.
 \end{itemize}
 \end{minipage}
 
@@ -565,18 +567,18 @@ Obj R & -- & 56.8 & 72.2 \\
 \toprule
 \textbf{Group} & \textbf{Relations} & \textbf{F0} & \textbf{F1} & \textbf{F2} & \textbf{F3} & \textbf{F4} & \textbf{F5} & \textbf{right} \\
 \midrule
-\textbf{All} & 573 & 12 / 12 & 48 / 36 & 1 / 0 & 5 / 4 & 9 / 5 & 12 / 22 & 13 / 21 \\
+\textbf{All} & 573 & 12 / 12 & 41 / 28 & 1 / 0 & 7 / 6 & 9 / 6 & 14 / 26 & 15 / 22 \\
 \midrule
-Action & 333 & 19 / 19 & 39 / 34 & 0 / 0 & 8 / 5 & 9 / 6 & 11 / 19 & 13 / 17 \\
-Spatial & 240 & 2 / 2 & 60 / 39 & 2 / 0 & 2 / 2 & 8 / 3 & 13 / 25 & 13 / 27 \\
+Action & 333 & 19 / 19 & 33 / 26 & 0 / 0 & 10 / 6 & 11 / 8 & 14 / 24 & 14 / 18 \\
+Spatial & 240 & 2 / 2 & 52 / 31 & 3 / 0 & 4 / 5 & 8 / 3 & 15 / 30 & 15 / 28 \\
 \midrule
-Short ($<$10\%) & 218 & 32 / 32 & 39 / 34 & 1 / 0 & 12 / 7 & 9 / 6 & 5 / 17 & 2 / 3 \\
-Medium (10--50\%) & 129 & 1 / 1 & 57 / 48 & 1 / 0 & 1 / 2 & 8 / 5 & 18 / 25 & 16 / 19 \\
-Long ($>$50\%) & 226 & 0 / 0 & 51 / 31 & 1 / 0 & 1 / 2 & 9 / 4 & 15 / 24 & 23 / 39 \\
+Short ($<$10\%) & 218 & 32 / 32 & 33 / 28 & 1 / 0 & 15 / 8 & 11 / 8 & 6 / 20 & 3 / 4 \\
+Medium (10--50\%) & 129 & 1 / 1 & 47 / 36 & 2 / 0 & 2 / 2 & 9 / 5 & 23 / 33 & 18 / 22 \\
+Long ($>$50\%) & 226 & 0 / 0 & 45 / 23 & 1 / 0 & 3 / 5 & 9 / 4 & 18 / 28 & 24 / 39 \\
 \midrule
-Start third & 138 & 20 / 20 & 48 / 42 & 1 / 1 & 9 / 6 & 5 / 7 & 7 / 12 & 9 / 12 \\
-Middle third & 339 & 6 / 6 & 47 / 32 & 1 / 0 & 3 / 2 & 10 / 5 & 16 / 26 & 17 / 29 \\
-End third & 96 & 24 / 24 & 51 / 44 & 1 / 0 & 7 / 7 & 8 / 2 & 4 / 19 & 4 / 4 \\
+Start third & 138 & 20 / 20 & 38 / 31 & 1 / 1 & 12 / 7 & 7 / 7 & 11 / 18 & 10 / 15 \\
+Middle third & 339 & 6 / 6 & 41 / 24 & 1 / 0 & 5 / 4 & 11 / 6 & 17 / 29 & 19 / 30 \\
+End third & 96 & 24 / 24 & 43 / 34 & 1 / 0 & 7 / 7 & 8 / 2 & 11 / 27 & 5 / 5 \\
 \bottomrule
 \end{tabularx}
 }\end{minipage}\hfill
@@ -596,7 +598,7 @@ F1: reply says ``adult walks in''. F4: agent says \emph{carrying}. F5: agent say
 \end{minipage}
 
 
-{\footnotesize \textbf{Most common predicates.} F0 (strict): holding (21), closing (9), opening (7), brushing (6). F1: strict on (80), holding (70), in (15), touching (12); lenient holding (61), on (47), brushing (10), next to (10). F5: strict on (26), holding (24), cleaning (5), standing on (3); lenient on (44), holding (35), walking on (12), cleaning (7). Right (strict): holding (32), on (20), cleaning (7), in (6).}
+{\footnotesize \textbf{Most common predicates.} F0 (strict): holding (21), closing (9), opening (7), brushing (6). F1: strict on (69), holding (53), in (15), touching (12); lenient holding (41), on (37), next to (10), in (10). F5: strict holding (33), on (31), cleaning (5), standing on (3); lenient on (53), holding (48), walking on (13), cleaning (7). Right (strict): holding (35), on (25), cleaning (7), in (6).}
 
 \subsection*{Test 2, prediction funnel (\% of the agent's predicted relations; strict / lenient)}
 \noindent\begin{minipage}[t]{0.70\textwidth}\vspace{0pt}{\footnotesize\setlength{\tabcolsep}{3pt}
@@ -604,9 +606,9 @@ F1: reply says ``adult walks in''. F4: agent says \emph{carrying}. F5: agent say
 \toprule
 \textbf{Group} & \textbf{Predicted} & \textbf{correct} & \textbf{wrong time} & \textbf{wrong word} & \textbf{reversed} & \textbf{unlabelled, supported} & \textbf{unlabelled, unsupported} \\
 \midrule
-All & 1032 & 9 / 15 & 9 / 25 & 11 / 9 & 0 / 0 & 44 / 33 & 27 / 18 \\
-Action & 310 & 18 / 23 & 15 / 31 & 23 / 19 & 0 / 0 & 26 / 17 & 18 / 9 \\
-Spatial & 722 & 5 / 12 & 6 / 23 & 5 / 4 & 0 / 1 & 52 / 39 & 31 / 21 \\
+All & 1032 & 9 / 15 & 9 / 25 & 11 / 9 & 0 / 0 & 54 / 40 & 17 / 10 \\
+Action & 310 & 18 / 23 & 15 / 31 & 23 / 19 & 0 / 0 & 31 / 20 & 13 / 6 \\
+Spatial & 722 & 5 / 12 & 6 / 23 & 5 / 4 & 0 / 1 & 64 / 48 & 19 / 12 \\
 \bottomrule
 \end{tabularx}
 }\end{minipage}\hfill
@@ -662,14 +664,14 @@ Rel P @0.5 & 11.1 / 17.5 & 12.3 / 19.6 & 5.7 / 7.8 & 9.6 / 15.1 \\
 Obj R & 61.0 / 71.6 & 63.1 / 72.4 & 53.3 / 66.5 & 56.8 / 72.2 \\
 Mean tool steps / focus calls & 3.5 / 31 & 3.3 / 28 & 4.3 / 1 & 3.9 / 2 \\
 Test 1: F0 not looked at & 9 / 9 & 4 / 4 & 27 / 27 & 12 / 12 \\
-Test 1: F1 not noticed & 44 / 31 & 44 / 30 & 38 / 30 & 48 / 36 \\
-Test 1: F4 word wrong & 12 / 6 & 14 / 6 & 6 / 5 & 9 / 5 \\
-Test 1: F5 time wrong & 12 / 22 & 12 / 22 & 10 / 19 & 12 / 22 \\
-Test 1: right & 18 / 29 & 20 / 34 & 10 / 13 & 13 / 21 \\
+Test 1: F1 not noticed & 36 / 22 & 36 / 20 & 30 / 21 & 41 / 28 \\
+Test 1: F4 word wrong & 14 / 7 & 17 / 7 & 7 / 6 & 9 / 6 \\
+Test 1: F5 time wrong & 14 / 26 & 15 / 26 & 11 / 24 & 14 / 26 \\
+Test 1: right & 20 / 32 & 23 / 39 & 12 / 15 & 15 / 22 \\
 Test 1: short relations never looked at (F0) & 30 & 22 & 39 & 32 \\
 Test 2: correct & 10 / 18 & 12 / 21 & 6 / 9 & 9 / 15 \\
-Test 2: unlabelled, supported & 43 / 32 & 41 / 28 & 51 / 50 & 44 / 33 \\
-Test 2: unlabelled, unsupported & 21 / 14 & 17 / 11 & 30 / 20 & 27 / 18 \\
+Test 2: unlabelled, supported & 50 / 37 & 46 / 31 & 63 / 59 & 54 / 40 \\
+Test 2: unlabelled, unsupported & 13 / 9 & 11 / 8 & 17 / 12 & 17 / 10 \\
 Test 3: O4 found, name fine & 74 & 75 & 71 & 74 \\
 \bottomrule
 \end{tabularx}
@@ -677,13 +679,18 @@ Test 3: O4 found, name fine & 74 & 75 & 71 & 74 \\
 
 \textbf{Common conclusions (true for all three sources):}
 \begin{enumerate}[nosep,leftmargin=1.4em]
-\item The vision model sees the moment but does not describe the relation (F1 is the largest stage everywhere).
+\item The vision model sees the moment but does not describe the relation (F1: 20--28\% lenient).
+\item The times are off (F5: 24--26\% lenient everywhere): with the judge, timing is as big a loss as F1.
 \item Short actions are missed because the frames are too sparse (F0 for short relations: 22--39\%).
 \item The answer step is not the problem (F2 + F3 small everywhere).
 \item Objects are mostly found; relations are the problem.
 \end{enumerate}
 \textbf{Source-specific:} EPIC-Kitchens loses most at F0 (short hand actions), and its predictions are mostly
 spatial while its labels are mostly actions. Ego4D has the highest F1.
+
+{\footnotesize \textbf{Correction (24 Dec):} an earlier version of these tables counted reply names with a description in
+brackets (``adult (camera wearer)'') as a different name, which made F1 too high (44\% instead of 36\% strict). Fixed;
+all numbers here are the corrected ones. The official scores were not affected (final graphs have no brackets).}
 
 %=====================================================================
 \section{Test 4 natural data and the known suspects (all 338 videos)}
@@ -707,12 +714,12 @@ D11 & Video ends with no graph & 0/338 & not a problem \\
 \section{What to try next (on train)}
 %=====================================================================
 \begin{enumerate}[nosep,leftmargin=1.4em]
-\item \textbf{More frames for short actions} (F0): denser skims, or make the agent focus where something changes
-      (opening, closing, picking). Most important for EPIC-Kitchens.
-\item \textbf{Ask the vision model for quiet relations} (F1): a skim / focus prompt that asks for the support and
-      position of every object (\emph{on}, \emph{in front of}) and what each hand holds.
-\item \textbf{Better times} (F5 lenient 22\%): ask for start and end times explicitly, or check them with a focus call.
-\item \textbf{Run the labelling} (Section~\ref{sec:auto}) to learn whether the ``unlabelled, supported'' predictions are true.
+\item \textbf{More frames per tool call} (F0 for short actions, and F5: times can only be as exact as the frames are dense).
+      This is the one intervention to run (I3, Section~\ref{sec:t4plan}).
+\item \textbf{Find out why F1 happens before changing anything}: the skim prompt \emph{already} asks for every static
+      relation (``mandatory''), so a prompt change is not the obvious fix. Test 5 (model labelling) will say whether F1 is
+      the vision model (\emph{vlm\_wrong}), naming, or doubtful human labels.
+\item \textbf{Run the model labelling} (Section~\ref{sec:auto}) to learn whether the ``unlabelled, supported'' predictions are true.
 \end{enumerate}
 
 \clearpage
@@ -834,7 +841,7 @@ Test 1 relation funnel & yes & no & none \\
 Test 2 prediction funnel & yes & no & T2: are the ``unlabelled'' predictions true? \\
 Test 3 object funnel & yes & no & T3: were the lost objects really visible? \\
 Test 4 natural + suspects & yes & no & none \\
-Test 4 interventions I1--I8 & no & \textbf{yes}: each one re-runs the agent with one change (on $\sim$30 train videos) & none \\
+Test 4 interventions & no & \textbf{yes}: baseline + I3 only, 40 train videos each (Section~\ref{sec:t4plan}) & none \\
 Test 4 I9 judge audit & questions ready & no & T4: are the judge's verdicts right? \\
 Test 5 trace reasons & cases ready & no & T5: why was each relation missed? \\
 \bottomrule
@@ -842,41 +849,43 @@ Test 5 trace reasons & cases ready & no & T5: why was each relation missed? \\
 \end{center}
 
 %=====================================================================
-\section{Test 4 interventions: how many videos}
+\section{Test 4 interventions: the reduced plan}\label{sec:t4plan}
 %=====================================================================
 \begin{note}
-\textbf{Answer: the same 60 train videos for every intervention} (30 VidOR, 15 EPIC-Kitchens, 15 Ego4D), picked once
-at random from the 338, plus one re-run of the unchanged agent on the same 60 (the baseline).\\
-\textbf{Why 60}: two runs of the same agent on the same videos already differ by about 10 points of Triplet R per video
-(old val runs 1 and 2: standard deviation of the per-video difference 0.096). With 60 videos the average of an
-intervention's change is known to about $\pm$4 points (95\%), enough for the 5-point decision rule of each intervention.
-With 15 per source a per-source result is only a rough hint. 30 videos would give about $\pm$5--6 points: too wide.\\
-\textbf{Why a baseline re-run}: the agent is not repeatable (agy ignores temperature and seed), so the change must be measured
-against a run made at the same time with the same model, not only against Exp 1.
+\textbf{Only one intervention is run: I3, more frames per tool call}, on \textbf{40 train videos} (20 VidOR, 10 EPIC-Kitchens,
+10 Ego4D, chosen at random among train videos with at least one short relation; list in
+\texttt{results/agent\_interp/interp40/videos.json}), plus one \textbf{baseline} run of the unchanged agent on the same 40.
+\textbf{2 runs $\times$ 40 = 80 videos.} The 40 videos hold 488 human relations, 202 of them short.\\
+\textbf{Why only I3}: it is the only change aimed at the two largest losses that can be tested cheaply (F0: short
+actions not seen; F5: times limited by frame spacing). The others were dropped because the results already answer them.\\
+\textbf{Why 40 is enough}: the decision uses the Test 1 stage that I3 targets (F0 of short relations, F5), counted
+over hundreds of relations, not only the noisy per-video recall.\\
+\textbf{Why a baseline run}: agy ignores temperature and seed, so the change must be measured against a run made at the
+same time with the same model.
 \end{note}
 
 \begin{center}\small
-\begin{tabularx}{\textwidth}{@{}L{0.8cm} L{6.0cm} L{3.4cm} c X@{}}
+\begin{tabularx}{\textwidth}{@{}L{0.8cm} L{5.6cm} L{2.4cm} X@{}}
 \toprule
-\textbf{Id} & \textbf{Change} & \textbf{Runs (each on the 60)} & \textbf{Videos} & \textbf{Switch in Aditi's code} \\
+\textbf{Id} & \textbf{Change} & \textbf{Decision} & \textbf{Why} \\
 \midrule
-base & Unchanged agent, same 60 videos & 1 & 60 & -- \\
-I1 & Give the agent the human object list & 1 & 60 & new switch needed \\
-I2 & Extra focus calls on the human relation times & 1 & 60 & new switch needed \\
-I3 & More frames per skim (8 and 16 instead of 4) & 2 & 120 & \texttt{--frame\_sampling\_factor} exists \\
-I4 & Re-run only the answer step on the saved replies & 5 repeats, text only & 0 (300 text calls) & new script needed \\
-I5 & Catalog changes & -- & 0 & only for Entity-anchored: skip \\
-I6 & Grey frames instead of the video & 1 & 60 & new switch needed \\
-I7 & Vocabulary: closed list and no list & 2 & 120 & \texttt{--vocab\_mode} exists \\
-I8 & 6 and 16 steps instead of 10 & 2 & 120 & \texttt{--max\_steps} exists \\
-\midrule
-\textbf{All} & & & \textbf{600 videos} & At $\sim$0.5\% of the weekly agy quota per video: about \textbf{3 weeks} of quota. \\
+base & Unchanged agent on the 40 & \textbf{run} & needed for the comparison \\
+I3 & More frames per tool call (\texttt{--frame\_sampling\_factor 2}; needs a small code change, runbook step A3) & \textbf{run} & F0 30\% for short relations, F5 26\% lenient \\
+I1 & Give the agent the human object list & dropped & objects are not the problem (74\% found, 4\% never mentioned) \\
+I2 & Extra focus on the human relation times & only if I3 helps little & overlaps with I3; needs new code \\
+I4 & Re-run only the answer step & dropped & the answer step is fine (F2 + F3 $\approx$ 5\%) \\
+I5 & Catalog changes & dropped & Entity-anchored only \\
+I6 & Grey frames (habit test) & dropped & only 13\% / 9\% of predictions are unsupported \\
+I7 & Vocabulary modes & dropped & naming is already measured by strict vs lenient \\
+I8 & More / fewer steps & dropped & early answers are not the cause of F0 (suspect B5) \\
 \bottomrule
 \end{tabularx}
 \end{center}
 
-\textbf{Order} (most useful first, from what the funnel shows): base, \textbf{I3} (frames, against F0),
-\textbf{I8} (steps), \textbf{I2} (looking at the right moment), I7 (naming), I4 (cheap), I6, I1 (objects are not the problem, so last).
-Starting with base + I3 + I8 = 300 videos, about 1.5 weeks, and uses only switches that already exist.
+\textbf{Decision rule for I3}, written before the run: keep the change if, against the baseline,
+(1) F0 of short relations falls by at least 10 points \emph{or} F5 (lenient) falls by at least 5 points, and
+(2) Triplet R@0.5 (lenient) does not fall. Otherwise keep 4--8 frames and try I2.
+
+Step-by-step instructions for running both: \texttt{notes/interp\_runbook/interp\_runbook.pdf}.
 
 \end{document}

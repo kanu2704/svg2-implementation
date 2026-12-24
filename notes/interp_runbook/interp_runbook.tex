@@ -1,0 +1,370 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{amssymb}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=3pt}
+\renewcommand{\arraystretch}{1.2}
+\definecolor{soft}{HTML}{F4F6F8}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newtcolorbox{simple}[1][In simple words]{colback=blue!4,colframe=blue!40!black,boxrule=0.6pt,arc=2pt,fonttitle=\bfseries,title={#1},breakable}
+\newtcolorbox{warn}[1][Watch out]{colback=orange!6,colframe=orange!60!black,boxrule=0.6pt,arc=2pt,fonttitle=\bfseries,title={#1},breakable}
+\newtcolorbox{checkbox}[1][Check before going on]{colback=green!4,colframe=green!35!black,boxrule=0.6pt,arc=2pt,fonttitle=\bfseries,title={#1},breakable}
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,frame=single,framerule=0.4pt,
+  rulecolor=\color{gray!50},backgroundcolor=\color{soft},xleftmargin=4pt,xrightmargin=4pt,aboveskip=6pt,belowskip=6pt,
+  breaklines=true,breakatwhitespace=true,postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space}}
+\newcommand{\cmd}[1]{\texttt{#1}}
+\sloppy
+
+\title{\textbf{Interpretability runs: step-by-step guide}\\[6pt]\large For Aditi: what to run, how, and what to send back}
+\date{24 December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-1.2em}
+
+\begin{simple}[What this is, in one minute]
+You already ran Exp 1: Pure ReAct with your new code on all 338 PVSG \textbf{train} videos (strict and lenient). We
+ran our interpretability tests on its logs. They show \emph{where} the agent loses relations:
+\begin{itemize}[nosep]
+\item it often \textbf{does not see short actions} (opening, closing): they fall between the frames;
+\item its \textbf{times are often wrong}: times can only be as exact as the frames are dense;
+\item the vision model \textbf{does not describe quiet relations} (on, in front of, holding).
+\end{itemize}
+Now we need three things from you:
+\begin{enumerate}[nosep]
+\item \textbf{Part A, two agent runs on the same 40 train videos}: the unchanged agent (``base'') and the agent with
+  \textbf{more frames per tool call} (``I3''). This tests whether more frames fix the first two problems. 80 videos.
+\item \textbf{Part B, the analysis}: one command per run; it reads only the saved logs (no model calls).
+\item \textbf{Part C, model labelling}: two models answer 629 short questions that would otherwise need people.
+\end{enumerate}
+You do not need to know interpretability to do this: each step says exactly what to type and what you should see.
+The background, if you want it, is in Section~\ref{sec:background}.
+\end{simple}
+
+\tableofcontents
+
+\section*{Overview}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}l X l l@{}}
+\toprule
+\textbf{Step} & \textbf{What} & \textbf{Model calls} & \textbf{Time} \\
+\midrule
+0 & Get our repo next to yours (once) & none & 5 min \\
+A1--A2 & Make the 40-video split; test on 1 video & 1 video & 10 min \\
+A3 & Small code change for more frames (4 edits) & none & 15 min \\
+A4 & Run \textbf{base} on the 40 videos & 40 videos & a few hours \\
+A5 & Run \textbf{I3} on the same 40 videos & 40 videos & a few hours \\
+A6 & Score both, strict and lenient, same judge as Exp 1 & judge only & $<$1 hour \\
+A7 & Push the two output folders & none & 5 min \\
+B & Analysis of both runs + comparison & none & 5 min \\
+C & Model labelling (cheap text part first) & $\sim$20 text + $\sim$420 image calls & a few hours \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Quota}: Exp 1 used about 0.5\% of the weekly agy quota per video. Base $\approx$ 20\%, I3 (more frames per
+call) roughly 30\%, Part C roughly 20--30\%. \textbf{Check before each part}: \cmd{agy -p /usage}. If less than
+about 30\% is left, wait for the reset rather than start a run.
+
+%=====================================================================
+\section{Step 0: get our code next to yours (once)}
+%=====================================================================
+Our tests live in \cmd{kanu2704/svg2-implementation}, branch \cmd{claude/keen-fermi-y8nnbz}. Put it next to your repo,
+in the same conda environment as your runs (the one where \cmd{videoseek} is installed):
+\begin{lstlisting}
+cd ~
+git clone -b claude/keen-fermi-y8nnbz https://github.com/kanu2704/svg2-implementation.git
+cd svg2-implementation
+pip install openpyxl numpy pillow
+python -c "import tools.agent_interp.common; print('ok')"
+\end{lstlisting}
+If it was cloned before: \cmd{cd \textasciitilde/svg2-implementation \&\& git pull}.
+
+Below, \textbf{\cmd{ADITI}} means the folder of your repo and \textbf{\cmd{OURS}} the folder of ours. Set them once per
+terminal (change the first path if your repo is elsewhere):
+\begin{lstlisting}
+export ADITI=~/SceneGraphGeneration-ReActFramework
+export OURS=~/svg2-implementation
+\end{lstlisting}
+
+%=====================================================================
+\section{Part A: the two agent runs}
+%=====================================================================
+
+\subsection{A1. Make the 40-video split}
+The 40 videos are fixed (20 VidOR, 10 EPIC-Kitchens, 10 Ego4D, all from \textbf{train}, chosen at random among videos
+with short relations). Their list is \cmd{\$OURS/results/agent\_interp/interp40/videos.json}. This command makes a
+copy of the PVSG dataset file with one extra split, \cmd{interp40}, so your runner can select exactly these videos
+with \cmd{--split interp40}. Your original dataset file is not changed.
+\begin{lstlisting}
+cd $OURS
+python -m tools.agent_interp.make_interp_split --gt_file "$ADITI/datasets/PVSG dataset.json" --videos results/agent_interp/interp40/videos.json --out "$ADITI/datasets/PVSG interp.json"
+\end{lstlisting}
+\begin{checkbox}
+It prints \cmd{vidor: 20 videos}, \cmd{epic\_kitchen: 10 videos}, \cmd{ego4d: 10 videos} and \cmd{wrote ...PVSG interp.json}.
+\end{checkbox}
+
+\subsection{A2. Test on one video per source}
+Use \textbf{exactly the Exp 1 settings} (Pure ReAct, reference vocabulary, 10 steps, same model), only the split and
+the output folder change. The dummy key is needed because the runner wants some key even for agy.
+\begin{lstlisting}
+cd $ADITI
+export NVIDIA_NIM_API="dummy"
+python evaluate_pvsg_benchmark.py --dataset_root ./datasets --gt_file "./datasets/PVSG interp.json" --datasets vidor,epic_kitchen,ego4d --split interp40 --output_dir output/interp40_test --model_name agy/gemini-4-hydrogen-low --pure_react --vocab_mode reference --max_steps 10 --num_workers 1 --no_lenient_semantic --limit_per_dataset 1
+\end{lstlisting}
+\begin{checkbox}
+It says it found 20 / 10 / 10 videos and runs 3 of them. Each folder in \cmd{output/interp40\_test/<source>/} has
+\cmd{trajectory.json}, \cmd{scenegraph\_raw.json}, \cmd{evaluation.json}, and \cmd{run\_info.json} exists. Then delete
+the test folder: \cmd{rm -rf output/interp40\_test}.
+\end{checkbox}
+
+\subsection{A3. The code change for more frames (I3)}\label{sec:code}
+\begin{simple}[Why a code change is needed]
+\cmd{evaluate\_scenegraph.py} already has \cmd{--frame\_sampling\_factor}, but \cmd{evaluate\_pvsg\_benchmark.py} does
+not pass it on (it is fixed at 1 in \cmd{run\_settings}). Also, skim and focus never send more than 8 frames, even with
+a factor of 2, because of a hard cap \cmd{min(8, ...)}. With the edits below, factor 2 gives: overview 4 $\to$ 8 frames,
+skim 4/6/8 $\to$ 8/12/16, focus 4/6/8 $\to$ 8/12/16. \textbf{With factor 1 nothing changes}, so the base run is the
+same as Exp 1 even after the edits.
+\end{simple}
+
+\textbf{Edit 1}, \cmd{evaluate\_pvsg\_benchmark.py}, in \cmd{parse\_args()}, next to the other arguments, add:
+\begin{lstlisting}
+    p.add_argument(
+        "--frame_sampling_factor",
+        type=int,
+        default=1,
+        help="Multiply the frames per tool call (interpretability I3). 1 = unchanged.",
+    )
+\end{lstlisting}
+\textbf{Edit 2}, same file, in \cmd{run\_video\_job()}, in the list \cmd{cmd = [...]}, after the two lines
+\cmd{"--max\_steps", str(args\_dict["max\_steps"]),} add:
+\begin{lstlisting}
+        "--frame_sampling_factor",
+        str(args_dict.get("frame_sampling_factor", 1)),
+\end{lstlisting}
+\textbf{Edit 3}, same file, in \cmd{run\_settings = \{...\}}, replace \cmd{"frame\_sampling\_factor": 1,} by:
+\begin{lstlisting}
+        "frame_sampling_factor": args.frame_sampling_factor,
+\end{lstlisting}
+\textbf{Edit 4}, \cmd{videoseek/tools/scenegraph\_tools.py}: the line
+\cmd{num\_frames = min(8, num\_frames * factor)} appears \textbf{twice} (once in the skim tool, around line 222, and
+once in the focus tool, around line 328). In both places replace it by:
+\begin{lstlisting}
+            num_frames = min(8 * factor, num_frames * factor)
+\end{lstlisting}
+Commit and push these edits on their own (message e.g.\ ``pass frame\_sampling\_factor through; raise frame cap with
+the factor''), and note the commit id: both runs must use this same commit.
+
+\begin{checkbox}
+Quick test on one video with factor 2:
+\begin{lstlisting}
+python evaluate_pvsg_benchmark.py --dataset_root ./datasets --gt_file "./datasets/PVSG interp.json" --datasets vidor --split interp40 --output_dir output/interp40_test --model_name agy/gemini-4-hydrogen-low --pure_react --vocab_mode reference --max_steps 10 --num_workers 1 --no_lenient_semantic --limit_per_dataset 1 --frame_sampling_factor 2
+\end{lstlisting}
+In \cmd{output/interp40\_test/config\_used.json} or \cmd{run\_info.json}, \cmd{frame\_sampling\_factor} is 2, and in
+\cmd{trajectory.json} the overview step has 8 \cmd{frame\_times} (not 4) and long skims have up to 16. If agy fails
+with many images, tell Kanu before going on. Then \cmd{rm -rf output/interp40\_test}.
+\end{checkbox}
+
+\subsection{A4. Run base (the unchanged agent)}
+\begin{lstlisting}
+cd $ADITI
+export NVIDIA_NIM_API="dummy"
+python evaluate_pvsg_benchmark.py --dataset_root ./datasets --gt_file "./datasets/PVSG interp.json" --datasets vidor,epic_kitchen,ego4d --split interp40 --output_dir output/interp40_base --model_name agy/gemini-4-hydrogen-low --pure_react --vocab_mode reference --max_steps 10 --num_workers 1 --no_lenient_semantic --frame_sampling_factor 1
+\end{lstlisting}
+
+\subsection{A5. Run I3 (more frames)}
+The same command; only the factor and the folder change:
+\begin{lstlisting}
+python evaluate_pvsg_benchmark.py --dataset_root ./datasets --gt_file "./datasets/PVSG interp.json" --datasets vidor,epic_kitchen,ego4d --split interp40 --output_dir output/interp40_I3 --model_name agy/gemini-4-hydrogen-low --pure_react --vocab_mode reference --max_steps 10 --num_workers 1 --no_lenient_semantic --frame_sampling_factor 2
+\end{lstlisting}
+
+\begin{warn}[Watch out: rules for A4 and A5]
+\begin{itemize}[nosep]
+\item \textbf{Same model, same code commit, same week if possible} for both runs: agy ignores temperature and seed,
+  so the only fair comparison is two runs made the same way at about the same time.
+\item \textbf{Do not change anything else} (steps, vocabulary, prompts) between the two runs.
+\item \textbf{If the quota runs out mid-run}: videos suddenly take $\sim$20\,s and score 0. Stop the run
+  (\cmd{Ctrl+C}, or \cmd{pkill -f evaluate\_pvsg\_benchmark.py}), then delete the folders of those videos (the ones made
+  after the quota ran out: they have no proper \cmd{trajectory.json}, or only a log / \cmd{error.txt}). After the reset,
+  run the \textbf{same command} again: finished videos are skipped (resume).
+\item The first run check: \cmd{run\_info.json} should show 40 videos and 0 crashed at the end.
+\end{itemize}
+\end{warn}
+
+\subsection{A6. Score both runs, strict and lenient}
+Exactly as for Exp 1: lenient with the same judge, \cmd{agy/gemini-helium-low}. Use the \textbf{original} dataset file
+for scoring (the 40 videos are train videos in it).
+\begin{warn}[Watch out: use \cmd{--split all} in report\_metrics, not \cmd{--split train}]
+With \cmd{--split train}, \cmd{report\_metrics.py} adds every train video that has no folder and scores it 0 (that is
+right for a full run, but here only 40 of the 338 train videos were run). \cmd{--split all} reports only the videos in
+the folder.
+\end{warn}
+\begin{lstlisting}
+for RUN in interp40_base interp40_I3; do
+  python score_parallel.py --pred_dir output/$RUN --gt_file "datasets/PVSG dataset.json" --judge_model_name agy/gemini-helium-low
+  for DS in vidor epic_kitchen ego4d; do
+    python report_metrics.py --pred_dir output/$RUN/$DS --gt_file "datasets/PVSG dataset.json" --dataset_name $DS --split all --output_json output/$RUN/$DS/metrics_report.json
+  done
+done
+\end{lstlisting}
+(If you made the Exp 1 totals over all three sources with another command, use that one too, so
+\cmd{output/<run>/metrics\_report.json} exists like in Exp 1.)
+\begin{checkbox}
+The reports count \textbf{20} (VidOR), \textbf{10} (EPIC) and \textbf{10} (Ego4D) videos, with no ``missing / not run''
+note. Each \cmd{evaluation.json} has a \cmd{lenient} part, and \cmd{batch\_summary.json} says \cmd{lenient\_complete: true}
+and \cmd{judge\_model: agy/gemini-helium-low}.
+\end{checkbox}
+
+\subsection{A7. Push}
+Push \cmd{output/interp40\_base} and \cmd{output/interp40\_I3} to your repo (as with Exp 1), with the commit id of
+step A3 in the message, and tell Kanu.
+
+%=====================================================================
+\section{Part B: the analysis (no model calls)}
+%=====================================================================
+This only reads the saved logs. Kanu or Claude can also do it once Part A is pushed; if you want to do it yourself:
+\begin{lstlisting}
+cd $OURS
+for RUN in interp40_base interp40_I3; do
+  for L in strict paper; do
+    python -m tools.agent_interp.run_all --run ReAct=$ADITI/output/$RUN --level $L --out results/agent_interp/${RUN}_$L
+  done
+done
+python -m tools.agent_interp.test4_interventions compare --id I3 --base ReAct=$ADITI/output/interp40_base --new ReAct+I3=$ADITI/output/interp40_I3 --level paper --out results/agent_interp/interp40_compare_lenient
+python -m tools.agent_interp.test4_interventions compare --id I3 --base ReAct=$ADITI/output/interp40_base --new ReAct+I3=$ADITI/output/interp40_I3 --level strict --out results/agent_interp/interp40_compare_strict
+\end{lstlisting}
+(\cmd{paper} is the name of the lenient level in our tools.) Each folder gets an \cmd{INDEX.md} with links to all
+reports. \textbf{What decides I3} (written before the run, so nobody can move the goalposts):
+\begin{itemize}[nosep]
+\item in \cmd{test1/REPORT.md}, F0 for \emph{short} relations falls by at least 10 points, \textbf{or} F5 (lenient)
+  falls by at least 5 points; \textbf{and}
+\item Triplet R@0.5 (lenient) does not fall (compare report, and the official scores of step A6).
+\end{itemize}
+Push the \cmd{results/agent\_interp/interp40\_*} folders to our branch, or send them to Kanu.
+
+%=====================================================================
+\section{Part C: model labelling (replaces people)}
+%=====================================================================
+\begin{simple}[What and why]
+Four checks would normally need a person: (T2) does an ``unlabelled'' predicted relation really happen? (T3) was a
+lost object really visible, and is a loose name fine? (T4) is the judge's verdict right? (T5) why was a relation
+missed? Instead, two \textbf{different} models answer them. To know whether to trust them, \textbf{control questions}
+are mixed in whose answer we already know from the PVSG human labels (for example a real human relation: ``yes'';
+the same relation with an object from another video: ``no''). A job is trusted only if each model gets at least 85\%
+of its controls right and the two models agree. The 629 questions are already made:
+\cmd{results/agent\_interp/pvsg\_train\_full\_strict/auto/questions.jsonl}.
+\end{simple}
+
+\subsection{C1. Choose two models}
+\begin{itemize}[nosep]
+\item \textbf{Not} \cmd{gemini-4-hydrogen-low} (the agent being studied) and \textbf{not} \cmd{gemini-helium-low}
+  (the judge being checked).
+\item Model A: the strongest vision model agy offers. Model B: a different one (another family if any is offered).
+  To see the list and check images work: \cmd{python test\_agy\_image.py} in your repo (it lists \cmd{agy models} and
+  sends test images). Use the names with the \cmd{agy/} prefix, e.g.\ \cmd{agy/<name>}.
+\item With an NVIDIA key that works, a NIM model can be model B: add \cmd{--backend nim}.
+\end{itemize}
+
+\subsection{C2. Cheap text jobs first (T4, T3n; about 20 calls per model)}
+Run from \textbf{your} repo folder (the tool uses your \cmd{call\_llm\_api} and your agy backend):
+\begin{lstlisting}
+cd $ADITI
+export NVIDIA_NIM_API="dummy"
+export PYTHONPATH=$OURS
+R=$OURS/results/agent_interp/pvsg_train_full_strict
+python -m tools.agent_interp.auto_label ask --results $R --model agy/<model A> --tag A --jobs T4,T3n
+python -m tools.agent_interp.auto_label ask --results $R --model agy/<model B> --tag B --jobs T4,T3n
+python -m tools.agent_interp.auto_label score --results $R --tags A,B
+\end{lstlisting}
+\begin{checkbox}
+\cmd{\$R/auto/AUTO\_REPORT.md} exists and shows, for T4 and T3n, the control accuracy of A and B, the agreement
+(kappa) and \textbf{trusted yes/no}. If a model is far below 85\% on easy controls (identical names), something is
+wrong (model name, JSON replies): tell Kanu before C3.
+\end{checkbox}
+
+\subsection{C3. The image jobs (T2, T3v, T5; about 210 calls per model)}
+\begin{lstlisting}
+V="$ADITI/datasets/{source}/videos/{id}.mp4"
+python -m tools.agent_interp.auto_label ask --results $R --model agy/<model A> --tag A --videos "$V"
+python -m tools.agent_interp.auto_label ask --results $R --model agy/<model B> --tag B --videos "$V"
+python -m tools.agent_interp.auto_label score --results $R --tags A,B
+\end{lstlisting}
+Keep \cmd{\{source\}} and \cmd{\{id\}} exactly as written: the tool fills them in. If a run stops (quota, network),
+run the same command again: it only asks what is missing. Each image question sends 8 frames (T5: 4).
+
+\subsection{C4. Send back}
+Push (or send) the folder \cmd{\$R/auto/} to our branch: \cmd{answers\_A.jsonl}, \cmd{answers\_B.jsonl},
+\cmd{AUTO\_REPORT.md} and the \cmd{T*\_labels.csv} files.
+
+%=====================================================================
+\section{Checklist: what Kanu needs at the end}
+%=====================================================================
+\begin{enumerate}[label=$\square$]
+\item The commit id of the code change (A3).
+\item \cmd{output/interp40\_base} and \cmd{output/interp40\_I3}, 40 videos each, 0 crashed, scored strict and lenient
+  with \cmd{agy/gemini-helium-low}, pushed to your repo.
+\item (Optional) the \cmd{results/agent\_interp/interp40\_*} folders from Part B.
+\item \cmd{results/agent\_interp/pvsg\_train\_full\_strict/auto/} with the answers of both models and \cmd{AUTO\_REPORT.md}.
+\item A note of anything unusual: quota stops, videos re-run, errors, which two models were used in Part C.
+\end{enumerate}
+
+%=====================================================================
+\section{Background: what the tests measure}\label{sec:background}
+%=====================================================================
+\textbf{Test 1, relation funnel.} Every human relation is followed through the agent and counted at the first step
+where it is lost: \textbf{F0} no frame was sent from its time; \textbf{F1} frames were seen but no reply mentions the
+two objects together; \textbf{F2} an object is missing in the final graph; \textbf{F3} both objects are there but no
+relation between them; \textbf{F4} another predicate; \textbf{F5} the time overlaps too little; \textbf{right}.
+Exp 1, strict / lenient: F0 9 / 9, F1 36 / 22, F2 1 / 0, F3 6 / 4, F4 14 / 7, F5 14 / 26, right 20 / 32 (\%).
+For short relations F0 is 30\%.
+
+\textbf{Test 2, prediction funnel.} Every relation the agent predicted is put in a bucket: correct, wrong time,
+wrong word, reversed, unlabelled but described by a reply (maybe true), unlabelled and described by no reply
+(maybe made up). Exp 1: 10 / 18\% correct, 50 / 37\% unlabelled but described.
+
+\textbf{Test 3, object funnel.} Every human object: never mentioned, mentioned but lost, found under a loose name,
+found. Exp 1: 74\% found with a fine name.
+
+\textbf{Test 4.} Natural data from the logs (steps, focus use, failures), the known suspects, and the interventions:
+change one thing, keep the rest, measure what moves. Only I3 (more frames) is run, because it is aimed at the two
+largest losses (F0 for short relations, F5). The others were dropped because Tests 1--3 already answer them.
+
+\textbf{Test 5.} For missed relations, \emph{why}: one reason from a list of 11 (never planned to look there, too few
+frames, asked about something else, saw it then ignored it, answered early, renamed, tool did something else, answer
+step broke, vision model wrong, human label doubtful, other).
+
+Full results: \cmd{notes/experiments/experiments.pdf}.\\ The plan and its changes: \cmd{notes/interp\_plan/interp\_plan.pdf}.
+
+\section{If something goes wrong}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}L{5.2cm} X@{}}
+\toprule
+\textbf{What you see} & \textbf{What to do} \\
+\midrule
+\cmd{No API keys found} & \cmd{export NVIDIA\_NIM\_API="dummy"} before the command. \\
+\cmd{found 0 video(s)} for a source & Step A1 not done, or wrong \cmd{--gt\_file} (\cmd{PVSG interp.json}) or \cmd{--split interp40}. \\
+\cmd{unrecognized arguments: --frame\_sampling\_factor} & Edits 1--3 of step A3 are missing. \\
+Overview still has 4 frames with factor 2 & Edit 2 is missing (the factor is not passed on). \\
+Skims never above 8 frames with factor 2 & Edit 4 is missing (one of the two places). \\
+Videos take $\sim$20\,s and score 0 & Quota is out: stop, delete those video folders, resume after the reset. \\
+\cmd{ModuleNotFoundError: tools} in Part C & \cmd{export PYTHONPATH=\$OURS}. \\
+\cmd{ModuleNotFoundError: videoseek} in Part C & Run Part C from \cmd{\$ADITI} in your conda environment. \\
+Part C: many ``no JSON in reply'' & The model ignores the JSON request: try another model. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\end{document}

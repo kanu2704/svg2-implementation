@@ -42,8 +42,10 @@ SPATIAL = {"on", "in", "beside", "next to", "in front of", "behind", "above", "b
 
 
 def norm_label(text):
-    """Lowercase, single spaces, and drop instance numbers the VLM adds ("Adult 1", "cup_2", "child #3")."""
-    t = re.sub(r"[_\s]+", " ", str(text or "")).strip().lower()
+    """Lowercase, single spaces, and drop what the VLM adds to a name: instance numbers ("Adult 1", "cup_2",
+    "child #3"), a description in brackets ("adult (camera wearer)") and markdown ("**cup**")."""
+    t = re.sub(r"\([^)]*\)|\[[^\]]*\]|[*`]", " ", str(text or ""))
+    t = re.sub(r"[_\s]+", " ", t).strip().lower()
     return re.sub(r"\s*(#\s*)?\d+$", "", t).strip() or t
 
 
