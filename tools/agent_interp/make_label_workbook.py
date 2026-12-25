@@ -115,19 +115,17 @@ def main(argv=None):
         lines.append(("3. Judge audit (Test 4, I9): not needed for this run - no judge was run (strict scoring only).",
                       False))
     lines += [
-        (f"4. T5_labeller_A and T5_labeller_B ({n5} cases each, about 2-3 min per case). TWO different people, each "
-         "fills ONE sheet, without looking at the other's answers. For each human relation the agent missed: watch "
+        (f"4. T5_labeller ({n5} cases, about 2-3 min per case). ONE person. (Normally a model labels these cases and "
+         "the person only checks a sample in REVIEW_model_labels.xlsx; this sheet is for labelling by hand.) "
+         "For each human relation the agent missed: watch "
          "the video at 'spans', read the agent's steps in T5_traces (same case_id), then pick ONE main reason from the "
          "dropdown (see T5_label_list), up to two extra reasons (comma separated, same names), the step number where it "
          "went wrong, and a short note. 'stage' shows where the automatic Test 1 placed it - you may disagree.", False),
-        ("   Start by doing the first 10 cases together and discussing them, so you read the labels the same way; then "
-         "do the rest separately. If a reason keeps coming up as 'other', write it in the note - we may add a label.", False),
+        ("   If a reason keeps coming up as 'other', write it in the note - we may add a label.", False),
         ("", False),
         ("WHEN DONE", True),
         ("Save the workbook and send it back (or push it). The scores are then recomputed with your answers: "
-         "corrected precision (T2), visible-object misses (T3), and the agreement between labellers A and B (T5). "
-         "If A and B agree on less than about 70% of cases, the unclear labels are merged or redefined and the "
-         "disagreements are discussed.", False),
+         "corrected precision (T2), visible-object misses (T3), and the share of each reason among missed relations (T5).", False),
         ("", False),
         ("RULES", True),
         ("Judge only from the video, not from what the agent or the human labels say. When in doubt, choose unsure. "
@@ -160,9 +158,7 @@ def main(argv=None):
                 "note"]
         w5 = {"video": 26, "video_file": 40, "relation": 30, "spans": 18, "stage": 18, "main": 20, "extra": 24,
               "step": 7, "note": 40}
-        for who in ("A", "B"):
-            sheet(wb, f"T5_labeller_{who}", base, t5, {"main", "extra", "step", "note"}, w5,
-                  {"main": label_names})
+        sheet(wb, "T5_labeller", base, t5, {"main", "extra", "step", "note"}, w5, {"main": label_names})
         tr = wb.create_sheet("T5_traces")
         tr.append(["case_id", "relation", "spans", "why (automatic)", "final objects", "final relations",
                    "agent trace (steps, frames sent, replies)"])
@@ -188,7 +184,7 @@ def main(argv=None):
 
     out = res / "HUMAN_LABELLING.xlsx"
     wb.save(out)
-    print(f"wrote {out}: T2 {len(t2)}, T3 {len(t3)}, T4 {len(t4)}, T5 {len(t5)} x 2 labellers")
+    print(f"wrote {out}: T2 {len(t2)}, T3 {len(t3)}, T4 {len(t4)}, T5 {len(t5)} (one labeller)")
 
 
 if __name__ == "__main__":
