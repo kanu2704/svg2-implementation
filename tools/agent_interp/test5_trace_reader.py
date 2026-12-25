@@ -303,7 +303,8 @@ def review(a):
         "correct = yes if the model's main reason is right, no if not. If no, pick the right one in right_label "
         "(see 'label_list'). unsure if you cannot tell.",
         "Rows with needs_video = yes (vlm_wrong, label_doubt, renamed_or_merged): open video_file at the 'spans' "
-        "seconds and look. Other rows: reading the agent's steps in 'traces' is enough.",
+        "seconds and look. Other rows: reading the agent's steps in 'traces' is enough. The 4 frames the model saw "
+        "are shown at the end of each row (columns Q-T), with their times in column P.",
         "About 1-3 min per row. When done, save and send back; the agreement is then computed. "
         "If the model is right on about 80% or more, its labels are used for all cases.",
     ]:
@@ -312,7 +313,8 @@ def review(a):
     ws["A1"].font = Font(bold=True, size=12)
     rv = wb.create_sheet("review")
     hdr = ["case_id", "video", "video_file", "relation", "spans", "stage", "model_label", "model_extra", "model_step",
-           "model_evidence", "model_explanation", "needs_video", "correct", "right_label", "note"]
+           "model_evidence", "model_explanation", "needs_video", "correct", "right_label", "note",
+           "frames the model saw (s)", "frame 1", "frame 2", "frame 3", "frame 4"]
     rv.append(hdr)
     for c in rv[1]:
         c.font, c.fill = Font(bold=True), PatternFill("solid", fgColor="D9E1F2")
@@ -320,7 +322,8 @@ def review(a):
         src, vid = r["video"].split("/", 1)
         rv.append([r["case_id"], r["video"], a.videos.format(source=src, id=vid), r["relation"], r["spans"],
                    r["stage"], r["main"], r.get("extra", ""), r.get("step", ""), r.get("evidence", ""),
-                   r.get("note", ""), "yes" if r["main"] in NEEDS_VIDEO else "no", "", "", ""])
+                   r.get("note", ""), "yes" if r["main"] in NEEDS_VIDEO else "no", "", "", "",
+                   ", ".join(str(t) for t in json.loads(r.get("frame_times") or "[]")), "", "", "", ""])
     yellow = PatternFill("solid", fgColor="FFF2CC")
     for row in rv.iter_rows(min_row=2):
         for cell in row:
@@ -335,12 +338,29 @@ def review(a):
         rv.add_data_validation(dv)
         dv.add(f"{col}2:{col}{last}")
     rv.freeze_panes = "A2"
+    # the exact frames the model saw, shown in the row (saved by auto_label ask under results/.../auto/frames_T5)
+    from openpyxl.drawing.image import Image as XLImage
+    base = Path(a.llm).resolve().parent.parent
+    rv.column_dimensions["P"].width = 14
+    for col in "QRST":
+        rv.column_dimensions[col].width = 30
+    for i, r in enumerate(pick, start=2):
+        files = json.loads(r.get("frame_files") or "[]")
+        for col, fp in zip("QRST", files):
+            fp = base / fp
+            if fp.exists():
+                img = XLImage(str(fp))
+                scale = 200 / max(img.width, img.height)
+                img.width, img.height = int(img.width * scale), int(img.height * scale)
+                rv.add_image(img, f"{col}{i}")
+                rv.row_dimensions[i].height = 160
     tr = wb.create_sheet("traces")
-    tr.append(["case_id", "relation", "spans", "why (Test 1)", "agent trace"])
+    tr.append(["case_id", "relation", "spans", "why (Test 1)", "final relations with these objects", "agent trace"])
     for r in pick:
         c = cases.get(str(r["case_id"]), {})
-        tr.append([r["case_id"], r["relation"], r["spans"], c.get("why", ""), c.get("trace", "")[:32000]])
-    for col, w in zip("ABCDE", (8, 28, 16, 30, 130)):
+        tr.append([r["case_id"], r["relation"], r["spans"], c.get("why", ""), "\n".join(c.get("final", [])),
+                   c.get("trace", "")[:32000]])
+    for col, w in zip("ABCDEF", (8, 28, 16, 30, 40, 130)):
         tr.column_dimensions[col].width = w
     for row in tr.iter_rows(min_row=2):
         for cell in row:

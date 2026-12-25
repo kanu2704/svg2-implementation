@@ -29,6 +29,7 @@ Steps
     python -m tools.agent_interp.auto_label score --results results/agent_interp/pvsg_train_full_strict --tags A,B
 """
 import argparse
+import base64
 import collections
 import csv
 import json
@@ -241,8 +242,8 @@ def ask(a):
     asker = make_asker(a)
     f = open(path, "a", encoding="utf-8")
 
-    def save(qid, answer, reason="", error=""):
-        f.write(json.dumps(dict(id=qid, answer=answer, reason=reason[:300], error=error[:300])) + "\n")
+    def save(qid, answer, reason="", error="", **more):
+        f.write(json.dumps(dict(id=qid, answer=answer, reason=reason[:300], error=error[:300], **more)) + "\n")
         f.flush()
 
     # text jobs in batches
@@ -281,16 +282,27 @@ def ask(a):
             else:
                 c = q["case"]
                 text_p = _prompt_text(q)
+                times, files = [], []
                 try:
                     ims, times = relation_frames(a.videos.format(source=c["video"].split("/")[0], id=c["video"].split("/", 1)[1]),
                                                  c["spans"], n=4)
                     msg = _image_msg(text_p + VIDEO_NOTE_T5.format(times=times), ims)
+                    fdir = R / "auto" / "frames_T5"          # the exact frames the model saw, for the person checking
+                    fdir.mkdir(parents=True, exist_ok=True)
+                    for k, (im, t) in enumerate(zip(ims, times)):
+                        fp = fdir / f"{q['id']}_{k}_{t}s.jpg"
+                        if not fp.exists():
+                            fp.write_bytes(base64.b64decode(im))
+                        files.append(str(fp.relative_to(R)))
                 except Exception:  # noqa: BLE001  (no video: trace only)
                     msg = [{"role": "user", "content": text_p}]
             r = asker(msg)
             if q["job"] == "T5":
                 ans = str(r.get("main", "")).strip()
-                save(q["id"], ans if ans in LABELS else "other", str(r.get("explanation", "")))
+                ex = r.get("extra") or []
+                save(q["id"], ans if ans in LABELS else "other", str(r.get("explanation", "")),
+                     extra=", ".join(ex) if isinstance(ex, list) else str(ex), step=r.get("step"),
+                     evidence=str(r.get("evidence", ""))[:400], frame_times=times, frame_files=files)
             else:
                 ans = str(r.get("answer", "")).strip().lower()
                 save(q["id"], ans if ans in ("yes", "no", "cannot_tell") else "", str(r.get("reason", "")),
@@ -334,14 +346,14 @@ def score(a):
     R = Path(a.results)
     qs = {json.loads(x)["id"]: json.loads(x) for x in open(R / "auto/questions.jsonl", encoding="utf-8")}
     tags = a.tags.split(",")
-    ans, why = {}, {}
+    ans, why, rec = {}, {}, {}
     for t in tags:
-        d, w = {}, {}
+        d, w, full = {}, {}, {}
         for line in open(R / f"auto/answers_{t}.jsonl", encoding="utf-8"):
             r = json.loads(line)
             if r.get("answer"):
-                d[r["id"]], w[r["id"]] = r["answer"], r.get("reason", "")
-        ans[t], why[t] = d, w
+                d[r["id"]], w[r["id"]], full[r["id"]] = r["answer"], r.get("reason", ""), r
+        ans[t], why[t], rec[t] = d, w, full
     lines = ["# Model labelling, checked by control questions", "",
              f"Models (tags): {', '.join(tags)}. A job is trusted if every model gets >= {TRUST:.0%} of its controls right"
              f" and, with two models, they agree on the real questions (kappa >= {MIN_KAPPA}).",
@@ -432,9 +444,15 @@ def score(a):
     t5 = [q for q in qs.values() if q["job"] == "T5" and q["kind"] == "real"]
     rows5 = [dict(case_id=q["ref"], video=q["video"], relation=q["case"]["relation"], spans=q["case"]["spans"],
                   stage=q["case"]["stage"], main=final(q),
-                  note=" | ".join(f"{t}: {why[t].get(q['id'], '')}" for t in tags)) for q in t5]
+                  note=" | ".join(f"{t}: {why[t].get(q['id'], '')}" for t in tags),
+                  extra=rec[tags[0]].get(q["id"], {}).get("extra", ""),
+                  step=rec[tags[0]].get(q["id"], {}).get("step", ""),
+                  evidence=rec[tags[0]].get(q["id"], {}).get("evidence", ""),
+                  frame_times=json.dumps(rec[tags[0]].get(q["id"], {}).get("frame_times", [])),
+                  frame_files=json.dumps(rec[tags[0]].get(q["id"], {}).get("frame_files", []))) for q in t5]
     # T5_labels.csv also feeds `test5_trace_reader review --llm` (one person checks a sample)
-    write_csv(out / "T5_labels.csv", rows5, ["case_id", "video", "relation", "spans", "stage", "main", "note"])
+    write_csv(out / "T5_labels.csv", rows5, ["case_id", "video", "relation", "spans", "stage", "main", "extra", "step",
+                                             "evidence", "note", "frame_times", "frame_files"])
     if rows5:
         c = collections.Counter((r["stage"], r["main"]) for r in rows5 if r["main"] and r["main"] != "unsure")
         lines += ["## T5: why relations were missed", md_table(["Test 1 stage", "reason", "cases"],
