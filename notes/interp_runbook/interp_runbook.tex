@@ -188,6 +188,25 @@ Kanu then fills \texttt{\$R/test5/REVIEW\_model\_labels.xlsx} (30 rows, yellow c
 \texttt{python -m tools.agent\_interp.test5\_trace\_reader review-check --review \$R/test5/REVIEW\_model\_labels.xlsx}.
 
 %---------------------------------------------------------------------
+\section*{8b. Test 5 in the Excel sheet instead (if Kanu sent you \texttt{HUMAN\_LABELLING.xlsx})}
+Do \textbf{either} step 8 \textbf{or} this step, not both. Step 8 is better (it adds control cases and saves the frames
+for Kanu's check); this one is simpler. Give the agent (Opus) the workbook and these rules:
+\begin{enumerate}[leftmargin=1.4em,itemsep=1pt]
+\item Use only the sheets \texttt{T5\_labeller} (150 rows, the one to fill), \texttt{T5\_traces} (what the agent did, per
+      \texttt{case\_id}) and \texttt{T5\_label\_list} (the 11 reasons). Ignore T2, T3, T4.
+\item For each row: read \texttt{relation} and \texttt{spans} (seconds); extract 4 frames from \texttt{video\_file}
+      (relative to your repo folder) spread over \texttt{spans} $\pm$1\,s, e.g.\ with ffmpeg, and \textbf{look at them};
+      read the same \texttt{case\_id} in \texttt{T5\_traces}.
+\item Fill \texttt{main} (one reason, exact name from the list), \texttt{extra} (up to two, comma separated, or empty),
+      \texttt{step} (the trace step where it went wrong, or empty) and \texttt{note} (one sentence: what the frames
+      show, with their times, and why the reason fits). If unsure: \texttt{other} and say why in the note.
+\item Look at the frames for every row: \texttt{vlm\_wrong}, \texttt{label\_doubt} and \texttt{renamed\_or\_merged} can
+      only be decided from them. Change no other column or sheet.
+\item Save as \texttt{HUMAN\_LABELLING\_T5\_done.xlsx} and send it to Kanu. About 150 model calls: check
+      \texttt{agy -p /usage} first.
+\end{enumerate}
+
+%---------------------------------------------------------------------
 \section*{Common errors}
 \begin{center}\small
 \begin{tabular}{@{}p{6.4cm}p{9cm}@{}}
