@@ -166,11 +166,11 @@ To do only the cheap text part first, add \texttt{--jobs T4,T3n} to the two \tex
 \textbf{Save}: \texttt{cd \$OURS \&\& git add results/agent\_interp \&\& git commit -m "model labels" \&\& git push}
 
 %---------------------------------------------------------------------
-\section*{8. Test 5 with the Opus model (80 cases, then Kanu checks 30)}
-Test 5 asks \emph{why} each of 80 missed relations was missed. One strong vision model reads each case (the agent's
+\section*{8. Test 5 with the Opus model (150 cases, then Kanu checks 30)}
+Test 5 asks \emph{why} each of 150 missed relations was missed. One strong vision model reads each case (the agent's
 steps, its replies and 4 frames from the video) and picks one reason. Use the \textbf{Opus} model from
 \texttt{agy models} (write its name exactly as listed, with \texttt{agy/} in front, in place of \texttt{<opus>} below);
-check first that it sees images: \texttt{python test\_agy\_image.py --model <opus>}. About 107 calls (80 cases + 27 control cases).
+check first that it sees images: \texttt{python test\_agy\_image.py --model <opus>}. About 194 calls (150 cases + 44 control cases).
 \begin{lstlisting}
 cd $ADITI
 export PYTHONPATH=$OURS
@@ -180,7 +180,7 @@ python -m tools.agent_interp.auto_label ask --results $R --model agy/<opus> --ta
 python -m tools.agent_interp.auto_label score --results $R --tags C
 python -m tools.agent_interp.test5_trace_reader review --llm $R/auto/T5_labels.csv --cases $R/test5/cases.jsonl --videos "$V" --n 30 --out $R/test5
 \end{lstlisting}
-Check: in \texttt{\$R/auto/AUTO\_REPORT.md}, the T5 row says \texttt{trusted YES} (at least 85\% of the 27 control cases right).
+Check: in \texttt{\$R/auto/AUTO\_REPORT.md}, the T5 row says \texttt{trusted YES} (at least 85\% of the 44 control cases right).
 If not, stop and tell Kanu.
 
 \textbf{Save}: \texttt{cd \$OURS \&\& git add results/agent\_interp \&\& git commit -m "Test 5 model labels" \&\& git push}.

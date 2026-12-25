@@ -90,7 +90,18 @@ def export(a):
     for k in keys:
         rng.shuffle(strata[k])
     pick = []
-    if a.focus_stage is not None:              # first a fixed number from one stage (round-robin over run x source)
+    if a.per_stage:                            # fixed number per Test 1 stage, round-robin over run x source
+        for part in a.per_stage.split(","):
+            stage, want = part.split(":")
+            fk = [k for k in keys if k[1] == stage.strip()]
+            got = 0
+            while got < int(want) and any(strata[k] for k in fk):
+                for k in fk:
+                    if strata[k] and got < int(want):
+                        pick.append(strata[k].pop())
+                        got += 1
+        a.n = len(pick)
+    elif a.focus_stage is not None:              # first a fixed number from one stage (round-robin over run x source)
         fk = [k for k in keys if k[1] == str(a.focus_stage)]
         while len(pick) < min(a.focus_n, a.n) and any(strata[k] for k in fk):
             for k in fk:
@@ -413,6 +424,8 @@ def main(argv=None):
     e.add_argument("--seed", type=int, default=0)
     e.add_argument("--focus_stage", type=int, default=None, help="Test 1 stage number to over-sample (1 = F1)")
     e.add_argument("--focus_n", type=int, default=30, help="cases taken from --focus_stage first")
+    e.add_argument("--per_stage", default=None,
+                   help='cases per Test 1 stage number, e.g. "1:60,4:30,5:20,0:15,3:15,2:10" (overrides --n)')
     e.add_argument("--out", default="results/agent_interp/test5")
     g = sub.add_parser("agree")
     g.add_argument("--a", required=True)
