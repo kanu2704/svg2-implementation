@@ -334,14 +334,14 @@ def score(a):
     R = Path(a.results)
     qs = {json.loads(x)["id"]: json.loads(x) for x in open(R / "auto/questions.jsonl", encoding="utf-8")}
     tags = a.tags.split(",")
-    ans = {}
+    ans, why = {}, {}
     for t in tags:
-        d = {}
+        d, w = {}, {}
         for line in open(R / f"auto/answers_{t}.jsonl", encoding="utf-8"):
             r = json.loads(line)
             if r.get("answer"):
-                d[r["id"]] = r["answer"]
-        ans[t] = d
+                d[r["id"]], w[r["id"]] = r["answer"], r.get("reason", "")
+        ans[t], why[t] = d, w
     lines = ["# Model labelling, checked by control questions", "",
              f"Models (tags): {', '.join(tags)}. A job is trusted if every model gets >= {TRUST:.0%} of its controls right"
              f" and, with two models, they agree on the real questions (kappa >= {MIN_KAPPA}).",
@@ -430,9 +430,11 @@ def score(a):
                   ("" if trusted.get("T4") else " (T4 NOT trusted)"), ""]
     # T5
     t5 = [q for q in qs.values() if q["job"] == "T5" and q["kind"] == "real"]
-    rows5 = [dict(case_id=q["ref"], video=q["video"], relation=q["case"]["relation"], stage=q["case"]["stage"],
-                  main=final(q)) for q in t5]
-    write_csv(out / "T5_labels.csv", rows5, ["case_id", "video", "relation", "stage", "main"])
+    rows5 = [dict(case_id=q["ref"], video=q["video"], relation=q["case"]["relation"], spans=q["case"]["spans"],
+                  stage=q["case"]["stage"], main=final(q),
+                  note=" | ".join(f"{t}: {why[t].get(q['id'], '')}" for t in tags)) for q in t5]
+    # T5_labels.csv also feeds `test5_trace_reader review --llm` (one person checks a sample)
+    write_csv(out / "T5_labels.csv", rows5, ["case_id", "video", "relation", "spans", "stage", "main", "note"])
     if rows5:
         c = collections.Counter((r["stage"], r["main"]) for r in rows5 if r["main"] and r["main"] != "unsure")
         lines += ["## T5: why relations were missed", md_table(["Test 1 stage", "reason", "cases"],

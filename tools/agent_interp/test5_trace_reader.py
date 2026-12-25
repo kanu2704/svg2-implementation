@@ -90,6 +90,12 @@ def export(a):
     for k in keys:
         rng.shuffle(strata[k])
     pick = []
+    if a.focus_stage is not None:              # first a fixed number from one stage (round-robin over run x source)
+        fk = [k for k in keys if k[1] == str(a.focus_stage)]
+        while len(pick) < min(a.focus_n, a.n) and any(strata[k] for k in fk):
+            for k in fk:
+                if strata[k] and len(pick) < min(a.focus_n, a.n):
+                    pick.append(strata[k].pop())
     while len(pick) < a.n and any(strata[k] for k in keys):   # round-robin over strata
         for k in keys:
             if strata[k] and len(pick) < a.n:
@@ -385,6 +391,8 @@ def main(argv=None):
     e.add_argument("--gt_file")
     e.add_argument("--n", type=int, default=40)
     e.add_argument("--seed", type=int, default=0)
+    e.add_argument("--focus_stage", type=int, default=None, help="Test 1 stage number to over-sample (1 = F1)")
+    e.add_argument("--focus_n", type=int, default=30, help="cases taken from --focus_stage first")
     e.add_argument("--out", default="results/agent_interp/test5")
     g = sub.add_parser("agree")
     g.add_argument("--a", required=True)

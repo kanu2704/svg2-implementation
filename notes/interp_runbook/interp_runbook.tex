@@ -166,6 +166,28 @@ To do only the cheap text part first, add \texttt{--jobs T4,T3n} to the two \tex
 \textbf{Save}: \texttt{cd \$OURS \&\& git add results/agent\_interp \&\& git commit -m "model labels" \&\& git push}
 
 %---------------------------------------------------------------------
+\section*{8. Test 5 with one Claude model (80 cases, then Kanu checks 25)}
+Test 5 asks \emph{why} each of 80 missed relations was missed. One strong vision model reads each case (the agent's
+steps, its replies and 4 frames from the video) and picks one reason. Use the strongest Claude model in
+\texttt{agy models} (e.g.\ \texttt{claude-opus-4-6-thinking}, else \texttt{claude-sonnet-4-6}); check first that it
+sees images: \texttt{python test\_agy\_image.py --model <name>}. About 107 calls (80 cases + 27 control cases).
+\begin{lstlisting}
+cd $ADITI
+export PYTHONPATH=$OURS
+R=$OURS/results/agent_interp/pvsg_train_full_strict
+V="$ADITI/datasets/{source}/videos/{id}.mp4"
+python -m tools.agent_interp.auto_label ask --results $R --model agy/claude-opus-4-6-thinking --tag C --videos "$V" --jobs T5
+python -m tools.agent_interp.auto_label score --results $R --tags C
+python -m tools.agent_interp.test5_trace_reader review --llm $R/auto/T5_labels.csv --cases $R/test5/cases.jsonl --videos "$V" --n 25 --out $R/test5
+\end{lstlisting}
+Check: in \texttt{\$R/auto/AUTO\_REPORT.md}, the T5 row says \texttt{trusted YES} (at least 85\% of the 27 control cases right).
+If not, stop and tell Kanu.
+
+\textbf{Save}: \texttt{cd \$OURS \&\& git add results/agent\_interp \&\& git commit -m "Test 5 model labels" \&\& git push}.
+Kanu then fills \texttt{\$R/test5/REVIEW\_model\_labels.xlsx} (25 rows, yellow cells) and runs
+\texttt{python -m tools.agent\_interp.test5\_trace\_reader review-check --review \$R/test5/REVIEW\_model\_labels.xlsx}.
+
+%---------------------------------------------------------------------
 \section*{Common errors}
 \begin{center}\small
 \begin{tabular}{@{}p{6.4cm}p{9cm}@{}}
