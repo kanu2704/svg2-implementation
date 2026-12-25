@@ -148,7 +148,9 @@ done
 \textbf{Save}: \texttt{git add results/agent\_interp \&\& git commit -m "interp40 analysis" \&\& git push}
 
 %---------------------------------------------------------------------
-\section*{7. Model labelling (replaces people)}
+\section*{7. Model labelling for T2--T4 (optional: skip unless Kanu asks)}
+\textbf{Skip this step for now and go to step 8 (Test 5).}
+
 Pick two models from \texttt{agy models} (or \texttt{python test\_agy\_image.py}), \textbf{not}
 \texttt{gemini-4-hydrogen-low} and \textbf{not} \texttt{gemini-helium-low}. Call them A and B below. Run from your repo:
 \begin{lstlisting}
@@ -166,9 +168,9 @@ To do only the cheap text part first, add \texttt{--jobs T4,T3n} to the two \tex
 \textbf{Save}: \texttt{cd \$OURS \&\& git add results/agent\_interp \&\& git commit -m "model labels" \&\& git push}
 
 %---------------------------------------------------------------------
-\section*{8. Test 5 with the Opus model (150 cases, then Kanu checks 30)}
+\section*{8. Test 5 with one strong model, e.g.\ Opus or Sonnet (150 cases, then Kanu checks 30)}
 Test 5 asks \emph{why} each of 150 missed relations was missed. One strong vision model reads each case (the agent's
-steps, its replies and 4 frames from the video) and picks one reason. Use the \textbf{Opus} model from
+steps, its replies and 4 frames from the video) and picks one reason. Use the \textbf{Opus} or \textbf{Sonnet} model from
 \texttt{agy models} (write its name exactly as listed, with \texttt{agy/} in front, in place of \texttt{<opus>} below);
 check first that it sees images: \texttt{python test\_agy\_image.py --model <opus>}. About 194 calls (150 cases + 44 control cases).
 \begin{lstlisting}
