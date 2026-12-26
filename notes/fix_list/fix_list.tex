@@ -19,7 +19,7 @@
 \begin{note}
 Every change below comes from a measured result of the tests on Exp~1 (338 PVSG train videos), Exp~2/3 (40 train videos)
 and Test~5 (150 cases). Numbers are strict / lenient. \textbf{Part A} is the next run (no frame changes).
-\textbf{Part B} (frames) comes after. Part C lists what not to change, Part D what is about scoring, not the agent.
+\textbf{Part B} (frames) comes after. Part C lists what not to change, Part D what is about scoring, not the agent. A7--A9 are about wrong (hallucinated) predictions.
 \end{note}
 
 \section*{Part A. Changes for the next run (no change to frames)}
@@ -59,10 +59,42 @@ overview frames they come from instead of [0,0]; the answer step may not shorten
 A6 & \textbf{Subject / object direction} &
 Reversed predictions 2\% / 1\% (Test~2); 10 of the 208 F3 cases are only turned round. &
 For one-way predicates (\emph{holding}, \emph{on}, \ldots) check the direction (person as subject of actions). Small. \\
+A7 & \textbf{Output only what a reply saw} (hallucination guard) &
+Test~2: 13\% / 9\% of predictions have no reply behind them under the same names. Checked one by one against the replies:
+\textbf{96\% / 94\% are renamings} (same predicate and one object, e.g.\ reply \emph{lamp on floor} $\to$ graph
+\emph{light on floor}); only \textbf{6 / 5 predictions (0.1\%) look truly invented} (e.g.\ \emph{bat hitting others},
+\emph{towel hanging from oven}); 33 / 30 share only the predicate (0.5\%). &
+The answer step may write a triplet only if it is in the list (A1), after the name mapping (A2--A3). Removes the few real
+inventions; with A2 the renamings no longer look unsupported. Small gain, but a clean guarantee. \\
+A8 & \textbf{Stop using ``others'' as a dump} &
+175 predictions (2\%) use the PVSG word \emph{others}; only \textbf{2 are correct}, 139 / 109 are unsupported. Humans use
+\emph{others} in 66 of 3,618 relations. &
+Map to a specific PVSG word when one fits; keep \emph{others} only when nothing fits, and do not write relations for it
+unless a reply described them. \\
+A9 & \textbf{Measure the vision model's hallucinations first} &
+50\% / 37\% of predictions are not in the human labels but a reply saw them. Some may be true but unlabelled, some may be
+the vision model seeing things that are not there; the tests cannot tell which without looking (T2 labelling, never run). &
+Run the T2 labelling (75 predictions + 36 controls, about 111 calls, one model, as for Test~5). Only if many are false:
+add a check step that re-asks about single-mention triplets with their frames. Note the tension with A1: A1 keeps relations
+said once; if those are often false, A1 needs this check. \\
+
 \bottomrule
 \end{tabularx}
 \end{center}
 
+
+\begin{note}
+\textbf{Is A2/A3 (mapping to PVSG words) cheating under lenient?} No. (1) Strict and lenient are not two runs: the
+\emph{same} predictions are scored two ways; the agent gets the vocabulary list in every run (\texttt{--vocab\_mode
+reference}). (2) The list is part of the task (PVSG is a closed-vocabulary benchmark), and the answer step \emph{already}
+maps to it today (\emph{tea bag} $\to$ \emph{bag}); A2 only does it earlier and consistently. (3) It uses no human label of
+the test video. \textbf{It would be cheating} to map to the objects or predicates of \emph{that video's} human labels (a
+short list that gives the answer away), or to use the judge to choose the words. Map to the \textbf{whole} list, with the
+agent's own model.
+\textbf{What to expect}: A2/A3 mainly raise \emph{strict}; lenient already forgives synonyms, so it gains mostly from
+fewer drops (consistent names, A4) and the gap between strict and lenient shrinks. That shrinking is the sign the mapping
+works, not a trick. Report both.
+\end{note}
 \begin{warn}
 \textbf{Keep frames as in Exp~1} (\texttt{--frame\_sampling\_factor 1}) in this run, so its gain is from A1--A6 alone.
 \textbf{Engineering before the run:} (E1) push the runner fix that passes \texttt{--frame\_sampling\_factor} (Aditi's local
