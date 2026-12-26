@@ -1,0 +1,250 @@
+id,kind,human_label,agent_label,acceptable,note,_judge_class
+158,object,chair,bed,,model,semantic overlap
+15,object,pizza,grain,,model,semantic overlap
+196,relation,on,leaning on,,model,synonym
+89,relation,kicking,touching,,model,hypernym/hyponym
+241,object,ground,carpet,,model,semantic overlap
+207,object,sink,container,,model,hypernym/hyponym
+66,relation,on,running on,,model,synonym
+117,object,others,adult,,model,hypernym/hyponym
+48,object,beverage,water,,model,hypernym/hyponym
+18,object,glove,pants,,model,semantic overlap
+220,object,sink,toilet,,model,semantic overlap
+155,relation,holding,hugging,,model,semantic overlap
+5,relation,pointing to,looking at,,model,semantic overlap
+189,object,board,mat,,model,semantic overlap
+142,relation,running on,standing on,,model,synonym
+190,object,teapot,pot,,model,hypernym/hyponym
+74,object,bottle,pot,,model,semantic overlap
+223,object,rack,stand,,model,synonym
+60,object,box,carton,,model,hypernym/hyponym
+222,object,drawer,table,,model,semantic overlap
+73,relation,getting down on,on,,model,synonym
+247,object,bucket,pan,,model,semantic overlap
+224,object,bucket,pot,,model,semantic overlap
+240,relation,sitting on,crawling on,,model,synonym
+32,object,bottle,teapot,,model,semantic overlap
+61,object,others,bed,,model,hypernym/hyponym
+40,relation,standing on,on,,model,synonym
+200,relation,licking,touching,,model,hypernym/hyponym
+183,object,cloth,cover,,model,semantic overlap
+93,relation,stepping on,walking on,,model,synonym
+145,object,oven,toaster,,model,semantic overlap
+198,relation,sitting on,leaning on,,model,semantic overlap
+172,object,plant,tree,,model,hypernym/hyponym
+148,object,water,pool,,model,semantic overlap
+236,object,tray,bowl,,model,semantic overlap
+187,relation,touching,caressing,,model,hypernym/hyponym
+95,relation,touching,standing on,,model,hypernym/hyponym
+188,relation,running on,on,,model,synonym
+50,relation,touching,grabbing,,model,hypernym/hyponym
+150,relation,playing with,dribbling,,model,hypernym/hyponym
+31,object,pan,spatula,,model,semantic overlap
+67,relation,standing on,running on,,model,synonym
+122,object,cover,mat,,model,hypernym/hyponym
+192,relation,pulling,playing with,,model,semantic overlap
+41,relation,brushing,touching,,model,hypernym/hyponym
+7,relation,lying on,walking on,,model,synonym
+80,object,basket,container,,model,hypernym/hyponym
+138,object,mat,carpet,,model,synonym
+229,object,rag,cloth,,model,hypernym/hyponym
+6,object,knife,spatula,,model,semantic overlap
+82,object,meat,grain,,model,semantic overlap
+197,relation,stepping on,touching,,model,hypernym/hyponym
+17,relation,hugging,touching,,model,hypernym/hyponym
+156,object,shelf,table,,model,semantic overlap
+58,relation,walking on,touching,,model,hypernym/hyponym
+110,relation,next to,in front of,,model,semantic overlap
+134,relation,touching,kissing,,model,hypernym/hyponym
+105,relation,holding,guiding,,model,semantic overlap
+57,object,egg,bread,,model,semantic overlap
+71,relation,standing on,kneeling on,,model,synonym
+120,relation,pulling,touching,,model,hypernym/hyponym
+121,object,table,stand,,model,semantic overlap
+103,relation,stepping on,on,,model,synonym
+130,relation,sitting on,kneeling on,,model,synonym
+139,object,curtain,cloth,,model,hypernym/hyponym
+212,object,spoon,others,,model,hypernym/hyponym
+245,object,bowl,teapot,,model,semantic overlap
+169,object,bread,fruit,,model,semantic overlap
+115,object,glasses,glass,,model,identical
+45,relation,on,stepping on,,model,synonym
+246,object,others,board,,model,hypernym/hyponym
+72,object,stove,container,,model,semantic overlap
+79,object,glove,cloth,,model,semantic overlap
+199,relation,walking on,standing on,,model,synonym
+165,object,light,lamp,,model,hypernym/hyponym
+140,object,glass,glasses,,model,identical
+217,relation,catching,touching,,model,hypernym/hyponym
+76,relation,sitting on,on,,model,synonym
+184,relation,holding,pouring from,,model,semantic overlap
+96,relation,standing on,lying on,,model,synonym
+8,object,spray,bottle,,model,hypernym/hyponym
+46,relation,on,walking on,,model,synonym
+218,relation,walking on,crouching on,,model,synonym
+137,relation,sitting on,standing on,,model,synonym
+170,relation,kissing,touching,,model,hypernym/hyponym
+85,relation,touching,on,,model,hypernym/hyponym
+88,object,bowl,container,,model,hypernym/hyponym
+201,relation,carrying,picking,,model,semantic overlap
+176,relation,touching,hitting,,model,hypernym/hyponym
+92,relation,sitting on,over,,model,semantic overlap
+210,object,plant,grass,,model,hypernym/hyponym
+123,object,bowl,others,,model,hypernym/hyponym
+160,relation,on,lying on,,model,synonym
+64,object,pan,oven,,model,semantic overlap
+27,object,mat,cloth,,model,semantic overlap
+146,relation,biting,touching,,model,hypernym/hyponym
+78,object,bottle,container,,model,hypernym/hyponym
+162,object,cup,container,,model,hypernym/hyponym
+238,object,washer,microwave,,model,semantic overlap
+194,relation,kissing,caressing,,model,semantic overlap
+2,relation,lying on,sitting on,,model,synonym
+215,object,ballon,toy,,model,hypernym/hyponym
+151,relation,on,sitting on,,model,synonym
+26,object,glove,cover,,model,hypernym/hyponym
+131,relation,caressing,touching,,model,hypernym/hyponym
+53,relation,walking on,sitting on,,model,synonym
+12,relation,picking,holding,,model,semantic overlap
+83,object,bottle,bucket,,model,semantic overlap
+47,object,glass,can,,model,semantic overlap
+203,relation,catching,carrying,,model,semantic overlap
+68,object,glass,container,,model,hypernym/hyponym
+193,object,teapot,cup,,model,semantic overlap
+34,relation,squatting on,running on,,model,synonym
+75,object,bowl,spoon,,model,semantic overlap
+111,object,ground,floor,,model,synonym
+239,object,knife,scissor,,model,semantic overlap
+4,relation,stepping on,standing on,,model,synonym
+112,relation,running on,chasing,,model,semantic overlap
+20,object,condiment,meat,,model,semantic overlap
+136,object,mat,cover,,model,hypernym/hyponym
+44,relation,playing,playing with,,model,synonym
+213,relation,standing on,sitting on,,model,synonym
+51,object,rag,curtain,,model,semantic overlap
+33,object,mop,brush,,model,semantic overlap
+98,object,bag,can,,model,semantic overlap
+21,object,pan,tray,,model,semantic overlap
+177,relation,beside,next to,,model,synonym
+81,relation,running on,lying on,,model,synonym
+141,relation,touching,stepping on,,model,hypernym/hyponym
+35,relation,holding,picking,,model,semantic overlap
+11,object,floor,wall,,model,semantic overlap
+195,object,curtain,cover,,model,hypernym/hyponym
+114,relation,walking on,kneeling on,,model,synonym
+147,object,fridge,cabinet,,model,semantic overlap
+127,relation,stirring,touching,,model,semantic overlap
+125,object,slide,toy,,model,hypernym/hyponym
+25,relation,guiding,holding,,model,semantic overlap
+174,relation,touching,brushing,,model,hypernym/hyponym
+52,object,pot,container,,model,hypernym/hyponym
+19,object,cup,jar,,model,semantic overlap
+0,object,pot,spoon,,model,semantic overlap
+205,object,chopstick,chopsticks,,model,identical
+28,object,cabinet,container,,model,hypernym/hyponym
+30,relation,on,in front of,,model,semantic overlap
+132,object,others,bathtub,,model,hypernym/hyponym
+167,relation,lying on,running on,,model,synonym
+23,object,meat,cheese,,model,semantic overlap
+94,object,others,bottle,,model,hypernym/hyponym
+185,object,cabinet,basket,,model,semantic overlap
+173,relation,brushing,cleaning,,model,hypernym/hyponym
+159,object,cup,teapot,,model,semantic overlap
+128,object,guitar,piano,,model,semantic overlap
+248,object,pot,can,,model,semantic overlap
+118,object,fridge,toaster,,model,semantic overlap
+3,relation,on,standing on,,model,synonym
+143,object,cabinet,table,,model,semantic overlap
+180,object,table,drawer,,model,semantic overlap
+244,relation,touching,holding,,model,hypernym/hyponym
+152,object,towel,cloth,,model,hypernym/hyponym
+70,object,brush,plant,,model,hypernym/hyponym
+234,relation,running on,stepping on,,model,synonym
+42,object,cup,tray,,model,semantic overlap
+119,object,wall,barrier,,model,hypernym/hyponym
+108,relation,on,kneeling on,,model,synonym
+126,relation,sitting on,lying on,,model,synonym
+211,object,carpet,mat,,model,synonym
+191,object,child,baby,,model,hypernym/hyponym
+86,relation,squatting on,sitting on,,model,synonym
+214,object,cake,pizza,,model,semantic overlap
+221,object,floor,ground,,model,synonym
+16,object,stand,table,,model,semantic overlap
+90,object,toy,ballon,,model,hypernym/hyponym
+97,object,carpet,cover,,model,hypernym/hyponym
+225,object,oven,washer,,model,semantic overlap
+56,relation,holding,carrying,,model,hypernym/hyponym
+69,object,tree,plant,,model,hypernym/hyponym
+1,object,dustbin,container,,model,hypernym/hyponym
+91,relation,pushing,touching,,model,hypernym/hyponym
+163,relation,carrying,touching,,model,hypernym/hyponym
+206,relation,playing with,playing,,model,synonym
+208,object,board,tray,,model,semantic overlap
+63,relation,on,crawling on,,model,synonym
+77,object,teapot,container,,model,hypernym/hyponym
+87,relation,squatting on,walking on,,model,synonym
+216,relation,next to,behind,,model,semantic overlap
+38,object,cloth,blanket,,model,hypernym/hyponym
+235,object,mop,cloth,,model,semantic overlap
+109,object,glass,bottle,,model,semantic overlap
+24,relation,carrying,holding,,model,hypernym/hyponym
+102,object,washer,oven,,model,semantic overlap
+149,object,pot,teapot,,model,hypernym/hyponym
+54,relation,holding,touching,,model,hypernym/hyponym
+243,relation,squatting on,standing on,,model,synonym
+232,object,flower,plant,,model,hypernym/hyponym
+209,object,box,container,,model,hypernym/hyponym
+84,object,grass,plant,,model,hypernym/hyponym
+9,object,microphone,guitar,,model,semantic overlap
+129,object,rag,towel,,model,semantic overlap
+219,object,fridge,container,,model,hypernym/hyponym
+179,object,pot,bucket,,model,semantic overlap
+55,object,tray,plate,,model,semantic overlap
+164,object,blanket,cloth,,model,hypernym/hyponym
+106,object,rack,container,,model,semantic overlap
+227,object,beverage,milk,,model,hypernym/hyponym
+107,object,microwave,oven,,model,hypernym/hyponym
+204,object,bag,container,,model,hypernym/hyponym
+230,object,candle,light,,model,hypernym/hyponym
+182,object,paper,foil,,model,semantic overlap
+99,relation,touching,wearing,,model,hypernym/hyponym
+43,relation,lying on,on,,model,synonym
+49,object,fridge,pot,,model,semantic overlap
+124,object,ball,toy,,model,hypernym/hyponym
+29,object,rack,table,,model,semantic overlap
+186,object,egg,vegetable,,model,semantic overlap
+116,object,others,gate,,model,hypernym/hyponym
+135,object,sand,ground,,model,semantic overlap
+104,object,spoon,plate,,model,semantic overlap
+100,object,vegetable,fruit,,model,semantic overlap
+144,relation,squatting on,touching,,model,hypernym/hyponym
+171,object,slide,shoe,,model,hypernym/hyponym
+14,relation,standing on,walking on,,model,synonym
+65,object,stand,rack,,model,synonym
+153,relation,running on,walking on,,model,synonym
+39,object,water,beverage,,model,hypernym/hyponym
+178,object,drawer,countertop,,model,semantic overlap
+101,object,plate,container,,model,hypernym/hyponym
+10,object,vegetable,plant,,model,hypernym/hyponym
+13,relation,holding,catching,,model,semantic overlap
+175,object,oven,container,,model,semantic overlap
+37,relation,walking on,running on,,model,synonym
+157,relation,cutting,cooking,,model,semantic overlap
+154,object,baby,child,,model,hypernym/hyponym
+168,relation,touching,lying on,,model,hypernym/hyponym
+161,relation,squatting on,on,,model,synonym
+59,relation,sitting on,walking on,,model,synonym
+133,object,toy,ball,,model,hypernym/hyponym
+228,object,tray,drawer,,model,semantic overlap
+242,object,teapot,plate,,model,semantic overlap
+226,relation,walking on,on,,model,synonym
+233,object,bottle,spray,,model,semantic overlap
+237,object,cloth,towel,,model,hypernym/hyponym
+113,object,fence,barrier,,model,hypernym/hyponym
+231,relation,touching,hugging,,model,hypernym/hyponym
+36,object,piano,guitar,,model,semantic overlap
+22,object,bed,table,,model,semantic overlap
+62,object,rack,drawer,,model,semantic overlap
+166,object,board,skateboard,,model,hypernym/hyponym
+181,relation,hugging,playing with,,model,semantic overlap
+202,object,towel,sponge,,model,semantic overlap

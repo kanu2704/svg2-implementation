@@ -181,6 +181,8 @@ def make(a):
         if v is None:
             continue
         spans = json.loads(r["spans"])
+        if min(float(x[0]) for x in spans) >= v.duration:
+            continue                                   # human time after the video's end: no known answer
         covered = any(s.used_window and overlaps([list(s.used_window)], spans) for s in v.steps
                       if s.tool in ("skim", "focus"))
         lab = "too_coarse" if covered else "never_planned"
@@ -360,6 +362,7 @@ def score(a):
              "With two models, only answers on which both agree are kept (the rest: unsure).", ""]
     body = []
     trusted = {}
+    fam_note = []
     for j in JOBS:
         ctrl = [q for q in qs.values() if q["job"] == j and q["kind"] == "control"]
         real = [q for q in qs.values() if q["job"] == j and q["kind"] == "real"]
@@ -379,12 +382,20 @@ def score(a):
             body.append([j, t, f"{len([q for q in real if q['id'] in ans[t]])}/{len(real)}", f"{ok}/{len(got)}",
                          f"{acc:.0%}" if got else "-", ya, na, ct])
         k, n = _kappa([(ans[tags[0]].get(q["id"]), ans[tags[-1]].get(q["id"])) for q in real]) if len(tags) > 1 else (float("nan"), 0)
+        if j == "T5":   # never_planned and too_coarse overlap (the overview covers every time): also count them as one
+            cov = {"never_planned", "too_coarse"}
+            for t in tags:
+                fam = [q for q in ctrl if q["id"] in ans[t]]
+                okf = sum((ans[t][q["id"]] in cov) == (q["expected"] in cov) for q in fam)
+                fam_note.append(f"T5 controls, {t}: {okf}/{len(fam)} if never_planned and too_coarse count as one "
+                                f"('not looked at closely').")
         trusted[j] = bool(accs) and all(x == x and x >= TRUST for x in accs) and (len(tags) == 1 or (n and k >= MIN_KAPPA))
         body[-1].append(f"{k:.2f} (n={n})" if n else "-")
         body[-1].append("YES" if trusted[j] else "no")
     hdr = ["job", "model", "real answered", "controls right", "accuracy", "yes-controls said yes",
            "no-controls said no", "real: cannot_tell", "kappa A-B (real)", "trusted"]
     lines.append(md_table(hdr, [r + [""] * (len(hdr) - len(r)) for r in body]))
+    lines += [""] + fam_note
     lines.append("")
 
     def final(q):
