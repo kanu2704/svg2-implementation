@@ -212,7 +212,7 @@ Who reads: planned as two people; since no people are available, two different m
 control cases whose answer is known (Section~\ref{sec:auto}). Their labels are used only if each gets $\ge$85\% of the
 controls right and the two agree (kappa $\ge 0.6$). Output: the share of each label among missed relations, e.g.\
 ``F1 is mostly \emph{vlm\_wrong}'' (fix: better model or prompt) or ``mostly \emph{label\_doubt}'' (the loss is in the data).
-\textbf{Status}: 40 cases and 17 controls are ready; not run yet.
+\textbf{Status}: done on 150 cases with one model (Sonnet); results in Section~\ref{sec:t5}, waiting for the 30-case check.
 
 \clearpage
 %=====================================================================
@@ -857,6 +857,77 @@ Each fact still matters on its own.
 \end{itemize}
 
 
+\clearpage
+%=====================================================================
+\section{Test 5 results: why the relations were missed (Exp 1, model reader)}\label{sec:t5}
+%=====================================================================
+\begin{note}
+\textbf{What was done.} 150 missed human relations from Exp~1 (F1 60, F4 30, F5 20, F0 15, F3 15, F2 10; 100 videos,
+50 VidOR, 48 EPIC, 52 Ego4D) plus 44 control cases were read by \textbf{one model}, \texttt{agy/claude-sonnet-5-5-medium}
+(run by Aditi, 26 Dec, 194 calls, 0 errors). For each case it got the agent's whole trace, the final graph and 4 frames
+from the relation's time, and chose one main reason (plus up to two extra) from the 11 labels (Section~\ref{sec:defs}).
+\textbf{Status: not yet confirmed by a person.} Kanu checks 30 of its answers (\texttt{REVIEW\_model\_labels.xlsx});
+if about 24 or more are right, the labels below stand.
+\end{note}
+
+\subsection*{Can the reader be trusted? The control cases}
+The controls are F0 relations whose cause the logs prove: a skim covered the time but no frame fell inside
+(\emph{too\_coarse}, 36 cases), or no skim or focus covered it (\emph{never\_planned}, 8 cases).
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}L{6.2cm} c X@{}}
+\toprule
+\textbf{Counting} & \textbf{Right} & \textbf{Comment} \\
+\midrule
+Exact label & 30 / 44 = \textbf{68\%} & below the 85\% rule: ``not trusted'' \\
+\emph{never\_planned} and \emph{too\_coarse} counted as one & 37 / 44 = 84\% & the two overlap: the overview covers every time with a few frames \\
+same, without the 2 impossible controls & 37 / 42 = \textbf{88\%} & 2 controls had human times \emph{after the end of the video} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Reading the 14 misses one by one: 7 were \emph{too\_coarse} answered as \emph{never\_planned}, but the model's own
+explanation describes too\_coarse (``the skim covered 64--107\,s with frames 6\,s apart, so none landed in
+78.4--80.2\,s''); 2 were \emph{label\_doubt} for human times past the video's end (correct); 2 were \emph{wrong\_query}
+with ``too sparse'' in the explanation; 2--3 were real mistakes or doubtful. So the reader understands the cases; the
+exact-label score is low mainly because two labels overlap. The second way of counting was chosen \emph{after} seeing
+the result, so the person's 30-case check decides.
+
+\subsection*{The reasons, per Test 1 stage (main label; number of cases)}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}L{3.4cm} c X@{}}
+\toprule
+\textbf{Stage (cases)} & \textbf{Top reason} & \textbf{All main labels} \\
+\midrule
+F1 seen, not described (60) & renamed / merged & renamed\_or\_merged 22, seen\_then\_ignored 14, too\_coarse 8, label\_doubt 7, other 5, \textbf{vlm\_wrong 3}, wrong\_query 1 \\
+F4 wrong predicate (30) & renamed / merged & renamed\_or\_merged 10, other 6, vlm\_wrong 5, seen\_then\_ignored 4, too\_coarse 2, label\_doubt 2, tool\_mismatch 1 \\
+F5 wrong time (20) & too few frames & too\_coarse 9, other 5, seen\_then\_ignored 5, vlm\_wrong 1 \\
+F3 not written (15) & seen, then ignored & seen\_then\_ignored 11, renamed\_or\_merged 2, too\_coarse 1, label\_doubt 1 \\
+F2 object missing (10) & renamed / merged & renamed\_or\_merged 9, seen\_then\_ignored 1 \\
+F0 not looked at (15) & too few frames & too\_coarse 6, never\_planned 4, other 2, wrong\_query 2, label\_doubt 1 \\
+\midrule
+All 150 & & renamed\_or\_merged 43, seen\_then\_ignored 35, too\_coarse 26, other 18, label\_doubt 11, vlm\_wrong 9, never\_planned 4, wrong\_query 3, tool\_mismatch 1 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{What it says, simply} (if the 30-case check confirms it)
+\begin{itemize}[nosep,leftmargin=1.2em]
+\item \textbf{F1 is mostly not the vision model}: only 3 of 60 are \emph{vlm\_wrong}. The biggest reason is
+      \textbf{naming} (22: the agent saw it but used other words, e.g.\ \emph{wooden spoon} for \emph{spatula}, \emph{TV stand} for
+      \emph{cabinet}, \emph{rug / carpet} for \emph{mat}, or gave the relation to another person), then \textbf{the answer step ignoring a reply} (14). So F1 is fixed by better naming
+      (mapping reply names to the PVSG words) and by the running list of reply triplets (Section~\ref{sec:f3}), not by
+      a better vision model.
+\item \textbf{Wrong times (F5) come from frames being too sparse} (9 of 20): this supports more frames (Exp~3) and a
+      timing pass on each relation's start and end.
+\item \textbf{F3 is the answer step forgetting} (11 of 15 \emph{seen\_then\_ignored}), as the F3 check found.
+\item \textbf{About 7\% of missed relations have doubtful human labels} (11 of 150 \emph{label\_doubt}), including
+      human times after the video's end. These cannot be fixed in the agent.
+\item 18 \emph{other} (12\%): reasons outside the list; their notes are in \texttt{T5\_labels.csv}.
+\end{itemize}
+
+Files: \texttt{results/agent\_interp/pvsg\_train\_full\_strict/auto/} (\texttt{AUTO\_REPORT.md},
+\texttt{T5\_labels.csv}, \texttt{answers\_C.jsonl}) and \texttt{\ldots/test5/REVIEW\_model\_labels.xlsx}.
+
+
 %=====================================================================
 \section{What to try next (on train)}
 %=====================================================================
@@ -864,8 +935,8 @@ Each fact still matters on its own.
 \item \textbf{More frames per tool call} (F0 for short actions, and F5: times can only be as exact as the frames are dense).
       Done as Exp~3: it works (Section~\ref{sec:exp23}). Keep it.
 \item \textbf{Find out why F1 happens before changing anything}: the skim prompt \emph{already} asks for every static
-      relation (``mandatory''), so a prompt change is not the obvious fix. Test 5 (model labelling) will say whether F1 is
-      the vision model (\emph{vlm\_wrong}), naming, or doubtful human labels.
+      relation (``mandatory''), so a prompt change is not the obvious fix. Test 5 says F1 is mostly naming (renamed or merged)
+      and the answer step ignoring replies, rarely the vision model (Section~\ref{sec:t5}): map reply names to the PVSG words.
 \item \textbf{Keep a running list of reply triplets for the answer step} (F3: relations said once, early, in a long history are dropped; Section~\ref{sec:f3}).
 \item \textbf{Run the model labelling} (Section~\ref{sec:auto}) to learn whether the ``unlabelled, supported'' predictions are true.
 \end{enumerate}
@@ -989,9 +1060,9 @@ Test 1 relation funnel & yes & no & none \\
 Test 2 prediction funnel & yes & no & T2: are the ``unlabelled'' predictions true? \\
 Test 3 object funnel & yes & no & T3: were the lost objects really visible? \\
 Test 4 natural + suspects & yes & no & none \\
-Test 4 interventions & no & \textbf{yes}: baseline + I3 only, 40 train videos each (Section~\ref{sec:t4plan}) & none \\
+Test 4 interventions & yes (I3) & \textbf{yes}: baseline + I3 only, 40 train videos each (Section~\ref{sec:t4plan}) & none \\
 Test 4 I9 judge audit & questions ready & no & T4: are the judge's verdicts right? \\
-Test 5 trace reasons & cases ready & no & T5: why was each relation missed? \\
+Test 5 trace reasons & yes (150 cases, Sonnet; 30-case check pending) & no & T5: why was each relation missed? \\
 \bottomrule
 \end{tabularx}
 \end{center}
