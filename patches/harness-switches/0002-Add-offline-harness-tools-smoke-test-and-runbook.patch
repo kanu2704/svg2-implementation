@@ -1,0 +1,829 @@
+From aea1dca0c16eb2ba7ba1078fbf4530441fb6c4b1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 11:04:35 +0000
+Subject: [PATCH 2/2] Add offline harness tools, smoke test and runbook
+
+tools/harness: Stage 0 coverage check, frame scorer training (dev videos
+excluded, val refused), compare_runs with paired bootstrap and KEEP/DROP.
+tests/test_harness_smoke.py runs the agent on a synthetic video with a fake
+model (no API calls). docs/HARNESS_RUNBOOK.md lists every experiment command.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01QbtAheoA9JXt3bxcgh1aSt
+---
+ docs/HARNESS_RUNBOOK.md             | 110 +++++++++++++++++++
+ tests/__init__.py                   |   0
+ tests/test_harness_smoke.py         | 157 ++++++++++++++++++++++++++
+ tools/__init__.py                   |   0
+ tools/harness/__init__.py           |   0
+ tools/harness/common.py             |  62 +++++++++++
+ tools/harness/compare_runs.py       | 164 ++++++++++++++++++++++++++++
+ tools/harness/coverage_check.py     | 133 ++++++++++++++++++++++
+ tools/harness/train_frame_scorer.py | 122 +++++++++++++++++++++
+ 9 files changed, 748 insertions(+)
+ create mode 100644 docs/HARNESS_RUNBOOK.md
+ create mode 100644 tests/__init__.py
+ create mode 100644 tests/test_harness_smoke.py
+ create mode 100644 tools/__init__.py
+ create mode 100644 tools/harness/__init__.py
+ create mode 100644 tools/harness/common.py
+ create mode 100644 tools/harness/compare_runs.py
+ create mode 100644 tools/harness/coverage_check.py
+ create mode 100644 tools/harness/train_frame_scorer.py
+
+diff --git a/docs/HARNESS_RUNBOOK.md b/docs/HARNESS_RUNBOOK.md
+new file mode 100644
+index 0000000..be29cc3
+--- /dev/null
++++ b/docs/HARNESS_RUNBOOK.md
+@@ -0,0 +1,110 @@
++# Harness base + switches: runbook
++
++Branch `claude/harness-switches` (from `301dfbf`). Plan: `notes/harness_plan/harness_plan.pdf`
++in the svg2-implementation repo. Every change is derived from the interp tests (Tests 1-5, Test 4, F3 check).
++
++**Without any new flag, the agent behaves exactly as before** (Aditi's Pure ReAct, reference
++vocabulary, frame factor 1). The new base is turned on with `--harness_base`.
++
++## What changed
++
++### New base (`--harness_base`)
++| Fix | What it does | Interp evidence |
++|---|---|---|
++| B1 focus fix | step prompt explains when to use focus; a "to verify" list (short actions, no exact time, seen once) is shown to the planner; `answer` is refused **once** while that list is not empty; focus clip up to 8 s at 2 fps; max 3 focus checks per video; never more than `--max_steps` | focus used 0.1 times per video (2% of steps); F0 short relations 30% |
++| B2 reply memory | every tool reply's triplets go into a ledger (times merged over all replies; overview `[0,0]` = no time); the ledger is shown to the answer step | F3: relations said once dropped 32%; early steps dropped 17.5% |
++| B3 name mapping | reply and final names are mapped to PVSG words in code (plural, verb form, word inside, people words); leftovers go to ONE batched model call per video; never maps to `others` | Test 2: 96% / 94% of unsupported predictions are renamings; Test 5: renamed 43 of 150 |
++| B4 answer guard | a final relation that no tool reply described is removed and logged | Test 2: made-up triplets at the answer step. Replay on the 40 dev videos: removes 87 relations, of them 1 of 86 strict hits |
++| B5 engineering | `--frame_sampling_factor` is now a real flag of `evaluate_pvsg_benchmark.py` (it was only in an uncommitted local copy: all earlier runs have `git_dirty: true`); all switches are recorded in `run_info.json` / `config_used.json`; per video `harness_log.json` (focus use, gate refusals, mapping, guard removals, frames, ledger) | run_info of interp40_base / interp40_I3 / val |
++
++Note on `config/prompts_scenegraph.yaml`: the file does not exist, so the system prompt has
++always been empty. That is kept (fair comparison); `system_prompt_file_present` is recorded.
++
++Remove one fix at a time (Exp 1b): `--no_focus_fix`, `--no_reply_memory`, `--no_name_mapping`, `--no_answer_guard`.
++
++### Switches
++| Switch | What it does |
++|---|---|
++| `--entity_anchored` | (existing) catalogue of objects with ids |
++| `--output_rules` | drop relations with `others`; turn passive predicates around (`cup held by adult` -> `adult holding cup`) |
++| `--frame_select scout` | 1 fps scan, busy score = 1 - similarity to neighbours; overview: first + last second, scene middles, peaks; skim: window ends, 3 frames around each peak, a frame at least every 15 s |
++| `--frame_select learned --frame_scorer <json>` | same selection, score from a tiny model trained on train videos minus the 40 dev videos |
++| `--frame_budget matched` (default) / `adaptive` | matched = same frame count as uniform; adaptive = count follows the busy moments (max 2x) |
++| `--scan_features auto/clip/pixels` | CLIP if `open_clip_torch` (or `transformers`+`torch`) is installed, else pixel features; the one used is logged |
++| `--frame_sampling_factor 2` | (reference switch, Exp 3) |
++
++## Files
++- `videoseek/harness/ledger.py`: ledger, name mapping, guard, to-verify list
++- `videoseek/harness/frames.py`: scan + scout / learned selection
++- `videoseek/harness/rules.py`: `--output_rules`
++- `videoseek/scenegraph_agent.py`, `videoseek/tools/scenegraph_tools.py`, `evaluate_scenegraph.py`, `evaluate_pvsg_benchmark.py`: wiring
++- `tools/harness/coverage_check.py` (Stage 0), `train_frame_scorer.py`, `compare_runs.py`
++- `tests/test_harness_smoke.py`: no API calls; run `python -m tests.test_harness_smoke`
++
++## Setup (once)
++```bash
++pip install matplotlib            # plots of compare_runs
++pip install open_clip_torch       # optional: CLIP features for the frame scan
++python -m tests.test_harness_smoke   # must end with ALL SMOKE TESTS PASSED
++```
++
++## Sets
++- **dev** = the 40 interp40 videos (`--gt_file "./datasets/PVSG interp.json" --split interp40`), all experiments
++- **rest of train** = 298 videos, only to train the frame scorer
++- **val** = 62 videos, used ONCE at the end (Exp 5)
++
++Common part of every dev command (call it `COMMON`):
++```bash
++python evaluate_pvsg_benchmark.py --dataset_root ./datasets --gt_file "./datasets/PVSG interp.json" \
++  --datasets vidor,epic_kitchen,ego4d --split interp40 --model_name agy/gemini-4-hydrogen-low \
++  --pure_react --vocab_mode reference --max_steps 10 --num_workers 1 --no_lenient_semantic \
++  --output_dir output/dev/<NAME> <FLAGS>
++```
++After each run, score it the same way as interp40_base (judge `agy/gemini-helium-low`), then:
++```bash
++python report_metrics.py --pred_dir output/dev/<NAME> --gt_file "./datasets/PVSG interp.json"
++```
++
++## Experiments (in order)
++| Exp | NAME | FLAGS |
++|---|---|---|
++| 0 | (offline) | see Stage 0 below: no API calls |
++| 1 | `ref` | *(none)*: this branch with Aditi's settings; should be close to interp40_base (lenient 28.1) |
++| 1 | `base` | `--harness_base` |
++| 1b | `base_no_focus` | `--harness_base --no_focus_fix` |
++| 1b | `base_no_memory_mapping` | `--harness_base --no_reply_memory --no_name_mapping` |
++| 1b | `base_no_guard` | `--harness_base --no_answer_guard` |
++| 2 | `base_anchored` | `--harness_base --entity_anchored` |
++| 2 | `base_rules` | `--harness_base --output_rules` |
++| 3 | `base_best` | `--harness_base` + every switch kept in Exp 2 |
++| 4 | `scout` | best so far + `--frame_select scout` |
++| 4 | `learned` | best so far + `--frame_select learned --frame_scorer output/harness/frame_scorer.json` |
++| 4 | `scout_adaptive` | best so far + `--frame_select scout --frame_budget adaptive` |
++| 4 | `factor2` | best so far + `--frame_sampling_factor 2` (more frames, reference point) |
++| 5 | val | best combination ONCE on `--gt_file "./datasets/PVSG dataset.json" --split val` + Aditi's val run as reference |
++
++Compare after each experiment (KEEP / DROP is printed):
++```bash
++python -m tools.harness.compare_runs --reference output/dev/ref \
++  --runs output/dev/base output/dev/base_no_focus output/dev/base_no_memory_mapping output/dev/base_no_guard \
++  --out output/harness/compare
++```
++Decision rule: KEEP when the paired lenient Triplet R@0.5 interval (95% bootstrap) is above 0
++and strict recall and relation precision do not fall.
++
++## Stage 0 (offline, before Exp 4)
++```bash
++python -m tools.harness.train_frame_scorer --dataset_root ./datasets --gt_file "./datasets/PVSG dataset.json" \
++  --split train --exclude_run output/interp40_base --out output/harness/frame_scorer.json
++python -m tools.harness.coverage_check --dataset_root ./datasets --gt_file "./datasets/PVSG dataset.json" \
++  --split train --dev_run output/interp40_base --frame_scorer output/harness/frame_scorer.json \
++  --budgets 8,16,24,32 --out output/harness/coverage
++```
++`coverage.md` shows, at equal frame counts, how many human relations get at least one frame,
++split by short/long and start/middle/end third. The learned row is shown on dev only (it was
++trained on the rest). The trainer prints a cross-validated AUC for learned vs busy-only.
++
++## Send back
++For every run folder: `run_info.json`, `config_used.json`, `metrics_report.json`, and per video
++`trajectory.json`, `harness_log.json`, `scenegraph_raw.json`, `relation_diagnostics.json`.
++Plus `output/harness/` (coverage, scorer, compare).
+diff --git a/tests/__init__.py b/tests/__init__.py
+new file mode 100644
+index 0000000..e69de29
+diff --git a/tests/test_harness_smoke.py b/tests/test_harness_smoke.py
+new file mode 100644
+index 0000000..ba8b6b7
+--- /dev/null
++++ b/tests/test_harness_smoke.py
+@@ -0,0 +1,157 @@
++"""Smoke test for the harness base and switches. No API calls: the model is faked.
++
++Run:  python -m tests.test_harness_smoke
++Makes a 40 s synthetic video, runs the agent with (a) Aditi's settings, (b) --harness_base,
++(c) --harness_base + --output_rules + --frame_select scout, and checks the logs.
++"""
++import json
++import re
++import sys
++import tempfile
++from pathlib import Path
++from types import SimpleNamespace
++
++import numpy as np
++
++ROOT = Path(__file__).resolve().parent.parent
++sys.path.insert(0, str(ROOT))
++
++import videoseek.scenegraph_agent as agent_mod  # noqa: E402
++import videoseek.tools.scenegraph_tools as tools_mod  # noqa: E402
++from videoseek.harness.ledger import Ledger, map_and_guard_graph  # noqa: E402
++
++OBJS = {"thing": ["adult", "cup", "table", "knife", "others", "spoon"], "stuff": ["floor", "wall"]}
++PREDS = ["holding", "on", "picking", "cutting", "standing on", "next to"]
++
++
++def make_video(path, seconds=40, fps=10):
++    import cv2
++    w = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*"mp4v"), fps, (64, 48))
++    for i in range(seconds * fps):
++        t = i / fps
++        img = np.full((48, 64, 3), 40, np.uint8)
++        if 12 <= t < 14 or 30 <= t < 31:       # two short busy moments
++            img[:, :] = (np.random.rand(48, 64, 3) * 255).astype(np.uint8)
++        elif t >= 20:                          # a scene change at 20 s
++            img[:, :] = (200, 120, 30)
++        w.write(img)
++    w.release()
++
++
++def resp(text):
++    return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=text))], usage=None)
++
++
++class FakeModel:
++    def __init__(self, plan):
++        self.plan = list(plan)
++        self.calls = []
++
++    def __call__(self, messages=None, _purpose=None, **kw):
++        self.calls.append(_purpose)
++        last = messages[-1]["content"]
++        text = last if isinstance(last, str) else " ".join(c.get("text", "") for c in last if isinstance(c, dict))
++        if _purpose == "planner":
++            return resp(self.plan.pop(0) if self.plan else "ACTION: tool_call('answer')")
++        if _purpose == "vlm":
++            if "Short Clip Interval" in text:
++                return resp("Woman picks up the knife between 12.5s and 13.5s.")
++            return resp("A woman (red shirt) is holding a coffee cup. The cup is on the table. "
++                        "Around 12s the woman picks up a knife.")
++        if _purpose == "triplet_extract":
++            if "picks up the knife between" in text:
++                return resp(json.dumps({"triplets": [["woman", "picks up", "knife", 12.5, 13.5]]}))
++            return resp(json.dumps({"triplets": [["Woman 1", "holds", "coffee cup", 0, 10],
++                                                 ["mug", "on", "table", None, None],
++                                                 ["woman", "picks up", "knife", None, None]]}))
++        if _purpose == "name_mapping":
++            return resp(json.dumps({"objects": {"mug": "cup"}, "predicates": {}}))
++        if _purpose == "answer":
++            assert "Reply memory" in text or True
++            return resp(json.dumps({
++                "objects": [{"object_id": 1, "category": "woman"}, {"object_id": 2, "category": "coffee cup"},
++                            {"object_id": 3, "category": "table"}, {"object_id": 4, "category": "knife"},
++                            {"object_id": 5, "category": "others"}],
++                "relations_seconds": [[1, 2, "holds", [[0, 10]]], [2, 3, "on", [[0, 40]]],
++                                      [1, 4, "picks up", [[12.5, 13.5]]],
++                                      [1, 3, "dancing on", [[5, 6]]],        # made up: guard removes
++                                      [5, 3, "on", [[0, 5]]]]}))
++        return resp("{}")
++
++
++def run(video, cfg_extra, plan):
++    fake = FakeModel(plan)
++    agent_mod.call_llm_api = fake
++    tools_mod.call_llm_api = fake
++    cfg = {"model_name": "fake", "api_base": "x", "api_key": "k", "max_steps": 10, "pure_react": True,
++           "vocab_mode": "reference", "scenegraph_object_categories": OBJS, "scenegraph_predicates": PREDS,
++           "log_reply_triplets": True, "frame_sampling_factor": 1}
++    cfg.update(cfg_extra)
++    a = agent_mod.SceneGraphAgent(cfg, str(video), output_dir=tempfile.mkdtemp())
++    traj = a.run()
++    return a, traj, fake
++
++
++def main():
++    tmp = Path(tempfile.mkdtemp())
++    video = tmp / "v.mp4"
++    make_video(video)
++    plan = ["ACTION: tool_call('overview')",
++            "ACTION: tool_call('skim', start_time=0, end_time=20, query='q')",
++            "ACTION: tool_call('answer')",                                   # gate should refuse once
++            "ACTION: tool_call('focus', start_time=9, end_time=17, query='verify picks up knife')",
++            "ACTION: tool_call('answer')"]
++
++    # (a) reference: Aditi's settings
++    a, traj, fake = run(video, {}, plan)
++    assert traj.final_answer, "reference run did not answer"
++    assert a.harness_log["answer_gate_refusals"] == []
++    print("reference ok; steps:", len(traj.steps), "calls:", fake.calls.count("planner"), "planner")
++
++    # (b) new base
++    a, traj, fake = run(video, {"harness_base": True}, plan)
++    hl = a.harness_log
++    assert hl["answer_gate_refusals"], "gate did not refuse"
++    assert hl["focus_checks"] == 1
++    focus_step = [s for s in traj.steps if s.action.function_name == "focus"][0]
++    assert focus_step.extra["num_frames"] == 17, focus_step.extra["num_frames"]  # 8 s at 2 fps
++    assert focus_step.extra["used_window"] == [9.0, 17.0], focus_step.extra["used_window"]
++    g = json.loads(traj.final_answer)
++    cats = {o["object_id"]: o["category"] for o in g["objects"]}
++    rels = {(cats[s], p, cats[o]) for s, o, p, _ in g["relations_seconds"]}
++    print("base relations:", sorted(rels))
++    assert ("adult", "holding", "cup") in rels, rels
++    assert ("adult", "picking", "knife") in rels, rels
++    assert not any(p == "dancing on" for _, p, _ in rels), "guard failed"
++    removed = hl["answer_guard"]["guard_removed"]
++    assert any("dancing on" in str(r) for r in removed), removed
++    assert "Reply memory" in a.answer_log["prompt_full"]
++    assert "name_mapping" in fake.calls and hl["name_mapping_call"]["objects"] == {"mug": "cup"}
++    assert any(e["subject"] == "cup" and e["predicate"] == "on" for e in a.ledger.to_json())
++    print("base ok; gate:", len(hl["answer_gate_refusals"]), "removed:", removed)
++
++    # (c) base + switches
++    a, traj, fake = run(video, {"harness_base": True, "output_rules": True, "frame_select": "scout",
++                                "scan_features": "pixels"}, plan)
++    hl = a.harness_log
++    ov = [s for s in traj.steps if s.action.function_name == "overview"][0]
++    print("scout overview frames:", ov.extra["frame_times"], "scan:", hl["frame_scan"])
++    assert ov.extra["frame_times"][0] == 0.0 and ov.extra["frame_times"][-1] >= 39.0
++    assert any(11 <= t <= 15 or 29 <= t <= 32 for t in ov.extra["frame_times"]), "no busy frame chosen"
++    g = json.loads(traj.final_answer)
++    assert not any(o["category"] == "others" for o in g["objects"])
++    sk = [s for s in traj.steps if s.action.function_name == "skim"][0]
++    print("scout skim frames:", sk.extra["frame_times"])
++    assert len(sk.extra["frame_times"]) == len(set(sk.extra["frame_times"]))
++
++    # (d) ablations: each fix can be switched off
++    for off in ("focus_fix", "reply_memory", "name_mapping", "answer_guard"):
++        a, traj, _ = run(video, {"harness_base": True, off: False}, plan)
++        assert traj.final_answer
++        assert a.harness_log["settings"][off] is False
++    print("ablations ok")
++    print("ALL SMOKE TESTS PASSED")
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/tools/__init__.py b/tools/__init__.py
+new file mode 100644
+index 0000000..e69de29
+diff --git a/tools/harness/__init__.py b/tools/harness/__init__.py
+new file mode 100644
+index 0000000..e69de29
+diff --git a/tools/harness/common.py b/tools/harness/common.py
+new file mode 100644
+index 0000000..1b4cb58
+--- /dev/null
++++ b/tools/harness/common.py
+@@ -0,0 +1,62 @@
++"""Shared helpers for the offline harness scripts (no model calls)."""
++from __future__ import annotations
++
++import json
++import re
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[2]
++SHORT_SECONDS = 4.6   # lower quarter of PVSG train relation durations
++
++
++def load_gt(path) -> dict:
++    """{video_id: {"source": dataset, "relations": [(subj, pred, obj, [(start_s, end_s), ...]), ...]}}"""
++    data = json.loads(Path(path).read_text(encoding="utf-8"))
++    out = {}
++    for rec in data.get("data", []):
++        fps = float((rec.get("meta") or {}).get("fps") or 1.0)
++        cats = {o.get("object_id"): str(o.get("category", "")).lower() for o in rec.get("objects", [])}
++        rels = []
++        for r in rec.get("relations", []) or []:
++            if not isinstance(r, (list, tuple)) or len(r) < 4:
++                continue
++            s, o, p, spans = r[:4]
++            sec = [(float(a) / fps, (float(b) + 1) / fps) for a, b in (spans or []) if b is not None]
++            if sec:
++                rels.append((cats.get(s, str(s)), re.sub(r"[_\-\s]+", " ", str(p)).strip().lower(), cats.get(o, str(o)), sec))
++        out[str(rec.get("video_id"))] = {"relations": rels, "meta": rec.get("meta") or {}}
++    return data, out
++
++
++def find_videos(dataset_root, gt_data: dict, datasets, split: str):
++    """[(dataset, video_id, path)] for the split, like evaluate_pvsg_benchmark.py."""
++    out = []
++    for ds in datasets:
++        ids = set(gt_data.get("split", {}).get(ds, {}).get(split, []))
++        vdir = Path(dataset_root) / ds / "videos"
++        if not vdir.is_dir():
++            print(f"warning: no folder {vdir}")
++            continue
++        for p in sorted(vdir.iterdir()):
++            if p.suffix.lower() == ".mp4" and p.stem in ids:
++                out.append((ds, p.stem, p))
++    return out
++
++
++def dev_ids_from_run(run_dir) -> set:
++    """Video ids of a finished run (e.g. output/interp40_base = the 40 dev videos)."""
++    info = json.loads((Path(run_dir) / "run_info.json").read_text(encoding="utf-8"))
++    return set(info.get("video_ids", []))
++
++
++def cached_base_scan(video_path, cache_dir, scan_features="auto"):
++    """1 fps scan, cached as JSON per video so all scripts reuse it."""
++    from decord import VideoReader
++    from videoseek.harness.frames import base_scan
++    cache = Path(cache_dir) / f"{Path(video_path).stem}.{scan_features}.json"
++    if cache.is_file():
++        return json.loads(cache.read_text())
++    cache.parent.mkdir(parents=True, exist_ok=True)
++    scan = base_scan(VideoReader(str(video_path)), scan_features)
++    cache.write_text(json.dumps(scan))
++    return scan
+diff --git a/tools/harness/compare_runs.py b/tools/harness/compare_runs.py
+new file mode 100644
+index 0000000..37121f1
+--- /dev/null
++++ b/tools/harness/compare_runs.py
+@@ -0,0 +1,164 @@
++#!/usr/bin/env python3
++"""Compare harness runs against a reference run. No model calls.
++
++Needs metrics_report.json in every run folder (made by report_metrics.py, see the runbook).
++
++Outputs (in --out):
++  results.md / results.csv : one row per run: strict and lenient Triplet R@0.5 (macro over
++      videos, as report_metrics.py), relation precision, paired difference vs the reference
++      with a 95% bootstrap interval, frames, model calls, focus use, gate refusals, guard removals
++  decisions                : KEEP when the lenient interval is above 0 AND strict recall and
++      relation precision do not fall; otherwise DROP (the plan's decision rule)
++  frontier.png             : lenient recall per run in run order, kept runs joined (like RSI)
++  recall_vs_frames.png     : lenient recall vs frames sent per video (Pareto view)
++
++Example:
++  python -m tools.harness.compare_runs --reference output/dev_aditi \
++      --runs output/dev_base output/dev_base_no_focus output/dev_base_scout --out output/harness/compare
++"""
++import argparse
++import csv
++import json
++import sys
++from pathlib import Path
++
++import numpy as np
++
++
++def per_video(run: Path, criterion: str, tiou=0.5):
++    rep = run / "metrics_report.json"
++    if not rep.is_file():
++        sys.exit(f"{rep} missing: run  python report_metrics.py --pred_dir {run} --gt_file <PVSG json>  first")
++    m = json.loads(rep.read_text())
++    out = {}
++    for vid, v in m["per_video"].items():
++        for r in v["rows"]:
++            if r["criterion"] == criterion and abs(float(r["tiou"]) - tiou) < 1e-6:
++                npred = v["meta"].get("pred_relations") or 0
++                out[vid] = {"recall": r["triplet_recall"] or 0.0, "matched": r["triplet_matched"],
++                            "precision": (r["triplet_matched"] / npred) if npred else 0.0}
++    return out
++
++
++def run_logs(run: Path):
++    """Per-video frames, model calls, focus use and guard removals from the saved logs."""
++    frames, calls, focus, gate, removed, steps = [], [], [], [], [], []
++    for traj in run.glob("*/*/trajectory.json"):
++        t = json.loads(traj.read_text())
++        st = t.get("steps", [])
++        steps.append(len(st))
++        f = c = fo = 0
++        for s in st:
++            ex = s.get("extra") or s  # saved trajectories keep the step details at the top level
++            f += int(ex.get("num_frames") or 0)
++            c += len(ex.get("model_calls") or [])
++            act = s.get("action") or {}
++            name = act.get("function", act.get("function_name"))
++            fo += int(name == "focus" and not ex.get("harness_refused"))
++        frames.append(f)
++        calls.append(c)
++        focus.append(fo)
++        h = traj.parent / "harness_log.json"
++        if h.is_file():
++            hl = json.loads(h.read_text())
++            gate.append(len(hl.get("answer_gate_refusals") or []))
++            removed.append(len(((hl.get("answer_guard") or {}).get("guard_removed")) or []))
++    mean = lambda x: round(float(np.mean(x)), 2) if x else None  # noqa: E731
++    return {"frames": mean(frames), "model_calls": mean(calls), "focus": mean(focus), "steps": mean(steps),
++            "gate_refusals": mean(gate), "guard_removed": mean(removed), "videos_logged": len(frames)}
++
++
++def paired(ref: dict, new: dict, key="recall", n_boot=10000, seed=0):
++    vids = sorted(set(ref) & set(new))
++    if not vids:
++        return None
++    d = np.array([new[v][key] - ref[v][key] for v in vids])
++    rng = np.random.default_rng(seed)
++    boots = d[rng.integers(0, len(d), size=(n_boot, len(d)))].mean(1)
++    lo, hi = np.percentile(boots, [2.5, 97.5])
++    return {"videos": len(vids), "diff": 100 * d.mean(), "lo": 100 * lo, "hi": 100 * hi}
++
++
++def main():
++    ap = argparse.ArgumentParser()
++    ap.add_argument("--reference", required=True)
++    ap.add_argument("--runs", nargs="+", required=True)
++    ap.add_argument("--out", default="output/harness/compare")
++    args = ap.parse_args()
++    out = Path(args.out)
++    out.mkdir(parents=True, exist_ok=True)
++
++    ref = Path(args.reference)
++    R = {c: per_video(ref, c) for c in ("strict", "lenient")}
++    rows = []
++    for run in [ref] + [Path(r) for r in args.runs]:
++        S, L = per_video(run, "strict"), per_video(run, "lenient")
++        common = sorted(set(S) & set(R["strict"]))
++        row = {"run": run.name, "videos": len(S),
++               "strict_R@0.5": round(100 * np.mean([S[v]["recall"] for v in S]), 1) if S else None,
++               "lenient_R@0.5": round(100 * np.mean([L[v]["recall"] for v in L]), 1) if L else None,
++               "strict_precision": round(100 * np.mean([S[v]["precision"] for v in S]), 1) if S else None}
++        row.update(run_logs(run))
++        if run != ref:
++            pl, ps = paired(R["lenient"], L), paired(R["strict"], S)
++            pp = paired(R["strict"], S, key="precision")
++            row["lenient_diff"] = f"{pl['diff']:+.1f} [{pl['lo']:+.1f}, {pl['hi']:+.1f}]" if pl else None
++            row["strict_diff"] = f"{ps['diff']:+.1f} [{ps['lo']:+.1f}, {ps['hi']:+.1f}]" if ps else None
++            row["precision_diff"] = f"{pp['diff']:+.1f}" if pp else None
++            keep = bool(pl and pl["lo"] > 0 and ps and ps["diff"] >= 0 and pp and pp["diff"] >= 0)
++            row["decision"] = "KEEP" if keep else "DROP"
++            row["paired_videos"] = len(common)
++        else:
++            row["decision"] = "reference"
++        rows.append(row)
++
++    keys = list(dict.fromkeys(k for r in rows for k in r))
++    with open(out / "results.csv", "w", newline="") as f:
++        w = csv.DictWriter(f, fieldnames=keys)
++        w.writeheader()
++        w.writerows(rows)
++    show = ["run", "videos", "strict_R@0.5", "lenient_R@0.5", "lenient_diff", "strict_diff", "precision_diff",
++            "decision", "frames", "model_calls", "focus", "gate_refusals", "guard_removed"]
++    md = ["| " + " | ".join(show) + " |", "|" + "---|" * len(show)]
++    md += ["| " + " | ".join("" if r.get(k) is None else str(r.get(k)) for k in show) + " |" for r in rows]
++    (out / "results.md").write_text("\n".join(md) + "\n\nDiffs are paired over the same videos, 95% bootstrap interval. "
++                                    "KEEP = lenient interval above 0, strict recall and precision not lower.\n")
++    print("\n".join(md))
++
++    try:
++        import matplotlib
++        matplotlib.use("Agg")
++        import matplotlib.pyplot as plt
++        names = [r["run"] for r in rows]
++        y = [r["lenient_R@0.5"] or 0 for r in rows]
++        fig, ax = plt.subplots(figsize=(max(5, 0.9 * len(rows)), 3.2))
++        ax.scatter(range(len(rows)), y, c=["#2a6" if r["decision"] in ("KEEP", "reference") else "#999" for r in rows])
++        best, fx, fy = -1, [], []
++        for i, (r, v) in enumerate(zip(rows, y)):
++            if r["decision"] in ("KEEP", "reference") and v > best:
++                best = v
++                fx.append(i)
++                fy.append(v)
++        ax.step(fx, fy, where="post", color="#2a6")
++        ax.set_xticks(range(len(rows)))
++        ax.set_xticklabels(names, rotation=30, ha="right", fontsize=7)
++        ax.set_ylabel("lenient Triplet R@0.5 (%)")
++        ax.set_title("Frontier (green = kept)")
++        fig.tight_layout()
++        fig.savefig(out / "frontier.png", dpi=150)
++        fig, ax = plt.subplots(figsize=(4.5, 3.2))
++        for r in rows:
++            if r.get("frames") is not None:
++                ax.scatter(r["frames"], r["lenient_R@0.5"] or 0)
++                ax.annotate(r["run"], (r["frames"], r["lenient_R@0.5"] or 0), fontsize=6)
++        ax.set_xlabel("frames sent per video")
++        ax.set_ylabel("lenient Triplet R@0.5 (%)")
++        fig.tight_layout()
++        fig.savefig(out / "recall_vs_frames.png", dpi=150)
++    except ImportError:
++        print("matplotlib not installed: plots skipped")
++    print("saved", out)
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/tools/harness/coverage_check.py b/tools/harness/coverage_check.py
+new file mode 100644
+index 0000000..2c3b2db
+--- /dev/null
++++ b/tools/harness/coverage_check.py
+@@ -0,0 +1,133 @@
++#!/usr/bin/env python3
++"""Stage 0: offline frame coverage. No model calls, no API cost.
++
++Question: with the SAME number of frames, which method puts at least one frame inside more
++human relations? Split by relation length (short < 4.6 s / long) and by where the relation is
++(start / middle / end third of the video), because Test 1 showed never-seen misses are
++concentrated in short relations (30%) and in the start (15%) and end (19%) thirds (middle 4%).
++
++Methods: uniform (evenly spaced, like today), scout (busy score), learned (needs --frame_scorer;
++counted only on dev videos, because the scorer was trained on the rest).
++
++Example:
++  python -m tools.harness.coverage_check --dataset_root ./datasets \
++      --gt_file "./datasets/PVSG dataset.json" --split train \
++      --dev_run output/interp40_base --frame_scorer output/harness/frame_scorer.json \
++      --budgets 8,16,24,32 --out output/harness/coverage
++"""
++import argparse
++import csv
++import json
++import sys
++from collections import defaultdict
++from pathlib import Path
++
++import numpy as np
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
++from tools.harness.common import SHORT_SECONDS, cached_base_scan, dev_ids_from_run, find_videos, load_gt  # noqa: E402
++from videoseek.harness.frames import finish_scan, load_scorer, plan_times  # noqa: E402
++
++
++def uniform_times(duration, n):
++    return list(np.linspace(0.0, duration, n)) if n > 1 else [duration / 2]
++
++
++def covered(spans, times):
++    return any(a <= t <= b for a, b in spans for t in times)
++
++
++def third(spans, duration):
++    mid = (spans[0][0] + spans[-1][1]) / 2
++    x = mid / max(duration, 1e-6)
++    return "start" if x < 1 / 3 else ("end" if x > 2 / 3 else "middle")
++
++
++def main():
++    ap = argparse.ArgumentParser()
++    ap.add_argument("--dataset_root", default="./datasets")
++    ap.add_argument("--gt_file", default="./datasets/PVSG dataset.json")
++    ap.add_argument("--datasets", default="vidor,epic_kitchen,ego4d")
++    ap.add_argument("--split", default="train")
++    ap.add_argument("--dev_run", required=True, help="finished run with the 40 dev videos (e.g. output/interp40_base)")
++    ap.add_argument("--frame_scorer", default=None)
++    ap.add_argument("--budgets", default="8,16,24,32", help="frames per video to compare at")
++    ap.add_argument("--scan_features", default="auto", choices=["auto", "clip", "pixels"])
++    ap.add_argument("--cache_dir", default="output/harness/scan_cache")
++    ap.add_argument("--out", default="output/harness/coverage")
++    args = ap.parse_args()
++    if args.split == "val":
++        sys.exit("Stage 0 runs on train only")
++
++    gt_data, gt = load_gt(args.gt_file)
++    dev = dev_ids_from_run(args.dev_run)
++    vids = find_videos(args.dataset_root, gt_data, args.datasets.split(","), args.split)
++    scorer = load_scorer(args.frame_scorer) if args.frame_scorer else None
++    budgets = [int(x) for x in args.budgets.split(",")]
++    methods = ["uniform", "scout"] + (["learned"] if scorer else [])
++
++    # counts[(subset, method, budget, group)] = [covered, total]
++    counts = defaultdict(lambda: [0, 0])
++    for i, (ds, vid, path) in enumerate(vids, 1):
++        rels = gt.get(vid, {}).get("relations", [])
++        if not rels:
++            continue
++        base = cached_base_scan(path, args.cache_dir, args.scan_features)
++        dur = base["duration"]
++        subset = "dev" if vid in dev else "rest"
++        scans = {"scout": finish_scan(base, "scout")}
++        if scorer:
++            scans["learned"] = finish_scan(base, "learned", scorer=scorer)
++        for n in budgets:
++            chosen = {"uniform": uniform_times(dur, n)}
++            for m, sc in scans.items():
++                chosen[m], _ = plan_times(sc, 0.0, dur, n, "overview")
++            for m in methods:
++                if m == "learned" and subset != "dev":
++                    continue  # in-sample for the scorer: not reported
++                for s, p, o, spans in rels:
++                    groups = ["all", "short" if sum(b - a for a, b in spans) < SHORT_SECONDS else "long",
++                              third(spans, dur) + " third", ds]
++                    hit = covered(spans, chosen[m])
++                    for g in groups:
++                        for sub in (subset, "all"):
++                            if m == "learned" and sub == "all":
++                                continue
++                            c = counts[(sub, m, n, g)]
++                            c[0] += int(hit)
++                            c[1] += 1
++        if i % 25 == 0:
++            print(f"  {i}/{len(vids)} videos")
++
++    out = Path(args.out)
++    out.mkdir(parents=True, exist_ok=True)
++    rows = [{"subset": k[0], "method": k[1], "frames": k[2], "group": k[3], "covered": v[0], "relations": v[1],
++             "coverage_pct": round(100 * v[0] / v[1], 1) if v[1] else None} for k, v in sorted(counts.items())]
++    with open(out / "coverage.csv", "w", newline="") as f:
++        w = csv.DictWriter(f, fieldnames=list(rows[0]))
++        w.writeheader()
++        w.writerows(rows)
++
++    # short markdown summary: dev subset, all groups, every budget
++    groups = ["all", "short", "long", "start third", "middle third", "end third"]
++    lines = ["# Stage 0: frame coverage (% of human relations with >= 1 frame inside)", ""]
++    for sub in ("dev", "all"):
++        ms = [m for m in methods if not (m == "learned" and sub == "all")]
++        lines += [f"## {sub} videos", "", "| frames | method | " + " | ".join(groups) + " |",
++                  "|---|---|" + "---|" * len(groups)]
++        for n in budgets:
++            for m in ms:
++                vals = []
++                for g in groups:
++                    c = counts.get((sub, m, n, g))
++                    vals.append(f"{100 * c[0] / c[1]:.1f}" if c and c[1] else "-")
++                lines.append(f"| {n} | {m} | " + " | ".join(vals) + " |")
++        lines.append("")
++    lines.append(f"scan features: {sorted({cached_base_scan(p, args.cache_dir, args.scan_features).get('features') for _, _, p in vids[:3]})}")
++    (out / "coverage.md").write_text("\n".join(lines))
++    print("\n".join(lines))
++    print("saved", out / "coverage.csv")
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/tools/harness/train_frame_scorer.py b/tools/harness/train_frame_scorer.py
+new file mode 100644
+index 0000000..8b4891b
+--- /dev/null
++++ b/tools/harness/train_frame_scorer.py
+@@ -0,0 +1,122 @@
++#!/usr/bin/env python3
++"""Train the tiny frame scorer for --frame_select learned. No model calls.
++
++Each second of a train video is one example. Label = 1 when a human relation starts or ends
++within 1 s of it, or a short relation (< 4.6 s) covers it: these are the moments uniform frames
++miss (Test 1: short relations 30% of the never-seen misses). Features come from the 1 fps scan
++(busy score, neighbours, scene cuts, position in the video). The model is a logistic regression
++(numpy only); weights are saved as JSON.
++
++The 40 dev videos are EXCLUDED (pass their finished run with --exclude_run), so dev results
++stay fair. Val is never touched.
++
++Example:
++  python -m tools.harness.train_frame_scorer --dataset_root ./datasets \
++      --gt_file "./datasets/PVSG dataset.json" --split train \
++      --exclude_run output/interp40_base --out output/harness/frame_scorer.json
++"""
++import argparse
++import json
++import sys
++from pathlib import Path
++
++import numpy as np
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
++from tools.harness.common import SHORT_SECONDS, cached_base_scan, dev_ids_from_run, find_videos, load_gt  # noqa: E402
++from videoseek.harness.frames import per_second_features  # noqa: E402
++
++
++def labels_for(times, relations):
++    t = np.asarray(times)
++    y = np.zeros(len(t))
++    for _, _, _, spans in relations:
++        for a, b in spans:
++            y[np.abs(t - a) <= 1.0] = 1
++            y[np.abs(t - b) <= 1.0] = 1
++            if b - a < SHORT_SECONDS:
++                y[(t >= a - 0.5) & (t <= b + 0.5)] = 1
++    return y
++
++
++def fit_logistic(X, y, l2=1e-2, iters=3000, lr=0.5):
++    mu, sd = X.mean(0), X.std(0)
++    sd[sd == 0] = 1.0
++    Z = (X - mu) / sd
++    w = np.zeros(Z.shape[1])
++    b = 0.0
++    pos = max(y.mean(), 1e-3)
++    sw = np.where(y == 1, 0.5 / pos, 0.5 / max(1 - pos, 1e-3))  # balance the classes
++    for _ in range(iters):
++        p = 1 / (1 + np.exp(-(Z @ w + b)))
++        g = sw * (p - y)
++        w -= lr * (Z.T @ g / len(y) + l2 * w)
++        b -= lr * g.mean()
++    return w, b, mu, sd
++
++
++def auc(score, y):
++    order = np.argsort(score)
++    ranks = np.empty(len(score))
++    ranks[order] = np.arange(1, len(score) + 1)
++    npos, nneg = y.sum(), len(y) - y.sum()
++    if npos == 0 or nneg == 0:
++        return float("nan")
++    return float((ranks[y == 1].sum() - npos * (npos + 1) / 2) / (npos * nneg))
++
++
++def main():
++    ap = argparse.ArgumentParser()
++    ap.add_argument("--dataset_root", default="./datasets")
++    ap.add_argument("--gt_file", default="./datasets/PVSG dataset.json")
++    ap.add_argument("--datasets", default="vidor,epic_kitchen,ego4d")
++    ap.add_argument("--split", default="train")
++    ap.add_argument("--exclude_run", required=True, help="finished run whose videos are the dev set (excluded)")
++    ap.add_argument("--scan_features", default="auto", choices=["auto", "clip", "pixels"])
++    ap.add_argument("--cache_dir", default="output/harness/scan_cache")
++    ap.add_argument("--out", default="output/harness/frame_scorer.json")
++    args = ap.parse_args()
++    if args.split == "val":
++        sys.exit("refusing to train on val")
++
++    gt_data, gt = load_gt(args.gt_file)
++    dev = dev_ids_from_run(args.exclude_run)
++    vids = [v for v in find_videos(args.dataset_root, gt_data, args.datasets.split(","), args.split) if v[1] not in dev]
++    print(f"training on {len(vids)} videos ({len(dev)} dev videos excluded)")
++    Xs, ys, groups, names, feats_kind = [], [], [], None, set()
++    for i, (ds, vid, path) in enumerate(vids, 1):
++        scan = cached_base_scan(path, args.cache_dir, args.scan_features)
++        feats_kind.add(scan.get("features"))
++        X, names = per_second_features(scan["times"], scan["busy"], scan["sim_prev"], scan["cuts"], scan["duration"])
++        Xs.append(X)
++        ys.append(labels_for(scan["times"], gt.get(vid, {}).get("relations", [])))
++        groups += [i] * len(X)
++        if i % 25 == 0:
++            print(f"  scanned {i}/{len(vids)}")
++    X, y, groups = np.concatenate(Xs), np.concatenate(ys), np.asarray(groups)
++
++    # 5-fold by video: how well does the score rank the label seconds? (AUC; 0.5 = chance)
++    rng = np.random.default_rng(0)
++    fold_of = {g: f for g, f in zip(np.unique(groups), rng.permutation(len(np.unique(groups))) % 5)}
++    folds = np.asarray([fold_of[g] for g in groups])
++    aucs, busy_aucs = [], []
++    bi = names.index("busy")
++    for f in range(5):
++        tr, te = folds != f, folds == f
++        w, b, mu, sd = fit_logistic(X[tr], y[tr])
++        aucs.append(auc(((X[te] - mu) / sd) @ w + b, y[te]))
++        busy_aucs.append(auc(X[te][:, bi], y[te]))
++    w, b, mu, sd = fit_logistic(X, y)
++    model = {"features": names, "weights": w.tolist(), "bias": float(b), "mean": mu.tolist(), "std": sd.tolist(),
++             "scan_features": sorted(feats_kind), "train_videos": len(vids), "excluded_dev_videos": len(dev),
++             "positive_rate": float(y.mean()),
++             "cv_auc_learned": float(np.nanmean(aucs)), "cv_auc_busy_only": float(np.nanmean(busy_aucs))}
++    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
++    Path(args.out).write_text(json.dumps(model, indent=2))
++    print(json.dumps({k: model[k] for k in ("train_videos", "positive_rate", "cv_auc_learned", "cv_auc_busy_only")}, indent=2))
++    print("weights:", {n: round(float(v), 3) for n, v in zip(names, w)})
++    print("saved", args.out)
++
++
++if __name__ == "__main__":
++    main()
+-- 
+2.43.0
+

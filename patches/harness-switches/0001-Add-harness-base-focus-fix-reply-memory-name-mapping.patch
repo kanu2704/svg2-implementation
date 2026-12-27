@@ -1,0 +1,1320 @@
+From 054c2b59bb72f0dc5e432429fe7bd7ed3be4c792 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 11:04:35 +0000
+Subject: [PATCH 1/2] Add harness base (focus fix, reply memory, name mapping,
+ answer guard) and switches
+
+--harness_base turns on the new base; without it the agent behaves as before.
+B1 focus fix: to-verify list in the step prompt, answer refused once while items
+remain, focus clips up to 8 s at 2 fps, max 3 focus checks per video.
+B2 reply memory: ledger of all reply triplets with merged times, shown to answer.
+B3 name mapping to PVSG words in code, one batched model call for leftovers.
+B4 answer guard: final relations no tool reply described are removed and logged.
+B5: --frame_sampling_factor is a real benchmark flag; switches recorded in
+run_info/config_used; per-video harness_log.json.
+Switches: --output_rules, --frame_select scout|learned, --frame_budget,
+--scan_features. Ablations: --no_focus_fix, --no_reply_memory,
+--no_name_mapping, --no_answer_guard.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01QbtAheoA9JXt3bxcgh1aSt
+---
+ evaluate_pvsg_benchmark.py          |  37 ++-
+ evaluate_scenegraph.py              |  28 ++
+ videoseek/harness/__init__.py       |   5 +
+ videoseek/harness/frames.py         | 314 +++++++++++++++++++++
+ videoseek/harness/ledger.py         | 417 ++++++++++++++++++++++++++++
+ videoseek/harness/rules.py          |  45 +++
+ videoseek/scenegraph_agent.py       | 170 +++++++++++-
+ videoseek/tools/scenegraph_tools.py |  62 +++++
+ 8 files changed, 1075 insertions(+), 3 deletions(-)
+ create mode 100644 videoseek/harness/__init__.py
+ create mode 100644 videoseek/harness/frames.py
+ create mode 100644 videoseek/harness/ledger.py
+ create mode 100644 videoseek/harness/rules.py
+
+diff --git a/evaluate_pvsg_benchmark.py b/evaluate_pvsg_benchmark.py
+index a00450a..bdda20b 100755
+--- a/evaluate_pvsg_benchmark.py
++++ b/evaluate_pvsg_benchmark.py
+@@ -140,6 +140,19 @@ def parse_args():
+         action="store_true",
+         help="Force re-running already evaluated videos.",
+     )
++
++    # ---- Harness base fixes and switches (see docs/HARNESS_RUNBOOK.md)
++    p.add_argument("--frame_sampling_factor", type=int, default=1, help="Frame multiplier for overview/skim/focus (reference switch).")
++    p.add_argument("--harness_base", action="store_true", help="Turn on the new base: B1 focus fix, B2 reply memory, B3 name mapping, B4 answer guard.")
++    p.add_argument("--no_focus_fix", action="store_true", help="Ablation: new base without B1 (focus fix).")
++    p.add_argument("--no_reply_memory", action="store_true", help="Ablation: new base without B2 (reply memory in the answer prompt).")
++    p.add_argument("--no_name_mapping", action="store_true", help="Ablation: new base without B3 (PVSG name mapping).")
++    p.add_argument("--no_answer_guard", action="store_true", help="Ablation: new base without B4 (remove made-up triplets).")
++    p.add_argument("--output_rules", action="store_true", help="Switch: drop 'others' relations and fix passive direction.")
++    p.add_argument("--frame_select", default="uniform", choices=["uniform", "scout", "learned"], help="Switch: how overview/skim pick frames.")
++    p.add_argument("--frame_budget", default="matched", choices=["matched", "adaptive"], help="matched = same frame count as uniform; adaptive = count follows the busy moments.")
++    p.add_argument("--frame_scorer", default=None, help="Path to the learned frame scorer JSON (for --frame_select learned).")
++    p.add_argument("--scan_features", default="auto", choices=["auto", "clip", "pixels"], help="Features for the 1 fps scan (auto = CLIP if installed, else pixels).")
+     return p.parse_args()
+ 
+ 
+@@ -258,6 +271,15 @@ def run_video_job(job_args):
+         cmd.append("--entity_anchored")
+     if args_dict.get("vocab_mode"):
+         cmd.extend(["--vocab_mode", args_dict["vocab_mode"]])
++    cmd.extend(["--frame_sampling_factor", str(args_dict.get("frame_sampling_factor", 1))])
++    for flag in ("harness_base", "no_focus_fix", "no_reply_memory", "no_name_mapping", "no_answer_guard", "output_rules"):
++        if args_dict.get(flag):
++            cmd.append(f"--{flag}")
++    cmd.extend(["--frame_select", args_dict.get("frame_select") or "uniform"])
++    cmd.extend(["--frame_budget", args_dict.get("frame_budget") or "matched"])
++    cmd.extend(["--scan_features", args_dict.get("scan_features") or "auto"])
++    if args_dict.get("frame_scorer"):
++        cmd.extend(["--frame_scorer", str(args_dict["frame_scorer"])])
+     if args_dict.get("verbose"):
+         cmd.append("--verbose")
+ 
+@@ -509,8 +531,19 @@ def main():
+     all_video_ids = [vpath.stem for _, vids in video_plan.items() for _, vpath in vids]
+     run_settings = {
+         "max_steps": args.max_steps,
+-        "scenegraph_focus_max_seconds": 4.0,
+-        "frame_sampling_factor": 1,
++        "scenegraph_focus_max_seconds": 8.0 if (args.harness_base and not args.no_focus_fix) else 4.0,
++        "frame_sampling_factor": args.frame_sampling_factor,
++        "harness_base": bool(args.harness_base),
++        "focus_fix": bool(args.harness_base and not args.no_focus_fix),
++        "reply_memory": bool(args.harness_base and not args.no_reply_memory),
++        "name_mapping": bool(args.harness_base and not args.no_name_mapping),
++        "answer_guard": bool(args.harness_base and not args.no_answer_guard),
++        "output_rules": bool(args.output_rules),
++        "frame_select": args.frame_select,
++        "frame_budget": args.frame_budget,
++        "frame_scorer": args.frame_scorer,
++        "scan_features": args.scan_features,
++        "system_prompt_file_present": (Path(__file__).resolve().parent / "config" / "prompts_scenegraph.yaml").is_file(),
+         "tiou_thresholds": args.tiou_thresholds,
+         "lenient_semantic": bool(args.lenient_semantic),
+         "pure_react": bool(args.pure_react),
+diff --git a/evaluate_scenegraph.py b/evaluate_scenegraph.py
+index b1f89c5..9821828 100644
+--- a/evaluate_scenegraph.py
++++ b/evaluate_scenegraph.py
+@@ -86,6 +86,17 @@ def parse_args():
+         help="Vocabulary mode for prompts: 'none' (strictly open-vocab), 'reference' (soft reference), or 'closed' (strictly constrained). Defaults to 'none' for svg2test and 'reference' for PVSG.",
+     )
+     p.add_argument("--verbose", action="store_true", help="Print step logs.")
++    # ---- Harness base fixes and switches (see docs/HARNESS_RUNBOOK.md)
++    p.add_argument("--harness_base", action="store_true", help="Turn on the new base: B1 focus fix, B2 reply memory, B3 name mapping, B4 answer guard.")
++    p.add_argument("--no_focus_fix", action="store_true", help="Ablation: new base without B1 (focus fix).")
++    p.add_argument("--no_reply_memory", action="store_true", help="Ablation: new base without B2 (reply memory in the answer prompt).")
++    p.add_argument("--no_name_mapping", action="store_true", help="Ablation: new base without B3 (PVSG name mapping).")
++    p.add_argument("--no_answer_guard", action="store_true", help="Ablation: new base without B4 (remove made-up triplets).")
++    p.add_argument("--output_rules", action="store_true", help="Switch: drop 'others' relations and fix passive direction.")
++    p.add_argument("--frame_select", default="uniform", choices=["uniform", "scout", "learned"], help="Switch: how overview/skim pick frames.")
++    p.add_argument("--frame_budget", default="matched", choices=["matched", "adaptive"], help="matched = same frame count as uniform; adaptive = count follows the busy moments.")
++    p.add_argument("--frame_scorer", default=None, help="Path to the learned frame scorer JSON (for --frame_select learned).")
++    p.add_argument("--scan_features", default="auto", choices=["auto", "clip", "pixels"], help="Features for the 1 fps scan (auto = CLIP if installed, else pixels).")
+     return p.parse_args()
+ 
+ 
+@@ -730,6 +741,13 @@ def evaluate_single_video(
+     )
+     (run_dir / "answer_raw.txt").write_text(raw_answer, encoding="utf-8")
+ 
++    # Harness log: switches, focus use, gate refusals, name mapping, guard removals, ledger
++    if getattr(agent, "harness_log", None) is not None:
++        hlog = dict(agent.harness_log)
++        hlog["ledger"] = agent.ledger.to_json() if getattr(agent, "ledger", None) is not None else []
++        hlog["wall_time_s"] = round(elapsed, 1)
++        safe_write_json(run_dir / "harness_log.json", hlog, log_errors=log_errors, video=video_path.stem)
++
+     # Save <video_dir>/answer_log.json (never crashes run)
+     if getattr(agent, "answer_log", None):
+         safe_write_json(run_dir / "answer_log.json", agent.answer_log, log_errors=log_errors, video=video_id)
+@@ -1186,6 +1204,16 @@ def main():
+         "vocab_mode": vocab_mode,
+         "pure_react": args.pure_react,
+         "entity_anchored": args.entity_anchored,
++        "harness_base": args.harness_base,
++        "focus_fix": not args.no_focus_fix,
++        "reply_memory": not args.no_reply_memory,
++        "name_mapping": not args.no_name_mapping,
++        "answer_guard": not args.no_answer_guard,
++        "output_rules": args.output_rules,
++        "frame_select": args.frame_select,
++        "frame_budget": args.frame_budget,
++        "frame_scorer": args.frame_scorer,
++        "scan_features": args.scan_features,
+     })
+ 
+     # Collect videos
+diff --git a/videoseek/harness/__init__.py b/videoseek/harness/__init__.py
+new file mode 100644
+index 0000000..6fa1660
+--- /dev/null
++++ b/videoseek/harness/__init__.py
+@@ -0,0 +1,5 @@
++"""Harness additions derived from the interpretability study (see notes in the plan).
++
++ledger.py  : reply memory (B2), PVSG name mapping (B3), answer guard (B4), "to verify" list (B1)
++frames.py  : frame choice switches (--frame_select scout | learned)
++"""
+diff --git a/videoseek/harness/frames.py b/videoseek/harness/frames.py
+new file mode 100644
+index 0000000..7d3163f
+--- /dev/null
++++ b/videoseek/harness/frames.py
+@@ -0,0 +1,314 @@
++"""Frame choice switches: --frame_select scout | learned.
++
++Both methods start from a cheap scan of the video at 1 frame per second (no VLM call):
++  features : CLIP image embeddings if open_clip or transformers+torch is installed, else small
++             pixel features (16x16 grey thumbnail + colour histogram). The choice is logged.
++  busy     : 1 - similarity of a second to its neighbours (how much changes there)
++  scenes   : a cut where similarity to the previous second drops far below normal
++
++Scout ("hand-made busy score"):
++  peaks    = seconds whose busy score is above mean + 2 spread (local maxima)
++  overview = first and last second, the middle of every scene, then the top peaks
++  skim     = window start and end, 3 frames around each peak (-0.5 s, 0, +0.5 s),
++             no near-duplicates, and at least one frame every 15 s (safety)
++Learned:
++  same selection, but the per-second score comes from a tiny logistic model trained on PVSG
++  train videos (dev videos excluded) to predict where relations start, end or are short
++  (tools/harness/train_frame_scorer.py).
++
++Budget: "matched" keeps exactly the number of frames uniform sampling would send (fair
++comparison); "adaptive" lets the number follow the busy moments (capped at 2x uniform).
++Start/end coverage is built in: the first and last second are always selected for overview,
++and window ends for skim (Test 1: misses in the start third 15%, end third 19%, middle 4%).
++"""
++from __future__ import annotations
++
++import json
++import math
++from pathlib import Path
++
++import numpy as np
++
++SAFETY_GAP = 15.0     # seconds: at least one frame this often
++MIN_GAP = 0.4         # seconds: two selected frames closer than this count as duplicates
++
++
++# ------------------------------------------------------------------ features
++_CLIP = None
++
++
++def _load_clip():
++    global _CLIP
++    if _CLIP is not None:
++        return _CLIP
++    try:
++        import torch
++        import open_clip
++        model, _, preprocess = open_clip.create_model_and_transforms("ViT-B-32", pretrained="openai")
++        model.eval()
++        _CLIP = ("open_clip", model, preprocess, torch)
++        return _CLIP
++    except Exception:
++        pass
++    try:
++        import torch
++        from transformers import CLIPModel, CLIPProcessor
++        model = CLIPModel.from_pretrained("openai/clip-vit-base-patch32").eval()
++        proc = CLIPProcessor.from_pretrained("openai/clip-vit-base-patch32")
++        _CLIP = ("transformers", model, proc, torch)
++        return _CLIP
++    except Exception:
++        _CLIP = False
++        return _CLIP
++
++
++def _clip_features(frames):
++    kind, model, prep, torch = _CLIP
++    from PIL import Image
++    imgs = [Image.fromarray(f) for f in frames]
++    out = []
++    with torch.no_grad():
++        for i in range(0, len(imgs), 32):
++            batch = imgs[i:i + 32]
++            if kind == "open_clip":
++                x = torch.stack([prep(im) for im in batch])
++                e = model.encode_image(x)
++            else:
++                x = prep(images=batch, return_tensors="pt")
++                e = model.get_image_features(**x)
++            out.append(e.float().cpu().numpy())
++    return np.concatenate(out, axis=0)
++
++
++def _pixel_features(frames):
++    from PIL import Image
++    feats = []
++    for f in frames:
++        im = Image.fromarray(f)
++        g = np.asarray(im.convert("L").resize((16, 16)), dtype=np.float32).ravel() / 255.0
++        small = np.asarray(im.resize((32, 32)), dtype=np.float32) / 255.0
++        hist = np.concatenate([np.histogram(small[..., c], bins=8, range=(0, 1))[0] for c in range(3)]).astype(np.float32)
++        hist /= max(hist.sum(), 1.0)
++        feats.append(np.concatenate([g - g.mean(), hist * 4.0]))
++    return np.stack(feats)
++
++
++def _unit(x):
++    return x / np.maximum(np.linalg.norm(x, axis=1, keepdims=True), 1e-8)
++
++
++def base_scan(vr, scan_features: str = "auto", scan_fps: float = 1.0) -> dict:
++    """The model-free part of the scan (cacheable): times, busy score, scene cuts."""
++    fps = float(vr.get_avg_fps())
++    n = len(vr)
++    duration = (n - 1) / fps if n > 1 else 0.0
++    times = np.arange(0.0, max(duration, 0.0) + 1e-6, 1.0 / float(scan_fps))
++    if len(times) == 0 or times[-1] < duration - 0.25:
++        times = np.append(times, duration)
++    idx = np.clip(np.round(times * fps).astype(int), 0, n - 1)
++    frames = vr.get_batch(list(idx)).asnumpy() if hasattr(vr, "get_batch") else np.stack([vr[i].asnumpy() for i in idx])
++
++    want = str(scan_features or "auto").lower()
++    feature_kind = "pixels"
++    if want in ("auto", "clip") and _load_clip():
++        try:
++            feats = _clip_features(frames)
++            feature_kind = "clip"
++        except Exception:
++            feats = _pixel_features(frames)
++    else:
++        feats = _pixel_features(frames)
++    if want == "clip" and feature_kind != "clip":
++        feature_kind = "pixels (clip requested but not installed)"
++    feats = _unit(feats.astype(np.float32))
++
++    sim_prev = np.ones(len(times), dtype=np.float32)
++    sim_prev[1:] = (feats[1:] * feats[:-1]).sum(1)
++    sim_next = np.ones(len(times), dtype=np.float32)
++    sim_next[:-1] = sim_prev[1:]
++    busy = 1.0 - (sim_prev + sim_next) / 2.0
++    if len(busy) > 1:
++        busy[0], busy[-1] = 1.0 - sim_next[0], 1.0 - sim_prev[-1]
++
++    # scene cuts: similarity to the previous second far below normal
++    d = 1.0 - sim_prev[1:]
++    cut_thr = (np.median(d) + 4.0 * (np.median(np.abs(d - np.median(d))) + 1e-3)) if len(d) else 1.0
++    cuts = [float(times[i + 1]) for i in np.where(d > max(cut_thr, 0.25))[0]]
++    bounds = [0.0] + cuts + [float(duration)]
++    scenes = [[bounds[i], bounds[i + 1]] for i in range(len(bounds) - 1) if bounds[i + 1] > bounds[i]]
++    return {
++        "times": times.astype(float).tolist(),
++        "busy": busy.astype(float).tolist(),
++        "sim_prev": sim_prev.astype(float).tolist(),
++        "scenes": scenes,
++        "cuts": cuts,
++        "duration": float(duration),
++        "fps": fps,
++        "features": feature_kind,
++    }
++
++
++def finish_scan(base: dict, method: str, budget: str = "matched", scorer=None) -> dict:
++    """Add the per-second score used for selection. method: scout | learned."""
++    method = (method or "scout").lower()
++    scan = dict(base)
++    score = np.asarray(base["busy"], dtype=float)
++    scorer_info = None
++    if method == "learned":
++        model = load_scorer(scorer) if isinstance(scorer, (str, Path)) or scorer is None else scorer
++        score = score_with_model(model, base["times"], base["busy"], base["sim_prev"], base["cuts"], base["duration"])
++        scorer_info = {"path": str(scorer) if isinstance(scorer, (str, Path)) else "in-memory",
++                       "features": model.get("features")}
++    scan.update({
++        "score": np.asarray(score, dtype=float).tolist(),
++        "budget": (budget or "matched").lower(),
++        "method": method,
++        "summary": {"method": method, "features": base.get("features"), "scan_frames": len(base["times"]),
++                    "scenes": len(base["scenes"]), "scorer": scorer_info},
++    })
++    return scan
++
++
++def scan_video(vr, config: dict) -> dict:
++    """1 fps scan used by the agent for the whole video."""
++    base = base_scan(vr, config.get("scan_features", "auto"), float(config.get("scan_fps", 1.0)))
++    return finish_scan(base, config.get("frame_select"), config.get("frame_budget", "matched"), config.get("frame_scorer"))
++
++
++# ------------------------------------------------------------------ learned scorer
++def per_second_features(times, busy, sim_prev, cuts, duration):
++    """Features for the learned scorer (same at train and run time)."""
++    t = np.asarray(times, dtype=float)
++    b = np.asarray(busy, dtype=float)
++    sp = np.asarray(sim_prev, dtype=float)
++    n = len(t)
++    bl = np.concatenate([[b[0]], b[:-1]]) if n else b
++    br = np.concatenate([b[1:], [b[-1]]]) if n else b
++    z = (b - b.mean()) / (b.std() + 1e-6) if n else b
++    pos = t / max(duration, 1e-6)
++    cut_near = np.array([any(abs(x - c) <= 1.0 for c in cuts) for x in t], dtype=float)
++    first = (t <= 3.0).astype(float)
++    last = (t >= duration - 3.0).astype(float)
++    cols = {
++        "busy": b, "busy_z": z, "busy_left": bl, "busy_right": br, "change_prev": 1.0 - sp,
++        "pos": pos, "pos_sq": pos ** 2, "start_third": (pos < 1 / 3).astype(float),
++        "end_third": (pos > 2 / 3).astype(float), "first_3s": first, "last_3s": last,
++        "cut_near": cut_near, "log_duration": np.full(n, math.log1p(duration)),
++    }
++    names = list(cols)
++    return np.stack([cols[k] for k in names], axis=1) if n else np.zeros((0, len(names))), names
++
++
++def load_scorer(path):
++    if not path:
++        raise ValueError("--frame_select learned needs --frame_scorer <path to frame_scorer.json>")
++    return json.loads(Path(path).read_text(encoding="utf-8"))
++
++
++def score_with_model(model, times, busy, sim_prev, cuts, duration):
++    X, names = per_second_features(times, busy, sim_prev, cuts, duration)
++    if names != model["features"]:
++        raise ValueError("frame scorer was trained with other features; retrain it")
++    mu, sd = np.asarray(model["mean"]), np.asarray(model["std"])
++    w, b0 = np.asarray(model["weights"]), float(model["bias"])
++    zx = (X - mu) / np.where(sd > 0, sd, 1.0)
++    return 1.0 / (1.0 + np.exp(-(zx @ w + b0)))
++
++
++# ------------------------------------------------------------------ selection
++def _peaks(times, score, lo, hi, k_std=2.0):
++    t, s = np.asarray(times), np.asarray(score)
++    m = (t >= lo) & (t <= hi)
++    if m.sum() < 3:
++        return []
++    thr = s.mean() + k_std * s.std()  # whole-video statistics: a busy window keeps its peaks
++    out = []
++    for i in np.where(m)[0]:
++        left = s[i - 1] if i > 0 else -np.inf
++        right = s[i + 1] if i + 1 < len(s) else -np.inf
++        if s[i] >= thr and s[i] >= left and s[i] >= right:
++            out.append((float(s[i]), float(t[i])))
++    out.sort(reverse=True)
++    return [x[1] for x in out]
++
++
++def _add(sel, t, lo, hi, gap=MIN_GAP):
++    t = min(max(float(t), lo), hi)
++    if all(abs(t - x) >= gap for x in sel):
++        sel.append(t)
++        return True
++    return False
++
++
++def plan_times(scan: dict, lo: float, hi: float, n_uniform: int, kind: str):
++    """Return (times, info). kind: overview | skim."""
++    times, score = scan["times"], scan["score"]
++    budget = scan.get("budget", "matched")
++    k_std = 2.0 if scan.get("method") == "scout" else 1.0
++    must, ranked = [], []
++    # overview frames must be spread out: gap grows with the span (skim keeps 0.4 s)
++    gap = max(MIN_GAP, (hi - lo) / (3.0 * max(n_uniform, 1))) if kind == "overview" else MIN_GAP
++    _add(must, lo, lo, hi)
++    _add(must, hi, lo, hi)
++    peaks = _peaks(times, score, lo, hi, k_std=k_std)
++    if kind == "overview":
++        for a, b in scan["scenes"]:
++            ranked.append((0, (a + b) / 2))
++        for p in peaks:
++            ranked.append((1, p))
++    else:
++        for p in peaks:
++            ranked.append((0, p))
++        for p in peaks:
++            ranked.append((1, p - 0.5))
++            ranked.append((1, p + 0.5))
++    # safety: at least one frame every SAFETY_GAP seconds
++    safety = []
++    span = hi - lo
++    if span > SAFETY_GAP:
++        k = int(math.ceil(span / SAFETY_GAP))
++        safety = [lo + span * (i + 0.5) / k for i in range(k)]
++
++    if budget == "adaptive":
++        cap = max(2, 2 * n_uniform)
++        sel = list(must)
++        for t in safety:
++            _add(sel, t, lo, hi, gap)
++        for _, t in sorted(ranked, key=lambda x: x[0]):
++            if len(sel) >= cap:
++                break
++            _add(sel, t, lo, hi, gap)
++        if len(sel) < 2:
++            for t in np.linspace(lo, hi, max(2, n_uniform)):
++                _add(sel, t, lo, hi, gap)
++    else:
++        n = max(1, n_uniform)
++        sel = list(must)[:n]
++        order = [t for _, t in sorted(ranked, key=lambda x: x[0])]
++        # safety frames are interleaved after the first ranked items so long windows keep coverage
++        queue = order[:2] + safety + order[2:]
++        for t in queue:
++            if len(sel) >= n:
++                break
++            _add(sel, t, lo, hi, gap)
++        if len(sel) < n:  # fill with the highest-scoring remaining seconds, then uniform
++            t_arr, s_arr = np.asarray(times), np.asarray(score)
++            m = (t_arr >= lo) & (t_arr <= hi)
++            for i in np.argsort(-s_arr[m]):
++                if len(sel) >= n:
++                    break
++                _add(sel, t_arr[m][i], lo, hi, gap)
++            for t in np.linspace(lo, hi, n + 2):
++                if len(sel) >= n:
++                    break
++                _add(sel, t, lo, hi, gap)
++    sel = sorted(sel)
++    return sel, {"peaks": len(peaks), "selected": len(sel), "uniform_count": n_uniform}
++
++
++def select_indices(scan: dict, vr, lo: float, hi: float, n_uniform: int, kind: str, config: dict):
++    fps = float(vr.get_avg_fps())
++    n = len(vr)
++    times, _ = plan_times(scan, float(lo), float(hi), int(n_uniform), kind)
++    idx = sorted({int(min(max(round(t * fps), 0), n - 1)) for t in times})
++    return np.asarray(idx, dtype=int)
+diff --git a/videoseek/harness/ledger.py b/videoseek/harness/ledger.py
+new file mode 100644
+index 0000000..edef335
+--- /dev/null
++++ b/videoseek/harness/ledger.py
+@@ -0,0 +1,417 @@
++"""Reply memory, PVSG name mapping, answer guard and the "to verify" list.
++
++Everything here is plain code: no model call, except `resolve_unmapped`, which sends the
++names that code could not map to the agent's own model in ONE batched call per video.
++
++Base fixes (on by default, each can be switched off for the remove-one-fix runs):
++  B2 reply memory : every tool reply's triplets go into a ledger with merged times
++  B3 name mapping : reply / final names are mapped to the closest PVSG word
++  B4 answer guard : a final relation must exist in the ledger, else it is removed
++  B1 support      : `to_verify` lists ledger entries whose time is unknown or short
++"""
++from __future__ import annotations
++
++import difflib
++import json
++import re
++from dataclasses import dataclass, field
++
++# Predicates that describe a state (spatial, support, posture): they usually last long
++# (83% of PVSG train spatial relations are "long"), so an overview mention without a
++# time is given the overview's frame range. Actions without a time stay unknown.
++STATIC_PREDICATES = {
++    "on", "in", "inside", "beside", "next to", "near", "in front of", "behind", "above",
++    "below", "under", "over", "on top of", "attached to", "hanging from", "sitting on",
++    "standing on", "lying on", "leaning on", "wearing",
++}
++
++_STOP = {"the", "a", "an", "of", "some", "small", "large", "big", "little"}
++
++# Common words for people that no spelling rule maps to the PVSG words. Applied only when the
++# target word exists in the vocabulary. "others" is never a mapping target (Test 2: 175
++# predictions used it, 2 were correct).
++PEOPLE = {
++    "person": "adult", "man": "adult", "woman": "adult", "people": "adult", "lady": "adult",
++    "guy": "adult", "adult": "adult", "girl": "child", "boy": "child", "kid": "child",
++    "toddler": "baby", "infant": "baby",
++}
++NEVER_TARGET = {"others"}
++
++
++def norm_text(s) -> str:
++    """'Adult 1 (red shirt)' -> 'adult'; 'in_front_of' -> 'in front of'."""
++    s = str(s or "").lower()
++    s = re.sub(r"\(.*?\)|\[.*?\]", " ", s)
++    s = re.sub(r"[_\-]+", " ", s)
++    s = re.sub(r"\b(?:id|object|instance|#)?\s*\d+\b", " ", s)
++    s = re.sub(r"[^a-z\s/]", " ", s)
++    words = [w for w in s.split() if w not in _STOP]
++    return " ".join(words).strip()
++
++
++def _singular(w: str) -> str:
++    if w.endswith("ies") and len(w) > 4:
++        return w[:-3] + "y"
++    if w.endswith(("ches", "shes", "xes", "sses")):
++        return w[:-2]
++    if w.endswith("s") and not w.endswith("ss") and len(w) > 3:
++        return w[:-1]
++    return w
++
++
++_BARE_PREPOSITIONS = {"on", "in", "over", "toward", "beside", "next to", "in front of", "behind",
++                      "under", "above", "near", "inside"}
++_PARTICLES = {"up", "down", "off", "out", "away", "onto", "into"}
++
++
++def _verb_stem(w: str) -> str:
++    if w.endswith("ing") and len(w) > 5:
++        w = w[:-3]
++        if len(w) > 2 and w[-1] == w[-2]:
++            w = w[:-1]  # sitting -> sit
++        return w
++    if w.endswith("es") and w[:-2].endswith(("sh", "ch", "x", "ss")):
++        return w[:-2]
++    if w.endswith("s") and not w.endswith("ss") and len(w) > 3:
++        return w[:-1]
++    return w
++
++
++def _verb_key(phrase: str):
++    words = phrase.split()
++    if not words:
++        return None
++    rest = tuple(x for x in words[1:] if x not in _PARTICLES)
++    return (_verb_stem(words[0]), rest)
++
++
++class VocabMapper:
++    """Maps free names to a closed word list (PVSG objects or predicates).
++
++    Order: exact -> singular -> whole vocab word inside the name (longest first) -> head noun
++    (last word) -> close spelling (difflib >= 0.88). What is left is resolved by one batched
++    model call (`resolve_unmapped`) or stays unmapped (the free name is kept).
++    """
++
++    def __init__(self, vocab, kind: str):
++        self.kind = kind
++        self.vocab = sorted({norm_text(v) if kind == "object" else re.sub(r"[_\-\s]+", " ", str(v)).strip().lower()
++                             for v in (vocab or []) if str(v).strip()})
++        self.vocab = [v for v in self.vocab if v not in NEVER_TARGET]
++        self.vocab_set = set(self.vocab)
++        self.by_len = sorted(self.vocab, key=len, reverse=True)
++        self.cache: dict[str, str | None] = {}
++        self.model_resolved: dict[str, str | None] = {}
++
++    def enabled(self) -> bool:
++        return bool(self.vocab)
++
++    def _code_map(self, name: str):
++        if not name:
++            return None
++        if name in self.vocab_set:
++            return name
++        sing = " ".join(_singular(w) for w in name.split())
++        if sing in self.vocab_set:
++            return sing
++        for v in self.by_len:  # whole vocab word/phrase inside the name
++            if self.kind == "predicate" and v in _BARE_PREPOSITIONS:
++                continue  # "dancing on" must not become "on"
++            if re.search(rf"(?:^|\s){re.escape(v)}(?:\s|$)", sing):
++                return v
++        if self.kind == "object":
++            head = _singular(name.split()[-1])
++            if head in self.vocab_set:
++                return head
++            for w in reversed(sing.split()):
++                if PEOPLE.get(w) in self.vocab_set:
++                    return PEOPLE[w]
++        if self.kind == "predicate":  # holds -> holding, sits on -> sitting on, picks up -> picking
++            key = _verb_key(name)
++            for v in self.vocab:
++                if _verb_key(v) == key:
++                    return v
++        close = difflib.get_close_matches(sing, self.vocab, n=1, cutoff=0.88)
++        return close[0] if close else None
++
++    def map(self, raw) -> str | None:
++        name = norm_text(raw) if self.kind == "object" else re.sub(r"[_\-\s]+", " ", str(raw or "")).strip().lower()
++        if name in self.cache:
++            return self.cache[name]
++        out = self._code_map(name)
++        if out is None and name in self.model_resolved:
++            out = self.model_resolved[name]
++        self.cache[name] = out
++        return out
++
++    def unmapped(self, names) -> list[str]:
++        out = []
++        for n in names:
++            key = norm_text(n) if self.kind == "object" else re.sub(r"[_\-\s]+", " ", str(n or "")).strip().lower()
++            if key and self._code_map(key) is None and key not in self.model_resolved and key not in out:
++                out.append(key)
++        return out
++
++    def set_model_answers(self, answers: dict):
++        for k, v in (answers or {}).items():
++            k = str(k).strip().lower()
++            v = None if v in (None, "", "none", "null") else str(v).strip().lower()
++            if v is not None and v not in self.vocab_set:
++                v = self._code_map(v)  # only accept words of the list
++            self.model_resolved[k] = v
++            self.cache.pop(k, None)
++
++
++@dataclass
++class Entry:
++    subject: str            # word used (PVSG word if mapped, else normalized free name)
++    predicate: str
++    object: str
++    raw: set = field(default_factory=set)      # raw (s, p, o) strings seen
++    spans: list = field(default_factory=list)  # [[start, end], ...] times the replies stated
++    rough: list = field(default_factory=list)  # window / overview-frame ranges (no stated time)
++    steps: list = field(default_factory=list)
++    tools: list = field(default_factory=list)
++    windows: list = field(default_factory=list)  # tool windows the mentions came from
++    time_source: set = field(default_factory=set)
++
++    @property
++    def key(self):
++        return (self.subject, self.predicate, self.object)
++
++    def total_seconds(self) -> float:
++        return sum(max(0.0, e - s) for s, e in merge_spans(self.spans))
++
++    def best_spans(self):
++        """Stated times if any, else the rough ranges."""
++        return merge_spans(self.spans) if self.spans else merge_spans(self.rough)
++
++
++def merge_spans(spans, gap=1.5):
++    out = []
++    for s, e in sorted((float(a), float(b)) for a, b in spans if a is not None and b is not None and b >= a):
++        if out and s <= out[-1][1] + gap:
++            out[-1][1] = max(out[-1][1], e)
++        else:
++            out.append([s, e])
++    return out
++
++
++class Ledger:
++    """The running list of everything the tool replies described (B2)."""
++
++    def __init__(self, obj_vocab=None, pred_vocab=None, duration: float = 0.0, map_names: bool = True):
++        self.duration = float(duration or 0.0)
++        self.map_names = map_names
++        self.objects = VocabMapper(obj_vocab, "object")
++        self.predicates = VocabMapper(pred_vocab, "predicate")
++        self.entries: dict[tuple, Entry] = {}
++        self.focus_windows: list = []
++
++    # ---------------- names
++    def word(self, raw, kind):
++        mapper = self.objects if kind == "object" else self.predicates
++        if self.map_names and mapper.enabled():
++            m = mapper.map(raw)
++            if m:
++                return m
++        return norm_text(raw) if kind == "object" else re.sub(r"[_\-\s]+", " ", str(raw or "")).strip().lower()
++
++    # ---------------- adding replies
++    def add_reply(self, triplets, tool: str, step: int, window=None, frame_times=None):
++        """triplets: [[subject, predicate, object, start|None, end|None], ...] (extract_reply_triplets)."""
++        if tool == "focus" and window:
++            self.focus_windows.append([float(window[0]), float(window[1])])
++        for t in triplets or []:
++            if not isinstance(t, (list, tuple)) or len(t) < 3:
++                continue
++            s, p, o = (self.word(t[0], "object"), self.word(t[1], "predicate"), self.word(t[2], "object"))
++            if not s or not p or not o:
++                continue
++            start = t[3] if len(t) > 3 else None
++            end = t[4] if len(t) > 4 else None
++            if tool == "overview" and start is not None and end is not None and float(start) == 0.0 and float(end) == 0.0:
++                start = end = None  # overview replies write [0, 0] for "no time" (Test 1 / F3 check)
++            e = self.entries.setdefault((s, p, o), Entry(s, p, o))
++            e.raw.add((str(t[0]), str(t[1]), str(t[2])))
++            e.steps.append(step)
++            e.tools.append(tool)
++            if window:
++                e.windows.append([float(window[0]), float(window[1])])
++            if start is not None or end is not None:
++                a = float(start if start is not None else end)
++                b = float(end if end is not None else start)
++                e.spans.append([min(a, b), max(a, b)])
++                e.time_source.add("reply")
++            elif tool in ("skim", "focus") and window:
++                e.rough.append([float(window[0]), float(window[1])])
++                e.time_source.add("window")
++            elif tool == "overview" and p in STATIC_PREDICATES and frame_times:
++                e.rough.append([float(min(frame_times)), float(max(frame_times))])
++                e.time_source.add("overview_frames")
++            else:
++                e.time_source.add("none")
++
++    # ---------------- B3: one batched call for names code could not map
++    def unmapped_names(self):
++        objs, preds = [], []
++        for e in self.entries.values():
++            for s, p, o in e.raw:
++                objs += [s, o]
++                preds.append(p)
++        return self.objects.unmapped(objs), self.predicates.unmapped(preds)
++
++    def remap_all(self):
++        """Re-key entries after new model answers (names may now map to PVSG words)."""
++        old = list(self.entries.values())
++        self.entries = {}
++        for e in old:
++            for s, p, o in e.raw or {(e.subject, e.predicate, e.object)}:
++                k = (self.word(s, "object"), self.word(p, "predicate"), self.word(o, "object"))
++                n = self.entries.setdefault(k, Entry(*k))
++                n.raw.add((s, p, o))
++            n.spans += e.spans; n.rough += e.rough; n.steps += e.steps; n.tools += e.tools
++            n.windows += e.windows; n.time_source |= e.time_source
++
++    # ---------------- outputs
++    def as_prompt_lines(self, limit=400) -> str:
++        rows = []
++        for e in sorted(self.entries.values(), key=lambda x: (min(x.steps) if x.steps else 0, x.key)):
++            if e.spans:
++                sp = ", ".join(f"{a:.1f}-{b:.1f}s" for a, b in merge_spans(e.spans))
++            elif e.rough:
++                sp = "no exact time, seen within " + ", ".join(f"{a:.1f}-{b:.1f}s" for a, b in merge_spans(e.rough))
++            else:
++                sp = "time unknown"
++            rows.append(f"- {e.subject} | {e.predicate} | {e.object} | {sp} | seen {len(e.steps)}x ({', '.join(sorted(set(e.tools)))})")
++        return "\n".join(rows[:limit])
++
++    def to_verify(self, max_items=3, short_seconds=6.0):
++        """B1: entries worth a focus call: action with unknown time, short action, action seen once.
++
++        Entries already inside a focus window are skipped. Each item gets a focus window <= 8 s."""
++        cand = []
++        for e in self.entries.values():
++            if e.predicate in STATIC_PREDICATES:
++                continue
++            spans = merge_spans(e.spans)
++            where = spans or merge_spans(e.rough) or merge_spans(e.windows)
++            if where and any(_overlap(sp, fw) for sp in where for fw in self.focus_windows):
++                continue
++            if "focus" in e.tools:
++                continue
++            if not spans:
++                if not where:
++                    continue  # no idea where: nothing to focus on
++                w = where[0]
++                if w[1] - w[0] >= 0.9 * max(self.duration, 1e-6):
++                    continue  # only "somewhere in the video": focus cannot help
++                reason, prio, centre = f"no exact time (seen within {w[0]:.1f}-{w[1]:.1f}s)", 0, (w[0] + w[1]) / 2
++            elif e.total_seconds() < short_seconds:
++                reason, prio, centre = "short action: check start/end", 1, (spans[0][0] + spans[0][1]) / 2
++            elif len(e.steps) == 1:
++                reason, prio, centre = "seen only once", 2, (spans[0][0] + spans[0][1]) / 2
++            else:
++                continue
++            a = max(0.0, centre - 4.0)
++            b = min(self.duration or centre + 4.0, a + 8.0)
++            cand.append((prio, e.key, reason, [round(a, 1), round(b, 1)]))
++        cand.sort(key=lambda x: (x[0], x[3][0]))
++        return [{"triplet": list(k), "reason": r, "window": w} for _, k, r, w in cand[:max_items]]
++
++    def to_json(self):
++        return [
++            {"subject": e.subject, "predicate": e.predicate, "object": e.object,
++             "spans": merge_spans(e.spans), "rough_spans": merge_spans(e.rough),
++             "mentions": len(e.steps), "steps": e.steps,
++             "tools": e.tools, "time_source": sorted(e.time_source),
++             "raw": sorted(list(r) for r in e.raw)}
++            for e in self.entries.values()
++        ]
++
++
++def _overlap(a, b):
++    return min(a[1], b[1]) - max(a[0], b[0]) > 0
++
++
++# ---------------- B3 + B4 applied to the final graph
++def map_and_guard_graph(graph: dict, ledger: Ledger, map_names=True, guard=True):
++    """Rename final objects/predicates to PVSG words (B3) and remove relations no reply
++    described (B4). Returns (graph, report). Safety: the guard is skipped when the ledger is
++    empty or when it would remove every relation (logged)."""
++    report = {"renamed_objects": [], "renamed_predicates": [], "guard_removed": [], "guard_skipped": None}
++    objs = graph.get("objects") or []
++    id2cat = {}
++    for o in objs:
++        if not isinstance(o, dict):
++            continue
++        cat = str(o.get("category", o.get("label", ""))).strip()
++        if map_names:
++            new = ledger.word(cat, "object")
++            if new and new != cat.lower():
++                report["renamed_objects"].append([cat, new])
++                o["category"] = new
++                cat = new
++        id2cat[o.get("object_id", o.get("id"))] = cat.lower()
++    rels = graph.get("relations_seconds") or []
++    keys = set(ledger.entries)
++    kept, removed = [], []
++    for r in rels:
++        if not (isinstance(r, (list, tuple)) and len(r) >= 4):
++            kept.append(r)
++            continue
++        s, o, p, spans = r[0], r[1], r[2], r[3]
++        if map_names:
++            newp = ledger.word(p, "predicate")
++            if newp and newp != str(p).lower():
++                report["renamed_predicates"].append([p, newp])
++                p = newp
++        sc = id2cat.get(s, ledger.word(s, "object") if isinstance(s, str) else None)
++        oc = id2cat.get(o, ledger.word(o, "object") if isinstance(o, str) else None)
++        key = (ledger.word(sc, "object") if sc else None, ledger.word(p, "predicate"), ledger.word(oc, "object") if oc else None)
++        row = [s, o, p, spans] + list(r[4:])
++        if guard and keys and key not in keys:
++            removed.append({"relation": [sc, p, oc], "reason": "no tool reply described this triplet"})
++        else:
++            kept.append(row)
++    if guard and keys and rels and not kept:
++        report["guard_skipped"] = "guard would remove every relation; kept all"
++        kept = [[r[0], r[1], r[2], r[3]] + list(r[4:]) if isinstance(r, (list, tuple)) else r for r in rels]
++        removed = []
++    elif guard and not keys:
++        report["guard_skipped"] = "ledger empty (reply triplet extraction failed?)"
++    report["guard_removed"] = removed
++    graph["relations_seconds"] = kept
++    return graph, report
++
++
++def resolve_unmapped(ledger: Ledger, config: dict, call_llm_api, get_message_content) -> dict:
++    """One batched call (agent's own model) for names code could not map (B3)."""
++    objs, preds = ledger.unmapped_names()
++    if not objs and not preds:
++        return {"called": False}
++    msg = (
++        "Map each free name to the single closest word of the given list, or null if none fits "
++        "the same thing. Do not guess loosely related words. Never answer 'others'.\n"
++        f"Object list: {json.dumps(ledger.objects.vocab)}\n"
++        f"Predicate list: {json.dumps(ledger.predicates.vocab)}\n"
++        f"Object names: {json.dumps(objs)}\nPredicate names: {json.dumps(preds)}\n"
++        'Return JSON only: {"objects": {"name": "word or null"}, "predicates": {"name": "word or null"}}'
++    )
++    try:
++        resp = call_llm_api(
++            messages=[{"role": "user", "content": msg}],
++            model_name=config["model_name"], api_base=config["api_base"], api_key=config["api_key"],
++            api_version=config.get("api_version"), max_tokens=min(config.get("max_tokens", 2048), 2048),
++            reasoning_effort=config.get("reasoning_effort"), seed=config.get("seed", 42),
++            temperature=0.0, return_json=True, _purpose="name_mapping",
++        )
++        text = get_message_content(resp) or ""
++        a, b = text.find("{"), text.rfind("}")
++        data = json.loads(text[a:b + 1]) if a != -1 and b > a else {}
++        ledger.objects.set_model_answers(data.get("objects", {}))
++        ledger.predicates.set_model_answers(data.get("predicates", {}))
++        ledger.remap_all()
++        return {"called": True, "objects": data.get("objects", {}), "predicates": data.get("predicates", {})}
++    except Exception as exc:  # mapping is best-effort
++        return {"called": True, "error": str(exc)}
+diff --git a/videoseek/harness/rules.py b/videoseek/harness/rules.py
+new file mode 100644
+index 0000000..0939246
+--- /dev/null
++++ b/videoseek/harness/rules.py
+@@ -0,0 +1,45 @@
++"""--output_rules switch: two small output fixes seen in Test 2.
++
++1. "others": 175 predictions used the category "other(s)", only 2 were correct
++   (humans use it in 66 of 3,618 train relations). Relations touching such an object are dropped.
++2. Direction: passive predicates ("cup held by adult") are turned around ("adult holding cup").
++"""
++import re
++
++OTHER_WORDS = {"other", "others", "other object", "other objects", "object", "thing", "something"}
++
++PASSIVE = {
++    "held by": "holding", "carried by": "carrying", "worn by": "wearing", "ridden by": "riding",
++    "pushed by": "pushing", "pulled by": "pulling", "fed by": "feeding", "kissed by": "kissing",
++    "hugged by": "hugging", "touched by": "touching", "opened by": "opening", "closed by": "closing",
++    "cut by": "cutting", "eaten by": "eating", "thrown by": "throwing", "caught by": "catching",
++    "picked by": "picking", "picked up by": "picking", "watched by": "looking at",
++    "looked at by": "looking at", "played with by": "playing with", "under": "on",
++}
++
++
++def apply_output_rules(graph: dict):
++    report = {"others_removed": [], "direction_swapped": []}
++    objs = graph.get("objects") or []
++    other_ids = set()
++    for o in objs:
++        if isinstance(o, dict) and str(o.get("category", o.get("label", ""))).strip().lower() in OTHER_WORDS:
++            other_ids.add(o.get("object_id", o.get("id")))
++    out = []
++    for r in graph.get("relations_seconds") or []:
++        if not (isinstance(r, (list, tuple)) and len(r) >= 4):
++            out.append(r)
++            continue
++        s, o, p = r[0], r[1], re.sub(r"[_\-\s]+", " ", str(r[2])).strip().lower()
++        names = {str(s).strip().lower(), str(o).strip().lower()}
++        if s in other_ids or o in other_ids or names & OTHER_WORDS:
++            report["others_removed"].append([s, p, o])
++            continue
++        if p in PASSIVE:
++            report["direction_swapped"].append([[s, p, o], [o, PASSIVE[p], s]])
++            s, o, p = o, s, PASSIVE[p]
++        out.append([s, o, p] + list(r[3:]))
++    graph["relations_seconds"] = out
++    if other_ids:
++        graph["objects"] = [x for x in objs if not (isinstance(x, dict) and x.get("object_id", x.get("id")) in other_ids)]
++    return graph, report
+diff --git a/videoseek/scenegraph_agent.py b/videoseek/scenegraph_agent.py
+index e691aa0..d20315b 100644
+--- a/videoseek/scenegraph_agent.py
++++ b/videoseek/scenegraph_agent.py
+@@ -102,6 +102,38 @@ class SceneGraphAgent(BaseAgent):
+         self.log_errors: List[dict] = []
+         self.forced_answer_last_step: bool = False
+ 
++        # ---- Harness base (B1-B4) and switches. Off unless --harness_base is given, so the
++        # agent behaves exactly like before for reference runs.
++        self.harness_base = bool(config.get("harness_base", False))
++        self.focus_fix = self.harness_base and bool(config.get("focus_fix", True))
++        self.reply_memory = self.harness_base and bool(config.get("reply_memory", True))
++        self.name_mapping = self.harness_base and bool(config.get("name_mapping", True))
++        self.answer_guard = self.harness_base and bool(config.get("answer_guard", True))
++        self.output_rules = bool(config.get("output_rules", False))
++        self.frame_select = (config.get("frame_select") or "uniform").strip().lower()
++        if self.focus_fix:
++            self.config["scenegraph_focus_max_seconds"] = float(config.get("harness_focus_max_seconds", 8.0))
++            self.config.setdefault("scenegraph_focus_fps", 2.0)
++        self.max_focus_checks = int(config.get("harness_max_focus_checks", 3))
++        if self.harness_base or self.answer_guard:
++            self.config["log_reply_triplets"] = True  # ledger needs the reply triplets
++        self.frame_scan = None
++        if self.frame_select in ("scout", "learned"):
++            from .harness.frames import scan_video
++            self.frame_scan = scan_video(self.vr, self.config)
++        self.ledger = None
++        self.harness_log: dict = {}
++
++    def _new_ledger(self):
++        from .harness.ledger import Ledger
++        from .tools.scenegraph_tools import _flatten_object_categories
++        vocab_mode = str(self.config.get("vocab_mode", "reference")).strip().lower()
++        objs = [] if vocab_mode == "none" else _flatten_object_categories(
++            self.config.get("scenegraph_object_categories", {})
++        )
++        preds = [] if vocab_mode == "none" else list(self.config.get("scenegraph_predicates", []) or [])
++        return Ledger(objs, preds, duration=self.duration, map_names=self.name_mapping)
++
+     def reset(self):
+         super().reset()
+         self.trajectory_steps = []
+@@ -109,6 +141,31 @@ class SceneGraphAgent(BaseAgent):
+         self.answer_log = {}
+         self.log_errors = []
+         self.forced_answer_last_step = False
++        self.ledger = self._new_ledger()
++        self.harness_log = {
++            "settings": {
++                "harness_base": self.harness_base,
++                "focus_fix": self.focus_fix,
++                "reply_memory": self.reply_memory,
++                "name_mapping": self.name_mapping,
++                "answer_guard": self.answer_guard,
++                "output_rules": self.output_rules,
++                "entity_anchored": self.entity_anchored,
++                "frame_select": self.frame_select,
++                "frame_budget": self.config.get("frame_budget", "matched"),
++                "frame_sampling_factor": self.config.get("frame_sampling_factor", 1),
++                "focus_max_seconds": self.config.get("scenegraph_focus_max_seconds", 4.0),
++                "system_prompt_chars": len(self.system_prompt_template or ""),
++            },
++            "focus_checks": 0,
++            "answer_gate_refusals": [],
++            "focus_limit_refusals": 0,
++            "to_verify_shown": [],
++            "name_mapping_call": None,
++            "answer_guard": None,
++            "frames_sent": 0,
++            "frame_scan": (self.frame_scan or {}).get("summary") if self.frame_scan else None,
++        }
+ 
+     def construct_initial_messages(self) -> List[dict]:
+         return [{"role": "system", "content": self.system_prompt_template}]
+@@ -138,7 +195,10 @@ class SceneGraphAgent(BaseAgent):
+                 )
+             elif action.function_name == "focus":
+                 action.parameters.setdefault("start_time", 0.0)
+-                action.parameters.setdefault("end_time", min(4.0, self.duration))
++                action.parameters.setdefault(
++                    "end_time",
++                    min(float(self.config.get("scenegraph_focus_max_seconds", 4.0)), self.duration),
++                )
+                 action.parameters.setdefault(
+                     "query", "Verify precise spatial predicate, contact interaction, and boundary timestamps."
+                 )
+@@ -252,6 +312,67 @@ class SceneGraphAgent(BaseAgent):
+             thought = "Fallback: no valid tool call was extracted, so finalize from the available observations."
+         return action, thought
+ 
++    # ------------------------------------------------------------------ B1 focus fix
++    def _focus_fix_step_instruction(self, step: int) -> str:
++        focus_max = float(self.config.get("scenegraph_focus_max_seconds", 8.0))
++        left = max(0, self.max_focus_checks - self.harness_log["focus_checks"])
++        lines = [
++            f"Step [{step + 1} / {self.max_steps}]: Video duration is {self.duration:.1f}s. Review all observations gathered so far.",
++            "Plan your next step using ReAct reasoning.",
++            "Format your response as:",
++            "THOUGHT: <1-2 sentences on what you have observed and what gap needs to be explored next>",
++            "ACTION: tool_call('<tool_name>', param1=val1, ...)",
++            "",
++            "Available actions:",
++            "- tool_call('overview')  [inventory all entities and major phases]",
++            f"- tool_call('skim', start_time=<float>, end_time=<float>, query='<string>')  [interval > 4s, within 0.0s to {self.duration:.1f}s]",
++            f"- tool_call('focus', start_time=<float>, end_time=<float>, query='<string>')  [clip <= {focus_max:.0f}s, 2 frames per second; "
++            "use it to confirm short actions (picking, putting, opening, touching, ...) and their exact start and end times; "
++            f"{left} focus check(s) left]",
++            "- tool_call('answer')  [call when the whole video is covered and the 'to verify' list below is empty or checked]",
++            "Short actions are often missed by skim and their times are often wrong; the very first and last seconds of the video also need coverage.",
++        ]
++        todo = self.ledger.to_verify(max_items=3) if (self.ledger is not None and left > 0) else []
++        if todo:
++            self.harness_log["to_verify_shown"].append({"step": step + 1, "items": todo})
++            lines.append("")
++            lines.append("To verify (from the tool replies so far; good targets for focus):")
++            for t in todo:
++                s, p, o = t["triplet"]
++                lines.append(f"- {s} {p} {o}: {t['reason']}; suggested window {t['window'][0]:.1f}s to {t['window'][1]:.1f}s")
++        lines.append("Output EXACTLY ONE ACTION.")
++        return "\n".join(lines)
++
++    def _focus_fix_gate(self, step: int, action: Action):
++        """Return a refusal message, or None to let the action run.
++
++        - answer is refused ONCE per video when items are still to verify, focus checks are
++          left, and at least two steps remain before the forced answer.
++        - focus beyond the per-video limit is refused (cost cap)."""
++        name = action.function_name
++        if name == "focus" and self.harness_log["focus_checks"] >= self.max_focus_checks:
++            self.harness_log["focus_limit_refusals"] += 1
++            return (
++                f"Focus limit reached ({self.max_focus_checks} checks per video). "
++                "Call skim for an uncovered interval or call answer."
++            )
++        if name != "answer" or self.harness_log["answer_gate_refusals"]:
++            return None
++        if self.harness_log["focus_checks"] >= self.max_focus_checks or step >= self.max_steps - 2:
++            return None
++        todo = self.ledger.to_verify(max_items=3) if self.ledger is not None else []
++        if not todo:
++            return None
++        self.harness_log["answer_gate_refusals"].append({"step": step + 1, "items": todo})
++        items = "\n".join(
++            f"- {t['triplet'][0]} {t['triplet'][1]} {t['triplet'][2]}: {t['reason']}; window {t['window'][0]:.1f}s to {t['window'][1]:.1f}s"
++            for t in todo
++        )
++        return (
++            "Not yet: these relations are still unverified (unknown or short times). "
++            "Check the most important one with focus first, then answer.\n" + items
++        )
++
+     def __scheduled_action(self, step: int) -> Action | None:
+         if self.pure_react:
+             # Pure ReAct mode: the agent has full autonomy over all steps.
+@@ -308,9 +429,16 @@ class SceneGraphAgent(BaseAgent):
+                 "predicates": self.config.get("scenegraph_predicates", []),
+                 "anchored_objects": self.anchored_objects if self.entity_anchored else None,
+                 "_answer_log": answer_log,
++                "_ledger": self.ledger if (self.reply_memory or self.name_mapping or self.answer_guard) else None,
++                "_ledger_in_prompt": self.reply_memory,
++                "_name_mapping": self.name_mapping,
++                "_answer_guard": self.answer_guard,
++                "_output_rules": self.output_rules,
+             }
+         else:
+             parameters.update({"vr": self.vr, "subtitles": self.subtitles, "_log_meta": log_meta})
++            if self.frame_scan is not None and function_name in ("overview", "skim"):
++                parameters["_frame_scan"] = self.frame_scan
+ 
+         if self.tool_registry.has_tool(function_name):
+             outcome = self.tool_registry.get_function(function_name)(
+@@ -355,6 +483,8 @@ class SceneGraphAgent(BaseAgent):
+                             f"Step [{step + 1} / {self.max_steps}] FINAL STEP: "
+                             "You have reached the maximum step limit. Consolidate all prior visual observations and call `answer` now to construct the complete spatio-temporal scene graph."
+                         )
++                    elif self.focus_fix:
++                        step_instruction = self._focus_fix_step_instruction(step)
+                     else:
+                         step_instruction = (
+                             f"Step [{step + 1} / {self.max_steps}]: "
+@@ -454,6 +584,24 @@ class SceneGraphAgent(BaseAgent):
+                         actions = [action]
+                         step_forced = True
+ 
++                if self.focus_fix and not step_forced and actions:
++                    refusal = self._focus_fix_gate(step, actions[0])
++                    if refusal is not None:
++                        # The gate refuses this action: no tool runs, the planner gets the reason.
++                        self.messages.append({"role": "user", "content": refusal})
++                        if self.verbose:
++                            print(f"[STEP {step+1} / {self.max_steps}] HARNESS GATE\n{refusal}\n" + "-"*40)
++                        self.trajectory_steps.append(
++                            TrajectoryStep(
++                                step_id=step + 1,
++                                thought=thought,
++                                action=actions[0],
++                                observation=Observation(action=actions[0], outcome=refusal),
++                                extra={"forced": False, "harness_refused": True, "model_calls": drain_recorded_calls()},
++                            )
++                        )
++                        continue
++
+                 if self.verbose:
+                     print(f"[STEP {step+1} / {self.max_steps}] ACTIONS\n{[str(a) for a in actions]}\n" + "-"*40)
+ 
+@@ -473,6 +621,11 @@ class SceneGraphAgent(BaseAgent):
+                 for action in actions:
+                     tool_log_meta = {}
+                     ans_log = {} if action.function_name == "answer" else None
++                    if action.function_name == "answer" and self.name_mapping and self.ledger is not None:
++                        from .harness.ledger import resolve_unmapped
++                        self.harness_log["name_mapping_call"] = resolve_unmapped(
++                            self.ledger, self.config, call_llm_api, get_message_content
++                        )
+                     try:
+                         outcome = self.__exec_action(action, log_meta=tool_log_meta, answer_log=ans_log)
+                     except Exception as e:
+@@ -494,6 +647,7 @@ class SceneGraphAgent(BaseAgent):
+                         action.parameters.pop("subtitles", None)
+                         action.parameters.pop("_log_meta", None)
+                         action.parameters.pop("_answer_log", None)
++                        action.parameters.pop("_frame_scan", None)
+ 
+                     # Entity-anchored catalog tracking (before building step extra)
+                     catalog_before = copy.deepcopy(self.anchored_objects) if self.entity_anchored else None
+@@ -557,6 +711,20 @@ class SceneGraphAgent(BaseAgent):
+                                 "step": step + 1,
+                                 "message": f"extract_reply_triplets failed: {log_exc}",
+                             })
++                        if self.ledger is not None and reply_triplets:
++                            self.ledger.add_reply(
++                                reply_triplets,
++                                action.function_name,
++                                step + 1,
++                                window=tool_log_meta.get("used_window"),
++                                frame_times=tool_log_meta.get("frame_times"),
++                            )
++                    if action.function_name == "focus":
++                        self.harness_log["focus_checks"] += 1
++                    if action.function_name in ("overview", "skim", "focus"):
++                        self.harness_log["frames_sent"] += int(tool_log_meta.get("num_frames") or 0)
++                    if action.function_name == "answer" and isinstance(ans_log, dict):
++                        self.harness_log["answer_guard"] = ans_log.get("harness")
+ 
+                     step_model_calls = drain_recorded_calls()
+                     step_extra = {
+diff --git a/videoseek/tools/scenegraph_tools.py b/videoseek/tools/scenegraph_tools.py
+index dad263c..44532cb 100644
+--- a/videoseek/tools/scenegraph_tools.py
++++ b/videoseek/tools/scenegraph_tools.py
+@@ -144,6 +144,10 @@ def execute_overview_scenegraph(config: dict, parameters: dict) -> str:
+         num_frames = max(1, config.get("frame_sampling_factor", 1) * config.get("overview_base", 4))
+ 
+     indices = np.linspace(0, total_frames - 1, num=num_frames, dtype=int)
++    frame_scan = parameters.get("_frame_scan")
++    if frame_scan is not None:
++        from ..harness.frames import select_indices
++        indices = select_indices(frame_scan, vr, 0.0, duration, num_frames, "overview", config)
+     frames = [vr[idx].asnumpy() for idx in indices]
+     timestamps = [f"{idx / fps:.1f}s" for idx in indices]
+ 
+@@ -231,6 +235,10 @@ def execute_skim_scenegraph(config: dict, parameters: dict) -> str:
+         )
+ 
+     indices = _sample_indices(vr, start_time, end_time, num_frames)
++    frame_scan = parameters.get("_frame_scan")
++    if frame_scan is not None:
++        from ..harness.frames import select_indices
++        indices = select_indices(frame_scan, vr, start_time, end_time, num_frames, "skim", config)
+     frames = [vr[idx].asnumpy() for idx in indices]
+     timestamps = [f"{idx / fps:.1f}s" for idx in indices]
+ 
+@@ -313,6 +321,11 @@ def execute_focus_scenegraph(config: dict, parameters: dict) -> str:
+         vr, raw_start, raw_end, max_seconds=max_focus_seconds
+     )
+     query = parameters.get("query", "Verify precise spatial predicate and contact interaction.")
++    if config.get("scenegraph_focus_fps"):
++        query = (
++            f"{query}\nAlso report, for every action you can see, the first and last sampled timestamp "
++            "where it is visible."
++        )
+ 
+     interval_seconds = max(0.0, end_time - start_time)
+     total_slice_frames = max(1, int(interval_seconds * fps) + 1)
+@@ -332,6 +345,13 @@ def execute_focus_scenegraph(config: dict, parameters: dict) -> str:
+             "scenegraph_focus_base", config.get("focus_base", 2)
+         )
+         num_frames = min(num_frames, total_slice_frames)
++    focus_fps = config.get("scenegraph_focus_fps")
++    if focus_fps:
++        # Harness focus fix (B1): sample the clip at a fixed rate (default 2 fps, so an 8 s clip
++        # gets 16 frames), at least 4 frames, scaled by frame_sampling_factor like the other tools.
++        num_frames = int(math.ceil(interval_seconds * float(focus_fps))) + 1
++        num_frames = max(4, num_frames * int(config.get("frame_sampling_factor", 1)))
++        num_frames = min(num_frames, int(config.get("scenegraph_focus_max_frames", 17)), total_slice_frames)
+ 
+     indices = _sample_indices(vr, start_time, end_time, num_frames)
+     frames = [vr[idx].asnumpy() for idx in indices]
+@@ -1120,6 +1140,30 @@ def execute_answer_scenegraph(config: dict, parameters: dict) -> str:
+         vocab_lines.append(f"{pred_hdr}: {json.dumps(predicates)}")
+     vocab_block = ("\n".join(vocab_lines) + "\n\n") if vocab_lines else "\n"
+ 
++    ledger = parameters.get("_ledger")
++    harness_block = ""
++    if ledger is not None and parameters.get("_ledger_in_prompt") and ledger.entries:
++        harness_block += (
++            "Reply memory (every triplet the tool replies reported, names mapped to the reference words, "
++            "times merged across all replies; 'seen Nx' = number of replies that mentioned it):\n"
++            f"{ledger.as_prompt_lines()}\n"
++            "Rules for the reply memory: include every triplet of this list that is visually supported, "
++            "with the merged times shown (do not shorten them to the last window). "
++            "Relations reported only once are still valid. Use the reference words exactly as written.\n\n"
++        )
++    if parameters.get("_answer_guard") and ledger is not None:
++        harness_block += (
++            "Only output relations that appear in the observations above. Do not add relations, objects or "
++            "predicates that no observation reported.\n\n"
++        )
++    if parameters.get("_output_rules"):
++        harness_block += (
++            "Output rules:\n"
++            "- Never use the category 'other' or 'others'; if no listed word fits, use the plain name of the thing.\n"
++            "- Direction: the subject is the one doing the action or the thing that rests/is placed; "
++            "write 'adult holding cup', never 'cup held by adult'; write 'cup on table', never 'table under cup'.\n\n"
++        )
++
+     clean_prompt = [
+         {
+             "role": "system",
+@@ -1136,6 +1180,7 @@ def execute_answer_scenegraph(config: dict, parameters: dict) -> str:
+                 f"Video ID: {video_id}\nVideo metadata: {json.dumps(meta)}\n"
+                 f"{vocab_block}"
+                 f"Observed Video Evidence and Triplets:\n{observations_summary}\n\n"
++                f"{harness_block}"
+                 "Construct one comprehensive scene graph. Preserve stable object identities and represent discontinuous intervals as separate spans.\n"
+                 f"{objects_directive}\n\n"
+                 f"{relations_directive}\n\n"
+@@ -1302,6 +1347,23 @@ def execute_answer_scenegraph(config: dict, parameters: dict) -> str:
+                 })
+         graph["objects"] = sorted(out_objs, key=lambda x: x.get("object_id", 0))
+ 
++    if ledger is not None or parameters.get("_output_rules"):
++        from ..harness.ledger import map_and_guard_graph
++        from ..harness.rules import apply_output_rules
++        harness_report = {}
++        if parameters.get("_output_rules"):
++            graph, harness_report["output_rules"] = apply_output_rules(graph)
++        if ledger is not None and (parameters.get("_name_mapping") or parameters.get("_answer_guard")):
++            graph, report = map_and_guard_graph(
++                graph,
++                ledger,
++                map_names=bool(parameters.get("_name_mapping")),
++                guard=bool(parameters.get("_answer_guard")),
++            )
++            harness_report.update(report)
++        if isinstance(answer_log, dict):
++            answer_log["harness"] = harness_report
++
+     try:
+         raw_graph = _to_open_vocabulary_graph(graph, video_id, meta)
+     except (TypeError, ValueError) as exc:
+-- 
+2.43.0
+
