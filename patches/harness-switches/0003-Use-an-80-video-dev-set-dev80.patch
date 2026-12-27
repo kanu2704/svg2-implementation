@@ -1,0 +1,229 @@
+From 8090ce86b9aa64a58e5986779cd252ced8ffa5e9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 11:34:21 +0000
+Subject: [PATCH] Use an 80-video dev set (dev80)
+
+dev80 = the 40 interp40 videos + 40 more train videos picked at random
+(seed 1, no filter): 40 VidOR, 20 EPIC, 20 Ego4D. make_split.py writes
+'PVSG dev80.json' with the new split. Runbook switched to dev80; the frame
+scorer now excludes the 80 dev videos (output/dev/ref).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01QbtAheoA9JXt3bxcgh1aSt
+---
+ docs/HARNESS_RUNBOOK.md         | 25 +++++----
+ tools/harness/dev80_videos.json | 94 +++++++++++++++++++++++++++++++++
+ tools/harness/make_split.py     | 34 ++++++++++++
+ 3 files changed, 144 insertions(+), 9 deletions(-)
+ create mode 100644 tools/harness/dev80_videos.json
+ create mode 100644 tools/harness/make_split.py
+
+diff --git a/docs/HARNESS_RUNBOOK.md b/docs/HARNESS_RUNBOOK.md
+index be29cc3..9ec075d 100644
+--- a/docs/HARNESS_RUNBOOK.md
++++ b/docs/HARNESS_RUNBOOK.md
+@@ -49,27 +49,30 @@ python -m tests.test_harness_smoke   # must end with ALL SMOKE TESTS PASSED
+ ```
+ 
+ ## Sets
+-- **dev** = the 40 interp40 videos (`--gt_file "./datasets/PVSG interp.json" --split interp40`), all experiments
+-- **rest of train** = 298 videos, only to train the frame scorer
++- **dev80** = 80 train videos: the 40 interp40 videos + 40 more picked at random (seed 1, no
++  filter) from the rest of train; 40 VidOR, 20 EPIC, 20 Ego4D (`tools/harness/dev80_videos.json`).
++  All agent experiments run here. Make the split file once:
++  `python -m tools.harness.make_split --gt_file "./datasets/PVSG dataset.json" --out "./datasets/PVSG dev80.json"`
++- **rest of train** = 258 videos, only to train the frame scorer (offline)
+ - **val** = 62 videos, used ONCE at the end (Exp 5)
+ 
+ Common part of every dev command (call it `COMMON`):
+ ```bash
+-python evaluate_pvsg_benchmark.py --dataset_root ./datasets --gt_file "./datasets/PVSG interp.json" \
+-  --datasets vidor,epic_kitchen,ego4d --split interp40 --model_name agy/gemini-4-hydrogen-low \
++python evaluate_pvsg_benchmark.py --dataset_root ./datasets --gt_file "./datasets/PVSG dev80.json" \
++  --datasets vidor,epic_kitchen,ego4d --split dev80 --model_name agy/gemini-4-hydrogen-low \
+   --pure_react --vocab_mode reference --max_steps 10 --num_workers 1 --no_lenient_semantic \
+   --output_dir output/dev/<NAME> <FLAGS>
+ ```
+ After each run, score it the same way as interp40_base (judge `agy/gemini-helium-low`), then:
+ ```bash
+-python report_metrics.py --pred_dir output/dev/<NAME> --gt_file "./datasets/PVSG interp.json"
++python report_metrics.py --pred_dir output/dev/<NAME> --gt_file "./datasets/PVSG dev80.json"
+ ```
+ 
+ ## Experiments (in order)
+ | Exp | NAME | FLAGS |
+ |---|---|---|
+ | 0 | (offline) | see Stage 0 below: no API calls |
+-| 1 | `ref` | *(none)*: this branch with Aditi's settings; should be close to interp40_base (lenient 28.1) |
++| 1 | `ref` | *(none)*: this branch with Aditi's settings; on its 40 interp40 videos it should be close to interp40_base (lenient 28.1) |
+ | 1 | `base` | `--harness_base` |
+ | 1b | `base_no_focus` | `--harness_base --no_focus_fix` |
+ | 1b | `base_no_memory_mapping` | `--harness_base --no_reply_memory --no_name_mapping` |
+@@ -95,16 +98,20 @@ and strict recall and relation precision do not fall.
+ ## Stage 0 (offline, before Exp 4)
+ ```bash
+ python -m tools.harness.train_frame_scorer --dataset_root ./datasets --gt_file "./datasets/PVSG dataset.json" \
+-  --split train --exclude_run output/interp40_base --out output/harness/frame_scorer.json
++  --split train --exclude_run output/dev/ref --out output/harness/frame_scorer.json
+ python -m tools.harness.coverage_check --dataset_root ./datasets --gt_file "./datasets/PVSG dataset.json" \
+-  --split train --dev_run output/interp40_base --frame_scorer output/harness/frame_scorer.json \
++  --split train --dev_run output/dev/ref --frame_scorer output/harness/frame_scorer.json \
+   --budgets 8,16,24,32 --out output/harness/coverage
+ ```
+ `coverage.md` shows, at equal frame counts, how many human relations get at least one frame,
+ split by short/long and start/middle/end third. The learned row is shown on dev only (it was
+-trained on the rest). The trainer prints a cross-validated AUC for learned vs busy-only.
++trained on the rest). Run Stage 0 after `output/dev/ref` exists (it gives the 80 dev ids). The trainer prints a cross-validated AUC for learned vs busy-only.
+ 
+ ## Send back
+ For every run folder: `run_info.json`, `config_used.json`, `metrics_report.json`, and per video
+ `trajectory.json`, `harness_log.json`, `scenegraph_raw.json`, `relation_diagnostics.json`.
+ Plus `output/harness/` (coverage, scorer, compare).
++
++## Time (1 worker, about 2 min per video for ref, 3 min for the base)
++ref ~2.7 h, each base run ~4 h on dev80. Exp 1 + 1b: 5 runs, ~19 h. All dev runs (~13): ~50 h
++with 1 worker, ~17 h with 3 workers (`--num_workers 3` with 3 API keys).
+diff --git a/tools/harness/dev80_videos.json b/tools/harness/dev80_videos.json
+new file mode 100644
+index 0000000..0e894b8
+--- /dev/null
++++ b/tools/harness/dev80_videos.json
+@@ -0,0 +1,94 @@
++{
++ "name": "dev80",
++ "from_split": "train",
++ "seed": 1,
++ "rule": "interp40 (40 videos with a short human relation) + 40 more PVSG train videos picked at random (seed 1, no filter) from the rest: 20 VidOR, 10 EPIC-Kitchens, 10 Ego4D. Total 40 VidOR, 20 EPIC, 20 Ego4D.",
++ "videos": {
++  "vidor": [
++   "0054_2971876369",
++   "0078_4964516093",
++   "1005_4247712487",
++   "1006_4323033143",
++   "1008_5901839398",
++   "1008_8843452460",
++   "1010_6234926253",
++   "1011_8212773822",
++   "1014_7161607459",
++   "1018_5618504780",
++   "1020_14022514063",
++   "1021_8019115246",
++   "1023_5104630083",
++   "1027_5254866216",
++   "1099_2403283676",
++   "1103_6593447729",
++   "1120_7471812372",
++   "1122_4999127441",
++   "1130_3863283218",
++   "1201_6947096991",
++   "0018_3057666738",
++   "0029_5290336869",
++   "0052_3159914409",
++   "0059_6883644517",
++   "0065_5552271623",
++   "1001_9367589814",
++   "1006_3858520659",
++   "1014_7980911107",
++   "1019_6076181626",
++   "1021_8575864864",
++   "1023_4664554429",
++   "1024_3915869562",
++   "1027_7054879809",
++   "1107_11058195663",
++   "1150_6827458013",
++   "1155_5810255954",
++   "1161_7986780713",
++   "1162_8177922734",
++   "1201_8448503290",
++   "1203_6461150811"
++  ],
++  "epic_kitchen": [
++   "P01_13",
++   "P04_07",
++   "P04_16",
++   "P08_14",
++   "P13_02",
++   "P13_06",
++   "P14_05",
++   "P15_01",
++   "P15_05",
++   "P26_36",
++   "P01_10",
++   "P04_33",
++   "P06_01",
++   "P08_20",
++   "P11_23",
++   "P18_12",
++   "P19_02",
++   "P19_05",
++   "P20_07",
++   "P26_01"
++  ],
++  "ego4d": [
++   "181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8",
++   "1bfe5ac2-cbf8-4364-8a30-60d97dd395df_2",
++   "6e0a6558-c212-4cab-b374-007671edb59c_1",
++   "6f874e09-ea55-460c-8796-0ceae180bebc",
++   "a906a4c6-a0ad-41a3-ba79-59f151d955e4",
++   "a95dcb11-e878-47c0-9a3a-c2252aae40ba",
++   "b0df76ae-085a-4e4e-869a-61062dbb717f",
++   "c2e6d807-d903-4b64-98e1-2c07ca700c78_3",
++   "d62f9c1c-7d01-4350-a0fb-ec553dad8cf2",
++   "f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11",
++   "03f2ed96-1719-427d-acf4-8bf504f1d66d",
++   "0be30efe-9d71-4698-8304-f1d441aeea58_2",
++   "3751590f-3a97-4024-845b-b800e5df6166",
++   "5c676dd6-d0d7-479d-b107-abf5857be8e0",
++   "85f21d37-73c8-42e8-bdda-1ff89dd6eb15",
++   "92f8142a-25aa-444a-ae37-43fae4f95f18_2",
++   "97eb4a18-87f2-47f2-9a67-11fca6bdae64",
++   "e2e4e68a-b464-4876-82ec-009b5a3cb257",
++   "e58a1cd6-cf82-4477-b8a3-8f749ebceffe_2",
++   "ec2e69c1-fd07-48ec-adff-0b2cf3ab25b6"
++  ]
++ }
++}
+\ No newline at end of file
+diff --git a/tools/harness/make_split.py b/tools/harness/make_split.py
+new file mode 100644
+index 0000000..067dad4
+--- /dev/null
++++ b/tools/harness/make_split.py
+@@ -0,0 +1,34 @@
++#!/usr/bin/env python3
++"""Write a copy of the PVSG dataset JSON with an extra split (default: dev80), so the normal
++runner can use --split dev80. The copy is identical except for split[<source>][<name>].
++
++    python -m tools.harness.make_split --gt_file "./datasets/PVSG dataset.json" \
++        --out "./datasets/PVSG dev80.json"
++Use the new file as --gt_file for running AND scoring.
++"""
++import argparse
++import json
++from pathlib import Path
++
++
++def main():
++    ap = argparse.ArgumentParser()
++    ap.add_argument("--gt_file", default="./datasets/PVSG dataset.json")
++    ap.add_argument("--videos", default=str(Path(__file__).with_name("dev80_videos.json")))
++    ap.add_argument("--out", default="./datasets/PVSG dev80.json")
++    a = ap.parse_args()
++    gt = json.loads(Path(a.gt_file).read_text(encoding="utf-8"))
++    sel = json.loads(Path(a.videos).read_text(encoding="utf-8"))
++    for src, ids in sel["videos"].items():
++        known = set(gt["split"][src].get(sel["from_split"], []))
++        missing = [i for i in ids if i not in known]
++        if missing:
++            raise SystemExit(f"{src}: {len(missing)} video(s) not in the {sel['from_split']} split: {missing[:3]}")
++        gt["split"][src][sel["name"]] = ids
++        print(f"{src}: {len(ids)} videos in split '{sel['name']}'")
++    Path(a.out).write_text(json.dumps(gt), encoding="utf-8")
++    print(f"wrote {a.out}")
++
++
++if __name__ == "__main__":
++    main()
+-- 
+2.43.0
+
