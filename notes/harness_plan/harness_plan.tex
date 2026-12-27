@@ -1,0 +1,182 @@
+\documentclass[10pt]{article}
+\usepackage[a4paper,margin=1.7cm]{geometry}
+\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage{booktabs,tabularx,array,xcolor,enumitem,hyperref}
+\usepackage{ltablex}\keepXColumns
+\usepackage[most]{tcolorbox}
+\hypersetup{colorlinks=true,urlcolor=blue!45!black,linkcolor=blue!45!black}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\renewcommand{\arraystretch}{1.25}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newtcolorbox{note}{colback=blue!4,colframe=blue!40!black,boxrule=0.5pt,arc=2pt,left=4pt,right=4pt,top=2pt,bottom=2pt}
+\newtcolorbox{warn}{colback=orange!6,colframe=orange!60!black,boxrule=0.5pt,arc=2pt,left=4pt,right=4pt,top=2pt,bottom=2pt}
+\sloppy
+\title{\textbf{Plan: a new base agent + switches, and how we test them}}
+\date{27 December 2026 \quad(draft for Kanu to review; nothing pushed yet)}
+\begin{document}
+\maketitle\vspace{-1.5em}
+
+\begin{note}
+\textbf{In one paragraph.} We make one new \textbf{base} agent that contains the fixes that are safe and clearly needed
+(including the focus fix), and put every other change behind an \textbf{on/off switch} (like \texttt{--entity\_anchored}).
+The two frame methods are two values of one switch, so they are compared head to head.
+Following VideoHarness-RSI, we test on a fixed \textbf{development set} (40 train videos), keep a change only if it
+beats the current best by more than the noise, and touch \textbf{val only once at the end}.
+Results are shown as one table per run, a ``frontier'' plot of accepted/rejected changes, and a recall-vs-frames plot.
+\end{note}
+
+\section{What we learned from VideoHarness-RSI}
+\begin{itemize}[nosep,leftmargin=1.2em]
+\item \textbf{The model stays frozen}; only the program around it (which frames, how to prompt, how to answer) changes. Same for us: same VLM, same judge.
+\item \textbf{Each variant is one program}, run on a \textbf{dev set} (350 questions); a variant becomes the new best only if dev accuracy
+      \emph{strictly} rises (their ``frontier''). \textbf{The held-out set (882) is never used for choosing}; it is scored once at the end.
+\item \textbf{Fixed frame budget} ($K=40$ frames to the VLM) so variants are compared fairly; they also plot accuracy vs visual tokens.
+\item \textbf{Paired statistics}: the same questions under both variants (McNemar test, bootstrap interval).
+\item Their search was \emph{one change at a time, kept if better} (10 candidates, 4 accepted), \emph{not} every combination.
+      Gains came from \textbf{choosing and organising} frames better, not from more frames (``capacity $\ne$ selection quality'').
+\end{itemize}
+We copy these rules. We do not copy their automatic code-writing proposer (we write the variants ourselves).
+
+\section{Why focus is hardly used today}
+From the trajectories (338 train + 62 val): about 4.5 calls per video out of 10 allowed; overview 1.0, skim 2.4, \textbf{focus 0.1 (2\%)}.
+The typical run is \emph{overview $\to$ skim first half $\to$ skim second half $\to$ answer} (``I have gathered comprehensive
+observations''). Reasons in the code:
+\begin{enumerate}[nosep,leftmargin=1.4em]
+\item The step prompt says \emph{``call answer as soon as you have gathered sufficient visual evidence''}: after two skims covering
+      97\% of the video, the model believes it is done (but the skims are sparse: 4--8 frames over $\sim$30\,s).
+\item Focus is limited to \textbf{$\le$4\,s at 1 frame/s} (4 frames): too short for many actions, so the model rarely sees a use for it.
+\item Nothing tells the model \emph{where} focus is needed (short actions, uncertain start/end, things seen once).
+\end{enumerate}
+\textbf{Note:} \texttt{scenegraph\_agent.py} loads \texttt{config/prompts\_scenegraph.yaml}, which is \textbf{not in the repo}; the
+system prompt used in the runs is only on Aditi's Mac. It must be committed first (E4 below).
+
+\section{The new base (always on)}
+\textbf{Starting point: Aditi's latest code} (Pure ReAct, reference vocabulary, frame factor 1; the code of the train and val runs).
+\textbf{Rule}: a fix goes in the base when several of our tests (Tests 1--5, Test 4, F3 check) point to the same loss. Single-test,
+small or untested changes are switches.
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}L{0.6cm} L{3.4cm} X L{4.4cm}@{}}
+\toprule
+\textbf{\#} & \textbf{Change} & \textbf{What it does} & \textbf{Evidence from our tests} \\
+\midrule
+B1 & \textbf{Focus fix} (Aditi) &
+(a) After the skims, a \textbf{``to verify'' list}: short actions, relations with no or rough times, triplets mentioned once.
+(b) \textbf{Answer gate}: if steps remain and the list is not empty, the first \texttt{answer} is refused once, with the list.
+(c) Focus window \textbf{up to 8\,s at 2 frames/s} (today 4\,s at 1 frame/s). (d) Prompt: focus is for start/end times and fine actions. \textbf{Limits}: at most 3 focus checks per video, the gate refuses only once, never beyond the 10 steps. &
+Test~1: wrong time 14\% / \textbf{26\%} (largest lenient loss); short relations never looked at 30\%.
+Test~4: focus windows never cut (0/31). Test~5: wrong time mostly \emph{too\_coarse} (9/20). Trajectories: focus 2\% of calls. \\
+B2 & \textbf{Reply memory}: running list of reply triplets + times from all replies &
+After every call, its triplets (subject, predicate, object, times, step) go into a list; the answer step gets the list.
+A triplet's time = union of all reply times; overview triplets get the overview frame times instead of [0,0]. &
+Test~1: F3 6\% / 4\%. F3 check: said once 32\% dropped, early step 17.5\%, history 200+ triplets 29\%, no time 33\%.
+Test~5: \emph{seen\_then\_ignored} 35/150; ``holding ball'' cut from 9\,s to 4.8\,s by the answer. \\
+B3 & \textbf{Name mapping} to PVSG words (objects and predicates) &
+Map each reply name to the closest word of the PVSG list when it enters the list (B2); use the same word afterwards. &
+Test~1: F1 36\% $\to$ 22\% and wrong predicate 14\% $\to$ 7\% under lenient. Test~5: \emph{renamed\_or\_merged} 43/150 (F2 9/10).
+F3 check: predicates outside the list dropped 48\%. \\
+B4 & \textbf{No made-up triplets at the answer step} (hallucination guard) &
+Every triplet in the final graph must come from the reply list (B2), after the mapping (B3). A triplet whose subject, predicate
+or object no reply mentioned is removed (logged, with the reason). The answer may merge or rename only through B3. &
+Test~2: 13\% / 9\% of predictions have no reply behind them (``unlabelled, unsupported''): the answer step changes words
+(\emph{tea bag}$\to$\emph{bag}, \emph{lamp}$\to$\emph{light}) and adds a few new ones (\emph{bat hitting others}, \emph{towel hanging from oven}). \\
+B5 & Engineering &
+Commit before each run (no \texttt{git\_dirty}); pass \texttt{--frame\_sampling\_factor} properly; correct judge name in
+\texttt{config\_used.json}; \textbf{commit \texttt{prompts\_scenegraph.yaml}}; record switches, frames, calls and tokens per video. &
+needed for fair comparisons \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\textbf{Cost}: today $\approx$4.5 steps and $\approx$8 model calls per video ($\approx$90--120\,s with 1 worker). B2--B4 are done in code (no model calls, except at most one batched call for unclear names), so the base adds mainly B1's 2--3 focus steps: $\approx$13 calls and $\approx$3\,min per video. Its cost is reported. Frames are not changed in the base: start/end coverage is part of the frame methods (Section~\ref{sec:frames}).
+
+\section{Switches (each on/off, default off)}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}L{3.6cm} X L{4.6cm}@{}}
+\toprule
+\textbf{Switch} & \textbf{What it does} & \textbf{Evidence / why only a switch} \\
+\midrule
+\texttt{--entity\_anchored} (existing) + object ids & Ids (adult 1, adult 2) from the overview, reused in later calls and in the reply list. & Test~5: a few notes only (merged children, wrong person); earlier val result mixed \\
+\texttt{--output\_rules} & Use \emph{others} only when no PVSG word fits; check subject/object order for one-way predicates. & Test~2: 175 \emph{others} predictions, 2 correct; reversed 2\% / 1\%: small \\
+\texttt{--frame\_select scout} & Frames chosen by the hand-made busy score, start and end always covered (Section~\ref{sec:frames}). & Test~1 F0 short 30\%, start third 15\%, end third 19\%; Test~5 \emph{too\_coarse}; new method, untested \\
+\texttt{--frame\_select learned} & Frames chosen by a tiny model trained on train labels. & same; untested \\
+\texttt{--frame\_sampling\_factor 2} (existing) & More frames per call. & \textbf{Test~4 intervention: +8 lenient (proven)}; kept as the reference, since the goal is choosing frames, not adding them \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\textbf{Not included}: re-checking triplets seen once (needs the T2 labelling first to know whether the VLM itself hallucinates);
+timestamps written on frames (from LensWalk, not from our tests).
+
+\section{The two frame methods}\label{sec:frames}
+Both only change \emph{which} frames go to the VLM. \textbf{Both always cover the start and end of the video} (first and last few seconds), because Test~1 found short relations never looked at in the \textbf{start third 15\%, end third 19\%, middle 4\%} (overview gaps median 10\,s, up to 93\,s). Both start with a cheap scan:
+CLIP fingerprints at 1 frame/s, saved once per video.
+\begin{itemize}[nosep,leftmargin=1.2em]
+\item \textbf{\texttt{scout}} (hand-made, no training): scenes from big fingerprint jumps; busy score = $1-$similarity to neighbours;
+      peaks above \emph{video mean + 2 spread}. Overview = start, end, middle of each scene. Skim = 3 frames (before/during/after)
+      per peak in its range, no near-duplicates, one safety frame per 15\,s of quiet. Focus = denser around the peak.
+\item \textbf{\texttt{learned}}: same rules, but the busy score is a tiny model's probability ``a relation starts, ends or happens
+      here'', trained on train videos \textbf{excluding the 40 dev videos}.
+\end{itemize}
+\textbf{Fair comparison}: each is run at the \textbf{same average number of frames per video} as uniform (fixed budget, as RSI's $K$),
+and in its adaptive mode; both are reported. The offline test reports coverage separately for the \textbf{start, middle and end thirds}.
+
+\section{Dev, train and val}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}L{3.6cm} L{1.4cm} X@{}}
+\toprule
+\textbf{Group} & \textbf{Videos} & \textbf{Used for} \\
+\midrule
+\textbf{Dev} (part of train: 20 VidOR, 10 EPIC, 10 Ego4D; the Exp~2/3 videos) & 40 & every decision; Aditi's latest code already has a result here (Exp~2) \\
+Rest of train & 298 & training the \texttt{learned} frame scorer (must not see the dev labels) \\
+All train & 338 & Stage~0 (frames on paper, no VLM); optional final interp re-run \\
+\textbf{Val} & 62 & the final test, \textbf{once} (as RSI's held-out set) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Experiments}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}L{1.3cm} X L{2.8cm}@{}}
+\toprule
+\textbf{Stage} & \textbf{What} & \textbf{Data / cost} \\
+\midrule
+0 & \textbf{Offline frame test (no VLM)}: share of human relations with $\ge$1 chosen frame inside (and $\ge$2 for start/end), for uniform / scout / learned at 10, 20, 30, 40 frames per video, split by short/medium/long and start/middle/end third. Picks the frame parameters. & 338 train videos; CLIP only, minutes \\
+1 & \textbf{New base vs Aditi's latest code} (Exp~2 is that run on the 40 dev videos). Also: focus share, calls, frames, removed made-up triplets. Aditi's code run a second time to measure noise. & dev 40; 2 runs \\
+1b & \textbf{Remove one base fix at a time} (B1, B2+B3, B4): shows what each contributes and catches one that hurts. & dev 40; 3 runs \\
+2 & \textbf{Each non-frame switch alone on top of the base} (\texttt{entity\_anchored}, \texttt{output\_rules}). & dev 40; 2 runs \\
+3 & \textbf{Greedy combination (RSI frontier)}: start from base, add the best switch; keep it only if the paired gain is above noise; repeat with the rest. Not all $2^n$ combinations. & dev 40; $\sim$1--2 runs \\
+4 & \textbf{Frames head to head} on top of the best combination: uniform vs scout vs learned (same budget, then adaptive), and factor 2 as reference. & dev 40; 4--5 runs \\
+5a & \textbf{Two cheap checks}: judge audit ($\approx$20 text calls: are the lenient judge's synonym verdicts right?) and T2 labelling ($\approx$111 calls, one model: are predictions missing from the human labels true or hallucinated?). & minutes; no agent runs \\
+5 & \textbf{Final, once}: old base, new base, final combination on \textbf{val} (62 videos). Optionally the final on all 338 train videos with the interp tests. & val 62; 3 runs \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\textbf{Decision rule}: a change is kept if the paired gain in \textbf{lenient Triplet R@0.5} on the 40 dev videos has a 95\% bootstrap
+interval above 0, and strict recall and relation precision do not fall. Ties go to the cheaper option (fewer frames/calls).
+Run-to-run noise on 40 videos is about 2.4 points (Exp~1 vs Exp~2), so small differences are not decisions.
+\textbf{Cost}: one dev run $\approx$ 40 videos $\times$ $\approx$13 calls $\approx$ 520 model calls, $\approx$2\,h with 1 worker; whole plan $\approx$ 13 dev runs + 3 val runs: $\approx$35\,h with 1 worker, $\approx$12\,h with 3 workers (lenient scoring extra).
+
+\section{How the results will be shown}
+\begin{enumerate}[nosep,leftmargin=1.4em]
+\item \textbf{One results table} (one row per run): Triplet R@0.5 strict / lenient, Pred R, Rel P, Obj R; frames to the VLM per video;
+      calls per video; focus share; paired gain vs base with 95\% interval; kept or not.
+\item \textbf{Frontier plot} (like RSI): x = run in order, y = dev lenient recall; accepted changes as a rising line, rejected as grey points.
+\item \textbf{Recall vs frames plot} (Pareto): every run as a point; the frame methods should move left (fewer frames) or up (more recall).
+\item \textbf{Where the gain came from}: the Test~1 funnel (F0--F5) per run, so we see which loss shrank (e.g.\ focus fix $\to$ F5, frames $\to$ F0).
+\item \textbf{Offline coverage curves} (Stage 0): coverage vs frames per video for the three frame methods, per dataset (VidOR / EPIC / Ego4D).
+\item Focus diagnostics table, as in Aditi's \texttt{analyze\_agent\_trajectories.py}, before vs after.
+\end{enumerate}
+
+\section{Who does what}
+\begin{itemize}[nosep,leftmargin=1.2em]
+\item \textbf{Claude}: write the base changes, switches, frame scan and both frame methods, the offline coverage test, a results script
+      (table + 3 plots + funnels), and a short runbook with exact commands. Small local tests with generated videos.
+\item \textbf{Aditi}: commit the missing prompt file; run Stage 0 (CLIP scan on her videos), then the dev and val runs from the runbook; push outputs.
+\item \textbf{Kanu}: approve this plan; decide at each stage from the results table.
+\end{itemize}
+
+\begin{warn}
+\textbf{Where the code goes.} This session can read Aditi's repo but \textbf{cannot push to it} (no write access was given).
+Options: (1) Aditi gives the Claude GitHub app write access to her repo, then a branch \texttt{claude/harness-switches} there;
+(2) the code is pushed to our repo as a patch on her latest commit, and she applies it on a branch;
+(3) a fork. Option 1 is simplest.
+\end{warn}
+\end{document}
