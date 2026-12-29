@@ -1,6 +1,6 @@
 ---
 title: "The scene-graph agent: every version, every result, every conclusion"
-subtitle: "Edition 2 (29 Dec 2026). A living document: updated after every new run."
+subtitle: "Edition 3 (29 Dec 2026). A living document: updated after every new run."
 ---
 
 # What's new in this edition
@@ -9,6 +9,7 @@ subtitle: "Edition 2 (29 Dec 2026). A living document: updated after every new r
 |---|---|---|
 | 1 | 29 Dec 2026 | First version: the three versions explained simply, with all Step A results. |
 | 2 | 29 Dec 2026 | Added a "What we concluded" section after every version; how frames are chosen today; the frame-gap time rule (replaces the fixed 2 s); do better frames fix the times; what the wrong predictions are; the Stage 0 frame-placement results; the S9 cap problem; the earlier interp findings; a decisions log; open questions; the version 4 plan. |
+| 3 | 29 Dec 2026 | Version 4 is built (patch 0002 on branch `claude/harness-v2`): no fixed 2 s anywhere in version 4, only the frame-gap rule; S9 is now time-based skim photos; the comparison tool now judges by F1 + flip test + wrong guesses. Part G updated with how version 4 will be run and judged; decisions log updated. |
 
 **How to read this document.** Part A explains the basics. Part B is where all this started (the interp tests). Parts C, D and E are the three versions that were actually run, each ending with **What we concluded**. Part F has the general findings that apply to all versions. Part G is the plan for version 4. Parts H and I are the decisions log and the open questions. Part J explains the words used.
 
@@ -433,14 +434,15 @@ How scout and learned work (switches S7 and S8, overview and skim only): a scan 
 
 About a third of the wrong predictions could become right by fixing times and words: these are real fixes, not guesses. Almost half involve objects or pairs the humans did not label: we cannot tell how many are truly wrong without checking a sample by hand (planned: 75 predictions). Until then we should not chase precision there blindly.
 
-# Part G. Version 4 (proposed, not built yet)
+# Part G. Version 4 (built, waiting for Aditi's run)
 
-## G1. What it is
+## G1. What it is (flag `--base_v4`, patch 0002)
 
-1. **Aditi's agent exactly** (her prompts, her long replies, her planner) **without the secretary call** (nobody reads the notebook).
-2. **The frame-gap time rule** (Part F3) instead of the fixed 2 s.
+1. **Aditi's agent with her tool prompts and long replies unchanged** (no relation list), **without the secretary call** (nobody reads the notebook). The only prompt change is the planner's focus line, which now also says "a longer window is cut to its first 4 s".
+2. **The frame-gap time rule** (Part F3). **There is no fixed 2 s anywhere in version 4.** (`--no_frame_gap` turns the rule off, and the script also measures it offline as `v4_nogap`, so its exact share of any gain is always visible.)
 3. **Honest focus** (kept from version 3).
 4. For switches that need to know how often the tools mentioned a relation (S2, S3, S4): **one** secretary call per video at the end, instead of one per tool reply.
+5. Versions 1-3 stay exactly as they were run (version 3 is still `--base_v2`), so all their results can be redone.
 
 ## G2. Expected results (offline, exact for the time rule)
 
@@ -457,7 +459,7 @@ About a third of the wrong predictions could become right by fixing times and wo
 
 | Problem (Part C3, F7) | Switch | Extra calls |
 |---|---|---|
-| Wrong moment / never written (short actions, sparse photos) | **S9 fixed: time-based skim photos** (1 every 2 s, with a limit) | 0 calls, more photos |
+| Wrong moment / never written (short actions, sparse photos) | **S9 fixed: time-based skim photos** (`--skim_frame_every 2 --skim_max_frames 24`: a 30 s skim gets 16 photos instead of 8) | 0 calls, more photos |
 | | S7 scout / S8 learned photo placement, on top of S9 | 0 |
 | Time off (boundaries) | frame-gap rule (in the base); S4 one-call checks of doubtful short actions (confirm, re-time or drop; never add) | at most +2 |
 | Never written (renamed or merged objects) | S6 entity anchoring | about +3.75 |
@@ -465,9 +467,26 @@ About a third of the wrong predictions could become right by fixing times and wo
 | Spatial relations cut into pieces | S1 static prior | 0 |
 | Weak guesses | S2 (spatial needs 3+ mentions), S3 (guard), S5 (no "others", direction) | 0 (+1 for the end-of-video secretary call) |
 
-## G4. How every change will be judged
+## G4. How every change will be judged (now built into `compare_runs.py`)
 
-KEEP a change only if: **F1 per video goes up with its 95% range above 0**, **more human relations became right than wrong beyond luck** (flip test, with "V1 run twice" as the luck level), and **wrong guesses per video do not go up**. Recall up from guessing more, or precision up from writing less, no longer passes. Cost: at most +2 calls per video, or at least 1 F1 point per extra call.
+KEEP a change only if: **F1 per video goes up with its 95% range above 0**, **more human relations became right than wrong beyond luck** (flip test, p < 0.05, with "V1 run twice" as the luck level), and **wrong guesses per video do not go up**. Recall up from guessing more, or precision up from writing less, no longer passes. Cost: at most +2 calls per video, or at least 1 F1 point per extra call.
+
+Checked on the runs we already have (F1 here is per video, one-to-one matching, as in Aditi's tables):
+
+| Run vs V1 | F1 per video | F1 change | became right / wrong | wrong guesses per video | Decision |
+|---|---|---|---|---|---|
+| V1 (reference) | 20.6 | - | - | 18.4 | - |
+| V1 again (luck) | 19.6 | -1.0 [-2.8, +0.8] | 62 / 61 (p = 1) | 19.2 (+0.8) | DROP |
+| V2 old base | 20.3 | -0.3 [-2.1, +1.4] | 89 / 58 (p = 0.01) | 22.4 (+4.0 [+2.4, +5.6]) | DROP: F1 not up, more wrong guesses, +9.5 calls |
+| V3 new base | 25.1 | +4.5 [+2.5, +6.5] | 58 / 62 (p = 0.8) | 12.1 (-6.3) | DROP: as many became wrong as right (it wrote less) |
+| V1 + frame-gap rule (offline) | - | - | 52 / 8 (p = 0.000000005) | 17.8 (-0.7 [-0.9, -0.4]) | the kind of change that passes |
+
+## G5. How it will be run (Aditi; `scripts/run_harness_v2.sh`, folder `output/dev4`)
+
+1. **Step A4**: `v4_base` (1 agent run) and `v4_nogap` (offline), compared with V1 and V1 again (`compare4_base`).
+2. **Step B4**: the photo switches first (`v4_s9_frames2s`, `v4_s7_scout`, `v4_s8_learned`), then `v4_s1_static` (offline), `v4_s10_defs`, `v4_s4_focus2`, `v4_s2_spatial3`, `v4_s3_guard`, `v4_s5_rules`, `v4_s6_anchored`; then `compare4_switches`.
+3. **Step C4**: version 4 + every KEEP switch (`v4_best`).
+4. **Step D4**: once on the 62 val videos (`val4`).
 
 # Part H. Decisions log
 
@@ -481,6 +500,9 @@ KEEP a change only if: **F1 per video goes up with its 95% range above 0**, **mo
 | 29 Dec 2026 | Judge every change by F1 + flip test + wrong guesses | Recall alone rewards guessing; precision alone rewards writing less |
 | 29 Dec 2026 | Fix S9 as time-based skim photos | The current S9 is capped at 8 photos and changes almost nothing |
 | 29 Dec 2026 | Hold the Step B agent runs until version 4 is ready | They would test switches on a base we are dropping |
+| 29 Dec 2026 | Version 4 built (patch 0002, same branch `claude/harness-v2`); no fixed 2 s in version 4 | Keep the mechanism (the agent's own photos), not a chosen number |
+| 29 Dec 2026 | The comparison tool's default rule is now F1 + flip test + wrong guesses (`--rule f1`) | Checked on V1 again, V2 and V3: only real fixes pass |
+| 29 Dec 2026 | In Step B4, run the photo switches first | They target the wrong-moment and never-written errors (Part F4) |
 
 # Part I. Open questions and next tests
 
