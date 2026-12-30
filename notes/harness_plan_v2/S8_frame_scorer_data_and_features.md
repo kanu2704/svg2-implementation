@@ -1,116 +1,158 @@
 ---
-title: "S8 frame scorer: which videos to train and test on, and which features"
-subtitle: "Plan, 30 Dec 2026. Nothing is run yet."
+title: "S8 frame scorer: training set, test sets, features, model and checks"
+subtitle: "Plan, edition 2 (30 Dec 2026). Nothing is run yet."
 ---
 
-# 1. What S8 should learn
+# 1. Goal in one paragraph
 
-S8 decides **which seconds of a video the agent is shown**. From our runs (explainer, Parts C and F), the photos fail in two ways:
+S8 decides **which seconds of a video the agent is shown**. It must learn, from human labels, where relations **start and end** and where **short actions** happen, so that the agent:
 
-- **The right action at the wrong moment:** a third of the time misses, a median 10.8 s away. Short actions with photos 5 s or more apart are never timed right.
-- **Span ends between photos:** 35-45% of the spans overlap too little, even with close photos.
+1. sees relations it misses today (19% of human relations are never written), and
+2. gets their times right: a third of the time misses are the right action at the wrong moment, and 35-45% of spans overlap the human span too little.
 
-So S8 should not only learn "is something happening here" (true for 38% of seconds). It should learn two scores for every second:
+We judge it on **both**: the scene-graph triplets **and** their temporal overlap (tIoU).
 
-1. **Boundary score**: does a human-labelled relation or action **start or end** within about 1 s of this second?
-2. **Short-action score**: is a **short** relation (under 5 s) happening at this second?
+**Rule for every dataset in this plan:** it must have **human relations or actions with a start and an end time**. Datasets without them are not used (Section 5).
 
-**Only the times matter, not the words.** So any dataset with human start and end times can be used, whatever its vocabulary (VidOR's 50 relation words, EPIC's verbs, and so on).
+# 2. The training set (exact)
 
-# 2. The datasets: what each one is built from
+## Phase 1: human labels, no licence needed
 
-| Dataset | Built from | Camera | Videos | Labels | Times of relations / actions | Use for S8 |
-|---|---|---|---|---|---|---|
-| **PVSG** | 289 VidOR + 55 EPIC-Kitchens + 56 Ego4D videos | third person + head camera | 400 (338 train, 62 val), 76.5 s average | masks, 126 objects, 57 relations | yes, human, at 5 fps | **test** (val 62, and dev80 for the agent); never train on dev80 or val |
-| **VidOR** | YFCC100M (Flickr user videos) | third person, everyday | 10,000 (7,000 train, 835 val, 2,165 test with **hidden labels**) | box tracks, 80 objects, 50 relations | yes, human (start and end frame) | **train** (minus PVSG videos) and **test** (val 835) |
-| **VidVRD** | ImageNet-VID | third person, mostly animals and vehicles | 1,000 (800 train, 200 test), about 10 s | box tracks, 35 objects, 132 relations | yes, human | **test** (a different source: checks that S8 transfers) |
-| **EPIC-KITCHENS-100** | head-mounted cameras in 45 kitchens | head camera | 700 long videos, 100 h | about 90K actions (verb + noun) | yes, human start and end for every action | **train** (minus the 55 PVSG videos) and **test** (its val split) |
-| **Ego4D** (EASG, state-change benchmark) | head cameras worldwide | head camera | thousands; needs a signed licence | EASG: action scene graphs with boxes; state change: PRE / PNR / POST frames | yes (PNR = the moment a change happens) | **train**, if the licence is easy (minus the 56 PVSG videos) |
-| **Kinetics-GEBD** | YouTube (Kinetics) | mixed | about 55K clips, 10 s | about 1.3M human "event boundary" marks (about 4.8 per video), no vocabulary | yes, boundaries only | **pre-train** the boundary score (a generic "something changes here"); some YouTube videos are gone |
-| **Action Genome** | Charades (people acting scripts at home, recorded by Mechanical Turk workers) | third person, indoor | 9,848 | 35 objects, 25 relations (attention, spatial, contact), only on **a few sampled frames** per action | **no proper start/end** | not for boundaries; at most a "something is happening" signal |
-| **SVG2 train** | 43K SA-V (crowdworker videos, 54% indoor, 14 s) + 593K Meta PE-Video (motion-centred clips, 16.7 s, first and third person) | mixed | 636K | masks, 6.7M relations, open words | yes, but **from GPT-5 at 1 photo per second** (85% of relations right; 14% of the errors are times) | **optional pre-training on a subset**, at lower weight: huge and varied, but the times are coarse (1 s) and machine-made |
-| **SVG2test** | 100 SA-V + VSPW videos | mixed | 100, 13.6 s | masks, 249 relation words, attributes | yes, GPT-5 draft corrected by experts | **test** |
+| Part | Videos | What it is | Relation times | Taken | Removed |
+|---|---|---|---|---|---|
+| **PVSG train** | 338 -> **258** | the target data: 289 VidOR + 55 EPIC + 56 Ego4D videos in total, 76.5 s average | human, every 0.2 s (5 fps) | the 258 train videos outside dev80 | the 80 dev80 videos; all 62 val videos |
+| **VidOR train** | 7,000 -> about **6,700-7,000** | Flickr user videos, third person, about 30-35 s each | human, frame level (start and end frame of every relation; 50 relation words, 80 object words) | all train videos not in PVSG | every video id that is also in PVSG (PVSG's 289 VidOR videos) |
+| **EPIC-KITCHENS-100 train** | train split (67,217 action segments) | head camera, 45 kitchens, long videos | human start and end of every action (verb + noun, for example "open fridge") | cut into **120 s windows** (60 s step), the length of PVSG's EPIC videos | every video that is also in PVSG (PVSG's 55 EPIC videos) |
 
-# 3. Avoid testing on training videos (leakage)
+**Balance:** every training batch takes the same number of windows from each of the three parts. Then VidOR (the largest) cannot dominate, and the head-camera part (our weakest: EPIC recall 18-21%) gets a third of the training.
 
-- **PVSG's 289 VidOR videos come from VidOR**: remove all of them from VidOR training (the VidOR videos of dev80 and of PVSG val are among them).
-- **PVSG's 55 EPIC videos and 56 Ego4D videos**: remove them from EPIC and Ego4D training.
-- **SVG2test's SA-V videos may be inside SVG2's SA-V part**: remove them from any SVG2 training subset.
-- **VidVRD** (ImageNet-VID) and **VidOR** (Flickr) do not share videos.
-- Keep a list of every removed video id with the scorer, so anyone can check.
+**Validation set** (to choose the model, never a test set): 30 of the 258 PVSG videos, 5% of the VidOR train videos and 5% of the EPIC train videos, all held out from training.
 
-# 4. Training mix: so it is not biased to one dataset
+## Phase 2: only if Phase 1 learns (Section 7), and only if it helps on the human-labelled tests
 
-| Domain | Training data | Why |
+| Part | What it is | Relation times | Notes |
+|---|---|---|---|
+| **SVG2 train subset** (for example 20K SA-V + 20K PE-Video clips) | SA-V crowdworker videos (14 s) + Meta PE-Video motion clips (16.7 s), mixed cameras | from GPT-5 at 1 photo per second (85% of relations right; 14% of the errors are times) | lower weight; remove every SA-V video that is in SVG2test |
+| **Ego4D** (Moment Queries, hand-object PNR frames, EASG) | head cameras worldwide | human | needs a signed Ego4D licence; remove PVSG's 56 Ego4D videos |
+
+# 3. The labels the model learns (per second)
+
+Every training video is put on a **1-second grid** (t = 0, 1, 2, ... s). Every human relation or action span [start, end] gives three targets:
+
+| Target | Value at second t | Why |
 |---|---|---|
-| Third person, everyday | VidOR train minus PVSG (about 6,700 videos) | closest to PVSG's VidOR part (72% of PVSG) |
-| Head camera, hands and objects | EPIC-KITCHENS-100 train minus PVSG (cut into 60 s windows); Ego4D EASG / PNR if licensed | our weakest part (EPIC recall 18-21%); hand-object actions (holding, cutting, opening) |
-| Generic changes | Kinetics-GEBD train subset (for example 20K) | teaches "something changes here" with no vocabulary |
-| Large and varied (optional) | SVG2 subset (for example 20-50K, SA-V part first), lower weight | variety of scenes; coarse times |
+| **Boundary** | close to 1 when t is within about 1 s of a start or an end (a soft bump: exp(-(t - start)^2 / 2) and the same for the end); the trivial start at 0 s and end at the video's end are skipped | the frames around starts and ends decide the time overlap |
+| **Short action** | 1 when a relation shorter than 5 s covers t | short actions are missed or put at the wrong moment |
+| **Active** (helper) | 1 when any non-spatial relation is happening at t | helps the model learn what "an action is going on" looks like |
 
-- **Balance by domain**: sample training windows equally from the three or four domains, so VidOR does not dominate.
-- **Check transfer**: train once without EPIC/Ego4D and test on EPIC. If head-camera results drop a lot, the head-camera data is needed.
-- **Test sets** (human labels, never trained on): PVSG val (62, reported per source), dev80 (agent runs), VidOR val (835), VidVRD test (200), SVG2test (100), EPIC-KITCHENS-100 val.
+**Time units:** PVSG frame index / 5; VidOR frame index / video fps; EPIC start and end timestamps; SVG2 seconds.
 
-# 5. Features: what the literature shows
+# 4. The test sets (exact): every one has human relation times
 
-**First, an honest note.** I searched for papers that choose frames for **video scene graph generation** (relations and triplets) with VLM agents and found **none that measures it directly**. The evidence below comes from video question answering and action recognition: it shows these features help a model see the right moments, but **we still have to prove the effect on triplet recall ourselves** (Section 6).
+| Test set | Videos | Built from | Relation times | Tested for |
+|---|---|---|---|---|
+| **dev80** | 80 (40 VidOR, 20 EPIC, 20 Ego4D) | PVSG train | human, 5 fps | offline tests + **agent runs** (all switch decisions) |
+| **PVSG val** | 62 | PVSG | human, 5 fps | offline tests + **one final agent run** |
+| **VidOR val** | 835, minus any PVSG video | Flickr, third person | human, frame level | offline tests (large, third person) |
+| **VidVRD test** | 200 | ImageNet-VID, third person (animals, vehicles) | human, frame level | offline tests on a source **never seen in training** |
+| **SVG2test** | 100 | SA-V + VSPW | GPT-5 draft corrected by experts | offline tests (optional agent run) |
+| **EPIC-KITCHENS-100 val** | val split (9,668 action segments), minus PVSG videos | head camera | human start and end | offline tests (head camera) |
 
-| Evidence | What it shows | Feature it supports |
+Every test result is reported **per test set and per source** (VidOR / EPIC / Ego4D inside PVSG), never only as one average.
+
+# 5. Not used, and why
+
+| Dataset | Why not |
+|---|---|
+| Action Genome | labels only a few sampled frames per action: no proper start and end times |
+| Kinetics-GEBD | has event boundaries but **no relations or triplets**: cannot test triplets |
+| VIPSeg, VSPW | segmentation only, no relations |
+| VidOR test (2,165), EPIC-100 test | labels are hidden |
+| VidVRD train | kept out on purpose, so VidVRD test is a truly unseen source |
+
+# 6. The features (per second)
+
+For every second we read the photo at that second, plus a few extra photos inside the second for motion.
+
+| Group | Feature | How | Numbers per second | Evidence it helps |
+|---|---|---|---|---|
+| **A. What is in the picture** | CLIP image embedding (ViT-B/16) | one forward pass per photo | 512 | BOLT and AKS (CVPR 2025): CLIP frame features choose better frames than uniform sampling for video QA; VideoTree: CLIP 1.8 points better than DINOv2 |
+| | Change in the CLIP embedding | cosine distance to t-1, t+1, t-2, t+2 and to the average of the last 5 s | 5 | the current S7/S8 change score (S8: 0.71 vs 0.64 for change alone) |
+| **B. Motion** | Pixel difference | mean absolute difference of photos 0.25 s apart | 2 | MGSampler (ICCV 2021): motion-guided sampling beats fixed sampling for action recognition |
+| | Optical flow | RAFT-small at 256 px: mean, 90th percentile, share of moving pixels | 3 | FocusGraph (2026): optical flow picks keyframes in head-camera video |
+| | Camera vs. object motion | median flow (camera moving) and the flow left after removing it (things moving) | 2 | in head-camera videos the camera moves all the time; only object and hand motion marks actions |
+| **C. Objects, people, hands** | Open-vocabulary detector (OWLv2 or Grounding DINO) with PVSG's 126 object words | per photo | 5 (objects found, objects appearing, objects disappearing, people, best person score) | T* (CVPR 2025): searching frames with object detectors raised GPT-4o from 50.5 to 53.1 on LongVideoBench XL |
+| | Hand-object detector (Shan et al., CVPR 2020) | hands, and each hand's contact state (none / self / person / portable object / fixed object) | 6 (hands, contacts by type, contact changed) | contact starts and stops mark the start and end of hand actions (Ego4D PNR frames, contact-transition work) |
+| | Person-object closeness | largest overlap between a person box and an object box, and its change | 2 | interactions (holding, touching) begin when boxes meet |
+| **D. Video structure** | Shot cut | colour-histogram jump | 1 | a cut ends every relation at once |
+| | Position | t / duration, first 3 s, last 3 s, video length | 4 | coverage of the start and end; checked so the model does not learn **only** this (Section 7) |
+
+About 512 + 30 numbers per second. **The dataset name and camera type are not given to the model**, so it cannot learn a shortcut per dataset.
+
+# 7. The model, and how we prove it learns something
+
+**Model:**
+
+- **Input:** the features of a 64 s window.
+- **Layers:** a projection to 128 numbers, then 4 one-dimensional convolution layers over time (dilations 1, 2, 4, 8, so it sees about 15 s on each side).
+- **Output:** three per-second scores (boundary, short action, active). About 0.3M weights.
+- **Training:** binary cross-entropy against the soft targets, extra weight on the rare positive seconds, AdamW, early stopping on the validation set. Minutes on one GPU once the features exist.
+
+**How it chooses photos** (budget K for a window):
+
+1. the first and last second of the window;
+2. at least one photo every G seconds (coverage, as AKS and KFS-Bench show is needed);
+3. the rest on the highest boundary and short-action peaks, **one photo just before and one just after each predicted boundary**, so the start and end are bracketed.
+
+**Checks, in order. Each must pass before the next step:**
+
+| Check | Test | Passes when |
 |---|---|---|
-| AKS, CVPR 2025 (Tang et al.) | choosing frames by **relevance to the question plus coverage of the video** beats top-k and uniform sampling (LongVideoBench, VideoMME) | relevance + a coverage rule |
-| BOLT, CVPR 2025 (Liu et al.) | **CLIP** frame-question similarity with inverse transform sampling: Video-MME 53.8 -> 56.1, MLVU 58.9 -> 63.4 (arXiv version); uniform sampling does badly on noisy videos | CLIP features |
-| KFS-Bench, WACV 2026 | being precise is not enough: **scene coverage and balance** also decide QA accuracy | coverage and balance rules (matches our Stage 0: placement alone moved photos away from the end of videos) |
-| T*, CVPR 2025 (Ye et al.) | searching frames with **object detectors** (spatial grounding): GPT-4o 50.5 -> 53.1 and LLaVA-OneVision-72B 56.5 -> 62.4 on LongVideoBench XL at 32 frames | object-detector features (which objects are visible) |
-| VideoTree, CVPR 2025 | clustering **CLIP** features plus relevance: EgoSchema 61.1, NExT-QA 75.6; CLIP did 1.8 points better than DINOv2 in their test | CLIP features, diversity |
-| Frame-Voyager, ICLR 2025 | **learning** which frame combinations lower the video model's loss beats uniform and retrieval sampling | train the selector on the agent's own outcome (later step) |
-| MGSampler, ICCV 2021 | **motion-guided** sampling (differences between frames) beats fixed sampling for action recognition on 5 benchmarks (for example +1.4 top-1 on Something-Something V2 in one setting) | motion features |
-| GEBD, ICCV 2021 (Kinetics-GEBD) | humans agree on event boundaries without any vocabulary; boundaries can be learned | a boundary-detection target |
-| Ego4D PNR, hand-object contact work (for example ContactTransition: about 8.5K touch and 8K release marks) | the moment of **hand contact or a state change** marks the start and end of egocentric actions | hand-contact and state-change features for head-camera videos |
-| FocusGraph, 2026 preprint | sparse **optical flow** inside clips to pick keyframes for egocentric long-video QA | optical flow |
+| L1. It beats simple rules | boundary and short-action average precision on the validation set, against (a) the change score alone, (b) the current S8, (c) a model given only the position features | clearly higher than all three (95% range, re-sampling videos) |
+| L2. It is not cheating | train with the labels shuffled between videos | falls to chance; if not, there is a leak or a shortcut |
+| L3. More data helps | train on 10%, 25%, 50% and 100% of the data | the scores rise; if they are flat, more data will not help |
+| L4. Which features matter | remove group A, B, C or D in turn | shows where the signal is; drop the groups that add nothing |
+| L5. It carries over across cameras | train without EPIC and test on EPIC val; train without VidOR and test on VidOR val | stays above the simple rules |
+| L6. It works on unseen sources | VidVRD test, SVG2test | stays above the simple rules |
 
-**Features to try, cheapest first:**
+# 8. How we test the time overlap and the triplets
 
-1. **CLIP (or SigLIP) embedding change** between neighbouring seconds: semantic change. Already available as `--scan_features clip`; better than the pixel colours used on Aditi's machine.
-2. **Motion**: frame difference or optical-flow magnitude per second: where something moves.
-3. **Objects and hands**: object-detector counts for the PVSG object list (for example Grounding DINO or YOLO-World), and a hand-object contact detector for head-camera videos: where an interaction starts or stops.
-4. **A learned boundary head** on top of 1-3, trained on the mix of Section 4.
-5. Later, **question-aware relevance** (CLIP text-image similarity to a relation, as in AKS and BOLT), for focus checks (S4).
+**Offline, no API calls** (at 8, 16, 24 and 32 photos per video, against evenly spread photos, S7 scout and the current S8):
 
-Always combine the score with **a coverage rule** (a photo at least every N seconds, and the first and last seconds), as AKS and KFS-Bench show.
+| Measure | What it says |
+|---|---|
+| M1. Coverage | share of human relations with at least one chosen photo inside (all, short, long) |
+| M2. Bracketing | median distance in seconds from each human start and end to the nearest chosen photo |
+| M3. **Best-case time overlap** | build each relation's span from the chosen photos inside it with the frame-gap rule (as version 4 does), then count the share with tIoU >= 0.3, 0.5 and 0.7. This is the best the agent could do if it named the relation in every photo where it is visible: it tests the timing part directly |
+| M4. Same as M3, short relations only | the hardest case |
 
-# 6. How to test it (offline first, no API calls)
+**Agent runs** (cost API calls; only for the winner): dev80 with version 4 + S9 (time-based photos) + the new S8. Report:
 
-On every test set, at 8, 16, 24 and 32 photos per video, per source (VidOR / EPIC / Ego4D):
+- triplet recall at tIoU 0.1, 0.3 and 0.5 (strict and lenient), and relation recall;
+- F1, the flip test, wrong guesses, calls, frames.
 
-1. **Coverage**: share of human relations with at least one photo inside (all, and short ones separately). This is what Stage 0 measured.
-2. **Bracketing**: median distance from each relation's start and end to the nearest chosen photo.
-3. **Span quality**: if the agent saw exactly the relation's photos, how often would the frame-gap rule give a span that overlaps the human span by more than half?
+Then PVSG val once.
 
-Compare evenly spread photos, the current S8, and each new feature set. **Only the best one goes to agent runs**: on dev80 as `v4_s8_learned` together with S9 (more photos), then on PVSG val.
+# 9. Steps
 
-# 7. Cost and access
+| Phase | What | Needs | Go on when |
+|---|---|---|---|
+| **0** | features A-D for PVSG's 400 videos (already on Aditi's machine); train on the 258 videos; checks L1-L4; M1-M4 on dev80 and PVSG val | 1 GPU, about 1-2 hours | L1 and L2 pass |
+| **1** | download VidOR (train + val), VidVRD test, EPIC-KITCHENS-100 (train + val); features; train on PVSG 258 + VidOR + EPIC; checks L1-L6; M1-M4 on all six test sets | 1 GPU, about 1-2 days (the object and hand detectors are the slow part: about 660K seconds of video) | L1-L6 pass and M3 beats Phase 0 |
+| **2** | add the SVG2 subset (and Ego4D if licensed) | downloads | keep only if M1-M4 improve on the human-labelled test sets |
+| **3** | agent runs: `v4_s8_learned` with S9 on dev80, then PVSG val once | API calls | F1 rule of the comparison tool |
 
-- **Features**: one photo per second. VidOR about 250K seconds, EPIC about 360K, a GEBD subset about 200K, an SVG2 subset about 300-600K. CLIP on one GPU handles roughly a thousand photos per second, so video decoding is the slow part (hours, not days). The scorer itself is small: minutes to train.
-- **Downloads**: VidOR and EPIC-KITCHENS-100 are large (start with a subset if disk is short). Ego4D needs a signed licence. Kinetics-GEBD needs YouTube downloads (some videos are gone). SVG2 data is released by its authors.
+Every phase saves a **manifest** (dataset, video id, train / validation / test, removed and why), so anyone can check that no test video was used in training.
 
 # Sources
 
-- SVG2 paper (arXiv 2602.23543v3): datasets, Table 1, PVD = PE Video Dataset (ref. 7).
-- PE Video Dataset: https://ai.meta.com/datasets/pe-video/
-- SA-V / SAM 2: https://arxiv.org/abs/2408.00714 , https://ai.meta.com/datasets/segment-anything-video/
+- SVG2 (arXiv 2602.23543); PE Video Dataset: https://ai.meta.com/datasets/pe-video/ ; SA-V: https://arxiv.org/abs/2408.00714
 - PVSG: https://arxiv.org/abs/2311.17058 , https://github.com/LilyDaytoy/OpenPVSG
 - VidOR: https://xdshang.github.io/docs/vidor.html
-- EPIC-KITCHENS-100: https://arxiv.org/abs/2006.13256
-- Action Genome: https://arxiv.org/abs/1912.06992
-- EASG: https://arxiv.org/abs/2312.03391 , https://github.com/fpv-iplab/EASG
-- Kinetics-GEBD: https://arxiv.org/abs/2101.10511
-- AKS: https://arxiv.org/abs/2502.21271
-- BOLT: https://arxiv.org/abs/2503.21483
-- KFS-Bench: https://arxiv.org/abs/2512.14017
-- T*: https://arxiv.org/abs/2504.02259
-- VideoTree: https://arxiv.org/abs/2405.19209
-- Frame-Voyager: https://arxiv.org/abs/2410.03226
-- MGSampler: https://arxiv.org/abs/2104.09952
-- Hand-object contact transitions: https://arxiv.org/abs/2611.13486
-- FocusGraph: https://arxiv.org/abs/2603.04349
+- EPIC-KITCHENS-100: https://arxiv.org/abs/2006.13256 ; splits: https://github.com/epic-kitchens/C1-Action-Recognition-TSN-TRN-TSM
+- Ego4D EASG: https://arxiv.org/abs/2312.03391
+- Action Genome: https://arxiv.org/abs/1912.06992 ; Kinetics-GEBD: https://arxiv.org/abs/2101.10511
+- AKS: https://arxiv.org/abs/2502.21271 ; BOLT: https://arxiv.org/abs/2503.21483 ; KFS-Bench: https://arxiv.org/abs/2512.14017
+- T*: https://arxiv.org/abs/2504.02259 ; VideoTree: https://arxiv.org/abs/2405.19209 ; Frame-Voyager: https://arxiv.org/abs/2410.03226
+- MGSampler: https://arxiv.org/abs/2104.09952 ; FocusGraph: https://arxiv.org/abs/2603.04349
+- Hand-object detector: https://arxiv.org/abs/2006.06669 , https://github.com/ddshan/hand_object_detector ; contact transitions: https://arxiv.org/abs/2611.13486
