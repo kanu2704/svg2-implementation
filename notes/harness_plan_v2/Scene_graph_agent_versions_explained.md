@@ -1,6 +1,6 @@
 ---
 title: "The scene-graph agent: every version, every result, every conclusion"
-subtitle: "Edition 4 (30 Dec 2026). A living document: updated after every new run."
+subtitle: "Edition 5 (30 Dec 2026). A living document: updated after every new run."
 ---
 
 # What's new in this edition
@@ -9,6 +9,7 @@ subtitle: "Edition 4 (30 Dec 2026). A living document: updated after every new r
 |---|---|---|
 | 1 | 29 Dec 2026 | First version: the three versions explained simply, with all Step A results. |
 | 2 | 29 Dec 2026 | Added a "What we concluded" section after every version; how frames are chosen today; the frame-gap time rule (replaces the fixed 2 s); do better frames fix the times; what the wrong predictions are; the Stage 0 frame-placement results; the S9 cap problem; the earlier interp findings; a decisions log; open questions; the version 4 plan. |
+| 5 | 30 Dec 2026 | S8 split review: overlap is now checked by source recording; the split is frozen (`freeze.py`); dataset-balanced training; cross-dataset generalisation experiment. Found and fixed: PVSG's Ego4D clips of one recording sit in different PVSG splits (4 training clips removed; PVSG val also reported on its clean 58). Decisions log updated. |
 | 4 | 30 Dec 2026 | **Version 5** agreed with Aditi and built (patch 0003, new branch `claude/harness-v5`): no time rule of any kind, no secretary, overview 8 photos, direction line in the prompt, never-seen-together check; S4 with new rules; S7 (Aditi) and S8 (us) as photo-choice switches. New way to read results: action precision/recall/F1 and spatial recall. The S8 frame scorer is written and tested (patch 0004, folder `s8_frame_scorer/`), with the data split and staged training. Version 4 was never run (Part G). New Part H; decisions log updated. |
 | 3 | 29 Dec 2026 | Version 4 is built (patch 0002 on branch `claude/harness-v2`): no fixed 2 s anywhere in version 4, only the frame-gap rule; S9 is now time-based skim photos; the comparison tool now judges by F1 + flip test + wrong guesses. Part G updated with how version 4 will be run and judged; decisions log updated. |
 
@@ -608,7 +609,7 @@ Focus is not changed: its 8 photos in up to 4 s are already 0.5 s apart.
 
 | Dataset | Train the frame scorer | Tuning (every choice; agent runs) | Final test (once) |
 |---|---|---|---|
-| PVSG | train minus dev80 (258) | dev80 (80) | val (62) |
+| PVSG | train minus dev80, minus clips that share an Ego4D recording or an EPIC person with dev80/val (234) | dev80 (80) | val (62; clean 58) |
 | VidOR | train minus PVSG minus 300 (about 6,400) | 300 (agent: fixed 40) | val minus PVSG (agent: fixed 200) |
 | VidVRD | 700 | 100 (agent: fixed 40) | test (200) |
 | EPIC-KITCHENS-100 | train minus PVSG's EPIC videos and all videos of the 17 people of dev80 / PVSG val | - | - |
@@ -684,6 +685,10 @@ Focus is not changed: its 8 photos in up to 4 s are already 0.5 s apart.
 | 30 Dec 2026 | S8 data: four large datasets with human times (PVSG, VidOR, VidVRD, SVG2) + EPIC as extra training; one role per video; near-duplicates removed, never from a test set | The model must learn, and no test video may leak into training or tuning |
 | 30 Dec 2026 | S8 staged training from VidOR, weights at 50% and 100% of each dataset, each stage on all data so far mixed evenly; features sharded over the free GPUs | A learning curve, no forgetting, and half a day instead of two |
 | 30 Dec 2026 | Aditi gets score files, not only weights; new branch `claude/harness-v5` | She runs the agent; the files plug straight into `--frame_select scores` |
+| 30 Dec 2026 | Overlap checked by source: Ego4D recording (`<uuid>_<n>`), EPIC person, SVG2 original source id, VidOR id; subsets drawn by source | Review: different clips of one recording must never be split across training and evaluation. 6 PVSG Ego4D recordings span two roles; 4 training clips removed; dev80/val kept (frozen), PVSG val also reported on its clean 58 |
+| 30 Dec 2026 | Freeze the split, every evaluation subset and the seeds before any tuning (`freeze.py`, sha256) | No subset can change after a choice was made on it |
+| 30 Dec 2026 | Dataset-balanced training (batches, normalisation, positive weights) | SVG2's 20K machine-labelled clips must not dominate |
+| 30 Dec 2026 | S8 is one transferable scorer; tested with a cross-dataset matrix (`only_X`, `without_X`) | The final test has sources S8 never trained on |
 
 # Part J. Open questions and next tests
 

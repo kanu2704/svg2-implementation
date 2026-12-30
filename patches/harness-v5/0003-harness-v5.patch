@@ -1,6 +1,6 @@
-From 339dceabbc4e1374562445af62ec086df9d1a751 Mon Sep 17 00:00:00 2001
+From e491e370d0860137e6cd08784643f38703d6e017 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 16:24:18 +0000
+Date: Wed, 30 Dec 2026 17:10:10 +0000
 Subject: [PATCH 3/4] Harness version 5: no secretary, no time rule, overview
  8, seen-together check, S7/S8 score photos
 
@@ -22,33 +22,35 @@ relation list, old learned scorer, and their flags.
 Tools: compare_runs reports action P/R/F1 and spatial recall at tIoU 0.1/0.3/0.5 (rule v5);
 replay_post replays the check offline; coverage_check uses score files;
 convert_to_pvsg_format turns VidOR/VidVRD tuning/test videos into the PVSG layout;
-evaluate_pvsg_benchmark takes any --split name. New run script scripts/run_harness_v5.sh.
+evaluate_pvsg_benchmark takes any --split name; compare_runs --videos limits a comparison to a
+subset (e.g. the clean PVSG val of the frozen S8 split); the converter checks the frozen split.
+New run script scripts/run_harness_v5.sh.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01GQkCkULPPonDdWifCrN2xy
 ---
- docs/HARNESS_RUNBOOK.md                 | 226 ++++++++++++----
- docs/HARNESS_V2_PLAN.md                 |  95 ++++++-
+ docs/HARNESS_RUNBOOK.md                 | 228 +++++++++++----
+ docs/HARNESS_V2_PLAN.md                 |  95 +++++-
  evaluate_pvsg_benchmark.py              |  72 ++---
  evaluate_scenegraph.py                  |  34 +--
- scripts/run_harness_v2.sh               | 120 ---------
- scripts/run_harness_v5.sh               | 137 ++++++++++
- tests/test_harness_smoke.py             | 192 ++++++++------
- tools/harness/compare_runs.py           | 336 ++++++++++++++++++++----
- tools/harness/convert_to_pvsg_format.py | 145 ++++++++++
- tools/harness/coverage_check.py         |  92 +++----
- tools/harness/replay_post.py            |  98 ++++---
- tools/harness/train_frame_scorer.py     | 122 ---------
- videoseek/harness/focus_check.py        |  92 +++----
- videoseek/harness/frames.py             | 187 ++++++++-----
+ scripts/run_harness_v2.sh               | 120 --------
+ scripts/run_harness_v5.sh               | 141 +++++++++
+ tests/test_harness_smoke.py             | 192 ++++++------
+ tools/harness/compare_runs.py           | 372 ++++++++++++++++++++----
+ tools/harness/convert_to_pvsg_format.py | 151 ++++++++++
+ tools/harness/coverage_check.py         |  92 +++---
+ tools/harness/replay_post.py            |  98 +++----
+ tools/harness/train_frame_scorer.py     | 122 --------
+ videoseek/harness/focus_check.py        |  92 +++---
+ videoseek/harness/frames.py             | 187 +++++++-----
  videoseek/harness/ledger.py             |  17 +-
- videoseek/harness/post.py               | 132 ++++++----
+ videoseek/harness/post.py               | 132 +++++----
  videoseek/harness/relation_kinds.py     |  34 +++
- videoseek/harness/reply_list.py         |  91 -------
+ videoseek/harness/reply_list.py         |  91 ------
  videoseek/harness/rules.py              |  68 -----
  videoseek/scenegraph_agent.py           |  99 +++----
- videoseek/tools/scenegraph_tools.py     |  60 +----
- 21 files changed, 1392 insertions(+), 1057 deletions(-)
+ videoseek/tools/scenegraph_tools.py     |  60 +---
+ 21 files changed, 1440 insertions(+), 1057 deletions(-)
  delete mode 100755 scripts/run_harness_v2.sh
  create mode 100755 scripts/run_harness_v5.sh
  create mode 100644 tools/harness/convert_to_pvsg_format.py
@@ -58,10 +60,10 @@ Claude-Session: https://claude.ai/code/session_01GQkCkULPPonDdWifCrN2xy
  delete mode 100644 videoseek/harness/rules.py
 
 diff --git a/docs/HARNESS_RUNBOOK.md b/docs/HARNESS_RUNBOOK.md
-index 732fde1..d1f601b 100644
+index 732fde1..ef5ac0e 100644
 --- a/docs/HARNESS_RUNBOOK.md
 +++ b/docs/HARNESS_RUNBOOK.md
-@@ -1,88 +1,212 @@
+@@ -1,88 +1,214 @@
 -# Harness v2: how to run
 +# Harness: how to run (version 5)
  
@@ -210,53 +212,29 @@ index 732fde1..d1f601b 100644
 +```
 +
 +`ref_seen` = the check alone on Aditi's ref run. `v5_noseen` = the v5 base without the check. Both are offline replays.
-+
-+### VidOR and VidVRD tuning sets (40 videos each)
-+
-+They are made from the S8 split files (`manifest_final.csv`, made by `s8_frame_scorer`; Kanupriya sends it):
-+
-+```bash
-+python -m tools.harness.convert_to_pvsg_format --dataset vidor  --ann_root <vidor>/annotation \
-+    --video_root <vidor>/video  --manifest <manifest_final.csv> --out_root ./datasets_v5
-+python -m tools.harness.convert_to_pvsg_format --dataset vidvrd --ann_root <vidvrd> \
-+    --video_root <vidvrd>/videos --manifest <manifest_final.csv> --out_root ./datasets_v5
-+```
-+
-+Then the same run names with `tune_vidor_` or `tune_vidvrd_` in front:
-+
-+```bash
-+bash scripts/run_harness_v5.sh tune_vidor_ref tune_vidor_v5_base compare_tune_vidor
-+S8_SCORES=<folder> bash scripts/run_harness_v5.sh tune_vidor_v5_s8 compare_tune_vidor
-+bash scripts/run_harness_v5.sh tune_vidvrd_ref tune_vidvrd_v5_base compare_tune_vidvrd
-+```
  
 -# Step B: switches, each alone on the base
 -bash scripts/run_harness_v2.sh s1_static s2_spatial3          # offline replays of the base run: minutes, no calls
 -bash scripts/run_harness_v2.sh s3_guard s4_focus2 s5_rules s10_defs s6_anchored s9_factor2
 -bash scripts/run_harness_v2.sh stage0 s7_scout s8_learned
 -bash scripts/run_harness_v2.sh compare_switches
-+The converter writes VidOR/VidVRD end frames as inclusive (their `end_fid` is exclusive), so the scorers read the same seconds as the dataset.
++### VidOR and VidVRD tuning sets (40 videos each)
  
 -# Step C: base + every switch that was KEEP
 -BEST_FLAGS="--static_prior --focus_check 2" bash scripts/run_harness_v2.sh best compare_best
-+### Step D5: final test, ONCE, at the very end
++They are made from the S8 split files (`manifest_final.csv` and `frozen.json`, made by `s8_frame_scorer`; Kanupriya sends them). The split is frozen before any tuning: `--frozen` refuses any other manifest.
  
 -# Step D: once, on the 62 val videos, against Aditi's scored val run
 -BEST_FLAGS="..." REF_VAL=output/<aditi val run folder> bash scripts/run_harness_v2.sh val
 +```bash
-+BEST_FLAGS="..." REF_VAL=output/<Aditi's scored PVSG val run> bash scripts/run_harness_v5.sh test5
++python -m tools.harness.convert_to_pvsg_format --dataset vidor  --ann_root <vidor>/annotation \
++    --video_root <vidor>/video  --manifest <manifest_final.csv> --frozen <frozen.json> --out_root ./datasets_v5
++python -m tools.harness.convert_to_pvsg_format --dataset vidvrd --ann_root <vidvrd> \
++    --video_root <vidvrd>/videos --manifest <manifest_final.csv> --frozen <frozen.json> --out_root ./datasets_v5
  ```
  
 -More workers: `WORKERS=3 bash scripts/run_harness_v2.sh base` (one API key per worker). Model and judge: `MODEL=...`, `JUDGE=...` (defaults `agy/gemini-4-hydrogen-low` and `agy/gemini-helium-low`).
-+It runs the best version 5 on:
-+
-+- PVSG val (62 videos);
-+- VidOR test200 (a fixed random 200 of VidOR val minus PVSG);
-+- VidVRD test (200 videos).
-+
-+It also runs Aditi's agent on VidOR and VidVRD, and compares the two. Nothing is tuned on these.
-+
-+What one agent step runs (for example `v5_base`):
++Then the same run names with `tune_vidor_` or `tune_vidvrd_` in front:
  
 -What one agent step of the script runs (for example `base`):
  ```bash
@@ -265,6 +243,32 @@ index 732fde1..d1f601b 100644
 -  --pure_react --vocab_mode reference --max_steps 10 --num_workers 1 --no_lenient_semantic \
 -  --output_dir output/dev/base --base_v2
 -python score_parallel.py --pred_dir output/dev/base --gt_file "./datasets/PVSG dev80.json" \
++bash scripts/run_harness_v5.sh tune_vidor_ref tune_vidor_v5_base compare_tune_vidor
++S8_SCORES=<folder> bash scripts/run_harness_v5.sh tune_vidor_v5_s8 compare_tune_vidor
++bash scripts/run_harness_v5.sh tune_vidvrd_ref tune_vidvrd_v5_base compare_tune_vidvrd
++```
++
++The converter writes VidOR/VidVRD end frames as inclusive (their `end_fid` is exclusive), so the scorers read the same seconds as the dataset.
++
++### Step D5: final test, ONCE, at the very end
++
++```bash
++BEST_FLAGS="..." REF_VAL=output/<Aditi's scored PVSG val run> FROZEN=<frozen.json> bash scripts/run_harness_v5.sh test5
++```
++
++It runs the best version 5 on:
++
++- PVSG val (62 videos);
++- VidOR test200 (a fixed random 200 of VidOR val minus PVSG);
++- VidVRD test (200 videos).
++
++It also runs Aditi's agent on VidOR and VidVRD, and compares the two. Nothing is tuned on these.
++
++**PVSG val is also reported on its clean 58 videos** (with `FROZEN` set). Four PVSG val Ego4D clips come from the same Ego4D recordings as four dev80 clips (PVSG names its clips `<recording uuid>_<n>`). dev80 and val stay as they are, because earlier runs used them, but the clean result leaves those 4 out. Any comparison can be limited the same way: `compare_runs.py --videos <frozen.json>:pvsg.test_clean`.
++
++What one agent step runs (for example `v5_base`):
++
++```bash
 +python evaluate_pvsg_benchmark.py --model_name agy/gemini-4-hydrogen-low --pure_react --vocab_mode reference \
 +  --max_steps 10 --num_workers 1 --no_lenient_semantic --dataset_root ./datasets --datasets vidor,epic_kitchen,ego4d \
 +  --gt_file "./datasets/PVSG dev80.json" --split dev80 --output_dir output/dev5/base --base_v5
@@ -748,10 +752,10 @@ index 6ab6674..0000000
 -done
 diff --git a/scripts/run_harness_v5.sh b/scripts/run_harness_v5.sh
 new file mode 100755
-index 0000000..e3c4de7
+index 0000000..b2806f7
 --- /dev/null
 +++ b/scripts/run_harness_v5.sh
-@@ -0,0 +1,137 @@
+@@ -0,0 +1,141 @@
 +#!/usr/bin/env bash
 +# Harness VERSION 5 runs: one command per experiment (plan: docs/HARNESS_V2_PLAN.md, part "Version 5").
 +# Folders: output/dev5 (PVSG dev80), output/tune5 (VidOR / VidVRD tuning 40), output/test5 (final, once).
@@ -768,7 +772,7 @@ index 0000000..e3c4de7
 +#   BEST_FLAGS="--focus_check 2" bash scripts/run_harness_v5.sh v5_best compare5_best   # Step C5
 +#   bash scripts/run_harness_v5.sh tune_vidor_ref tune_vidor_v5_base ...      # same names on VidOR tune40
 +#   bash scripts/run_harness_v5.sh tune_vidvrd_ref tune_vidvrd_v5_base ...    # and on VidVRD tune40
-+#   BEST_FLAGS="..." REF_VAL=<Aditi's scored val run> bash scripts/run_harness_v5.sh test5   # Step D5, ONCE
++#   BEST_FLAGS="..." REF_VAL=<Aditi's scored val run> FROZEN=<S8 splits/frozen.json> bash scripts/run_harness_v5.sh test5   # Step D5, ONCE
 +#
 +# Settings you can change: WORKERS (parallel videos, 1 per API key), MODEL, JUDGE,
 +# JUDGE_KEYS (only checked by score_parallel.py; agy needs no real key), ALLOW_DIRTY=1,
@@ -876,6 +880,10 @@ index 0000000..e3c4de7
 +      check_clean
 +      run_agent v5_best output/test5/pvsg/best ./datasets vidor,epic_kitchen,ego4d "$GT_FULL" val
 +      compare output/harness/compare5_test_pvsg "${REF_VAL:?set REF_VAL to the scored val run folder of Aditi}" output/test5/pvsg/best
++      if [[ -n "${FROZEN:-}" ]]; then  # also on the clean PVSG val (no clip sharing an Ego4D recording with dev80)
++        "$PY" -m tools.harness.compare_runs --reference "$REF_VAL" --runs output/test5/pvsg/best \
++          --videos "$FROZEN:pvsg.test_clean" --out output/harness/compare5_test_pvsg_clean
++      fi
 +      for ds in vidor vidvrd; do
 +        split=test; [[ $ds == vidor ]] && split=test200
 +        run_agent ref "output/test5/$ds/ref" "$V5_ROOT" "$ds" "$V5_ROOT/${ds}_gt.json" "$split"
@@ -1149,10 +1157,10 @@ index c6bc439..125c0b9 100644
  
  
 diff --git a/tools/harness/compare_runs.py b/tools/harness/compare_runs.py
-index f31e70b..eccd618 100644
+index f31e70b..270362d 100644
 --- a/tools/harness/compare_runs.py
 +++ b/tools/harness/compare_runs.py
-@@ -1,36 +1,56 @@
+@@ -1,36 +1,77 @@
  #!/usr/bin/env python3
  """Compare harness runs against a reference run. No model calls.
  
@@ -1222,10 +1230,36 @@ index f31e70b..eccd618 100644
 +ROOT = Path(__file__).resolve().parents[2]
 +sys.path.insert(0, str(ROOT))
 +
++ONLY = None  # --videos: compare on this subset only (for example the clean PVSG val)
++
++
++def keep(vid) -> bool:
++    return ONLY is None or vid in ONLY
++
++
++def read_video_list(spec):
++    """FILE (JSON list, or text, one id per line) or FILE:KEY (a key of a JSON dict, e.g. the S8
++    split's lists.json or frozen.json -> "pvsg.test_clean")."""
++    path, key = (spec.rsplit(":", 1) + [None])[:2] if ":" in spec and not Path(spec).is_file() else (spec, None)
++    text = Path(path).read_text()
++    if key:
++        d = json.loads(text)
++        d = d.get("subsets", d)
++        return set(d[key])
++    try:
++        return set(json.loads(text))
++    except json.JSONDecodeError:
++        return {x.strip() for x in text.splitlines() if x.strip()}
++
  
  def per_video(run: Path, criterion: str, tiou=0.5):
      rep = run / "metrics_report.json"
-@@ -42,15 +62,163 @@ def per_video(run: Path, criterion: str, tiou=0.5):
+@@ -39,19 +80,175 @@ def per_video(run: Path, criterion: str, tiou=0.5):
+     m = json.loads(rep.read_text())
+     out = {}
+     for vid, v in m["per_video"].items():
++        if not keep(vid):
++            continue
          for r in v["rows"]:
              if r["criterion"] == criterion and abs(float(r["tiou"]) - tiou) < 1e-6:
                  npred = v["meta"].get("pred_relations") or 0
@@ -1247,6 +1281,8 @@ index f31e70b..eccd618 100644
 +    out = {}
 +    for diag in sorted(run.glob("*/*/relation_diagnostics.json")):
 +        vd = diag.parent
++        if not keep(vd.name):
++            continue
 +        gts = []
 +        for x in json.loads(diag.read_text()):
 +            g = x["ground_truth"]
@@ -1308,6 +1344,8 @@ index f31e70b..eccd618 100644
 +    out = {}
 +    for diag in sorted(run.glob("*/*/relation_diagnostics.json")):
 +        vd = diag.parent
++        if not keep(vd.name):
++            continue
 +        gts = []
 +        for x in json.loads(diag.read_text()):
 +            g = x["ground_truth"]
@@ -1392,9 +1430,12 @@ index f31e70b..eccd618 100644
 +    """Per-video frames, model calls, focus use, S4 checks and never-seen-together removals."""
 +    frames, calls, focus, removed, steps, checks = [], [], [], [], [], []
      for traj in run.glob("*/*/trajectory.json"):
++        if not keep(traj.parent.name):
++            continue
          t = json.loads(traj.read_text())
          st = t.get("steps", [])
-@@ -61,7 +229,7 @@ def run_logs(run: Path):
+         steps.append(len(st))
+@@ -61,7 +258,7 @@ def run_logs(run: Path):
              f += int(ex.get("num_frames") or 0)
              c += len(ex.get("model_calls") or [])
              act = s.get("action") or {}
@@ -1403,7 +1444,7 @@ index f31e70b..eccd618 100644
              fo += int(name == "focus" and not ex.get("harness_refused"))
          frames.append(f)
          calls.append(c)
-@@ -69,27 +237,24 @@ def run_logs(run: Path):
+@@ -69,27 +266,24 @@ def run_logs(run: Path):
          h = traj.parent / "harness_log.json"
          if h.is_file():
              hl = json.loads(h.read_text())
@@ -1436,7 +1477,7 @@ index f31e70b..eccd618 100644
  
  
  def main():
-@@ -97,10 +262,12 @@ def main():
+@@ -97,44 +291,104 @@ def main():
      ap.add_argument("--reference", required=True)
      ap.add_argument("--runs", nargs="+", required=True)
      ap.add_argument("--out", default="output/harness/compare")
@@ -1447,10 +1488,17 @@ index f31e70b..eccd618 100644
      ap.add_argument("--points_per_extra_call", type=float, default=1.0,
 -                    help="... or at least this many lenient recall points per extra call")
 +                    help="... or at least this many points (F1, or lenient recall with --rule recall) per extra call")
++    ap.add_argument("--videos", default=None,
++                    help="compare on these videos only: FILE (JSON list or one id per line) or FILE:KEY, for example "
++                         "s8_out/splits/frozen.json:pvsg.test_clean (PVSG val without the clips sharing an Ego4D recording)")
      args = ap.parse_args()
++    global ONLY
++    if args.videos:
++        ONLY = read_video_list(args.videos)
++        print(f"comparing on {len(ONLY)} videos from {args.videos}")
      out = Path(args.out)
      out.mkdir(parents=True, exist_ok=True)
-@@ -108,33 +275,84 @@ def main():
+ 
      ref = Path(args.reference)
      R = {c: per_video(ref, c) for c in ("strict", "lenient")}
      ref_logs = run_logs(ref)
@@ -1546,7 +1594,7 @@ index f31e70b..eccd618 100644
                  reasons.append(f"+{extra} calls per video")
              row["decision"] = "KEEP" if not reasons else "DROP"
              row["why"] = "; ".join(reasons)
-@@ -148,23 +366,39 @@ def main():
+@@ -148,23 +402,39 @@ def main():
          w = csv.DictWriter(f, fieldnames=keys)
          w.writeheader()
          w.writerows(rows)
@@ -1594,7 +1642,7 @@ index f31e70b..eccd618 100644
          fig, ax = plt.subplots(figsize=(max(5, 0.9 * len(rows)), 3.2))
          ax.scatter(range(len(rows)), y, c=["#2a6" if r["decision"] in ("KEEP", "reference") else "#999" for r in rows])
          best, fx, fy = -1, [], []
-@@ -176,7 +410,7 @@ def main():
+@@ -176,7 +446,7 @@ def main():
          ax.step(fx, fy, where="post", color="#2a6")
          ax.set_xticks(range(len(rows)))
          ax.set_xticklabels(names, rotation=30, ha="right", fontsize=7)
@@ -1605,10 +1653,10 @@ index f31e70b..eccd618 100644
          fig.savefig(out / "frontier.png", dpi=150)
 diff --git a/tools/harness/convert_to_pvsg_format.py b/tools/harness/convert_to_pvsg_format.py
 new file mode 100644
-index 0000000..812a81f
+index 0000000..14df0b9
 --- /dev/null
 +++ b/tools/harness/convert_to_pvsg_format.py
-@@ -0,0 +1,145 @@
+@@ -0,0 +1,151 @@
 +#!/usr/bin/env python3
 +"""Turn VidOR or ImageNet-VidVRD annotations into the PVSG file layout, so the agent
 +(evaluate_pvsg_benchmark.py) and the scorers (score_parallel.py, report_metrics.py) run on them
@@ -1699,7 +1747,13 @@ index 0000000..812a81f
 +    ap.add_argument("--manifest", required=True, help="manifest_final.csv from the S8 split step")
 +    ap.add_argument("--out_root", required=True)
 +    ap.add_argument("--copy", action="store_true", help="copy the videos instead of symlinking")
++    ap.add_argument("--frozen", default=None, help="frozen.json of the S8 split: refuse a manifest that is not the frozen one")
 +    args = ap.parse_args()
++    if args.frozen:
++        import hashlib
++        sha = hashlib.sha256(Path(args.manifest).read_bytes()).hexdigest()
++        if sha != json.loads(Path(args.frozen).read_text())["sha256"]:
++            sys.exit(f"{args.manifest} is not the frozen manifest: the tuning/test subsets would differ")
 +
 +    ds = args.dataset
 +    ann_root, video_root, out_root = Path(args.ann_root), Path(args.video_root), Path(args.out_root)

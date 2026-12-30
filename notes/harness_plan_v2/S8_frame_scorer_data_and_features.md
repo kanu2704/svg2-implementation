@@ -1,6 +1,6 @@
 ---
 title: "S8 frame scorer: training set, test sets, features, model and checks"
-subtitle: "Plan, edition 4 (30 Dec 2026): the code is written and tested (folder s8_frame_scorer/ in Aditi's repo); staged training; how to run it on the server. Nothing is run on real data yet."
+subtitle: "Plan, edition 5 (30 Dec 2026): source-level overlap, frozen split, dataset balance, cross-dataset test. Edition 4: the code is written and tested (folder s8_frame_scorer/ in Aditi's repo); staged training; how to run it on the server. Nothing is run on real data yet."
 ---
 
 # 0. Decided on 30 Dec (this replaces the older text below where they differ)
@@ -15,7 +15,7 @@ subtitle: "Plan, edition 4 (30 Dec 2026): the code is written and tested (folder
 
 | Dataset | Train the frame scorer | Tuning (every choice; Aditi's agent runs) | Final test (once) |
 |---|---|---|---|
-| PVSG | train minus dev80 (258) | dev80 (80) | val (62) |
+| PVSG | train minus dev80 (258), minus 4 Ego4D clips sharing a recording with dev80/val, minus 20 EPIC clips of dev80/val people = **234** | dev80 (80; 76 clean) | val (62; **58 clean**) |
 | VidOR | train minus PVSG videos minus 300 (about 6,400) | 300 held out (agent: fixed 40) | val minus PVSG (agent: fixed random 200) |
 | VidVRD | 700 of 800 train | 100 held out (agent: fixed 40) | test (200) |
 | EPIC-KITCHENS-100 | train minus PVSG's 55 EPIC videos and every video of the 17 people of dev80 / PVSG val | - | - |
@@ -55,11 +55,11 @@ pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorc
 pip install "transformers>=4.40,<5" open_clip_torch opencv-python-headless pillow numpy
 bash s8_frame_scorer/run_s8.sh test               # ALL S8 TESTS PASSED
 bash s8_frame_scorer/run_s8.sh gpus               # which of 1 3 4 6 are free now
-bash s8_frame_scorer/run_s8.sh splits dedup labels
+bash s8_frame_scorer/run_s8.sh splits dedup freeze labels
 bash s8_frame_scorer/run_s8.sh phase0             # PVSG only: does it learn at all?
 bash s8_frame_scorer/run_s8.sh features           # one shard per free GPU, in the background
 bash s8_frame_scorer/run_s8.sh status             # progress
-bash s8_frame_scorer/run_s8.sh train checks evaluate export
+bash s8_frame_scorer/run_s8.sh train checks transfer evaluate export
 ```
 
 Paths are set at the top of `run_s8.sh`:
@@ -69,6 +69,19 @@ Paths are set at the top of `run_s8.sh`:
 - `PVSG`: Aditi's datasets folder with `PVSG dataset.json` and the PVSG videos, copied to the server.
 
 `export` prints the folder of score files to send to Aditi.
+
+## 0.5 Review checks (edition 5): source-level overlap, freezing, balance, transfer
+
+| Check asked for | Status |
+|---|---|
+| PVSG videos out of VidOR training **and** tuning | was already done: removed by id (`FFFF_VVVV` = `FFFF/VVVV`) from every VidOR split, before the tuning slice is drawn; the CLIP check catches renamed copies |
+| SVG2test out of SVG2 training **and** tuning, by **original source id** | now by source id: `source_id` / `sav_id` columns, or `sav_NNNNNN` read from the name. Every clip of an SVG2test source is removed before the subsets are drawn. The subsets are drawn by source video, so one source is never in both training and tuning |
+| Ego4D: clips of one recording across PVSG splits | **found and fixed.** PVSG names its Ego4D clips `<recording uuid>_<n>`. On the real ids, 6 recordings span two roles. The 4 training clips of dev80/val recordings are removed. dev80 and val are kept (frozen, used by earlier runs), and their 4 + 4 shared clips are marked not clean. PVSG val is also reported on its clean 58, and S8's early stopping uses only clean tuning clips |
+| (found while checking) PVSG's EPIC training clips | the same-person rule that was used for EPIC-100 now also covers PVSG train: 20 clips of dev80/val people are removed (same kitchen) |
+| Dataset-balanced weighting | batches were already balanced per dataset. The feature normalisation and the positive weights are now balanced too, and `--dataset_weights` can give SVG2's machine labels a smaller share |
+| Freeze every evaluation subset and seed before tuning | `freeze.py`: the sha256 of the manifest, the seeds, and every subset (dev80, tune40, test200, the clean lists) are written to `frozen.json`. Every later step refuses another manifest. Subsets are drawn with a stable hash per id |
+| Cross-dataset generalisation | `run_s8.sh transfer`: each dataset alone (`only_X`) and all but one (`without_X`); early stopping never sees the held-out dataset. Result: a train x judge matrix of boundary AP and best-case tIoU |
+| Dataset-specific or transferable? | **transferable**: one scorer, no dataset name in the input. The matrix tests this. If a dataset's own model clearly beats it on that dataset, a per-dataset fine-tune is the fallback (not built yet) |
 
 # 1. Goal in one paragraph
 
