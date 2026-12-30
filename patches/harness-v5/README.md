@@ -5,6 +5,7 @@ Repo: Adeti1705/SceneGraphGeneration-ReActFramework. Both patches go on top of `
 | Patch | What |
 |---|---|
 | `0003-harness-v5.patch` | **Version 5** (`--base_v5`): no secretary call, no time rule, overview 8 photos, direction line in the answer prompt (S5 as prompt only), honest focus, never-seen-together check. S4 with the new rules. Photo choice from score files (`--frame_select scores`) for S7 and S8. Action P/R/F1 + spatial recall in `compare_runs.py`. VidOR/VidVRD converter. Any `--split` name. Run script `scripts/run_harness_v5.sh`. Runbook `docs/HARNESS_RUNBOOK.md` |
+| `0005-dedup-opencv.patch` | **Fix, on top of the pushed branch:** the near-duplicate check now reads videos with OpenCV (decord is not installed on the server, so before this fix it compared nothing) |
 | `0004-s8-frame-scorer.patch` | New folder **`s8_frame_scorer/`**: splits, near-duplicates, labels, sharded features, staged training (weights at 50% and 100% of each dataset), checks, photo tests, score files for Aditi. Run script `s8_frame_scorer/run_s8.sh`, `s8_frame_scorer/README.md` |
 
 Tested here: both apply cleanly on `9e44827` and give exactly the tested code. All three test suites pass:
@@ -30,3 +31,15 @@ Tested here: both apply cleanly on `9e44827` and give exactly the tested code. A
 - If `git am` stops with an error, run `git am --abort` and send the message.
 - Nothing changes on `claude/harness-v2` or `main`.
 - The old `0002-harness-v4.patch` (in `patches/harness-v2/`) must **not** be pushed: version 5 replaces it.
+
+## Fix 0005 (after 0003 and 0004 are pushed)
+
+On your Mac, in the same repo folder:
+
+    git checkout claude/harness-v5
+    git pull
+    curl -fsSL -o /tmp/0005-dedup-opencv.patch "https://raw.githubusercontent.com/kanu2704/svg2-implementation/claude/traser-implementation-guide-xlshit/patches/harness-v5/0005-dedup-opencv.patch"
+    git am /tmp/0005-dedup-opencv.patch
+    git push
+
+Then on research2: `cd /media/nas_mount/kanupriya/sgg && git pull`.
