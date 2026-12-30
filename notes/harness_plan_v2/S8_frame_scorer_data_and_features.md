@@ -1,6 +1,6 @@
 ---
 title: "S8 frame scorer: training set, test sets, features, model and checks"
-subtitle: "Plan, edition 2 (30 Dec 2026). Nothing is run yet."
+subtitle: "Plan, edition 3 (30 Dec 2026): overlap rules updated after checking the PVSG ids. Nothing is run yet."
 ---
 
 # 1. Goal in one paragraph
@@ -22,7 +22,17 @@ We judge it on **both**: the scene-graph triplets **and** their temporal overlap
 |---|---|---|---|---|---|
 | **PVSG train** | 338 -> **258** | the target data: 289 VidOR + 55 EPIC + 56 Ego4D videos in total, 76.5 s average | human, every 0.2 s (5 fps) | the 258 train videos outside dev80 | the 80 dev80 videos; all 62 val videos |
 | **VidOR train** | 7,000 -> about **6,700-7,000** | Flickr user videos, third person, about 30-35 s each | human, frame level (start and end frame of every relation; 50 relation words, 80 object words) | all train videos not in PVSG | every video id that is also in PVSG (PVSG's 289 VidOR videos) |
-| **EPIC-KITCHENS-100 train** | train split (67,217 action segments) | head camera, 45 kitchens, long videos | human start and end of every action (verb + noun, for example "open fridge") | cut into **120 s windows** (60 s step), the length of PVSG's EPIC videos | every video that is also in PVSG (PVSG's 55 EPIC videos) |
+| **EPIC-KITCHENS-100 train** | train split (67,217 action segments) | head camera, 45 kitchens, long videos | human start and end of every action (verb + noun, for example "open fridge") | cut into **120 s windows** (60 s step), the length of PVSG's EPIC videos | every video that is also in PVSG (PVSG's 55 EPIC videos), **and every video of the 11 people whose videos are in PVSG val** (same person, same kitchen) |
+
+**Overlaps found in the PVSG ids (30 Dec):**
+
+- **VidOR:** PVSG's 289 third-person videos are VidOR videos and keep their VidOR names (for example `0018_3057666738` = VidOR folder 0018, video 3057666738). 249 are in PVSG train and 40 in PVSG val. **Neither the PVSG paper nor its data page says whether they come from VidOR train or VidOR val**, and their folders (0001-1203) don't tell. So each must be checked by id against VidOR's own train and val lists (a small download of the annotation files) and removed from both, in both directions:
+  - VidOR train must not contain any PVSG val or dev80 video;
+  - VidOR val (as a test set) must not contain any video used for training.
+- **EPIC:** PVSG's 55 EPIC videos are all original EPIC-KITCHENS recordings (named `PXX_YY`, for example `P01_10`; 44 in PVSG train, 11 in PVSG val) from **21 people**. Each person recorded many other videos in the same kitchen, and those are in EPIC-KITCHENS-100's training split. Removing the 55 videos alone is not enough: a model trained on `P01_11` has seen the kitchen of `P01_10`. So:
+  - remove the 55 videos from EPIC train **and** from EPIC val (if any is there);
+  - for a clean PVSG val result, **also remove all EPIC videos of the 11 PVSG-val people** (P01, P02, P03, P04, P05, P08, P09, P11, P14, P19, P28) from training;
+  - report EPIC val separately, since EPIC's own val split also shares people with its train split by design.
 
 **Balance:** every training batch takes the same number of windows from each of the three parts. Then VidOR (the largest) cannot dominate, and the head-camera part (our weakest: EPIC recall 18-21%) gets a third of the training.
 
