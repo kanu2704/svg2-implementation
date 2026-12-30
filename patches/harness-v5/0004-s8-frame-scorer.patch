@@ -1,0 +1,2807 @@
+From e26dee5ec79c07ddd42f0676ddda7fd037e4c858 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 16:35:14 +0000
+Subject: [PATCH 4/4] S8 frame scorer: splits, labels, sharded features, staged
+ training, photo tests, score files
+
+New folder s8_frame_scorer/ (README.md, run_s8.sh):
+- build_splits.py / dedup.py: one role per video (train / tune / test), overlap rules R1-R7,
+  CLIP near-duplicate check (never removes a test video)
+- labels.py: relations in seconds for PVSG, VidOR, VidVRD (end_fid exclusive), EPIC-KITCHENS-100,
+  SVG2 (JSON lines); per-second soft targets boundary / short / active
+- features.py: per-second CLIP, motion (pixels + RAFT-small, camera vs things), OWLv2 objects and
+  hands, cuts and position; one shard per free GPU, resumable, long videos streamed
+- scorer.py / train.py: dilated 1-D conv model (~0.3M weights); staged training from VidOR with
+  weights saved at 50% and 100% of each dataset, each stage on all data so far mixed evenly;
+  checks (shuffled labels, position only, feature groups out, dataset out)
+- evaluate.py: per-second AP vs uniform and the change score, and photo tests M1-M4 with the
+  agent's own planner; export_scores.py: score files for --frame_select scores
+- tests: test_splits.py and test_s8.py (whole chain on fake videos, no downloads)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01GQkCkULPPonDdWifCrN2xy
+---
+ .gitignore                           |   5 +-
+ s8_frame_scorer/README.md            | 119 +++++++
+ s8_frame_scorer/build_splits.py      | 337 ++++++++++++++++++++
+ s8_frame_scorer/common.py            |  71 +++++
+ s8_frame_scorer/dedup.py             | 190 +++++++++++
+ s8_frame_scorer/evaluate.py          | 187 +++++++++++
+ s8_frame_scorer/export_scores.py     |  78 +++++
+ s8_frame_scorer/features.py          | 450 +++++++++++++++++++++++++++
+ s8_frame_scorer/labels.py            | 248 +++++++++++++++
+ s8_frame_scorer/run_s8.sh            | 138 ++++++++
+ s8_frame_scorer/scorer.py            | 202 ++++++++++++
+ s8_frame_scorer/tests/test_s8.py     | 196 ++++++++++++
+ s8_frame_scorer/tests/test_splits.py | 181 +++++++++++
+ s8_frame_scorer/train.py             | 263 ++++++++++++++++
+ 14 files changed, 2664 insertions(+), 1 deletion(-)
+ create mode 100644 s8_frame_scorer/README.md
+ create mode 100644 s8_frame_scorer/build_splits.py
+ create mode 100644 s8_frame_scorer/common.py
+ create mode 100644 s8_frame_scorer/dedup.py
+ create mode 100644 s8_frame_scorer/evaluate.py
+ create mode 100644 s8_frame_scorer/export_scores.py
+ create mode 100644 s8_frame_scorer/features.py
+ create mode 100644 s8_frame_scorer/labels.py
+ create mode 100644 s8_frame_scorer/run_s8.sh
+ create mode 100644 s8_frame_scorer/scorer.py
+ create mode 100644 s8_frame_scorer/tests/test_s8.py
+ create mode 100644 s8_frame_scorer/tests/test_splits.py
+ create mode 100644 s8_frame_scorer/train.py
+
+diff --git a/.gitignore b/.gitignore
+index af713f9..9d0685b 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -28,4 +28,7 @@ datasets/
+ DatasetPrep_scripts/
+ 
+ # Runtime CLI backend workspace/logs
+-agy_state/
+\ No newline at end of file
++agy_state/
++# S8 frame scorer and version 5 tuning data (made on the server / by the converter)
++s8_out/
++datasets_v5/
+diff --git a/s8_frame_scorer/README.md b/s8_frame_scorer/README.md
+new file mode 100644
+index 0000000..b7b041e
+--- /dev/null
++++ b/s8_frame_scorer/README.md
+@@ -0,0 +1,119 @@
++# S8: the learned frame scorer
++
++Plan and reasons: `notes/harness_plan_v2/S8_frame_scorer_data_and_features.pdf` (svg2-implementation repo) and `docs/HARNESS_V2_PLAN.md` (part "Version 5").
++
++**What we train.** The *frame scorer*: a small model (about 0.3M weights).
++
++- **Input:** numbers describing each second of a video:
++  - what is in the picture (CLIP);
++  - motion (optical flow);
++  - objects, people and hands (OWLv2);
++  - shot cuts and position in the video.
++- **Output:** three scores for each second:
++  - `boundary`: a relation starts or ends here;
++  - `short`: a short relation is happening;
++  - `active`: an action is happening.
++- **How the agent uses it.** Version 5 reads the scores as files (`--frame_select scores --frame_scores_dir DIR`). It puts half its photos evenly and the rest around the strongest boundaries: one photo 0.5 s before and one 0.5 s after each.
++- **Frozen, not trained:** CLIP, RAFT, OWLv2 and the agent's model.
++- **What Aditi gets:** the score files (one JSON per video), not only the weights.
++
++## Which videos do what (no video in two roles)
++
++| Role | Videos | Used for |
++|---|---|---|
++| **train** (`s8_train`) | PVSG train minus dev80 (258); VidOR train minus PVSG videos minus 300 (about 6,400); VidVRD 700 of 800 train; EPIC-KITCHENS-100 train minus PVSG's 55 EPIC videos and every video of the 17 people of dev80 / PVSG val; SVG2 20K subset minus SVG2test (only if it helps) | training the frame scorer |
++| **tune** | dev80 (80); VidOR 300 (agent: fixed 40); VidVRD 100 (agent: fixed 40); SVG2 500 (S8 only) | every choice: features, stages, early stopping; Aditi's agent runs |
++| **test** | PVSG val (62); VidOR val minus PVSG (agent: fixed 200); VidVRD test (200); SVG2test (100) | once, at the very end |
++
++The rules are in code (`build_splits.py`, rules R1-R7). Then `dedup.py` compares CLIP photos of every pair of roles and removes the training or tuning copy of a near-duplicate, never the test copy.
++
++## Steps (all in `run_s8.sh`)
++
++| Step | Command | What it does | Time |
++|---|---|---|---|
++| 0 | `gpus` | which of GPUS (default 1 3 4 6) are free; a busy card is never used | seconds |
++| 1 | `test` | the whole chain on fake videos (CPU, no downloads) | 1 min |
++| 2 | `splits dedup labels` | roles, near-duplicates (1 GPU), relations in seconds | ~1-2 h (dedup) |
++| 3 | `phase0` | PVSG only, 1 GPU: features, 2 stages, shuffled and position-only checks, photo tests on dev80 | ~1-2 h |
++| 4 | `features` | all features, one shard per free GPU, in the background (`status` shows progress) | ~half a day on 4 RTX 2080 Ti |
++| 5 | `train` | staged training (below) | minutes per stage |
++| 6 | `checks` | shuffled labels, position only, one feature group out, one dataset out | ~1 h |
++| 7 | `evaluate` | AP and photo tests (M1-M4) of every stage on the tuning videos | minutes |
++| 8 | `export` | score files of the chosen stage for the tuning and test videos | minutes |
++| 9 | `test_eval` | the same tests on the test videos, ONCE at the end | minutes |
++
++### Staged training (`train.py`)
++
++The order starts from VidOR:
++
++`vidor:50, vidor:100, pvsg:50, pvsg:100, epic:50, epic:100, vidvrd:50, vidvrd:100`, and `svg2:50, svg2:100` only if they help.
++
++- "ds:P" adds the first P% of that dataset, in a fixed seeded order (so 50% is inside 100%).
++- **Every stage keeps all the data before it.** It is trained from scratch on all of it, **mixed evenly**: each batch takes windows from every dataset equally often. So nothing is forgotten, and VidOR (the largest) does not drown the others.
++- **Weights are saved at every stage** (`models/stage_NN_<name>/model.pt` + `metrics.json`). `models/stages.md` is the learning curve on the tuning videos.
++- The stage that goes to Aditi is chosen on the **tuning** videos (`evaluate`): photo coverage and best-case time overlap, mainly on dev80.
++- SVG2 is kept only if it improves the human-labelled tuning sets (dev80, VidOR, VidVRD), not its own machine labels.
++
++### Checks: does it really learn?
++
++| Check | How | Passes when |
++|---|---|---|
++| L1 beats simple rules | AP vs uniform, the change score and a position-only model | clearly higher (95% interval) |
++| L2 not cheating | labels shuffled between videos | falls towards chance |
++| L3 more data helps | the stages (50% -> 100%, more datasets) | the tuning scores rise |
++| L4 which features matter | drop group A / B / C / D | shows where the signal is |
++| L5 carries over | one dataset left out, judged on its tuning videos | stays above the simple rules |
++| L6 unseen sources | VidVRD and SVG2 tuning videos when left out | stays above the simple rules |
++
++### Photo tests (`evaluate.py`, exactly the agent's photo planner)
++
++| Measure | What it says |
++|---|---|
++| M1 coverage | share of relations with at least one photo inside (all / short / long) |
++| M2 bracketing | median seconds from each start and end to the nearest photo |
++| M3 best-case time overlap | span from the first to the last photo inside the relation (exact photos, no padding) -> share with tIoU >= 0.3 / 0.5 / 0.7 |
++| M4 | M3 for short relations only |
++
++## Setup on research2 (once)
++
++Everything stays in `/media/nas_mount/kanupriya`. Do not run `conda init` on the server, and never touch other people's jobs.
++
++```bash
++cd /media/nas_mount/kanupriya
++git clone -b claude/harness-v5 https://github.com/Adeti1705/SceneGraphGeneration-ReActFramework.git sgg
++cd sgg
++python3 -m venv /media/nas_mount/kanupriya/envs/s8
++source /media/nas_mount/kanupriya/envs/s8/bin/activate
++nvidia-smi | head -4     # read "CUDA Version" (top right)
++# CUDA Version 12.1 or higher:
++pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cu121
++# (11.8 to 12.0: use .../whl/cu118 instead)
++pip install "transformers>=4.40,<5" open_clip_torch opencv-python-headless pillow numpy
++bash s8_frame_scorer/run_s8.sh test     # must end with ALL S8 TESTS PASSED
++```
++
++Data layout (change `DATA`, `PVSG`, `WORK` at the top of `run_s8.sh`, or set them before the command):
++
++```
++$PVSG = Aditi's datasets folder: "PVSG dataset.json", vidor/videos, epic_kitchen/videos, ego4d/videos
++$DATA/vidor/annotation/{training,validation}/FFFF/VVVV.json     $DATA/vidor/video/FFFF/VVVV.mp4
++$DATA/vidvrd/annotations/{train,test}/<id>.json                 $DATA/vidvrd/videos/<id>.mp4
++$DATA/epic-kitchens-100-annotations/EPIC_100_train.csv (+ EPIC_100_video_info.csv)
++$DATA/EPIC-KITCHENS/PXX/videos/PXX_YY.MP4
++$DATA/svg2/train_index.csv, labels.jsonl, videos/   (optional)
++```
++
++The SVG2 labels must be converted once to the JSON-lines format described in `labels.py`. The SVG2 release format is not checked here.
++
++## Files
++
++| File | Does |
++|---|---|
++| `build_splits.py`, `dedup.py` | roles of every video, overlap rules, near-duplicates |
++| `labels.py` | relations of every video in seconds; per-second targets |
++| `features.py` | per-second features, sharded, resumable |
++| `scorer.py` | the model, data loading, AP |
++| `train.py` | staged training, saves per stage; checks via `--variant` |
++| `evaluate.py` | AP and photo tests M1-M4 |
++| `export_scores.py` | score files for the agent |
++| `tests/` | `test_splits.py` (splits, fake ids), `test_s8.py` (whole chain, fake videos) |
+diff --git a/s8_frame_scorer/build_splits.py b/s8_frame_scorer/build_splits.py
+new file mode 100644
+index 0000000..fdb8475
+--- /dev/null
++++ b/s8_frame_scorer/build_splits.py
+@@ -0,0 +1,337 @@
++#!/usr/bin/env python3
++"""Build the S8 split: every video of every dataset gets exactly ONE role.
++
++Roles
++  s8_train  : used to train the frame scorer
++  tune      : used for every decision (S8 features/model, and Aditi's agent runs: agent_tune=1)
++  test      : final test, used once at the very end (agent_test=1 = the agent's fixed test subset)
++  removed   : dropped because of an overlap (the reason is written next to it)
++  not_used  : exists in the dataset but is not part of the plan (for example EPIC val, rest of SVG2)
++
++Overlap rules (all in code below, all logged in manifest.csv):
++  R1 PVSG: train minus dev80 -> s8_train; dev80 -> tune; val -> test.
++  R2 PVSG's third-person videos ARE VidOR videos ("0018_3057666738" = VidOR "0018/3057666738"):
++     removed from every VidOR split (train, tuning slice, val).
++  R3 VidOR: train minus R2 -> fixed tuning slice (seeded) + s8_train; val minus R2 -> test,
++     with a fixed random agent test subset chosen here, before anything runs.
++  R4 VidVRD: train -> fixed tuning slice + s8_train; test -> test.
++  R5 EPIC-KITCHENS-100: remove PVSG's EPIC videos, AND every video of the people (participant ids)
++     who appear in dev80 or PVSG val (same person = same kitchen). EPIC val is not used.
++  R6 SVG2: remove SVG2test videos from the SVG2 training pool; sample the SA-V / PE-Video subsets
++     (seeded); a tuning slice for S8 only (machine-made labels: never used to judge the agent).
++  R7 Every (dataset, video) has exactly one role; tuning and test never touch training.
++Unknown overlaps (for example videos shared under other names) are caught afterwards by
++s8_frame_scorer/dedup.py (near-duplicate check on CLIP features), which removes the training/tuning copy.
++
++Inputs are the datasets' own annotation files (any can be left out; that dataset is skipped):
++  --pvsg_json   PVSG dataset.json                 (split -> {vidor, epic_kitchen, ego4d} -> {train, val})
++  --dev80       dev80_videos.json                 (Aditi's repo: tools/harness/dev80_videos.json)
++  --vidor_ann   VidOR annotation root             (training/<folder>/<id>.json, validation/<folder>/<id>.json)
++  --vidvrd_ann  VidVRD annotation root            (train/<id>.json, test/<id>.json)
++  --epic_dir    EPIC-KITCHENS-100 annotations     (EPIC_100_train.csv, EPIC_100_validation.csv)
++  --svg2_index  SVG2 train list (CSV: video_id,source[,sav_id]; source = sa-v or pvd)
++  --svg2test    SVG2test list  (CSV: video_id[,sav_id]); sav_id = the SA-V id when known
++
++Example:
++  python s8_frame_scorer/build_splits.py --pvsg_json "datasets/PVSG dataset.json" --dev80 tools/harness/dev80_videos.json \
++      --vidor_ann data/vidor/annotation --vidvrd_ann data/vidvrd/annotations \
++      --epic_dir data/epic-kitchens-100-annotations --svg2_index data/svg2/train_index.csv \
++      --svg2test data/svg2/svg2test_ids.csv --out s8_out/splits
++"""
++from __future__ import annotations
++
++import argparse
++import csv
++import json
++import random
++import re
++import sys
++from collections import Counter, defaultdict
++from pathlib import Path
++
++ROLES = ("s8_train", "tune", "test", "removed", "not_used")
++
++
++class Manifest:
++    def __init__(self):
++        self.rows = {}  # (dataset, video_id) -> dict
++
++    def set(self, dataset, video_id, role, reason="", agent_tune=False, agent_test=False, **extra):
++        assert role in ROLES, role
++        key = (dataset, str(video_id))
++        if key in self.rows:
++            old = self.rows[key]
++            # a removal always wins; anything else means a bug in the rules (R7)
++            if role == "removed" and old["role"] != "removed":
++                pass
++            elif old["role"] == "removed":
++                return
++            else:
++                raise ValueError(f"{key} would get two roles: {old['role']} and {role}")
++        row = {"dataset": dataset, "video_id": str(video_id), "role": role, "reason": reason,
++               "agent_tune": int(bool(agent_tune)), "agent_test": int(bool(agent_test))}
++        row.update({k: ("" if v is None else v) for k, v in extra.items()})
++        self.rows[key] = row
++
++    def role(self, dataset, video_id):
++        r = self.rows.get((dataset, str(video_id)))
++        return r["role"] if r else None
++
++    def write(self, out: Path):
++        out.mkdir(parents=True, exist_ok=True)
++        cols = ["dataset", "video_id", "role", "reason", "agent_tune", "agent_test", "source", "participant", "found_in"]
++        with open(out / "manifest.csv", "w", newline="") as f:
++            w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
++            w.writeheader()
++            for k in sorted(self.rows):
++                w.writerow({c: self.rows[k].get(c, "") for c in cols})
++        lists = defaultdict(list)
++        for (ds, vid), r in sorted(self.rows.items()):
++            lists[f"{ds}.{r['role']}"].append(vid)
++            if r["agent_tune"]:
++                lists[f"{ds}.agent_tune"].append(vid)
++            if r["agent_test"]:
++                lists[f"{ds}.agent_test"].append(vid)
++        (out / "lists.json").write_text(json.dumps(lists, indent=1))
++        return out / "manifest.csv"
++
++    def summary(self):
++        c = Counter((r["dataset"], r["role"]) for r in self.rows.values())
++        at = Counter(r["dataset"] for r in self.rows.values() if r["agent_tune"])
++        ae = Counter(r["dataset"] for r in self.rows.values() if r["agent_test"])
++        reasons = Counter((r["dataset"], r["reason"]) for r in self.rows.values() if r["role"] == "removed")
++        ds_all = sorted({d for d, _ in c})
++        lines = ["| dataset | s8_train | tune (agent) | test (agent) | removed | not_used |", "|---|---|---|---|---|---|"]
++        for d in ds_all:
++            lines.append(f"| {d} | {c[(d, 's8_train')]} | {c[(d, 'tune')]} ({at[d]}) | {c[(d, 'test')]} ({ae[d]}) | "
++                         f"{c[(d, 'removed')]} | {c[(d, 'not_used')]} |")
++        lines.append("")
++        lines.append("Removed, by reason:")
++        for (d, why), n in sorted(reasons.items()):
++            lines.append(f"- {d}: {n} x {why}")
++        return "\n".join(lines)
++
++
++def seeded(items, seed, salt):
++    items = sorted(items)
++    random.Random(f"{seed}:{salt}").shuffle(items)
++    return items
++
++
++# ---------------------------------------------------------------- PVSG (R1)
++def add_pvsg(m: Manifest, pvsg_json: Path, dev80_json: Path):
++    gt = json.loads(Path(pvsg_json).read_text(encoding="utf-8"))
++    dev = json.loads(Path(dev80_json).read_text(encoding="utf-8"))
++    dev_ids = {v for ids in dev["videos"].values() for v in ids}
++    pv = {"train": {}, "val": {}}
++    for src, splits in gt.get("split", {}).items():
++        for sp in ("train", "val"):
++            for v in splits.get(sp, []) or []:
++                pv[sp][v] = src
++    missing = dev_ids - set(pv["train"])
++    if missing:
++        raise SystemExit(f"dev80 videos not in PVSG train: {sorted(missing)[:5]}")
++    for v, src in pv["train"].items():
++        if v in dev_ids:
++            m.set("pvsg", v, "tune", "dev80", agent_tune=True, source=src)
++        else:
++            m.set("pvsg", v, "s8_train", "", source=src)
++    for v, src in pv["val"].items():
++        m.set("pvsg", v, "test", "PVSG val", agent_test=True, source=src)
++    return pv, dev_ids
++
++
++def pvsg_vidor_ids(pv):
++    """PVSG '0018_3057666738' -> VidOR '0018/3057666738'."""
++    out = {}
++    for sp in ("train", "val"):
++        for v, src in pv[sp].items():
++            if src == "vidor":
++                mm = re.fullmatch(r"(\d{4})_(\d+)", v)
++                if mm:
++                    out[f"{mm.group(1)}/{mm.group(2)}"] = (v, sp)
++    return out
++
++
++def epic_people(pv, dev_ids):
++    """Participants (P01 ...) of PVSG's EPIC videos that are in dev80 or PVSG val."""
++    people = set()
++    for sp in ("train", "val"):
++        for v, src in pv[sp].items():
++            if src == "epic_kitchen" and (sp == "val" or v in dev_ids):
++                people.add(v.split("_")[0])
++    return people
++
++
++# ---------------------------------------------------------------- VidOR (R2, R3)
++def vidor_ids(ann_root: Path, split_dir: str):
++    d = Path(ann_root) / split_dir
++    return sorted(f"{p.parent.name}/{p.stem}" for p in d.glob("*/*.json"))
++
++
++def add_vidor(m, ann_root, pvsg_vidor, seed, n_tune, n_agent_tune, n_agent_test):
++    found = {}
++    for split_dir, role in (("training", "train"), ("validation", "val")):
++        ids = vidor_ids(ann_root, split_dir)
++        if not ids:
++            print(f"warning: no VidOR {split_dir} annotations under {ann_root}", file=sys.stderr)
++        keep = []
++        for vid in ids:
++            if vid in pvsg_vidor:
++                pv_id, pv_split = pvsg_vidor[vid]
++                found[pv_id] = f"vidor_{role}"
++                m.set("vidor", vid, "removed", f"is PVSG {pv_split} video {pv_id}", found_in=f"vidor_{role}")
++            else:
++                keep.append(vid)
++        if role == "train":
++            order = seeded(keep, seed, "vidor_tune")
++            tune, train = order[:n_tune], order[n_tune:]
++            agent = set(seeded(tune, seed, "vidor_agent_tune")[:n_agent_tune])
++            for v in tune:
++                m.set("vidor", v, "tune", "held out of VidOR train", agent_tune=v in agent)
++            for v in train:
++                m.set("vidor", v, "s8_train")
++        else:
++            agent = set(seeded(keep, seed, "vidor_agent_test")[:n_agent_test])
++            for v in keep:
++                m.set("vidor", v, "test", "VidOR val", agent_test=v in agent)
++    return found
++
++
++# ---------------------------------------------------------------- VidVRD (R4)
++def add_vidvrd(m, ann_root, seed, n_tune, n_agent_tune):
++    train = sorted(p.stem for p in (Path(ann_root) / "train").glob("*.json"))
++    test = sorted(p.stem for p in (Path(ann_root) / "test").glob("*.json"))
++    if not train and not test:
++        print(f"warning: no VidVRD annotations under {ann_root}", file=sys.stderr)
++    order = seeded(train, seed, "vidvrd_tune")
++    tune, rest = order[:n_tune], order[n_tune:]
++    agent = set(seeded(tune, seed, "vidvrd_agent_tune")[:n_agent_tune])
++    for v in tune:
++        m.set("vidvrd", v, "tune", "held out of VidVRD train", agent_tune=v in agent)
++    for v in rest:
++        m.set("vidvrd", v, "s8_train")
++    for v in test:
++        m.set("vidvrd", v, "test", "VidVRD test", agent_test=True)
++
++
++# ---------------------------------------------------------------- EPIC (R5)
++def epic_videos(csv_path: Path):
++    vids = {}
++    if not Path(csv_path).is_file():
++        return vids
++    with open(csv_path, newline="") as f:
++        for row in csv.DictReader(f):
++            vids[row["video_id"]] = row.get("participant_id") or row["video_id"].split("_")[0]
++    return vids
++
++
++def add_epic(m, epic_dir, pvsg_epic_ids, blocked_people):
++    train = epic_videos(Path(epic_dir) / "EPIC_100_train.csv")
++    val = epic_videos(Path(epic_dir) / "EPIC_100_validation.csv")
++    if not train:
++        print(f"warning: no EPIC_100_train.csv under {epic_dir}", file=sys.stderr)
++    for split, vids, default_role in (("train", train, "s8_train"), ("val", val, "not_used")):
++        for v, person in sorted(vids.items()):
++            if v in pvsg_epic_ids:
++                m.set("epic", v, "removed", "is a PVSG video", participant=person, found_in=f"epic_{split}")
++            elif person in blocked_people:
++                m.set("epic", v, "removed", "same person as a dev80 / PVSG-val video", participant=person,
++                      found_in=f"epic_{split}")
++            else:
++                m.set("epic", v, default_role, "" if default_role == "s8_train" else "EPIC val (not in plan)",
++                      participant=person)
++
++
++# ---------------------------------------------------------------- SVG2 (R6)
++def read_rows(path):
++    with open(path, newline="") as f:
++        return list(csv.DictReader(f))
++
++
++def add_svg2(m, index_csv, svg2test_csv, seed, n_sav, n_pvd, n_tune):
++    test_rows = read_rows(svg2test_csv) if svg2test_csv else []
++    test_ids = {r["video_id"] for r in test_rows}
++    test_sav = {r.get("sav_id") for r in test_rows if r.get("sav_id")}
++    for v in sorted(test_ids):
++        m.set("svg2test", v, "test", "SVG2test", agent_test=True)
++    if not index_csv:
++        return
++    rows = read_rows(index_csv)
++    pool = {"sa-v": [], "pvd": []}
++    for r in rows:
++        v, src = r["video_id"], (r.get("source") or "").lower()
++        sav = r.get("sav_id") or (v if src == "sa-v" else "")
++        if v in test_ids or (sav and sav in test_sav):
++            m.set("svg2", v, "removed", "is an SVG2test video", source=src)
++        elif src in pool:
++            pool[src].append(v)
++    chosen = seeded(pool["sa-v"], seed, "svg2_sav")[:n_sav] + seeded(pool["pvd"], seed, "svg2_pvd")[:n_pvd]
++    order = seeded(chosen, seed, "svg2_tune")
++    tune, train = set(order[:n_tune]), set(order[n_tune:])
++    for src, vids in pool.items():
++        for v in vids:
++            if v in tune:
++                m.set("svg2", v, "tune", "held out of the SVG2 subset (S8 only)", source=src)
++            elif v in train:
++                m.set("svg2", v, "s8_train", "", source=src)
++            else:
++                m.set("svg2", v, "not_used", "outside the sampled subset", source=src)
++
++
++def main(argv=None):
++    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    ap.add_argument("--pvsg_json", required=True)
++    ap.add_argument("--dev80", required=True)
++    ap.add_argument("--vidor_ann")
++    ap.add_argument("--vidvrd_ann")
++    ap.add_argument("--epic_dir")
++    ap.add_argument("--svg2_index")
++    ap.add_argument("--svg2test")
++    ap.add_argument("--out", required=True)
++    ap.add_argument("--seed", type=int, default=0)
++    ap.add_argument("--vidor_tune", type=int, default=300)
++    ap.add_argument("--vidor_agent_tune", type=int, default=40)
++    ap.add_argument("--vidor_agent_test", type=int, default=200)
++    ap.add_argument("--vidvrd_tune", type=int, default=100)
++    ap.add_argument("--vidvrd_agent_tune", type=int, default=40)
++    ap.add_argument("--svg2_sav", type=int, default=10000)
++    ap.add_argument("--svg2_pvd", type=int, default=10000)
++    ap.add_argument("--svg2_tune", type=int, default=500)
++    a = ap.parse_args(argv)
++
++    m = Manifest()
++    pv, dev_ids = add_pvsg(m, a.pvsg_json, a.dev80)
++    report = {"seed": a.seed}
++    pvsg_vidor = pvsg_vidor_ids(pv)
++    if a.vidor_ann:
++        found = add_vidor(m, a.vidor_ann, pvsg_vidor, a.seed, a.vidor_tune, a.vidor_agent_tune, a.vidor_agent_test)
++        # answer the open question: which VidOR split each PVSG video comes from
++        for v, where in found.items():
++            m.rows[("pvsg", v)]["found_in"] = where
++        report["pvsg_vidor_found_in"] = Counter(found.values())
++        report["pvsg_vidor_not_found"] = sorted(set(x for x, _ in pvsg_vidor.values()) - set(found))
++    if a.vidvrd_ann:
++        add_vidvrd(m, a.vidvrd_ann, a.seed, a.vidvrd_tune, a.vidvrd_agent_tune)
++    people = epic_people(pv, dev_ids)
++    report["epic_blocked_people"] = sorted(people)
++    if a.epic_dir:
++        pvsg_epic = {v for sp in ("train", "val") for v, src in pv[sp].items() if src == "epic_kitchen"}
++        add_epic(m, a.epic_dir, pvsg_epic, people)
++    if a.svg2_index or a.svg2test:
++        add_svg2(m, a.svg2_index, a.svg2test, a.seed, a.svg2_sav, a.svg2_pvd, a.svg2_tune)
++
++    out = Path(a.out)
++    m.write(out)
++    s = m.summary()
++    report = {k: (dict(v) if isinstance(v, Counter) else v) for k, v in report.items()}
++    (out / "summary.md").write_text(s + "\n\n```\n" + json.dumps(report, indent=1) + "\n```\n")
++    (out / "report.json").write_text(json.dumps(report, indent=1))
++    print(s)
++    print(json.dumps(report, indent=1))
++    print(f"wrote {out}/manifest.csv, lists.json, summary.md. Next: python s8_frame_scorer/dedup.py --manifest {out}/manifest.csv ...")
++    return m
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/s8_frame_scorer/common.py b/s8_frame_scorer/common.py
+new file mode 100644
+index 0000000..2b3ba7d
+--- /dev/null
++++ b/s8_frame_scorer/common.py
+@@ -0,0 +1,71 @@
++"""Shared helpers for the S8 frame scorer (no model calls, no downloads)."""
++from __future__ import annotations
++
++import csv
++import importlib.util
++import json
++import re
++import sys
++from pathlib import Path
++
++HERE = Path(__file__).resolve().parent
++REPO = HERE.parent
++sys.path.insert(0, str(HERE))
++
++from dedup import PATTERNS  # noqa: E402  (video file patterns per dataset)
++
++DATASETS = ("vidor", "pvsg", "epic", "vidvrd", "svg2", "svg2test")
++SHORT_SECONDS = 5.0      # "short" relation: shorter than this
++SIGMA = 1.0              # soft boundary target: Gaussian with this spread (seconds)
++EDGE = 0.5               # starts/ends this close to the video start/end are not boundaries
++
++
++def safe_id(video_id: str) -> str:
++    """VidOR "0001/2401075277" -> "0001_2401075277" (the file name the agent uses)."""
++    return str(video_id).replace("/", "_")
++
++
++def read_manifest(path) -> list:
++    with open(path, newline="") as f:
++        return list(csv.DictReader(f))
++
++
++def video_path(row: dict, roots: dict, patterns: dict | None = None):
++    pats = dict(PATTERNS)
++    pats.update(patterns or {})
++    ds = row["dataset"]
++    if ds not in roots or ds not in pats:
++        return None
++    fields = {k: (v or "") for k, v in row.items()}
++    return Path(pats[ds].format(root=roots[ds], **fields))
++
++
++def parse_kv(items) -> dict:
++    return dict(x.split("=", 1) for x in (items or []))
++
++
++def feature_path(feat_dir, dataset: str, video_id: str) -> Path:
++    return Path(feat_dir) / dataset / f"{safe_id(video_id)}.npz"
++
++
++def norm_word(s) -> str:
++    return re.sub(r"[_\-\s]+", " ", str(s or "")).strip().lower()
++
++
++def load_agent_module(name: str):
++    """Import videoseek/harness/<name>.py by file path, so S8 tools use exactly the agent's code
++    (the photo planner, the spatial word list) without importing the agent package (decord)."""
++    path = REPO / "videoseek" / "harness" / f"{name}.py"
++    spec = importlib.util.spec_from_file_location(f"_agent_{name}", path)
++    mod = importlib.util.module_from_spec(spec)
++    sys.modules[spec.name] = mod
++    spec.loader.exec_module(mod)
++    return mod
++
++
++def write_json(path, obj):
++    path = Path(path)
++    path.parent.mkdir(parents=True, exist_ok=True)
++    tmp = path.with_suffix(path.suffix + ".tmp")
++    tmp.write_text(json.dumps(obj), encoding="utf-8")
++    tmp.replace(path)
+diff --git a/s8_frame_scorer/dedup.py b/s8_frame_scorer/dedup.py
+new file mode 100644
+index 0000000..1c921a3
+--- /dev/null
++++ b/s8_frame_scorer/dedup.py
+@@ -0,0 +1,190 @@
++#!/usr/bin/env python3
++"""Near-duplicate check across ALL datasets and roles (catches overlaps that names don't show).
++
++For every video in manifest.csv (roles s8_train, tune, test) it takes 3 photos (at 25%, 50% and
++75% of the video), computes CLIP image features, and compares videos of DIFFERENT roles:
++  s8_train vs tune, s8_train vs test, tune vs test.
++Two videos are near-duplicates when their average features have cosine >= --threshold AND their
++photos match one by one (mean best-match cosine >= --frame_threshold). Then:
++  - a test video is never removed; its training / tuning copy is removed;
++  - between training and tuning, the training copy is removed.
++Writes manifest_final.csv (the manifest with these removals) and duplicates.csv (for review).
++
++Video paths: --root DATASET=DIR, and the default file patterns below (change with --pattern):
++  pvsg   {root}/{source}/videos/{video_id}.mp4     (as in Aditi's datasets folder)
++  vidor  {root}/{video_id}.mp4                     (video_id = "0000/2401075277")
++  vidvrd {root}/{video_id}.mp4
++  epic   {root}/{participant}/videos/{video_id}.MP4
++  svg2, svg2test  {root}/{video_id}.mp4
++Missing files are listed in missing_videos.txt and skipped (re-run when they are there).
++
++Example (one free GPU):
++  CUDA_VISIBLE_DEVICES=1 python s8_frame_scorer/dedup.py --manifest s8_out/splits/manifest.csv \
++      --root pvsg=datasets --root vidor=data/vidor/video --root vidvrd=data/vidvrd/videos \
++      --root epic=data/EPIC-KITCHENS --root svg2=data/svg2/videos --root svg2test=data/svg2test/videos \
++      --cache s8_out/dedup_cache
++"""
++from __future__ import annotations
++
++import argparse
++import csv
++import json
++import sys
++from pathlib import Path
++
++import numpy as np
++
++PATTERNS = {
++    "pvsg": "{root}/{source}/videos/{video_id}.mp4",
++    "vidor": "{root}/{video_id}.mp4",
++    "vidvrd": "{root}/{video_id}.mp4",
++    "epic": "{root}/{participant}/videos/{video_id}.MP4",
++    "svg2": "{root}/{video_id}.mp4",
++    "svg2test": "{root}/{video_id}.mp4",
++}
++PAIRS = (("s8_train", "tune"), ("s8_train", "test"), ("tune", "test"))
++
++
++def read_manifest(path):
++    with open(path, newline="") as f:
++        return list(csv.DictReader(f))
++
++
++def write_manifest(rows, path):
++    cols = list(rows[0].keys()) if rows else []
++    with open(path, "w", newline="") as f:
++        w = csv.DictWriter(f, fieldnames=cols)
++        w.writeheader()
++        w.writerows(rows)
++
++
++class ClipEmbedder:
++    """3 photos per video -> L2-normalised CLIP features (frames x dim)."""
++
++    def __init__(self, model="ViT-B-16", pretrained="openai", device=None):
++        import torch
++        import open_clip
++        self.torch = torch
++        self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
++        self.model, _, self.prep = open_clip.create_model_and_transforms(model, pretrained=pretrained, device=self.device)
++        self.model.eval()
++
++    def __call__(self, path, n=3):
++        from decord import VideoReader
++        from PIL import Image
++        vr = VideoReader(str(path))
++        idx = [int(len(vr) * q) for q in np.linspace(0.25, 0.75, n)]
++        imgs = [self.prep(Image.fromarray(vr[min(i, len(vr) - 1)].asnumpy())) for i in idx]
++        with self.torch.no_grad():
++            x = self.model.encode_image(self.torch.stack(imgs).to(self.device)).float()
++        x = x / x.norm(dim=-1, keepdim=True)
++        return x.cpu().numpy()
++
++
++def video_path(row, roots, patterns):
++    ds = row["dataset"]
++    if ds not in roots:
++        return None
++    return Path(patterns[ds].format(root=roots[ds], **row))
++
++
++def embed_all(rows, roots, patterns, embed, cache_dir):
++    feats, missing = {}, []
++    cache_dir = Path(cache_dir) if cache_dir else None
++    if cache_dir:
++        cache_dir.mkdir(parents=True, exist_ok=True)
++    for r in rows:
++        if r["role"] not in ("s8_train", "tune", "test"):
++            continue
++        key = (r["dataset"], r["video_id"])
++        cf = cache_dir / f"{r['dataset']}__{r['video_id'].replace('/', '_')}.npy" if cache_dir else None
++        if cf is not None and cf.is_file():
++            feats[key] = np.load(cf)
++            continue
++        p = video_path(r, roots, patterns)
++        if p is None or not p.is_file():
++            missing.append(f"{r['dataset']}\t{r['video_id']}\t{p}")
++            continue
++        try:
++            f = embed(p)
++        except Exception as exc:  # unreadable video: report, do not guess
++            missing.append(f"{r['dataset']}\t{r['video_id']}\t{p}\t{type(exc).__name__}: {exc}")
++            continue
++        feats[key] = f
++        if cf is not None:
++            np.save(cf, f)
++    return feats, missing
++
++
++def find_duplicates(rows, feats, threshold=0.95, frame_threshold=0.93, chunk=4096):
++    by_role = {}
++    for r in rows:
++        key = (r["dataset"], r["video_id"])
++        if key in feats and r["role"] in ("s8_train", "tune", "test"):
++            by_role.setdefault(r["role"], []).append(key)
++    dups = []
++    for ra, rb in PAIRS:
++        A, B = by_role.get(ra, []), by_role.get(rb, [])
++        if not A or not B:
++            continue
++        mean = lambda keys: np.stack([feats[k].mean(0) / np.linalg.norm(feats[k].mean(0)) for k in keys])  # noqa: E731
++        MB = mean(B)
++        for s in range(0, len(A), chunk):
++            MA = mean(A[s:s + chunk])
++            sim = MA @ MB.T
++            for i, j in zip(*np.where(sim >= threshold)):
++                ka, kb = A[s + i], B[j]
++                fm = float((feats[ka] @ feats[kb].T).max(1).mean())  # photos match one by one
++                if fm >= frame_threshold:
++                    dups.append({"remove_dataset": ka[0], "remove_video": ka[1], "remove_role": ra,
++                                 "keep_dataset": kb[0], "keep_video": kb[1], "keep_role": rb,
++                                 "video_cos": round(float(sim[i, j]), 4), "frame_cos": round(fm, 4)})
++    return dups
++
++
++def apply(rows, dups):
++    idx = {(r["dataset"], r["video_id"]): r for r in rows}
++    for d in dups:
++        r = idx[(d["remove_dataset"], d["remove_video"])]
++        if r["role"] in ("s8_train", "tune"):
++            r["role"] = "removed"
++            r["reason"] = f"near-duplicate of {d['keep_dataset']} {d['keep_video']} ({d['keep_role']})"
++            r["agent_tune"] = "0"
++    return rows
++
++
++def main(argv=None, embed=None):
++    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    ap.add_argument("--manifest", required=True)
++    ap.add_argument("--root", action="append", default=[], help="DATASET=DIR (repeat)")
++    ap.add_argument("--pattern", action="append", default=[], help="DATASET=PATTERN (repeat), see the defaults above")
++    ap.add_argument("--threshold", type=float, default=0.95)
++    ap.add_argument("--frame_threshold", type=float, default=0.93)
++    ap.add_argument("--cache", default=None)
++    ap.add_argument("--out", default=None, help="folder for outputs (default: the manifest's folder)")
++    a = ap.parse_args(argv)
++    roots = dict(x.split("=", 1) for x in a.root)
++    patterns = dict(PATTERNS)
++    patterns.update(dict(x.split("=", 1) for x in a.pattern))
++    rows = read_manifest(a.manifest)
++    out = Path(a.out or Path(a.manifest).parent)
++    out.mkdir(parents=True, exist_ok=True)
++    embed = embed or ClipEmbedder()
++    feats, missing = embed_all(rows, roots, patterns, embed, a.cache)
++    dups = find_duplicates(rows, feats, a.threshold, a.frame_threshold)
++    rows = apply(rows, dups)
++    write_manifest(rows, out / "manifest_final.csv")
++    if dups:
++        write_manifest(dups, out / "duplicates.csv")
++    (out / "missing_videos.txt").write_text("\n".join(missing) + ("\n" if missing else ""))
++    info = {"videos_embedded": len(feats), "missing_or_unreadable": len(missing), "duplicates_removed": len(dups),
++            "threshold": a.threshold, "frame_threshold": a.frame_threshold}
++    (out / "dedup_report.json").write_text(json.dumps(info, indent=1))
++    print(json.dumps(info, indent=1))
++    if missing:
++        print(f"warning: {len(missing)} videos missing or unreadable, see {out}/missing_videos.txt", file=sys.stderr)
++    return rows, dups
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/s8_frame_scorer/evaluate.py b/s8_frame_scorer/evaluate.py
+new file mode 100644
+index 0000000..cfac655
+--- /dev/null
++++ b/s8_frame_scorer/evaluate.py
+@@ -0,0 +1,187 @@
++#!/usr/bin/env python3
++"""Step 6: does the frame scorer choose better photos? Offline, no API calls.
++
++On the TUNING videos while choosing (--role tune), and once at the end on the test videos
++(--role test). For every dataset (and every PVSG source: vidor / epic_kitchen / ego4d):
++
++1. Per-second average precision (AP) of boundary / short / active, for each model given, against:
++   uniform (no information: AP = share of positive seconds) and the change score (the simple
++   rule). With a paired 95% interval (re-sampling videos) for model minus change score.
++2. Photos, with exactly the agent's planner (videoseek/harness/frames.py plan_times_scores), for
++   the overview of the whole video at 8, 16, 24 and 32 photos, methods: uniform, change score, and
++   each model:
++   M1 coverage    share of relations with at least one photo inside (all / short / long)
++   M2 bracketing  median seconds from each start and end to the nearest photo
++   M3 best-case time overlap: the span from the first to the last photo inside the relation
++                  (exact photos, no padding, as version 5) -> share with tIoU >= 0.3 / 0.5 / 0.7.
++                  The best the agent could do if it named the relation in every photo where it is
++   M4 the same as M3 for short relations (< 5 s) only
++
++Example:
++  python s8_frame_scorer/evaluate.py --labels s8_out/labels.jsonl --features s8_out/features \\
++      --model vidor100=s8_out/models/stage_02_vidor100/model.pt --model all=s8_out/models/stage_08_vidvrd100/model.pt \\
++      --role tune --out s8_out/eval_tune
++"""
++from __future__ import annotations
++
++import argparse
++import json
++import math
++import sys
++from collections import defaultdict
++from pathlib import Path
++
++import numpy as np
++
++sys.path.insert(0, str(Path(__file__).resolve().parent))
++from common import SHORT_SECONDS, load_agent_module, parse_kv  # noqa: E402
++from labels import load_labels  # noqa: E402
++from scorer import HEADS, average_precision, bootstrap_ap_diff, build_items, change_score, load_model, predict  # noqa: E402
++
++BUDGETS = (8, 16, 24, 32)
++
++
++def selection_score(sc):
++    """What the agent uses: boundary + 0.5 x short (videoseek/harness/frames.py load_score_scan)."""
++    return sc[:, 0] + 0.5 * sc[:, 1]
++
++
++def tiou(a, b):
++    inter = max(0.0, min(a[1], b[1]) - max(a[0], b[0]))
++    union = max(a[1], b[1]) - min(a[0], b[0])
++    return inter / union if union > 0 else 0.0
++
++
++def photo_metrics(rels, photos):
++    """-> per relation: (covered, [distances of start and end to the nearest photo], best-case tIoU)."""
++    ph = np.asarray(sorted(photos))
++    out = []
++    for s, p, o, a, b in rels:
++        inside = ph[(ph >= a) & (ph <= b)]
++        cov = len(inside) > 0
++        dist = [float(np.min(np.abs(ph - x))) for x in (a, b)]
++        t = tiou((inside[0], inside[-1]), (a, b)) if len(inside) >= 2 else 0.0
++        out.append((cov, dist, t, (b - a) < SHORT_SECONDS))
++    return out
++
++
++def summarize(per):
++    if not per:
++        return {}
++    cov = np.array([x[0] for x in per], float)
++    short = np.array([x[3] for x in per], bool)
++    d = np.array([v for x in per for v in x[1]], float)
++    t = np.array([x[2] for x in per], float)
++    r = {"relations": len(per), "M1_cover_all": cov.mean(), "M1_cover_short": cov[short].mean() if short.any() else float("nan"),
++         "M1_cover_long": cov[~short].mean() if (~short).any() else float("nan"), "M2_median_s": float(np.median(d))}
++    for th in (0.3, 0.5, 0.7):
++        r[f"M3_tiou{th}"] = float((t >= th).mean())
++        r[f"M4_short_tiou{th}"] = float((t[short] >= th).mean()) if short.any() else float("nan")
++    return r
++
++
++def main(argv=None):
++    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    ap.add_argument("--labels", required=True)
++    ap.add_argument("--features", required=True)
++    ap.add_argument("--model", action="append", default=[], help="NAME=path/to/model.pt (repeat)")
++    ap.add_argument("--role", default="tune", choices=["tune", "test"])
++    ap.add_argument("--datasets", default=None, help="comma list (default: all with this role)")
++    ap.add_argument("--budgets", default=",".join(map(str, BUDGETS)))
++    ap.add_argument("--out", required=True)
++    ap.add_argument("--device", default=None)
++    a = ap.parse_args(argv)
++
++    import torch
++    device = a.device or ("cuda" if torch.cuda.is_available() else "cpu")
++    frames = load_agent_module("frames")
++    models = parse_kv(a.model)
++    budgets = [int(x) for x in a.budgets.split(",")]
++    dsets = set(a.datasets.split(",")) if a.datasets else None
++    labels = load_labels(a.labels)
++
++    scores, item_sets = {}, {}
++    for name, path in models.items():
++        m, cfg = load_model(path, device)
++        its = build_items(a.labels, a.features, {a.role}, dsets, cfg["groups"], cfg.get("position_only", False))
++        scores[name] = {(it.dataset, it.video_id): s for it, s in zip(its, predict(m, its, device))}
++        item_sets[name] = its
++    base_items = build_items(a.labels, a.features, {a.role}, dsets, ("A", "B", "C", "D"))
++    keys = [(it.dataset, it.video_id) for it in base_items]
++    for name in models:  # only videos every model can score
++        keys = [k for k in keys if k in scores[name]]
++    kset = set(keys)
++    items = [it for it in base_items if (it.dataset, it.video_id) in kset]
++    chg = {(it.dataset, it.video_id): change_score(it) for it in items}
++    methods = ["change"] + list(models)
++    get = lambda m, it: chg[(it.dataset, it.video_id)] if m == "change" else scores[m][(it.dataset, it.video_id)]  # noqa: E731
++
++    def group_of(it):
++        return [it.dataset] + ([f"pvsg/{it.source}"] if it.dataset == "pvsg" and it.source else [])
++
++    groups = sorted({g for it in items for g in group_of(it)})
++    report = {"role": a.role, "videos": len(items), "models": models, "ap": {}, "photos": {}}
++    lines = [f"# S8 offline evaluation on the {a.role} videos ({len(items)} videos)", ""]
++
++    # 1. AP
++    lines += ["## Per-second AP (uniform = share of positive seconds)", "",
++              "| group | head | uniform | change | " + " | ".join(models) + " | " +
++              " | ".join(f"{m} - change [95%]" for m in models) + " |",
++              "|---|---|---|---|" + "---|" * (2 * len(models))]
++    for g in groups:
++        sel = [it for it in items if g in group_of(it)]
++        for h, head in enumerate(HEADS):
++            y = np.concatenate([it.y[:, h] for it in sel]) >= 0.5
++            row = {"uniform": float(y.mean())}
++            for m in methods:
++                row[m] = average_precision(np.concatenate([get(m, it)[:, h] for it in sel]), y)
++            diffs = {m: bootstrap_ap_diff(sel, [get(m, it) for it in sel], [chg[(it.dataset, it.video_id)] for it in sel], h)
++                     for m in models}
++            report["ap"].setdefault(g, {})[head] = {**row, "diff_vs_change": diffs}
++            f = lambda v: "-" if v is None or (isinstance(v, float) and math.isnan(v)) else f"{v:.3f}"  # noqa: E731
++            lines.append(f"| {g} | {head} | {f(row['uniform'])} | {f(row['change'])} | " +
++                         " | ".join(f(row[m]) for m in models) + " | " +
++                         " | ".join(f"{d['diff']:+.3f} [{d['lo']:+.3f}, {d['hi']:+.3f}]" for d in diffs.values()) + " |")
++    lines.append("")
++
++    # 2. photos
++    acc = defaultdict(list)  # (group, method, budget) -> per relation
++    for it in items:
++        rels = labels[(it.dataset, it.video_id)]["relations"]
++        rels = [r for r in rels if r[4] > r[3]]
++        if not rels:
++            continue
++        dur = it.duration
++        times = (np.arange(len(it.x)) + 0.5).tolist()
++        for n in budgets:
++            chosen = {"uniform": list(np.linspace(0.0, dur, n))}
++            for m in methods:
++                scan = {"times": times, "score": selection_score(get(m, it)).tolist()}
++                chosen[m], _ = frames.plan_times_scores(scan, 0.0, dur, n)
++            for m, ph in chosen.items():
++                pm = photo_metrics(rels, ph)
++                for g in group_of(it):
++                    acc[(g, m, n)] += pm
++    cols = ["M1_cover_all", "M1_cover_short", "M2_median_s", "M3_tiou0.3", "M3_tiou0.5", "M3_tiou0.7",
++            "M4_short_tiou0.3", "M4_short_tiou0.5"]
++    lines += ["## Photos (agent's planner, overview of the whole video)", "",
++              "| group | photos | method | " + " | ".join(cols) + " |", "|---|---|---|" + "---|" * len(cols)]
++    for g in groups:
++        for n in budgets:
++            for m in ["uniform"] + methods:
++                s = summarize(acc.get((g, m, n), []))
++                if not s:
++                    continue
++                report["photos"].setdefault(g, {}).setdefault(str(n), {})[m] = s
++                lines.append(f"| {g} | {n} | {m} | " + " | ".join(
++                    "-" if math.isnan(s[c]) else (f"{s[c]:.2f}" if c == "M2_median_s" else f"{100 * s[c]:.1f}") for c in cols) + " |")
++    out = Path(a.out)
++    out.mkdir(parents=True, exist_ok=True)
++    (out / "eval.md").write_text("\n".join(lines) + "\n")
++    (out / "eval.json").write_text(json.dumps(report, indent=1, default=float))
++    print("\n".join(lines))
++    print("saved", out / "eval.md")
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/s8_frame_scorer/export_scores.py b/s8_frame_scorer/export_scores.py
+new file mode 100644
+index 0000000..7c407aa
+--- /dev/null
++++ b/s8_frame_scorer/export_scores.py
+@@ -0,0 +1,78 @@
++#!/usr/bin/env python3
++"""Step 7: write the per-second score files the agent reads (--frame_select scores).
++
++One file per video, <out>/<video id>.json (VidOR "FFFF/VVVV" becomes "FFFF_VVVV", the file
++name the agent uses), for the tuning and test videos (the agent never runs on training videos):
++  {"video_id", "fps": 1, "t0": 0.5, "boundary": [...], "short": [...], "active": [...],
++   "source": "s8 <stage> <model path>"}
++Value i is about time t0 + i seconds. Then give Aditi the folder:
++  S8_SCORES=<out> bash scripts/run_harness_v5.sh coverage5 v5_s8
++
++It only needs features (not labels), so it can also score videos outside the manifest:
++  --videos DATASET:ID,DATASET:ID   or   --all_features (every .npz under --features)
++
++Example:
++  python s8_frame_scorer/export_scores.py --model s8_out/models/stage_08_vidvrd100/model.pt \\
++      --features s8_out/features --labels s8_out/labels.jsonl --roles tune,test --out s8_out/scores/stage08
++"""
++from __future__ import annotations
++
++import argparse
++import sys
++from pathlib import Path
++
++import numpy as np
++
++sys.path.insert(0, str(Path(__file__).resolve().parent))
++from common import safe_id, write_json  # noqa: E402
++from labels import load_labels  # noqa: E402
++from scorer import HEADS, Item, load_features, load_model, predict  # noqa: E402
++
++
++def main(argv=None):
++    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    ap.add_argument("--model", required=True)
++    ap.add_argument("--features", required=True)
++    ap.add_argument("--labels", default=None, help="labels.jsonl: which videos have the roles below")
++    ap.add_argument("--roles", default="tune,test")
++    ap.add_argument("--videos", default=None, help="DATASET:ID,DATASET:ID instead of --labels/--roles")
++    ap.add_argument("--all_features", action="store_true", help="every feature file under --features")
++    ap.add_argument("--out", required=True)
++    ap.add_argument("--device", default=None)
++    a = ap.parse_args(argv)
++
++    import torch
++    device = a.device or ("cuda" if torch.cuda.is_available() else "cpu")
++    model, cfg = load_model(a.model, device)
++    feat = Path(a.features)
++    if a.videos:
++        wanted = [tuple(x.split(":", 1)) for x in a.videos.split(",")]
++        paths = [(ds, vid, feat / ds / f"{safe_id(vid)}.npz") for ds, vid in wanted]
++    elif a.all_features:
++        paths = [(p.parent.name, p.stem, p) for p in sorted(feat.glob("*/*.npz")) if not p.name.endswith(".tmp.npz")]
++    else:
++        if not a.labels:
++            sys.exit("give --labels (with --roles), --videos or --all_features")
++        roles = set(a.roles.split(","))
++        paths = [(ds, vid, feat / ds / f"{safe_id(vid)}.npz") for (ds, vid), lab in sorted(load_labels(a.labels).items())
++                 if lab["role"] in roles]
++    out = Path(a.out)
++    n = missing = 0
++    src = f"s8 {cfg.get('stage')} {cfg.get('variant', 'full')} {a.model}"
++    for ds, vid, p in paths:
++        if not p.is_file():
++            missing += 1
++            continue
++        x = load_features(p, cfg["groups"], cfg.get("position_only", False))
++        it = Item(dataset=ds, video_id=vid, x=x.astype(np.float16))
++        sc = predict(model, [it], device)[0]
++        rec = {"video_id": safe_id(vid), "dataset": ds, "fps": 1, "t0": 0.5, "source": src}
++        for k, h in enumerate(HEADS):
++            rec[h] = [round(float(v), 3) for v in sc[:, k]]
++        write_json(out / f"{safe_id(vid)}.json", rec)
++        n += 1
++    print(f"wrote {n} score files to {out}" + (f"; {missing} videos have no features yet" if missing else ""))
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/s8_frame_scorer/features.py b/s8_frame_scorer/features.py
+new file mode 100644
+index 0000000..11b9863
+--- /dev/null
++++ b/s8_frame_scorer/features.py
+@@ -0,0 +1,450 @@
++#!/usr/bin/env python3
++"""Step 4: per-second features of every video, one GPU per shard, resumable. No API calls.
++
++For second i of a video (time t_i = i + 0.5 s) it reads the photo at t_i and two photos 0.25 s
++apart (t_i - 0.125, t_i + 0.125) for motion, and stores <feat_dir>/<dataset>/<video id>.npz:
++
++  group A  clip        (T, 512)  CLIP ViT-B/16 image embedding of the photo at t_i (unit length)
++           clip_change (T, 5)    cosine distance to t-1, t+1, t-2, t+2 and to the mean of the last 5 s
++  group B  motion      (T, 7)    pixel difference of the two photos 0.25 s apart, and of t_i vs t_i-1;
++                                 RAFT-small optical flow (256 px): mean, 90th percentile, share of
++                                 moving pixels; camera motion (median flow) and the motion left
++                                 after removing it (things moving)
++  group C  objects     (T, 13)   OWLv2 open-vocabulary boxes with the object words + "hand":
++                                 objects found, appearing, disappearing, people, best person score;
++                                 hands, hands touching an object, hands touching a person, best
++                                 hand-object overlap, change in touching hands, best hand score;
++                                 best person-object overlap and its change
++  group D  structure   (T, 5)    shot cut (colour histogram jump); position t/duration, first 3 s,
++                                 last 3 s, video length
++  plus     times (T,), duration, fps, groups (which groups were really computed)
++
++The dataset name and camera type are NOT stored as features (no shortcut per dataset).
++Hands: the hand-object detector of Shan et al. is hard to install, so OWLv2 "hand" boxes and
++box overlap stand in for the contact state.
++
++Long videos (EPIC) are read as a stream and processed 64 s at a time, so memory stays small.
++
++Sharding: the videos (manifest roles --roles, datasets --datasets) are sorted and shard i of n
++takes every n-th one. Run one process per free GPU, for example GPUs 1, 3, 4 and 6:
++  for i in 0 1 2 3; do g=$(echo 1 3 4 6 | cut -d' ' -f$((i+1)));
++    CUDA_VISIBLE_DEVICES=$g nohup python s8_frame_scorer/features.py --manifest s8_out/splits/manifest_final.csv \\
++      --root pvsg=datasets --root vidor=data/vidor/video --root vidvrd=data/vidvrd/videos --root epic=data/EPIC-KITCHENS \\
++      --object_words "datasets/PVSG dataset.json" --out s8_out/features --shard $i --num_shards 4 \\
++      > s8_out/logs/features_$i.log 2>&1 &
++  done
++A finished video is skipped when run again, so a stopped shard just restarts where it was.
++Errors are written to <out>/errors_shard<i>.txt and the shard goes on.
++
++--fake_models: small stand-ins for CLIP / RAFT / OWLv2 (no downloads; for the tests only).
++"""
++from __future__ import annotations
++
++import argparse
++import json
++import math
++import sys
++import time
++from pathlib import Path
++
++import numpy as np
++
++sys.path.insert(0, str(Path(__file__).resolve().parent))
++from common import feature_path, parse_kv, read_manifest, video_path  # noqa: E402
++
++GROUP_KEYS = {"A": ("clip", "clip_change"), "B": ("motion",), "C": ("objects",), "D": ("structure",)}
++DIMS = {"clip": 512, "clip_change": 5, "motion": 7, "objects": 13, "structure": 5}
++PEOPLE = {"adult", "child", "baby", "person", "man", "woman", "people", "boy", "girl"}
++CHUNK = 64          # seconds processed at once
++DT = 0.125          # the two motion photos are t - DT and t + DT
++DECODE_SHORT = 360  # decode size (short side)
++
++
++# ------------------------------------------------------------------ reading
++def iter_seconds(path, short_side=DECODE_SHORT):
++    """Stream a video once. Yields (duration, fps, T) first, then (i, photo_t, photo_minus, photo_plus)
++    for every second i in order (RGB uint8, short side = short_side)."""
++    import cv2
++    cap = cv2.VideoCapture(str(path))
++    if not cap.isOpened():
++        raise IOError(f"cannot open {path}")
++    fps = float(cap.get(cv2.CAP_PROP_FPS) or 0.0)
++    n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
++    if fps <= 0 or n <= 0:
++        raise IOError(f"no fps/frame count for {path}")
++    duration = n / fps
++    T = max(1, int(math.ceil(duration - 1e-6)))
++    yield duration, fps, T
++    need = {}
++    for i in range(T):
++        for slot, dt in ((0, 0.0), (1, -DT), (2, DT)):
++            t = min(max(i + 0.5 + dt, 0.0), max(duration - 1e-3, 0.0))
++            need.setdefault(min(n - 1, int(round(t * fps))), []).append((i, slot))
++    pending = {}
++    last = None
++    nxt = 0
++    for idx in range(max(need) + 1):
++        if not cap.grab():
++            break
++        if idx not in need:
++            continue
++        ok, fr = cap.retrieve()
++        if not ok:
++            continue
++        h, w = fr.shape[:2]
++        s = short_side / min(h, w)
++        if s < 1.0:
++            fr = cv2.resize(fr, (max(8, int(round(w * s))), max(8, int(round(h * s)))), interpolation=cv2.INTER_AREA)
++        fr = fr[:, :, ::-1].copy()
++        last = fr
++        for i, slot in need[idx]:
++            pending.setdefault(i, [None, None, None])[slot] = fr
++        while nxt in pending and all(x is not None for x in pending[nxt]):
++            yield (nxt, *pending.pop(nxt))
++            nxt += 1
++    cap.release()
++    if last is None:
++        raise IOError(f"no frames decoded from {path}")
++    while nxt < T:  # the frame count was too high: repeat the last photo
++        got = pending.pop(nxt, [None, None, None])
++        yield (nxt, *[x if x is not None else last for x in got])
++        nxt += 1
++
++
++# ------------------------------------------------------------------ models
++class Clip:
++    def __init__(self, device):
++        import open_clip
++        import torch
++        self.torch = torch
++        self.device = device
++        self.model, _, self.prep = open_clip.create_model_and_transforms("ViT-B-16", pretrained="openai", device=device)
++        self.model.eval()
++
++    def __call__(self, frames):
++        from PIL import Image
++        torch = self.torch
++        x = torch.stack([self.prep(Image.fromarray(f)) for f in frames]).to(self.device)
++        with torch.no_grad(), torch.autocast("cuda", dtype=torch.float16, enabled=self.device.startswith("cuda")):
++            e = self.model.encode_image(x).float()
++        return torch.nn.functional.normalize(e, dim=-1).cpu().numpy()
++
++
++class Flow:
++    def __init__(self, device):
++        import torch
++        from torchvision.models.optical_flow import Raft_Small_Weights, raft_small
++        self.torch = torch
++        self.device = device
++        w = Raft_Small_Weights.DEFAULT
++        self.model = raft_small(weights=w, progress=False).to(device).eval()
++        self.tf = w.transforms()
++
++    def __call__(self, a_frames, b_frames):
++        import cv2
++        torch = self.torch
++
++        def prep(frames):
++            out = []
++            for f in frames:
++                h, w = f.shape[:2]
++                s = 256 / min(h, w)
++                f = cv2.resize(f, (int(round(w * s)) // 8 * 8, int(round(h * s)) // 8 * 8), interpolation=cv2.INTER_AREA)
++                out.append(torch.from_numpy(f).permute(2, 0, 1))
++            return torch.stack(out)
++
++        a, b = self.tf(prep(a_frames), prep(b_frames))
++        with torch.no_grad():
++            flow = self.model(a.to(self.device), b.to(self.device))[-1].float().cpu().numpy()
++        return flow_stats(flow)
++
++
++def flow_stats(flow):
++    """(N, 2, H, W) flow -> (N, 5): mean, p90, share moving (> 1 px), camera, things moving."""
++    out = []
++    for f in flow:
++        mag = np.sqrt(f[0] ** 2 + f[1] ** 2)
++        med = np.median(f.reshape(2, -1), axis=1)
++        res = np.sqrt((f[0] - med[0]) ** 2 + (f[1] - med[1]) ** 2)
++        out.append([mag.mean(), np.percentile(mag, 90), (mag > 1.0).mean(), float(np.hypot(*med)), res.mean()])
++    return np.asarray(out, np.float32)
++
++
++class Detector:
++    def __init__(self, device, words, threshold=0.2, batch=4):
++        import torch
++        from transformers import Owlv2ForObjectDetection, Owlv2Processor
++        self.torch = torch
++        self.device = device
++        name = "google/owlv2-base-patch16-ensemble"
++        self.proc = Owlv2Processor.from_pretrained(name)
++        self.model = Owlv2ForObjectDetection.from_pretrained(name).to(device).eval()
++        self.words = list(dict.fromkeys(list(words) + ["hand"]))
++        self.thr = float(threshold)
++        self.batch = int(batch)
++
++    def __call__(self, frames):
++        """-> list of [(word, score, (x0, y0, x1, y1)), ...] per photo."""
++        from PIL import Image
++        torch = self.torch
++        out = []
++        for k in range(0, len(frames), self.batch):
++            imgs = [Image.fromarray(f) for f in frames[k:k + self.batch]]
++            inputs = self.proc(text=[self.words] * len(imgs), images=imgs, return_tensors="pt").to(self.device)
++            with torch.no_grad(), torch.autocast("cuda", dtype=torch.float16, enabled=self.device.startswith("cuda")):
++                res = self.model(**inputs)
++            sizes = torch.tensor([[max(i.size), max(i.size)] for i in imgs], device=self.device)  # OWLv2 pads to a square
++            post = getattr(self.proc, "post_process_object_detection", None) or self.proc.post_process_grounded_object_detection
++            dets = post(outputs=res, threshold=self.thr, target_sizes=sizes)
++            for d in dets:
++                out.append([(self.words[int(l)], float(s), tuple(float(x) for x in b))
++                            for s, l, b in zip(d["scores"].cpu(), d["labels"].cpu(), d["boxes"].cpu())])
++        return out
++
++
++class FakeClip:
++    """Random projection of a small thumbnail (deterministic): no download."""
++    def __init__(self, *_):
++        self.w = np.random.default_rng(0).normal(size=(16 * 16 * 3, 512)).astype(np.float32)
++
++    def __call__(self, frames):
++        import cv2
++        x = np.stack([cv2.resize(f, (16, 16), interpolation=cv2.INTER_AREA).reshape(-1) / 255.0 for f in frames]).astype(np.float32)
++        e = (x - 0.5) @ self.w
++        return e / np.maximum(np.linalg.norm(e, axis=1, keepdims=True), 1e-6)
++
++
++class FakeFlow:
++    def __init__(self, *_):
++        pass
++
++    def __call__(self, a_frames, b_frames):
++        d = np.asarray([np.abs(a.astype(np.float32) - b.astype(np.float32)).mean() / 255.0 for a, b in zip(a_frames, b_frames)])
++        return np.stack([d, d * 2, (d > 0.05).astype(np.float32), d * 0.1, d * 0.9], axis=1).astype(np.float32)
++
++
++class FakeDetector:
++    def __init__(self, *_ , **__):
++        pass
++
++    def __call__(self, frames):
++        out = []
++        for f in frames:
++            bright = float(f.mean()) / 255.0
++            out.append([("adult", 0.5, (0, 0, 10, 20)), ("hand", 0.4, (5, 5, 8, 8))] +
++                       ([("cup", 0.6, (6, 6, 12, 12))] if bright > 0.4 else []))
++        return out
++
++
++# ------------------------------------------------------------------ per-second numbers
++def _grey(f, size=64):
++    import cv2
++    return cv2.resize(cv2.cvtColor(f, cv2.COLOR_RGB2GRAY), (size, size), interpolation=cv2.INTER_AREA).astype(np.float32) / 255.0
++
++
++def _hist(f):
++    import cv2
++    hsv = cv2.cvtColor(cv2.resize(f, (64, 64), interpolation=cv2.INTER_AREA), cv2.COLOR_RGB2HSV)
++    h = cv2.calcHist([hsv], [0, 1, 2], None, [8, 4, 4], [0, 180, 0, 256, 0, 256]).reshape(-1)
++    return h / max(h.sum(), 1.0)
++
++
++def clip_change(e):
++    """(T, D) unit embeddings -> (T, 5) cosine distances."""
++    T = len(e)
++    out = np.zeros((T, 5), np.float32)
++    for c, k in enumerate((-1, 1, -2, 2)):
++        j = np.clip(np.arange(T) + k, 0, T - 1)
++        out[:, c] = 1.0 - (e * e[j]).sum(1)
++    cs = np.cumsum(np.vstack([np.zeros((1, e.shape[1]), e.dtype), e]), axis=0)
++    for t in range(T):
++        a = max(0, t - 5)
++        if t > a:
++            m = (cs[t] - cs[a]) / (t - a)
++            out[t, 4] = 1.0 - float(e[t] @ m) / max(float(np.linalg.norm(m)), 1e-6)
++    return out
++
++
++def _inter(a, b):
++    return max(0.0, min(a[2], b[2]) - max(a[0], b[0])) * max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
++
++
++def _area(a):
++    return max(0.0, a[2] - a[0]) * max(0.0, a[3] - a[1])
++
++
++def _iou(a, b):
++    i = _inter(a, b)
++    return i / max(_area(a) + _area(b) - i, 1e-6)
++
++
++def object_features(dets):
++    """Per-photo detections (in time order) -> (T, 13)."""
++    out = np.zeros((len(dets), 13), np.float32)
++    prev_cats, prev_touch, prev_po = set(), 0.0, 0.0
++    for t, d in enumerate(dets):
++        people = [x for x in d if x[0] in PEOPLE]
++        hands = [x for x in d if x[0] == "hand"]
++        objs = [x for x in d if x[0] not in PEOPLE and x[0] != "hand"]
++        cats = {x[0] for x in objs}
++        touch_obj = sum(1 for h in hands if any(_inter(h[2], o[2]) / max(_area(h[2]), 1e-6) > 0.1 for o in objs))
++        touch_per = sum(1 for h in hands if any(_inter(h[2], p[2]) / max(_area(h[2]), 1e-6) > 0.1 for p in people))
++        best_ho = max((_inter(h[2], o[2]) / max(_area(h[2]), 1e-6) for h in hands for o in objs), default=0.0)
++        po = max((_iou(p[2], o[2]) for p in people for o in objs), default=0.0)
++        out[t] = [len(objs), len(cats - prev_cats) if t else 0, len(prev_cats - cats) if t else 0, len(people),
++                  max((p[1] for p in people), default=0.0),
++                  len(hands), touch_obj, touch_per, best_ho, abs(touch_obj - prev_touch) if t else 0,
++                  max((h[1] for h in hands), default=0.0),
++                  po, abs(po - prev_po) if t else 0]
++        prev_cats, prev_touch, prev_po = cats, touch_obj, po
++    return out
++
++
++def structure_features(hists, duration):
++    T = len(hists)
++    out = np.zeros((T, 5), np.float32)
++    for t in range(1, T):
++        out[t, 0] = 0.5 * np.abs(hists[t] - hists[t - 1]).sum()
++    times = np.arange(T) + 0.5
++    out[:, 1] = times / max(duration, 1e-6)
++    out[:, 2] = (times <= 3.0)
++    out[:, 3] = (times >= duration - 3.0)
++    out[:, 4] = math.log1p(duration) / math.log1p(600.0)
++    return out
++
++
++def extract_video(path, models, groups):
++    """-> dict of arrays (see the top of this file)."""
++    stream = iter_seconds(path)
++    duration, fps, T = next(stream)
++    clip_e, motion, dets, hists = [], [], [], []
++    prev_grey = None
++    buf = []
++
++    def flush():
++        nonlocal prev_grey
++        if not buf:
++            return
++        cs = [b[1] for b in buf]
++        if "A" in groups:
++            clip_e.append(models["clip"](cs))
++        if "B" in groups:
++            pix = []
++            for _, c, m, p in buf:
++                g = _grey(c)
++                pix.append([np.abs(_grey(m) - _grey(p)).mean(), np.abs(g - prev_grey).mean() if prev_grey is not None else 0.0])
++                prev_grey = g
++            fl = models["flow"]([b[2] for b in buf], [b[3] for b in buf]) if models.get("flow") else np.zeros((len(buf), 5), np.float32)
++            motion.append(np.concatenate([np.asarray(pix, np.float32), fl], axis=1))
++        if "C" in groups:
++            dets.extend(models["detector"](cs) if models.get("detector") else [[] for _ in cs])
++        hists.extend(_hist(c) for c in cs)
++        buf.clear()
++
++    for i, c, m, p in stream:
++        buf.append((i, c, m, p))
++        if len(buf) >= CHUNK:
++            flush()
++    flush()
++    out = {"times": (np.arange(T) + 0.5).astype(np.float32), "duration": np.float32(duration), "fps": np.float32(fps)}
++    if "A" in groups:
++        e = np.concatenate(clip_e).astype(np.float32)
++        out["clip"] = e.astype(np.float16)
++        out["clip_change"] = clip_change(e)
++    if "B" in groups:
++        out["motion"] = np.concatenate(motion).astype(np.float32)
++    if "C" in groups:
++        out["objects"] = object_features(dets)
++    out["structure"] = structure_features(hists, duration)
++    out["groups"] = np.asarray(sorted(set(groups) | {"D"}))
++    for k, d in DIMS.items():
++        if k in out:
++            assert out[k].shape == (T, d), (k, out[k].shape, T)
++    return out
++
++
++def load_models(args, groups):
++    device = "cpu"
++    if not args.fake_models:
++        import torch
++        device = "cuda" if torch.cuda.is_available() else "cpu"
++    print(f"device: {device}", flush=True)
++    words = []
++    if args.object_words:
++        g = json.loads(Path(args.object_words).read_text(encoding="utf-8"))
++        objs = g.get("objects", {})
++        words = list(objs.get("thing", [])) + list(objs.get("stuff", [])) if isinstance(objs, dict) else list(objs)
++    words = words or ["person", "cup", "bottle", "table", "chair", "phone", "bag", "ball", "dog", "car", "knife", "plate"]
++    m = {}
++    if args.fake_models:
++        m["clip"], m["flow"], m["detector"] = FakeClip(), FakeFlow(), FakeDetector()
++        return m
++    if "A" in groups:
++        m["clip"] = Clip(device)
++    if "B" in groups and args.flow == "raft":
++        m["flow"] = Flow(device)
++    if "C" in groups and args.detector == "owlv2":
++        m["detector"] = Detector(device, words, threshold=args.det_threshold, batch=args.det_batch)
++    return m
++
++
++def main(argv=None):
++    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    ap.add_argument("--manifest", required=True, help="manifest_final.csv")
++    ap.add_argument("--root", action="append", default=[], help="DATASET=DIR (repeat), as for dedup.py")
++    ap.add_argument("--pattern", action="append", default=[], help="DATASET=PATTERN (repeat)")
++    ap.add_argument("--out", required=True)
++    ap.add_argument("--roles", default="s8_train,tune,test")
++    ap.add_argument("--datasets", default="vidor,pvsg,epic,vidvrd,svg2,svg2test")
++    ap.add_argument("--groups", default="A,B,C,D")
++    ap.add_argument("--flow", default="raft", choices=["raft", "none"])
++    ap.add_argument("--detector", default="owlv2", choices=["owlv2", "none"])
++    ap.add_argument("--det_threshold", type=float, default=0.2)
++    ap.add_argument("--det_batch", type=int, default=4)
++    ap.add_argument("--object_words", default=None, help='JSON with "objects" (e.g. PVSG dataset.json): the detector words')
++    ap.add_argument("--shard", type=int, default=0)
++    ap.add_argument("--num_shards", type=int, default=1)
++    ap.add_argument("--limit", type=int, default=0, help="at most this many videos (a quick test)")
++    ap.add_argument("--fake_models", action="store_true")
++    a = ap.parse_args(argv)
++
++    groups = set(g.strip().upper() for g in a.groups.split(",") if g.strip())
++    roots, pats = parse_kv(a.root), parse_kv(a.pattern)
++    roles, dsets = set(a.roles.split(",")), set(a.datasets.split(","))
++    rows = sorted((r for r in read_manifest(a.manifest) if r["role"] in roles and r["dataset"] in dsets and r["dataset"] in roots),
++                  key=lambda r: (r["dataset"], r["video_id"]))
++    mine = rows[a.shard::a.num_shards]
++    if a.limit:
++        mine = mine[: a.limit]
++    out = Path(a.out)
++    out.mkdir(parents=True, exist_ok=True)
++    todo = [r for r in mine if not feature_path(out, r["dataset"], r["video_id"]).is_file()]
++    print(f"shard {a.shard}/{a.num_shards}: {len(mine)} videos, {len(mine) - len(todo)} already done, {len(todo)} to do", flush=True)
++    if not todo:
++        return
++    models = load_models(a, groups)
++    err = out / f"errors_shard{a.shard}.txt"
++    t0, secs = time.time(), 0.0
++    for k, r in enumerate(todo, 1):
++        p = video_path(r, roots, pats)
++        dst = feature_path(out, r["dataset"], r["video_id"])
++        try:
++            if p is None or not p.is_file():
++                raise FileNotFoundError(f"no video file {p}")
++            arr = extract_video(p, models, groups)
++            dst.parent.mkdir(parents=True, exist_ok=True)
++            tmp = dst.with_name(dst.stem + ".tmp.npz")
++            np.savez_compressed(tmp, **arr)
++            tmp.replace(dst)
++            secs += float(arr["duration"])
++        except Exception as exc:  # one bad video never stops the shard
++            with open(err, "a") as f:
++                f.write(f"{r['dataset']}\t{r['video_id']}\t{type(exc).__name__}: {exc}\n")
++        if k % 10 == 0 or k == len(todo):
++            el = time.time() - t0
++            print(f"  {k}/{len(todo)} videos, {secs / 3600:.1f} h of video, {el / 60:.1f} min, "
++                  f"{secs / max(el, 1e-6):.1f} video-seconds per second", flush=True)
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/s8_frame_scorer/labels.py b/s8_frame_scorer/labels.py
+new file mode 100644
+index 0000000..07d175d
+--- /dev/null
++++ b/s8_frame_scorer/labels.py
+@@ -0,0 +1,248 @@
++#!/usr/bin/env python3
++"""Step 3: human (or machine) relations of every video, in SECONDS, in one file. No model calls.
++
++Reads each dataset's own annotation files for the videos of manifest_final.csv (roles s8_train,
++tune, test) and writes labels.jsonl, one line per video:
++  {"dataset", "video_id", "role", "source", "duration",
++   "relations": [[subject, predicate, object, start_s, end_s], ...]}
++
++Time units (the same conversion as the agent's scorers):
++  pvsg  : PVSG dataset.json, frame spans at meta fps, END INCLUSIVE -> start/fps, (end+1)/fps
++  vidor : annotation/{training,validation}/FFFF/VVVV.json, begin_fid/end_fid at the video fps,
++          END EXCLUSIVE -> begin/fps, end/fps
++  vidvrd: {train,test}/<id>.json, same as VidOR
++  epic  : EPIC_100_train.csv / EPIC_100_validation.csv, start_timestamp / stop_timestamp
++          (HH:MM:SS.ff); subject "person", predicate = verb, object = noun; durations from
++          EPIC_100_video_info.csv when present
++  svg2, svg2test: JSON lines (--svg2_labels, --svg2test_labels), one video per line, seconds:
++          {"video_id": ..., "duration": ..., "relations": [[s, p, o, start, end], ...]}
++          (or "relations": [{"subject", "predicate", "object", "start", "end"}, ...]).
++          The SVG2 release may use other keys: convert it to this once (it is not checked here).
++
++Per-second targets (built from these lines by targets(), used by train.py and evaluate.py),
++second i = the time t_i = i + 0.5:
++  boundary : max over every start and end b of exp(-(t_i - b)^2 / 2), sigma = 1 s; starts/ends
++             within 0.5 s of the video start or end are skipped (they say nothing)
++  short    : share of second i covered by a relation shorter than 5 s
++  active   : share of second i covered by an ACTION relation (not a spatial word,
++             videoseek/harness/relation_kinds.py)
++
++Example:
++  python s8_frame_scorer/labels.py --manifest s8_out/splits/manifest_final.csv \\
++      --pvsg_json "datasets/PVSG dataset.json" --vidor_ann data/vidor/annotation \\
++      --vidvrd_ann data/vidvrd/annotations --epic_dir data/epic-kitchens-100-annotations \\
++      --out s8_out/labels.jsonl
++"""
++from __future__ import annotations
++
++import argparse
++import csv
++import json
++import math
++import sys
++from collections import Counter
++from pathlib import Path
++
++import numpy as np
++
++sys.path.insert(0, str(Path(__file__).resolve().parent))
++from common import EDGE, SHORT_SECONDS, SIGMA, load_agent_module, norm_word, read_manifest  # noqa: E402
++
++ROLES = ("s8_train", "tune", "test")
++_KINDS = None
++
++
++def is_spatial(pred) -> bool:
++    global _KINDS
++    if _KINDS is None:
++        _KINDS = load_agent_module("relation_kinds")
++    return _KINDS.is_spatial(pred)
++
++
++# ------------------------------------------------------------------ readers
++def read_pvsg(path):
++    """{video_id: (duration, relations)}"""
++    data = json.loads(Path(path).read_text(encoding="utf-8"))
++    out = {}
++    for rec in data.get("data", []):
++        meta = rec.get("meta") or {}
++        fps = float(meta.get("fps") or 5.0)
++        cats = {o.get("object_id"): norm_word(o.get("category")) for o in rec.get("objects", [])}
++        rels = []
++        for r in rec.get("relations", []) or []:
++            if not isinstance(r, (list, tuple)) or len(r) < 4:
++                continue
++            s, o, p, spans = r[:4]
++            for a, b in spans or []:
++                if a is None or b is None:
++                    continue
++                rels.append([cats.get(s, str(s)), norm_word(p), cats.get(o, str(o)), float(a) / fps, (float(b) + 1) / fps])
++        n = meta.get("num_frames")
++        out[str(rec.get("video_id"))] = (float(n) / fps if n else None, rels)
++    return out
++
++
++def read_vidor_like(path):
++    """VidOR / VidVRD annotation JSON -> (duration, relations). end_fid is exclusive."""
++    ann = json.loads(Path(path).read_text(encoding="utf-8"))
++    fps = float(ann.get("fps") or 30.0)
++    cats = {o["tid"]: norm_word(o["category"]) for o in ann.get("subject/objects", [])}
++    rels = []
++    for r in ann.get("relation_instances", []):
++        b, e = int(r["begin_fid"]), int(r["end_fid"])
++        if e > b:
++            rels.append([cats.get(r["subject_tid"], "?"), norm_word(r["predicate"]), cats.get(r["object_tid"], "?"),
++                         b / fps, e / fps])
++    n = ann.get("frame_count")
++    return (float(n) / fps if n else None), rels
++
++
++def vidor_ann_file(root, video_id):
++    for sub in ("training", "validation"):
++        p = Path(root) / sub / f"{video_id}.json"
++        if p.is_file():
++            return p
++    return None
++
++
++def vidvrd_ann_file(root, video_id):
++    for sub in ("train", "test"):
++        p = Path(root) / sub / f"{video_id}.json"
++        if p.is_file():
++            return p
++    return None
++
++
++def _ts(x) -> float:
++    h, m, s = str(x).split(":")
++    return int(h) * 3600 + int(m) * 60 + float(s)
++
++
++def read_epic(epic_dir):
++    """{video_id: (duration or None, relations)} from the EPIC-KITCHENS-100 CSVs."""
++    d = Path(epic_dir)
++    out = {}
++    for name in ("EPIC_100_train.csv", "EPIC_100_validation.csv"):
++        p = d / name
++        if not p.is_file():
++            continue
++        with open(p, newline="") as f:
++            for r in csv.DictReader(f):
++                vid = r["video_id"]
++                a, b = _ts(r["start_timestamp"]), _ts(r["stop_timestamp"])
++                if b > a:
++                    out.setdefault(vid, [None, []])[1].append(["person", norm_word(r["verb"]), norm_word(r["noun"]), a, b])
++    info = d / "EPIC_100_video_info.csv"
++    if info.is_file():
++        with open(info, newline="") as f:
++            for r in csv.DictReader(f):
++                if r["video_id"] in out:
++                    out[r["video_id"]][0] = float(r["duration"])
++    return {k: (v[0], v[1]) for k, v in out.items()}
++
++
++def read_jsonl(path):
++    out = {}
++    for line in open(path, encoding="utf-8"):
++        line = line.strip()
++        if not line:
++            continue
++        d = json.loads(line)
++        rels = []
++        for r in d.get("relations", []):
++            if isinstance(r, dict):
++                r = [r.get("subject"), r.get("predicate"), r.get("object"), r.get("start"), r.get("end")]
++            s, p, o, a, b = r[:5]
++            if a is not None and b is not None and float(b) > float(a):
++                rels.append([norm_word(s), norm_word(p), norm_word(o), float(a), float(b)])
++        out[str(d["video_id"])] = (float(d["duration"]) if d.get("duration") else None, rels)
++    return out
++
++
++# ------------------------------------------------------------------ targets
++def targets(relations, duration: float, n_seconds: int | None = None):
++    """Per-second soft targets (n, 3): boundary, short, active. Second i = time i + 0.5."""
++    n = int(n_seconds if n_seconds is not None else max(1, math.ceil(duration)))
++    t = np.arange(n, dtype=np.float32) + 0.5
++    lo = np.arange(n, dtype=np.float32)
++    hi = lo + 1.0
++    bnd = np.zeros(n, np.float32)
++    short = np.zeros(n, np.float32)
++    active = np.zeros(n, np.float32)
++    for s, p, o, a, b in relations:
++        a, b = max(0.0, float(a)), min(float(duration), float(b))
++        if b <= a:
++            continue
++        for x in (a, b):
++            if EDGE <= x <= duration - EDGE:
++                bnd = np.maximum(bnd, np.exp(-((t - x) ** 2) / (2 * SIGMA ** 2)))
++        cover = np.clip(np.minimum(hi, b) - np.maximum(lo, a), 0.0, 1.0)
++        if b - a < SHORT_SECONDS:
++            short = np.maximum(short, cover)
++        if not is_spatial(p):
++            active = np.maximum(active, cover)
++    return np.stack([bnd, short, active], axis=1)
++
++
++def load_labels(path) -> dict:
++    """{(dataset, video_id): line}"""
++    out = {}
++    for line in open(path, encoding="utf-8"):
++        if line.strip():
++            d = json.loads(line)
++            out[(d["dataset"], d["video_id"])] = d
++    return out
++
++
++def main(argv=None):
++    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    ap.add_argument("--manifest", required=True)
++    ap.add_argument("--pvsg_json")
++    ap.add_argument("--vidor_ann")
++    ap.add_argument("--vidvrd_ann")
++    ap.add_argument("--epic_dir")
++    ap.add_argument("--svg2_labels")
++    ap.add_argument("--svg2test_labels")
++    ap.add_argument("--out", required=True)
++    a = ap.parse_args(argv)
++
++    rows = [r for r in read_manifest(a.manifest) if r["role"] in ROLES]
++    pvsg = read_pvsg(a.pvsg_json) if a.pvsg_json else {}
++    epic = read_epic(a.epic_dir) if a.epic_dir else {}
++    svg2 = read_jsonl(a.svg2_labels) if a.svg2_labels else {}
++    svg2t = read_jsonl(a.svg2test_labels) if a.svg2test_labels else {}
++    count, missing = Counter(), Counter()
++    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
++    with open(a.out, "w", encoding="utf-8") as f:
++        for r in rows:
++            ds, vid = r["dataset"], r["video_id"]
++            got = None
++            if ds == "pvsg":
++                got = pvsg.get(vid)
++            elif ds == "vidor" and a.vidor_ann:
++                p = vidor_ann_file(a.vidor_ann, vid)
++                got = read_vidor_like(p) if p else None
++            elif ds == "vidvrd" and a.vidvrd_ann:
++                p = vidvrd_ann_file(a.vidvrd_ann, vid)
++                got = read_vidor_like(p) if p else None
++            elif ds == "epic":
++                got = epic.get(vid)
++            elif ds == "svg2":
++                got = svg2.get(vid)
++            elif ds == "svg2test":
++                got = svg2t.get(vid)
++            if got is None:
++                missing[(ds, r["role"])] += 1
++                continue
++            dur, rels = got
++            f.write(json.dumps({"dataset": ds, "video_id": vid, "role": r["role"], "source": r.get("source") or "",
++                                "agent_tune": r.get("agent_tune", "0"), "agent_test": r.get("agent_test", "0"),
++                                "duration": dur, "relations": rels}) + "\n")
++            count[(ds, r["role"])] += 1
++    print("videos with labels:", {f"{k[0]}.{k[1]}": v for k, v in sorted(count.items())})
++    if missing:
++        print("no labels found (skipped):", {f"{k[0]}.{k[1]}": v for k, v in sorted(missing.items())})
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/s8_frame_scorer/run_s8.sh b/s8_frame_scorer/run_s8.sh
+new file mode 100644
+index 0000000..ae939b5
+--- /dev/null
++++ b/s8_frame_scorer/run_s8.sh
+@@ -0,0 +1,138 @@
++#!/usr/bin/env bash
++# S8 frame scorer: every step on the GPU server (research2). Plan: s8_frame_scorer/README.md.
++#
++#   bash s8_frame_scorer/run_s8.sh gpus            # which of $GPUS are free right now (others' jobs are never touched)
++#   bash s8_frame_scorer/run_s8.sh test            # end-to-end test on fake videos (CPU, 1 min)
++#   bash s8_frame_scorer/run_s8.sh splits dedup labels     # roles of every video, near-duplicates, labels in seconds
++#   bash s8_frame_scorer/run_s8.sh phase0          # quick first check on PVSG only (1 GPU, ~1-2 h)
++#   bash s8_frame_scorer/run_s8.sh features        # all features, one shard per free GPU, in the background
++#   bash s8_frame_scorer/run_s8.sh status          # progress of the feature shards
++#   bash s8_frame_scorer/run_s8.sh train           # staged training: weights at 50% and 100% of each dataset
++#   bash s8_frame_scorer/run_s8.sh checks          # what the model learns (shuffled labels, ablations, ...)
++#   bash s8_frame_scorer/run_s8.sh evaluate        # offline photo tests on the TUNING videos
++#   bash s8_frame_scorer/run_s8.sh export          # score files for Aditi (tuning + test videos)
++#   bash s8_frame_scorer/run_s8.sh test_eval       # ONCE, at the very end: the same tests on the test videos
++#
++# Paths (change them here or set them before the command):
++#   WORK  everything we write          DATA  the downloaded datasets      PVSG  Aditi's datasets folder
++#   GPUS  the GPUs we may use (default: the free RTX 2080 Ti cards 1 3 4 6)
++set -euo pipefail
++cd "$(dirname "$0")/.."
++
++WORK=${WORK:-/media/nas_mount/kanupriya/s8_out}
++DATA=${DATA:-/media/nas_mount/kanupriya/data}
++PVSG=${PVSG:-/media/nas_mount/kanupriya/datasets}          # with "PVSG dataset.json" and vidor/ epic_kitchen/ ego4d/
++PVSG_JSON=${PVSG_JSON:-$PVSG/PVSG dataset.json}
++DEV80=${DEV80:-tools/harness/dev80_videos.json}
++GPUS=${GPUS:-1 3 4 6}
++PY=${PY:-python}
++STAGES=${STAGES:-vidor:50,vidor:100,pvsg:50,pvsg:100,epic:50,epic:100,vidvrd:50,vidvrd:100}
++export HF_HOME=${HF_HOME:-/media/nas_mount/kanupriya/hf_cache}       # model downloads stay in our folder
++export TORCH_HOME=${TORCH_HOME:-/media/nas_mount/kanupriya/torch_cache}
++
++ROOTS=(--root "pvsg=$PVSG" --root "vidor=$DATA/vidor/video" --root "vidvrd=$DATA/vidvrd/videos"
++       --root "epic=$DATA/EPIC-KITCHENS" --root "svg2=$DATA/svg2/videos" --root "svg2test=$DATA/svg2test/videos")
++LABEL_SRC=(--pvsg_json "$PVSG_JSON" --vidor_ann "$DATA/vidor/annotation" --vidvrd_ann "$DATA/vidvrd/annotations"
++           --epic_dir "$DATA/epic-kitchens-100-annotations")
++[[ -f "$DATA/svg2/labels.jsonl" ]] && LABEL_SRC+=(--svg2_labels "$DATA/svg2/labels.jsonl")
++[[ -f "$DATA/svg2test/labels.jsonl" ]] && LABEL_SRC+=(--svg2test_labels "$DATA/svg2test/labels.jsonl")
++MAN=$WORK/splits/manifest_final.csv
++mkdir -p "$WORK/logs"
++
++free_gpus() {  # the GPUs of $GPUS with < 1 GB used and no process: never share a card with someone's job
++  local g used procs out=()
++  for g in $GPUS; do
++    used=$(nvidia-smi -i "$g" --query-gpu=memory.used --format=csv,noheader,nounits | tr -d ' ')
++    procs=$(nvidia-smi -i "$g" --query-compute-apps=pid --format=csv,noheader | grep -c . || true)
++    if [[ "$used" -lt 1000 && "$procs" -eq 0 ]]; then out+=("$g"); else echo "GPU $g busy ($used MiB, $procs processes): not used" >&2; fi
++  done
++  echo "${out[@]:-}"
++}
++
++final_stage() { ls -d "$WORK"/models/stage_* 2>/dev/null | sort | tail -1; }
++
++for step in "$@"; do
++  case "$step" in
++    list) sed -n '2,20p' "$0" ;;
++    gpus) echo "free: $(free_gpus)" ;;
++    test) "$PY" s8_frame_scorer/tests/test_splits.py && "$PY" s8_frame_scorer/tests/test_s8.py ;;
++    splits)
++      a=(--pvsg_json "$PVSG_JSON" --dev80 "$DEV80" --out "$WORK/splits")
++      [[ -d "$DATA/vidor/annotation" ]] && a+=(--vidor_ann "$DATA/vidor/annotation")
++      [[ -d "$DATA/vidvrd/annotations" ]] && a+=(--vidvrd_ann "$DATA/vidvrd/annotations")
++      [[ -d "$DATA/epic-kitchens-100-annotations" ]] && a+=(--epic_dir "$DATA/epic-kitchens-100-annotations")
++      [[ -f "$DATA/svg2/train_index.csv" ]] && a+=(--svg2_index "$DATA/svg2/train_index.csv")
++      [[ -f "$DATA/svg2test/svg2test_ids.csv" ]] && a+=(--svg2test "$DATA/svg2test/svg2test_ids.csv")
++      "$PY" s8_frame_scorer/build_splits.py "${a[@]}" ;;
++    dedup)
++      g=$(free_gpus | awk '{print $1}'); [[ -n "$g" ]] || { echo "no free GPU"; exit 1; }
++      CUDA_VISIBLE_DEVICES=$g "$PY" s8_frame_scorer/dedup.py --manifest "$WORK/splits/manifest.csv" "${ROOTS[@]}" \
++        --cache "$WORK/dedup_cache" ;;
++    labels)
++      "$PY" s8_frame_scorer/labels.py --manifest "$MAN" "${LABEL_SRC[@]}" --out "$WORK/labels.jsonl" ;;
++    phase0)
++      # PVSG only: features of its 400 videos on one GPU, one stage, tested on dev80
++      g=$(free_gpus | awk '{print $1}'); [[ -n "$g" ]] || { echo "no free GPU"; exit 1; }
++      CUDA_VISIBLE_DEVICES=$g "$PY" s8_frame_scorer/features.py --manifest "$MAN" "${ROOTS[@]}" --datasets pvsg \
++        --object_words "$PVSG_JSON" --out "$WORK/features" 2>&1 | tee "$WORK/logs/phase0_features.log"
++      CUDA_VISIBLE_DEVICES=$g "$PY" s8_frame_scorer/train.py --labels "$WORK/labels.jsonl" --features "$WORK/features" \
++        --out "$WORK/models_phase0" --stages pvsg:50,pvsg:100
++      CUDA_VISIBLE_DEVICES=$g "$PY" s8_frame_scorer/train.py --labels "$WORK/labels.jsonl" --features "$WORK/features" \
++        --out "$WORK/models_phase0" --stages pvsg:100 --variant shuffled
++      CUDA_VISIBLE_DEVICES=$g "$PY" s8_frame_scorer/train.py --labels "$WORK/labels.jsonl" --features "$WORK/features" \
++        --out "$WORK/models_phase0" --stages pvsg:100 --variant position_only
++      CUDA_VISIBLE_DEVICES=$g "$PY" s8_frame_scorer/evaluate.py --labels "$WORK/labels.jsonl" --features "$WORK/features" \
++        --datasets pvsg --role tune --out "$WORK/eval_phase0" \
++        --model "pvsg100=$WORK/models_phase0/stage_02_pvsg100/model.pt" \
++        --model "shuffled=$WORK/models_phase0/shuffled/stage_01_pvsg100/model.pt" \
++        --model "position_only=$WORK/models_phase0/position_only/stage_01_pvsg100/model.pt" ;;
++    features)
++      read -r -a free <<< "$(free_gpus)"
++      n=${#free[@]}; [[ $n -gt 0 ]] || { echo "no free GPU"; exit 1; }
++      echo "starting $n shards on GPUs ${free[*]} (logs: $WORK/logs/features_<i>.log)"
++      for i in $(seq 0 $((n - 1))); do
++        CUDA_VISIBLE_DEVICES=${free[$i]} nohup "$PY" s8_frame_scorer/features.py --manifest "$MAN" "${ROOTS[@]}" \
++          --object_words "$PVSG_JSON" --out "$WORK/features" --shard "$i" --num_shards "$n" \
++          > "$WORK/logs/features_$i.log" 2>&1 &
++        echo "  shard $i on GPU ${free[$i]}: pid $!"
++      done
++      echo "re-run 'features' after a stop with the SAME number of free GPUs, so the shards stay the same" ;;
++    status)
++      for f in "$WORK"/logs/features_*.log; do echo "== $f"; tail -n 2 "$f"; done
++      echo "feature files: $(find "$WORK/features" -name '*.npz' ! -name '*.tmp.npz' | wc -l)"
++      cat "$WORK"/features/errors_shard*.txt 2>/dev/null | tail -n 5 || true ;;
++    train)
++      g=$(free_gpus | awk '{print $1}'); [[ -n "$g" ]] || { echo "no free GPU"; exit 1; }
++      CUDA_VISIBLE_DEVICES=$g "$PY" s8_frame_scorer/train.py --labels "$WORK/labels.jsonl" --features "$WORK/features" \
++        --out "$WORK/models" --stages "$STAGES" 2>&1 | tee "$WORK/logs/train.log" ;;
++    checks)
++      # on the data of the last stage: L2 shuffled, L1 position only, L4 one feature group out, L5 one dataset out
++      g=$(free_gpus | awk '{print $1}'); [[ -n "$g" ]] || { echo "no free GPU"; exit 1; }
++      last=$(basename "$(final_stage)"); last=${last#stage_??_}
++      for v in shuffled position_only drop_A drop_B drop_C drop_D without_vidor without_pvsg without_epic without_vidvrd; do
++        CUDA_VISIBLE_DEVICES=$g "$PY" s8_frame_scorer/train.py --labels "$WORK/labels.jsonl" --features "$WORK/features" \
++          --out "$WORK/models" --stages "$STAGES" --only_stage "$last" --variant "$v" 2>&1 | tee "$WORK/logs/check_$v.log"
++      done
++      m=(--model "full=$(final_stage)/model.pt")
++      for v in shuffled position_only drop_A drop_B drop_C drop_D without_vidor without_pvsg without_epic without_vidvrd; do
++        f=$(ls "$WORK/models/$v"/stage_*/model.pt 2>/dev/null | tail -1); [[ -n "$f" ]] && m+=(--model "$v=$f")
++      done
++      CUDA_VISIBLE_DEVICES=$g "$PY" s8_frame_scorer/evaluate.py --labels "$WORK/labels.jsonl" --features "$WORK/features" \
++        --role tune --budgets 8,16 --out "$WORK/eval_checks" "${m[@]}" ;;
++    evaluate)
++      g=$(free_gpus | awk '{print $1}'); [[ -n "$g" ]] || { echo "no free GPU"; exit 1; }
++      m=(); for d in "$WORK"/models/stage_*; do m+=(--model "$(basename "$d")=$d/model.pt"); done
++      CUDA_VISIBLE_DEVICES=$g "$PY" s8_frame_scorer/evaluate.py --labels "$WORK/labels.jsonl" --features "$WORK/features" \
++        --role tune --out "$WORK/eval_tune" "${m[@]}" ;;
++    export)
++      best=${BEST_STAGE:-$(final_stage)}
++      "$PY" s8_frame_scorer/export_scores.py --model "$best/model.pt" --features "$WORK/features" \
++        --labels "$WORK/labels.jsonl" --roles tune,test --out "$WORK/scores/$(basename "$best")"
++      echo "send Aditi: $WORK/scores/$(basename "$best")  (S8_SCORES=<that folder> bash scripts/run_harness_v5.sh v5_s8)" ;;
++    test_eval)
++      best=${BEST_STAGE:?set BEST_STAGE to the chosen stage folder (chosen on the tuning videos)}
++      "$PY" s8_frame_scorer/evaluate.py --labels "$WORK/labels.jsonl" --features "$WORK/features" \
++        --role test --out "$WORK/eval_test" --model "chosen=$best/model.pt" ;;
++    *) echo "unknown step: $step (try: list)"; exit 1 ;;
++  esac
++done
+diff --git a/s8_frame_scorer/scorer.py b/s8_frame_scorer/scorer.py
+new file mode 100644
+index 0000000..7a8a562
+--- /dev/null
++++ b/s8_frame_scorer/scorer.py
+@@ -0,0 +1,202 @@
++"""The S8 frame scorer: data loading, the model, scoring and average precision.
++
++Model (about 0.3M weights): per-second features -> 1x1 projection to 128 numbers -> 4 residual
++1-D convolution layers over time (kernel 3, dilations 1, 2, 4, 8: it sees about 15 s on each
++side) -> 3 scores per second: boundary (a relation starts or ends here), short (a short relation
++is happening), active (an action is happening).
++"""
++from __future__ import annotations
++
++import hashlib
++import math
++import sys
++from pathlib import Path
++
++import numpy as np
++
++sys.path.insert(0, str(Path(__file__).resolve().parent))
++from common import feature_path  # noqa: E402
++from labels import load_labels, targets  # noqa: E402
++
++GROUP_SLICES = {"A": ("clip", "clip_change"), "B": ("motion",), "C": ("objects",), "D": ("structure",)}
++DIMS = {"clip": 512, "clip_change": 5, "motion": 7, "objects": 13, "structure": 5}
++HEADS = ("boundary", "short", "active")
++
++
++def in_dim(groups) -> int:
++    return sum(DIMS[k] for g in groups for k in GROUP_SLICES[g])
++
++
++def load_features(path, groups, position_only=False) -> np.ndarray:
++    """(T, D) float32 in a fixed order (A, B, C, D). A group the file lacks is zeros."""
++    z = np.load(path)
++    T = int(len(z["times"]))
++    cols = []
++    for g in sorted(groups):
++        for k in GROUP_SLICES[g]:
++            cols.append(z[k].astype(np.float32) if k in z.files else np.zeros((T, DIMS[k]), np.float32))
++    x = np.concatenate(cols, axis=1)
++    if position_only:  # only t/duration, first 3 s, last 3 s, video length
++        keep = np.zeros(x.shape[1], bool)
++        keep[-4:] = True
++        x = np.where(keep[None, :], x, 0.0).astype(np.float32)
++    return x
++
++
++class Item:
++    __slots__ = ("dataset", "video_id", "role", "source", "x", "y", "duration", "agent_tune", "agent_test")
++
++    def __init__(self, **kw):
++        for k, v in kw.items():
++            setattr(self, k, v)
++
++
++def build_items(labels_path, feat_dir, roles, datasets=None, groups=("A", "B", "C", "D"), position_only=False,
++                verbose=True):
++    """Videos that have both labels and features."""
++    labels = load_labels(labels_path)
++    items, missing = [], 0
++    for (ds, vid), lab in sorted(labels.items()):
++        if lab["role"] not in roles or (datasets and ds not in datasets):
++            continue
++        fp = feature_path(feat_dir, ds, vid)
++        if not fp.is_file():
++            missing += 1
++            continue
++        x = load_features(fp, groups, position_only)
++        dur = float(np.load(fp)["duration"])
++        y = targets(lab["relations"], dur, n_seconds=len(x))
++        items.append(Item(dataset=ds, video_id=vid, role=lab["role"], source=lab.get("source") or "",
++                          x=x.astype(np.float16), y=y, duration=dur,
++                          agent_tune=str(lab.get("agent_tune", "0")) == "1", agent_test=str(lab.get("agent_test", "0")) == "1"))
++    if verbose:
++        print(f"  {len(items)} videos with labels and features (roles {sorted(roles)}); {missing} without features yet")
++    return items
++
++
++def seeded_order(ids, seed=0, tag=""):
++    return sorted(ids, key=lambda v: hashlib.sha1(f"{seed}:{tag}:{v}".encode()).hexdigest())
++
++
++def average_precision(score, label) -> float:
++    """AP of binary labels (numpy only). nan when there is no positive."""
++    score, label = np.asarray(score, float), np.asarray(label, bool)
++    if label.sum() == 0:
++        return float("nan")
++    order = np.argsort(-score, kind="stable")
++    lab = label[order]
++    tp = np.cumsum(lab)
++    prec = tp / np.arange(1, len(lab) + 1)
++    return float((prec * lab).sum() / lab.sum())
++
++
++def ap_by_dataset(items, scores, head: int, threshold=0.5) -> dict:
++    """{dataset: AP over all its seconds} plus "macro" (mean over datasets)."""
++    out = {}
++    for ds in sorted({it.dataset for it in items}):
++        s = np.concatenate([sc[:, head] for it, sc in zip(items, scores) if it.dataset == ds])
++        y = np.concatenate([it.y[:, head] for it in items if it.dataset == ds]) >= threshold
++        out[ds] = average_precision(s, y)
++    vals = [v for v in out.values() if not math.isnan(v)]
++    out["macro"] = float(np.mean(vals)) if vals else float("nan")
++    return out
++
++
++def bootstrap_ap_diff(items, s_new, s_old, head, n_boot=500, seed=0, threshold=0.5):
++    """Paired bootstrap over videos of AP(new) - AP(old), pooled over the given videos."""
++    rng = np.random.default_rng(seed)
++    idx = np.arange(len(items))
++
++    def ap(sel, ss):
++        s = np.concatenate([ss[i][:, head] for i in sel])
++        y = np.concatenate([items[i].y[:, head] for i in sel]) >= threshold
++        return average_precision(s, y)
++
++    base = ap(idx, s_new) - ap(idx, s_old)
++    boots = []
++    for _ in range(n_boot):
++        sel = rng.choice(idx, size=len(idx), replace=True)
++        d = ap(sel, s_new) - ap(sel, s_old)
++        if not math.isnan(d):
++            boots.append(d)
++    lo, hi = (np.percentile(boots, [2.5, 97.5]) if boots else (float("nan"), float("nan")))
++    return {"diff": base, "lo": float(lo), "hi": float(hi)}
++
++
++def change_score(item) -> np.ndarray:
++    """The simple rule to beat: CLIP change to the neighbouring seconds (needs group A)."""
++    x = item.x.astype(np.float32)
++    c = x[:, 512:514].mean(1) if x.shape[1] >= 517 else np.zeros(len(x), np.float32)
++    return np.stack([c, c, c], axis=1)
++
++
++# ------------------------------------------------------------------ model (torch)
++def make_model(in_features, hidden=128, dilations=(1, 2, 4, 8), dropout=0.1):
++    import torch
++    from torch import nn
++
++    class Block(nn.Module):
++        def __init__(self, d):
++            super().__init__()
++            self.conv = nn.Conv1d(hidden, hidden, 3, padding=d, dilation=d)
++            self.norm = nn.GroupNorm(1, hidden)
++            self.drop = nn.Dropout(dropout)
++
++        def forward(self, h):
++            return h + self.drop(torch.nn.functional.gelu(self.norm(self.conv(h))))
++
++    class FrameScorer(nn.Module):
++        def __init__(self):
++            super().__init__()
++            self.register_buffer("mean", torch.zeros(in_features))
++            self.register_buffer("std", torch.ones(in_features))
++            self.proj = nn.Conv1d(in_features, hidden, 1)
++            self.blocks = nn.ModuleList([Block(d) for d in dilations])
++            self.head = nn.Conv1d(hidden, len(HEADS), 1)
++
++        def forward(self, x):  # x: (B, T, D) -> logits (B, T, 3)
++            x = (x - self.mean) / self.std
++            h = self.proj(x.transpose(1, 2))
++            for b in self.blocks:
++                h = b(h)
++            return self.head(h).transpose(1, 2)
++
++    return FrameScorer()
++
++
++def save_model(path, model, config: dict):
++    import torch
++    path = Path(path)
++    path.parent.mkdir(parents=True, exist_ok=True)
++    torch.save({"state_dict": model.state_dict(), "config": config}, path)
++
++
++def load_model(path, device="cpu"):
++    import torch
++    ck = torch.load(path, map_location=device, weights_only=False)
++    cfg = ck["config"]
++    m = make_model(cfg["in_dim"], cfg.get("hidden", 128), tuple(cfg.get("dilations", (1, 2, 4, 8))), 0.0)
++    m.load_state_dict(ck["state_dict"])
++    return m.to(device).eval(), cfg
++
++
++def predict(model, items, device="cpu", max_len=4096):
++    """Scores (T, 3) in 0..1 for each item (long videos in overlapping pieces)."""
++    import torch
++    out = []
++    model.eval()
++    with torch.no_grad():
++        for it in items:
++            x = torch.from_numpy(it.x.astype(np.float32))
++            T = len(x)
++            if T <= max_len:
++                p = torch.sigmoid(model(x[None].to(device)))[0].cpu().numpy()
++            else:
++                p = np.zeros((T, len(HEADS)), np.float32)
++                pad, step = 64, max_len - 128
++                for a in range(0, T, step):
++                    lo, hi = max(0, a - pad), min(T, a + step + pad)
++                    q = torch.sigmoid(model(x[lo:hi][None].to(device)))[0].cpu().numpy()
++                    p[a:min(T, a + step)] = q[a - lo:a - lo + min(T, a + step) - a]
++            out.append(p)
++    return out
+diff --git a/s8_frame_scorer/tests/test_s8.py b/s8_frame_scorer/tests/test_s8.py
+new file mode 100644
+index 0000000..5aa936f
+--- /dev/null
++++ b/s8_frame_scorer/tests/test_s8.py
+@@ -0,0 +1,196 @@
++"""End-to-end test of the S8 frame scorer on small synthetic videos. No GPU, no downloads
++(--fake_models stands in for CLIP / RAFT / OWLv2). Needs numpy, opencv and torch.
++
++Run:  python s8_frame_scorer/tests/test_s8.py
++Checks: labels in seconds from VidOR / PVSG / EPIC files (end frames handled right), sharded and
++resumable features, staged training with saved weights per stage, the learned model beating
++uniform, the shuffled-label check, the offline evaluation, and score files that the agent's
++photo planner reads.
++"""
++import csv
++import json
++import subprocess
++import sys
++import tempfile
++from pathlib import Path
++
++import numpy as np
++
++HERE = Path(__file__).resolve().parent
++S8 = HERE.parent
++sys.path.insert(0, str(S8))
++
++import labels as L  # noqa: E402
++from common import load_agent_module  # noqa: E402
++
++PY = sys.executable
++RNG = np.random.default_rng(0)
++
++
++def make_video(path, seconds, events, fps=10):
++    """Grey video; each event (a, b) is a bright block with noise: its start and end are visible."""
++    import cv2
++    path.parent.mkdir(parents=True, exist_ok=True)
++    w = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*"mp4v"), fps, (64, 48))
++    for i in range(int(seconds * fps)):
++        t = i / fps
++        img = np.full((48, 64, 3), 60, np.uint8)
++        for a, b in events:
++            if a <= t < b:
++                img[:, :] = (220, 200, 40)
++                img[10:30, 10:40] = (RNG.random((20, 30, 3)) * 255).astype(np.uint8)
++        w.write(img)
++    w.release()
++
++
++def events_for(seconds):
++    ev, t = [], 2.0
++    while t < seconds - 4:
++        d = float(RNG.uniform(1.5, 6.0))
++        ev.append((round(t, 1), round(min(seconds - 1, t + d), 1)))
++        t += d + float(RNG.uniform(3, 8))
++    return ev
++
++
++def run(args):
++    r = subprocess.run([PY, *map(str, args)], capture_output=True, text=True)
++    if r.returncode != 0:
++        print(r.stdout[-3000:], r.stderr[-3000:])
++        raise SystemExit(f"failed: {args[0]}")
++    return r.stdout
++
++
++def main():
++    tmp = Path(tempfile.mkdtemp())
++    fps = 10
++    rows, pvsg_data = [], []
++    vidor_ann = tmp / "vidor_ann"
++    # VidOR-format videos: 14 train, 4 tune
++    for k in range(18):
++        vid = f"00{k // 10:02d}/{1000 + k}"
++        secs = float(RNG.integers(25, 45))
++        ev = events_for(secs)
++        make_video(tmp / "vidor_video" / f"{vid}.mp4", secs, ev, fps)
++        ann = {"video_id": vid.split("/")[1], "video_path": f"{vid}.mp4", "frame_count": int(secs * fps), "fps": fps,
++               "width": 64, "height": 48, "subject/objects": [{"tid": 0, "category": "adult"}, {"tid": 1, "category": "cup"}],
++               "relation_instances": [{"subject_tid": 0, "object_tid": 1, "predicate": "hold",
++                                       "begin_fid": int(a * fps), "end_fid": int(b * fps)} for a, b in ev]}
++        p = vidor_ann / "training" / f"{vid}.json"
++        p.parent.mkdir(parents=True, exist_ok=True)
++        p.write_text(json.dumps(ann))
++        rows.append({"dataset": "vidor", "video_id": vid, "role": "s8_train" if k < 14 else "tune", "reason": "",
++                     "agent_tune": "1" if k == 14 else "0", "agent_test": "0", "source": "", "participant": "", "found_in": ""})
++    # PVSG-format videos (5 fps labels, inclusive ends): 6 train, 2 tune
++    for k in range(8):
++        vid = f"pv_{k}"
++        secs = float(RNG.integers(25, 40))
++        ev = events_for(secs)
++        make_video(tmp / "pvsg" / "vidor" / "videos" / f"{vid}.mp4", secs, ev, fps)
++        pvsg_data.append({"video_id": vid, "meta": {"fps": 5, "num_frames": int(secs * 5)},
++                          "objects": [{"object_id": 1, "category": "adult"}, {"object_id": 2, "category": "ball"}],
++                          "relations": [[1, 2, "kicking", [[int(round(a * 5)), int(round(b * 5)) - 1] for a, b in ev]],
++                                        [1, 2, "next to", [[0, int(secs * 5) - 1]]]]})
++        rows.append({"dataset": "pvsg", "video_id": vid, "role": "s8_train" if k < 6 else "tune", "reason": "",
++                     "agent_tune": "0", "agent_test": "0", "source": "vidor", "participant": "", "found_in": ""})
++    pj = tmp / "pvsg.json"
++    pj.write_text(json.dumps({"objects": {"thing": ["adult", "ball", "cup"], "stuff": []}, "relations": ["kicking", "next to"],
++                              "data": pvsg_data}))
++    # EPIC-format: 2 train videos
++    epic_dir = tmp / "epic_ann"
++    epic_dir.mkdir()
++    with open(epic_dir / "EPIC_100_train.csv", "w", newline="") as f:
++        w = csv.writer(f)
++        w.writerow(["narration_id", "participant_id", "video_id", "start_timestamp", "stop_timestamp", "verb", "noun"])
++        for k in range(2):
++            vid = f"P90_{k:02d}"
++            secs = 40.0
++            ev = events_for(secs)
++            make_video(tmp / "epic" / "P90" / "videos" / f"{vid}.MP4", secs, ev, fps)
++            for j, (a, b) in enumerate(ev):
++                w.writerow([f"{vid}_{j}", "P90", vid, f"00:00:{a:05.2f}", f"00:00:{b:05.2f}", "open", "fridge"])
++            rows.append({"dataset": "epic", "video_id": vid, "role": "s8_train", "reason": "", "agent_tune": "0",
++                         "agent_test": "0", "source": "", "participant": "P90", "found_in": ""})
++    man = tmp / "manifest_final.csv"
++    with open(man, "w", newline="") as f:
++        w = csv.DictWriter(f, fieldnames=list(rows[0]))
++        w.writeheader()
++        w.writerows(rows)
++
++    # labels: seconds, end frames
++    out = tmp / "out"
++    print(run([S8 / "labels.py", "--manifest", man, "--pvsg_json", pj, "--vidor_ann", vidor_ann, "--epic_dir", epic_dir,
++               "--out", out / "labels.jsonl"]).strip())
++    lab = L.load_labels(out / "labels.jsonl")
++    assert len(lab) == 28, len(lab)
++    v0 = json.loads((vidor_ann / "training" / "0000/1000.json").read_text())["relation_instances"][0]
++    r0 = lab[("vidor", "0000/1000")]["relations"][0]
++    assert abs(r0[3] - v0["begin_fid"] / fps) < 1e-6 and abs(r0[4] - v0["end_fid"] / fps) < 1e-6, (r0, v0)
++    p0 = pvsg_data[0]["relations"][0][3][0]
++    rp = lab[("pvsg", "pv_0")]["relations"][0]
++    assert abs(rp[3] - p0[0] / 5) < 1e-6 and abs(rp[4] - (p0[1] + 1) / 5) < 1e-6, (rp, p0)
++    y = L.targets([["a", "next to", "b", 2.0, 4.0], ["a", "kicking", "b", 10.2, 30.0]], 40.0)
++    assert y.shape == (40, 3) and y[2, 0] > 0.8 and y[10, 0] > 0.8 and y[20, 0] < 0.01
++    assert y[2, 1] == 1.0 and y[2, 2] == 0.0 and y[15, 2] == 1.0 and y[15, 1] == 0.0, "short / active / spatial"
++    print("labels ok")
++
++    # features: 2 shards, then resume
++    roots = ["--root", f"vidor={tmp / 'vidor_video'}", "--root", f"pvsg={tmp / 'pvsg'}", "--root", f"epic={tmp / 'epic'}"]
++    feats = out / "features"
++    for i in range(2):
++        print(run([S8 / "features.py", "--manifest", man, *roots, "--out", feats, "--shard", i, "--num_shards", 2,
++                   "--fake_models"]).splitlines()[0])
++    files = sorted(feats.glob("*/*.npz"))
++    assert len(files) == 28, len(files)
++    assert "0 to do" in run([S8 / "features.py", "--manifest", man, *roots, "--out", feats, "--fake_models"])
++    z = np.load(feats / "vidor" / "0000_1000.npz")
++    T = len(z["times"])
++    assert z["clip"].shape == (T, 512) and z["motion"].shape == (T, 7) and z["objects"].shape == (T, 13) and z["structure"].shape == (T, 5)
++    assert T == int(np.ceil(float(z["duration"]))), (T, float(z["duration"]))
++    print("features ok:", T, "seconds in video 0000/1000")
++
++    # staged training: weights per stage
++    models = out / "models"
++    print(run([S8 / "train.py", "--labels", out / "labels.jsonl", "--features", feats, "--out", models,
++               "--stages", "vidor:50,vidor:100,pvsg:100,epic:100", "--steps", 300, "--eval_every", 100,
++               "--batch", 16, "--device", "cpu"]).splitlines()[-6:])
++    for name in ("stage_01_vidor50", "stage_02_vidor100", "stage_03_pvsg100", "stage_04_epic100"):
++        assert (models / name / "model.pt").is_file(), name
++    m1 = json.loads((models / "stage_01_vidor50" / "metrics.json").read_text())
++    m4 = json.loads((models / "stage_04_epic100" / "metrics.json").read_text())
++    assert m1["config"]["train_videos"] == {"vidor": 7}, m1["config"]["train_videos"]
++    assert m4["config"]["train_videos"] == {"vidor": 14, "pvsg": 6, "epic": 2}, m4["config"]["train_videos"]
++    ap_b = m4["tune_ap"]["boundary"]["macro"]
++    print("stage 4 tuning boundary AP:", round(ap_b, 3))
++    assert ap_b > 0.4, "the model should find the visible starts and ends"
++    # shuffled labels: must be worse
++    run([S8 / "train.py", "--labels", out / "labels.jsonl", "--features", feats, "--out", models, "--stages",
++         "vidor:100,pvsg:100,epic:100", "--only_stage", "epic100", "--variant", "shuffled", "--steps", 300,
++         "--eval_every", 100, "--batch", 16, "--device", "cpu"])
++    ms = json.loads((models / "shuffled" / "stage_03_epic100" / "metrics.json").read_text())
++    print("shuffled labels AP:", round(ms["tune_ap"]["boundary"]["macro"], 3))
++    assert ms["tune_ap"]["boundary"]["macro"] < ap_b - 0.1, "shuffled labels should not learn"
++    print("training ok")
++
++    # evaluation and score files
++    ev = run([S8 / "evaluate.py", "--labels", out / "labels.jsonl", "--features", feats, "--model",
++              f"final={models / 'stage_04_epic100' / 'model.pt'}", "--role", "tune", "--budgets", "8,16",
++              "--out", out / "eval", "--device", "cpu"])
++    rep = json.loads((out / "eval" / "eval.json").read_text())
++    b = rep["ap"]["vidor"]["boundary"]
++    print("tune vidor boundary AP: uniform", round(b["uniform"], 3), "change", round(b["change"], 3), "model", round(b["final"], 3))
++    assert b["final"] > b["uniform"] and "M3_tiou0.5" in rep["photos"]["vidor"]["8"]["final"]
++    print(run([S8 / "export_scores.py", "--model", models / "stage_04_epic100" / "model.pt", "--features", feats,
++               "--labels", out / "labels.jsonl", "--roles", "tune", "--out", out / "scores", "--device", "cpu"]).strip())
++    sc_files = sorted((out / "scores").glob("*.json"))
++    assert len(sc_files) == 6 and (out / "scores" / "0001_1014.json").is_file(), [p.name for p in sc_files]
++    frames = load_agent_module("frames")
++    scan = frames.load_score_scan(out / "scores", "0001_1014", 30.0)
++    assert scan["method"] == "scores" and not scan["summary"]["missing"]
++    sel, info = frames.plan_times_scores(scan, 0.0, 30.0, 8)
++    assert len(sel) == 8 and sel[0] == 0.0 and sel[-1] == 30.0, sel
++    print("evaluation + score files ok; overview photos for 0001/1014:", [round(t, 1) for t in sel])
++    print("ALL S8 TESTS PASSED")
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/s8_frame_scorer/tests/test_splits.py b/s8_frame_scorer/tests/test_splits.py
+new file mode 100644
+index 0000000..a181c03
+--- /dev/null
++++ b/s8_frame_scorer/tests/test_splits.py
+@@ -0,0 +1,181 @@
++"""Test s8_frame_scorer/build_splits.py and s8_frame_scorer/dedup.py on mock annotation files (real formats), using the
++real PVSG train/val and dev80 ids when they are available. No GPU, no downloads.
++
++Run:  python s8_frame_scorer/tests/test_splits.py [PVSG_TRAIN_RUN_DIR PVSG_VAL_RUN_DIR DEV80_JSON]
++The run dirs are any finished agent runs (folders <source>/<video_id>/) of the PVSG train / val
++split; without them, synthetic PVSG ids are used.
++"""
++import csv
++import json
++import sys
++import tempfile
++from collections import Counter
++from pathlib import Path
++
++import numpy as np
++
++HERE = Path(__file__).resolve().parent
++sys.path.insert(0, str(HERE.parent))
++import build_splits as B  # noqa: E402
++import dedup as D  # noqa: E402
++
++
++def pvsg_ids(run_dir):
++    out = {}
++    for src in ("vidor", "epic_kitchen", "ego4d"):
++        d = Path(run_dir) / src
++        out[src] = sorted(p.name for p in d.iterdir() if p.is_dir()) if d.is_dir() else []
++    return out
++
++
++def main():
++    tmp = Path(tempfile.mkdtemp())
++    if len(sys.argv) == 4:
++        train, val = pvsg_ids(sys.argv[1]), pvsg_ids(sys.argv[2])
++        dev80 = Path(sys.argv[3])
++    else:  # synthetic PVSG
++        train = {"vidor": [f"{i:04d}_{1000 + i}" for i in range(60)], "epic_kitchen": [f"P{i:02d}_1{i}" for i in range(1, 9)],
++                 "ego4d": [f"ego{i}" for i in range(8)]}
++        val = {"vidor": [f"{i:04d}_{2000 + i}" for i in range(10)], "epic_kitchen": ["P01_99", "P30_02"], "ego4d": ["egoV"]}
++        dev = {"vidor": train["vidor"][:10], "epic_kitchen": train["epic_kitchen"][:3], "ego4d": train["ego4d"][:2]}
++        dev80 = tmp / "dev80.json"
++        dev80.write_text(json.dumps({"name": "dev80", "from_split": "train", "videos": dev}))
++    pvsg = tmp / "pvsg.json"
++    pvsg.write_text(json.dumps({"split": {s: {"train": train[s], "val": val[s]} for s in train}}))
++    dev = json.loads(dev80.read_text())["videos"]
++    dev_ids = {v for ids in dev.values() for v in ids}
++
++    # --- VidOR mock: some PVSG train videos in VidOR train, some PVSG val videos in VidOR val, one each way crossed
++    pv_vidor_train = [v.replace("_", "/") for v in train["vidor"]]
++    pv_vidor_val = [v.replace("_", "/") for v in val["vidor"]]
++    vidor = tmp / "vidor"
++    tr_ids = [f"{1500 + i // 50:04d}/{9000000 + i}" for i in range(500)] + pv_vidor_train[: len(pv_vidor_train) // 2] + pv_vidor_val[:3]
++    va_ids = [f"{1600 + i // 50:04d}/{8000000 + i}" for i in range(120)] + pv_vidor_val[3:] + pv_vidor_train[len(pv_vidor_train) // 2:][:5]
++    for split, ids in (("training", tr_ids), ("validation", va_ids)):
++        for v in ids:
++            f = vidor / split / f"{v}.json"
++            f.parent.mkdir(parents=True, exist_ok=True)
++            f.write_text("{}")
++    # --- VidVRD mock
++    vrd = tmp / "vidvrd"
++    for split, n, off in (("train", 800, 0), ("test", 200, 5000)):
++        (vrd / split).mkdir(parents=True, exist_ok=True)
++        for i in range(n):
++            (vrd / split / f"ILSVRC2015_train_{off + i:08d}.json").write_text("{}")
++    # --- EPIC mock (PVSG's EPIC videos are inside EPIC train)
++    epic = tmp / "epic"
++    epic.mkdir()
++    all_pvsg_epic = train["epic_kitchen"] + val["epic_kitchen"]
++    people = sorted({v.split("_")[0] for v in all_pvsg_epic} | {f"P{i:02d}" for i in range(1, 38)})
++    ep_train = all_pvsg_epic + [f"{p}_{100 + k}" for p in people for k in range(3)]
++    ep_val = [f"{p}_{200 + k}" for p in people[:10] for k in range(2)]
++    for name, vids in (("EPIC_100_train.csv", ep_train), ("EPIC_100_validation.csv", ep_val)):
++        with open(epic / name, "w", newline="") as f:
++            w = csv.writer(f)
++            w.writerow(["narration_id", "participant_id", "video_id", "start_timestamp", "stop_timestamp", "verb", "noun"])
++            for v in vids:
++                for k in range(2):  # several segments per video
++                    w.writerow([f"{v}_{k}", v.split("_")[0], v, "00:00:01.00", "00:00:03.00", "take", "cup"])
++    # --- SVG2 mock
++    svg = tmp / "svg2_index.csv"
++    with open(svg, "w", newline="") as f:
++        w = csv.writer(f)
++        w.writerow(["video_id", "source", "sav_id"])
++        for i in range(300):
++            w.writerow([f"sav_{i:06d}", "sa-v", f"sav_{i:06d}"])
++        for i in range(300):
++            w.writerow([f"pvd_{i:06d}", "pvd", ""])
++    s2t = tmp / "svg2test.csv"
++    with open(s2t, "w", newline="") as f:
++        w = csv.writer(f)
++        w.writerow(["video_id", "sav_id"])
++        for i in range(10):
++            w.writerow([f"t{i}", f"sav_{i:06d}"])   # 10 SVG2test videos come from SA-V
++        for i in range(5):
++            w.writerow([f"vspw{i}", ""])
++
++    out = tmp / "out"
++    m = B.main(["--pvsg_json", str(pvsg), "--dev80", str(dev80), "--vidor_ann", str(vidor), "--vidvrd_ann", str(vrd),
++                "--epic_dir", str(epic), "--svg2_index", str(svg), "--svg2test", str(s2t), "--out", str(out),
++                "--vidor_tune", "50", "--vidor_agent_tune", "40", "--vidor_agent_test", "20", "--vidvrd_tune", "100",
++                "--vidvrd_agent_tune", "40", "--svg2_sav", "100", "--svg2_pvd", "100", "--svg2_tune", "20"])
++    rows = list(csv.DictReader(open(out / "manifest.csv")))
++    keys = [(r["dataset"], r["video_id"]) for r in rows]
++    assert len(keys) == len(set(keys)), "a video has two roles"
++    R = {(r["dataset"], r["video_id"]): r for r in rows}
++
++    # R1 PVSG
++    for v in dev_ids:
++        assert R[("pvsg", v)]["role"] == "tune" and R[("pvsg", v)]["agent_tune"] == "1"
++    for s in val:
++        for v in val[s]:
++            assert R[("pvsg", v)]["role"] == "test"
++    n_train = sum(len(x) for x in train.values())
++    assert sum(1 for r in rows if r["dataset"] == "pvsg" and r["role"] == "s8_train") == n_train - len(dev_ids)
++    # R2 every PVSG video found in VidOR is removed, in train and in val
++    pv_all = set(pv_vidor_train + pv_vidor_val)
++    for (ds, v), r in R.items():
++        if ds == "vidor" and v in pv_all:
++            assert r["role"] == "removed", (v, r)
++        if ds == "vidor" and r["role"] in ("s8_train", "tune", "test"):
++            assert v not in pv_all
++    assert all(R[("pvsg", v.replace("/", "_"))]["found_in"] for v in pv_all if ("vidor", v) in R)
++    # R3 sizes and fixed subsets
++    c = Counter((r["dataset"], r["role"]) for r in rows)
++    assert c[("vidor", "tune")] == 50 and sum(1 for r in rows if r["dataset"] == "vidor" and r["agent_tune"] == "1") == 40
++    assert sum(1 for r in rows if r["dataset"] == "vidor" and r["agent_test"] == "1") == 20
++    # R4 VidVRD
++    assert c[("vidvrd", "tune")] == 100 and c[("vidvrd", "s8_train")] == 700 and c[("vidvrd", "test")] == 200
++    # R5 EPIC: PVSG videos and every video of dev80 / PVSG-val people removed
++    blocked = {v.split("_")[0] for v in dev.get("epic_kitchen", [])} | {v.split("_")[0] for v in val["epic_kitchen"]}
++    for (ds, v), r in R.items():
++        if ds == "epic":
++            if v in all_pvsg_epic or v.split("_")[0] in blocked:
++                assert r["role"] == "removed", (v, r)
++            elif r["role"] == "s8_train":
++                assert v.split("_")[0] not in blocked
++    rep = json.loads((out / "report.json").read_text())
++    assert set(rep["epic_blocked_people"]) == blocked
++    # R6 SVG2test's SA-V videos never in the SVG2 pool
++    for i in range(10):
++        assert R[("svg2", f"sav_{i:06d}")]["role"] == "removed"
++    assert c[("svg2test", "test")] == 15 and c[("svg2", "tune")] == 20 and c[("svg2", "s8_train")] == 180
++    print("build_splits ok;", "EPIC blocked people:", len(blocked), sorted(blocked))
++
++    # --- dedup with fake embeddings: one VidOR train video is a copy of a PVSG val video,
++    # one VidOR train video is a copy of a VidOR tuning video; test-vs-test is never compared
++    rng = np.random.default_rng(0)
++    base = {}
++
++    def fake_embed_factory(copies):
++        def embed(path):
++            key = Path(path).stem
++            src = copies.get(key, key)
++            if src not in base:
++                base[src] = rng.normal(size=(3, 16))
++            f = base[src] + (rng.normal(scale=0.01, size=(3, 16)) if src != key else 0)
++            return f / np.linalg.norm(f, axis=1, keepdims=True)
++        return embed
++
++    vid_train = sorted(v for (ds, v), r in R.items() if ds == "vidor" and r["role"] == "s8_train")
++    vid_tune = sorted(v for (ds, v), r in R.items() if ds == "vidor" and r["role"] == "tune")
++    pv_val0 = val["vidor"][0]
++    copies = {vid_train[0].split("/")[1]: pv_val0, vid_train[1].split("/")[1]: vid_tune[0].split("/")[1]}
++    vroot = tmp / "videos"
++    for r in rows:  # create empty placeholder files so paths resolve
++        if r["role"] in ("s8_train", "tune", "test") and r["dataset"] in ("vidor", "pvsg"):
++            p = D.video_path(r, {"vidor": str(vroot / "vidor"), "pvsg": str(vroot / "pvsg")}, D.PATTERNS)
++            p.parent.mkdir(parents=True, exist_ok=True)
++            p.write_bytes(b"")
++    rows2, dups = D.main(["--manifest", str(out / "manifest.csv"), "--root", f"vidor={vroot / 'vidor'}",
++                          "--root", f"pvsg={vroot / 'pvsg'}"], embed=fake_embed_factory(copies))
++    removed = {(r["dataset"], r["video_id"]) for r in rows2 if r["reason"].startswith("near-duplicate")}
++    assert ("vidor", vid_train[0]) in removed and ("vidor", vid_train[1]) in removed, removed
++    assert len(removed) == 2, removed
++    assert all(r["role"] == "test" for r in rows2 if (r["dataset"], r["video_id"]) == ("pvsg", pv_val0))
++    print("dedup ok; removed:", sorted(removed))
++    print("ALL S8 SPLIT TESTS PASSED")
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/s8_frame_scorer/train.py b/s8_frame_scorer/train.py
+new file mode 100644
+index 0000000..53f83b6
+--- /dev/null
++++ b/s8_frame_scorer/train.py
+@@ -0,0 +1,263 @@
++#!/usr/bin/env python3
++"""Step 5: train the frame scorer in stages, starting from VidOR. Minutes per stage on one GPU.
++
++Stages (--stages, default below). A stage "ds:P" adds the first P% of dataset ds (a fixed seeded
++order, so 50% is inside 100%); every stage keeps all data of the stages before it:
++  vidor:50  vidor:100  pvsg:50  pvsg:100  epic:50  epic:100  vidvrd:50  vidvrd:100  [svg2:50  svg2:100]
++Each stage is trained FROM SCRATCH on all its data, MIXED EVENLY: every batch draws its 64 s
++windows from each dataset equally often (so VidOR, the largest, cannot drown the others, and
++nothing learnt earlier is forgotten). Each stage saves its weights:
++  <out>/stage_01_vidor50/model.pt   (+ metrics.json: tuning AP per dataset, the data used)
++  ...
++  <out>/stages.md                   (one row per stage: the learning curve)
++Early stopping and the choice of the saved weights use the TUNING videos (dev80, VidOR 300,
++VidVRD 100, SVG2 500), never the test videos.
++
++Training: binary cross-entropy against the soft targets (labels.py), extra weight on the rare
++positive seconds (capped at 20), AdamW, 64 s windows, batch 64.
++
++Checks of what the model learns (--variant, run on the data of one stage; see run_s8.sh "checks"):
++  full            the model above
++  position_only   only the position features (t/duration, first/last 3 s, length): must lose
++  shuffled        labels of another video of the same dataset: must fall to chance (else a leak)
++  drop_A ... drop_D   without one feature group (which features matter)
++  without_<ds>    without one dataset, judged on that dataset's tuning videos (carries over?)
++
++Example:
++  CUDA_VISIBLE_DEVICES=1 python s8_frame_scorer/train.py --labels s8_out/labels.jsonl \\
++      --features s8_out/features --out s8_out/models
++"""
++from __future__ import annotations
++
++import argparse
++import json
++import math
++import sys
++import time
++from pathlib import Path
++
++import numpy as np
++
++sys.path.insert(0, str(Path(__file__).resolve().parent))
++from scorer import (HEADS, ap_by_dataset, build_items, in_dim, make_model, predict, save_model,  # noqa: E402
++                    seeded_order)
++
++DEFAULT_STAGES = "vidor:50,vidor:100,pvsg:50,pvsg:100,epic:50,epic:100,vidvrd:50,vidvrd:100"
++WINDOW = 64
++
++
++def parse_stages(text):
++    stages, frac = [], {}
++    for part in text.split(","):
++        ds, p = part.strip().split(":")
++        frac = dict(frac)
++        frac[ds] = float(p) / 100.0
++        stages.append((f"{ds}{int(float(p))}", frac))
++    return stages
++
++
++def subset(train_items, fractions, seed):
++    """The first P% of each dataset's videos in a fixed seeded order."""
++    out = []
++    for ds, f in fractions.items():
++        its = [it for it in train_items if it.dataset == ds]
++        order = seeded_order([it.video_id for it in its], seed, ds)
++        keep = set(order[: int(math.ceil(f * len(order)))]) if f > 0 else set()
++        out += [it for it in its if it.video_id in keep]
++    return out
++
++
++def shuffle_labels(items, seed):
++    """L2: give every video the labels of another video of the same dataset (cut / padded)."""
++    rng = np.random.default_rng(seed)
++    for ds in {it.dataset for it in items}:
++        its = [it for it in items if it.dataset == ds]
++        ys = [it.y for it in its]
++        perm = rng.permutation(len(its))
++        for it, j in zip(its, perm):
++            y = ys[j]
++            T = len(it.x)
++            it.y = y[:T] if len(y) >= T else np.concatenate([y, np.zeros((T - len(y), y.shape[1]), y.dtype)])
++    return items
++
++
++class Sampler:
++    """Balanced windows: dataset uniform, video by length, window uniform inside the video."""
++
++    def __init__(self, items, seed):
++        self.rng = np.random.default_rng(seed)
++        self.by_ds = {}
++        for it in items:
++            self.by_ds.setdefault(it.dataset, []).append(it)
++        self.ds = sorted(self.by_ds)
++        self.p = {d: np.array([len(it.x) for it in v], float) / sum(len(it.x) for it in v) for d, v in self.by_ds.items()}
++
++    def batch(self, n, D):
++        X = np.zeros((n, WINDOW, D), np.float32)
++        Y = np.zeros((n, WINDOW, len(HEADS)), np.float32)
++        M = np.zeros((n, WINDOW), np.float32)
++        for b in range(n):
++            d = self.ds[self.rng.integers(len(self.ds))]
++            it = self.by_ds[d][self.rng.choice(len(self.by_ds[d]), p=self.p[d])]
++            T = len(it.x)
++            a = int(self.rng.integers(0, max(1, T - WINDOW + 1)))
++            L = min(WINDOW, T - a)
++            X[b, :L] = it.x[a:a + L]
++            Y[b, :L] = it.y[a:a + L]
++            M[b, :L] = 1.0
++        return X, Y, M
++
++
++def feature_stats(items):
++    n, s, ss = 0, None, None
++    for it in items:
++        x = it.x.astype(np.float64)
++        s = x.sum(0) if s is None else s + x.sum(0)
++        ss = (x ** 2).sum(0) if ss is None else ss + (x ** 2).sum(0)
++        n += len(x)
++    mean = s / max(n, 1)
++    std = np.sqrt(np.maximum(ss / max(n, 1) - mean ** 2, 0.0))
++    return mean.astype(np.float32), np.where(std > 1e-6, std, 1.0).astype(np.float32)
++
++
++def tune_score(ap_b, ap_s):
++    vals = [v for v in (ap_b.get("macro"), ap_s.get("macro")) if v is not None and not math.isnan(v)]
++    return float(np.mean(vals)) if vals else 0.0
++
++
++def train_one(train_items, tune_items, groups, args, device, log=print):
++    import torch
++    D = in_dim(groups)
++    torch.manual_seed(args.seed)
++    model = make_model(D, args.hidden, tuple(args.dilations), args.dropout).to(device)
++    mean, std = feature_stats(train_items)
++    model.mean.copy_(torch.from_numpy(mean))
++    model.std.copy_(torch.from_numpy(std))
++    pos = np.concatenate([it.y for it in train_items]).mean(0)
++    pos_w = torch.tensor(np.clip((1 - pos) / np.maximum(pos, 1e-4), 1.0, 20.0), dtype=torch.float32, device=device)
++    opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
++    sampler = Sampler(train_items, args.seed)
++    best, best_state, bad, hist = -1.0, None, 0, []
++    t0 = time.time()
++    for step in range(1, args.steps + 1):
++        model.train()
++        X, Y, M = sampler.batch(args.batch, D)
++        X, Y, M = (torch.from_numpy(a).to(device) for a in (X, Y, M))
++        logit = model(X)
++        loss = torch.nn.functional.binary_cross_entropy_with_logits(logit, Y, pos_weight=pos_w, reduction="none")
++        loss = (loss.mean(-1) * M).sum() / M.sum().clamp(min=1.0)
++        opt.zero_grad()
++        loss.backward()
++        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
++        opt.step()
++        if step % args.eval_every == 0 or step == args.steps:
++            sc = predict(model, tune_items, device) if tune_items else []
++            ap_b = ap_by_dataset(tune_items, sc, 0) if tune_items else {}
++            ap_s = ap_by_dataset(tune_items, sc, 1) if tune_items else {}
++            score = tune_score(ap_b, ap_s) if tune_items else -float(loss.item())
++            hist.append({"step": step, "loss": round(float(loss.item()), 4), "tune": round(score, 4)})
++            log(f"    step {step:5d}  loss {loss.item():.4f}  tune AP (boundary+short)/2 = {score:.4f}  ({time.time() - t0:.0f} s)")
++            if score > best + 1e-4:
++                best, bad = score, 0
++                best_state = {k: v.detach().clone() for k, v in model.state_dict().items()}
++            else:
++                bad += 1
++                if bad >= args.patience:
++                    log(f"    early stop at step {step}")
++                    break
++    if best_state is not None:
++        model.load_state_dict(best_state)
++    return model, {"best_tune": best, "history": hist, "pos_rate": pos.round(4).tolist()}
++
++
++def evaluate_tune(model, tune_items, device):
++    sc = predict(model, tune_items, device)
++    return {h: ap_by_dataset(tune_items, sc, k) for k, h in enumerate(HEADS)}
++
++
++def fmt_ap(d):
++    return " ".join(f"{k}={v:.3f}" for k, v in d.items() if not (isinstance(v, float) and math.isnan(v)))
++
++
++def main(argv=None):
++    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    ap.add_argument("--labels", required=True)
++    ap.add_argument("--features", required=True)
++    ap.add_argument("--out", required=True)
++    ap.add_argument("--stages", default=DEFAULT_STAGES)
++    ap.add_argument("--only_stage", default=None, help="train just this stage name (e.g. epic100)")
++    ap.add_argument("--variant", default="full", help="full | position_only | shuffled | drop_A..drop_D | without_<dataset>")
++    ap.add_argument("--groups", default="A,B,C,D")
++    ap.add_argument("--steps", type=int, default=4000)
++    ap.add_argument("--batch", type=int, default=64)
++    ap.add_argument("--eval_every", type=int, default=250)
++    ap.add_argument("--patience", type=int, default=4)
++    ap.add_argument("--lr", type=float, default=1e-3)
++    ap.add_argument("--weight_decay", type=float, default=1e-2)
++    ap.add_argument("--hidden", type=int, default=128)
++    ap.add_argument("--dilations", type=int, nargs="+", default=[1, 2, 4, 8])
++    ap.add_argument("--dropout", type=float, default=0.1)
++    ap.add_argument("--seed", type=int, default=0)
++    ap.add_argument("--device", default=None)
++    a = ap.parse_args(argv)
++
++    import torch
++    device = a.device or ("cuda" if torch.cuda.is_available() else "cpu")
++    groups = [g.strip().upper() for g in a.groups.split(",") if g.strip()]
++    v = a.variant
++    if v.startswith("drop_"):
++        groups = [g for g in groups if g != v[5:].upper()]
++    position_only = v == "position_only"
++    stages = parse_stages(a.stages)
++    if a.only_stage:
++        stages = [s for s in stages if s[0] == a.only_stage] or sys.exit(f"no stage {a.only_stage}")
++    out = Path(a.out) / (v if v != "full" else "")
++    out.mkdir(parents=True, exist_ok=True)
++    print(f"device {device}; variant {v}; groups {groups}; {len(stages)} stage(s)")
++
++    all_ds = sorted({ds for _, fr in stages for ds in fr})
++    print("loading training videos ...")
++    train_all = build_items(a.labels, a.features, {"s8_train"}, set(all_ds), groups, position_only)
++    print("loading tuning videos ...")
++    tune_items = build_items(a.labels, a.features, {"tune"}, None, groups, position_only)
++    if v == "shuffled":
++        train_all = shuffle_labels(train_all, a.seed)
++    left_out = v[len("without_"):] if v.startswith("without_") else None
++
++    rows = []
++    all_names = [s[0] for s in parse_stages(a.stages)]
++    for name, frac in stages:
++        k = all_names.index(name) + 1
++        if left_out:
++            frac = {d: f for d, f in frac.items() if d != left_out}
++        tr = subset(train_all, frac, a.seed)
++        if not tr:
++            print(f"stage {name}: no training videos with features yet, skipped")
++            continue
++        counts = {d: sum(1 for it in tr if it.dataset == d) for d in sorted(frac)}
++        secs = {d: int(sum(len(it.x) for it in tr if it.dataset == d)) for d in sorted(frac)}
++        print(f"stage {k:02d} {name}: {counts} videos, {sum(secs.values()) / 3600:.1f} h")
++        model, info = train_one(tr, tune_items, groups, a, device)
++        tune = evaluate_tune(model, tune_items, device) if tune_items else {}
++        sdir = out / f"stage_{k:02d}_{name}"
++        cfg = {"in_dim": in_dim(groups), "groups": groups, "hidden": a.hidden, "dilations": a.dilations,
++               "position_only": position_only, "variant": v, "stage": name, "fractions": frac,
++               "train_videos": counts, "train_seconds": secs, "seed": a.seed}
++        save_model(sdir / "model.pt", model, cfg)
++        (sdir / "metrics.json").write_text(json.dumps({"config": cfg, "train": info, "tune_ap": tune}, indent=1))
++        print(f"  saved {sdir}/model.pt;  tune boundary AP: {fmt_ap(tune.get('boundary', {}))}")
++        rows.append((k, name, counts, tune))
++
++    if rows:
++        tune_ds = sorted({d for _, _, _, t in rows for d in t.get("boundary", {}) if d != "macro"})
++        lines = [f"# Stages ({v})", "", "Tuning AP per dataset (boundary / short), pooled over seconds.", "",
++                 "| stage | training videos | " + " | ".join(tune_ds) + " | macro |", "|---|---|" + "---|" * (len(tune_ds) + 1)]
++        for k, name, counts, t in rows:
++            cells = [f"{t['boundary'].get(d, float('nan')):.3f} / {t['short'].get(d, float('nan')):.3f}" for d in tune_ds + ["macro"]]
++            lines.append(f"| {k:02d} {name} | {sum(counts.values())} | " + " | ".join(cells) + " |")
++        (out / "stages.md").write_text("\n".join(lines) + "\n")
++        print("\n".join(lines))
++
++
++if __name__ == "__main__":
++    main()
+-- 
+2.43.0
+

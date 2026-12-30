@@ -1,7 +1,74 @@
 ---
 title: "S8 frame scorer: training set, test sets, features, model and checks"
-subtitle: "Plan, edition 3 (30 Dec 2026): overlap rules updated after checking the PVSG ids. Nothing is run yet."
+subtitle: "Plan, edition 4 (30 Dec 2026): the code is written and tested (folder s8_frame_scorer/ in Aditi's repo); staged training; how to run it on the server. Nothing is run on real data yet."
 ---
+
+# 0. Decided on 30 Dec (this replaces the older text below where they differ)
+
+**The code is written** (folder `s8_frame_scorer/` in Aditi's repo, branch `claude/harness-v5`, patch `0004-s8-frame-scorer.patch`). It is tested end to end on fake videos: labels, sharded features, 4 training stages with saved weights, the shuffled-label check, the photo tests, and score files that the agent's photo planner reads.
+
+**What Aditi gets:** score files (one JSON per video, three scores per second), not only weights.
+
+**Hands:** the hand-object detector of Shan et al. (Section 6) is hard to install, so the code uses OWLv2 "hand" boxes and box overlap as a stand-in for the contact state. Version 5 reads them with `--frame_select scores --frame_scores_dir DIR`.
+
+## 0.1 Which videos do what (no video in two roles)
+
+| Dataset | Train the frame scorer | Tuning (every choice; Aditi's agent runs) | Final test (once) |
+|---|---|---|---|
+| PVSG | train minus dev80 (258) | dev80 (80) | val (62) |
+| VidOR | train minus PVSG videos minus 300 (about 6,400) | 300 held out (agent: fixed 40) | val minus PVSG (agent: fixed random 200) |
+| VidVRD | 700 of 800 train | 100 held out (agent: fixed 40) | test (200) |
+| EPIC-KITCHENS-100 | train minus PVSG's 55 EPIC videos and every video of the 17 people of dev80 / PVSG val | - | - |
+| SVG2 | 20K subset minus SVG2test, only if it helps | 500 (S8 only; machine labels, never used to judge the agent) | SVG2test (100) |
+
+The overlap rules are in code (`build_splits.py`), then a CLIP near-duplicate check (`dedup.py`) removes the training or tuning copy, never the test copy. The older "validation set" paragraph in Section 2 is replaced by the tuning column above.
+
+## 0.2 Staged training
+
+The order starts from VidOR: `vidor:50, vidor:100, pvsg:50, pvsg:100, epic:50, epic:100, vidvrd:50, vidvrd:100`, and SVG2 (50, 100) only if it helps.
+
+- **Weights are saved at 50% and 100% of each dataset.**
+- **Each stage is trained on all data so far, mixed evenly:** every batch takes windows from every dataset equally often. Nothing learnt earlier is forgotten, and VidOR does not drown the rest.
+- Each stage is trained from scratch, so the stages form a clean learning curve (check L3).
+- The stage that goes to Aditi is chosen on the tuning videos.
+
+## 0.3 How long, on research2 (only the free RTX 2080 Ti cards, never someone else's job)
+
+| Step | Time |
+|---|---|
+| Near-duplicate check | about 1-2 h on 1 GPU |
+| Phase 0 (PVSG only) | about 1-2 h on 1 GPU |
+| All features (about 660K seconds of video; the detector is the slow part) | about half a day on 4 GPUs (1, 3, 4, 6) in parallel |
+| All training stages | minutes each, about 1 h in all |
+| Checks | about 1 h |
+
+## 0.4 Commands (on research2, inside `/media/nas_mount/kanupriya`)
+
+```bash
+cd /media/nas_mount/kanupriya
+git clone -b claude/harness-v5 https://github.com/Adeti1705/SceneGraphGeneration-ReActFramework.git sgg
+cd sgg
+python3 -m venv /media/nas_mount/kanupriya/envs/s8
+source /media/nas_mount/kanupriya/envs/s8/bin/activate
+nvidia-smi | head -4      # "CUDA Version" top right: 12.1 or higher -> cu121 below; 11.8-12.0 -> cu118
+pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cu121
+pip install "transformers>=4.40,<5" open_clip_torch opencv-python-headless pillow numpy
+bash s8_frame_scorer/run_s8.sh test               # ALL S8 TESTS PASSED
+bash s8_frame_scorer/run_s8.sh gpus               # which of 1 3 4 6 are free now
+bash s8_frame_scorer/run_s8.sh splits dedup labels
+bash s8_frame_scorer/run_s8.sh phase0             # PVSG only: does it learn at all?
+bash s8_frame_scorer/run_s8.sh features           # one shard per free GPU, in the background
+bash s8_frame_scorer/run_s8.sh status             # progress
+bash s8_frame_scorer/run_s8.sh train checks evaluate export
+```
+
+Paths are set at the top of `run_s8.sh`:
+
+- `WORK`: everything we write (default `/media/nas_mount/kanupriya/s8_out`);
+- `DATA`: the downloads;
+- `PVSG`: Aditi's datasets folder with `PVSG dataset.json` and the PVSG videos, copied to the server.
+
+`export` prints the folder of score files to send to Aditi.
 
 # 1. Goal in one paragraph
 
@@ -133,12 +200,13 @@ About 512 + 30 numbers per second. **The dataset name and camera type are not gi
 |---|---|
 | M1. Coverage | share of human relations with at least one chosen photo inside (all, short, long) |
 | M2. Bracketing | median distance in seconds from each human start and end to the nearest chosen photo |
-| M3. **Best-case time overlap** | build each relation's span from the chosen photos inside it with the frame-gap rule (as version 4 does), then count the share with tIoU >= 0.3, 0.5 and 0.7. This is the best the agent could do if it named the relation in every photo where it is visible: it tests the timing part directly |
+| M3. **Best-case time overlap** | build each relation's span from the first to the last chosen photo inside it (exact photos, no padding, as version 5), then count the share with tIoU >= 0.3, 0.5 and 0.7. This is the best the agent could do if it named the relation in every photo where it is visible: it tests the timing part directly |
 | M4. Same as M3, short relations only | the hardest case |
 
-**Agent runs** (cost API calls; only for the winner): dev80 with version 4 + S9 (time-based photos) + the new S8. Report:
+**Agent runs** (cost API calls; only for the winner): dev80 and the VidOR / VidVRD tuning 40 with version 5 + S8 (`v5_s8`, `tune_vidor_v5_s8`, `tune_vidvrd_v5_s8`). Report:
 
-- triplet recall at tIoU 0.1, 0.3 and 0.5 (strict and lenient), and relation recall;
+- action precision, recall and F1 and spatial recall, at tIoU 0.1, 0.3 and 0.5;
+- triplet recall (strict and lenient), and relation recall;
 - F1, the flip test, wrong guesses, calls, frames.
 
 Then PVSG val once.
@@ -150,7 +218,7 @@ Then PVSG val once.
 | **0** | features A-D for PVSG's 400 videos (already on Aditi's machine); train on the 258 videos; checks L1-L4; M1-M4 on dev80 and PVSG val | 1 GPU, about 1-2 hours | L1 and L2 pass |
 | **1** | download VidOR (train + val), VidVRD test, EPIC-KITCHENS-100 (train + val); features; train on PVSG 258 + VidOR + EPIC; checks L1-L6; M1-M4 on all six test sets | 1 GPU, about 1-2 days (the object and hand detectors are the slow part: about 660K seconds of video) | L1-L6 pass and M3 beats Phase 0 |
 | **2** | add the SVG2 subset (and Ego4D if licensed) | downloads | keep only if M1-M4 improve on the human-labelled test sets |
-| **3** | agent runs: `v4_s8_learned` with S9 on dev80, then PVSG val once | API calls | F1 rule of the comparison tool |
+| **3** | agent runs (Aditi): `v5_s8` on dev80 and the VidOR / VidVRD tuning 40, then the final test sets once (`test5`) | API calls | version 5 rule: action F1 up, flips beyond luck, spatial recall not lower |
 
 Every phase saves a **manifest** (dataset, video id, train / validation / test, removed and why), so anyone can check that no test video was used in training.
 

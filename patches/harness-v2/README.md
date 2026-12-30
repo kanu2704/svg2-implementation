@@ -1,5 +1,8 @@
 # Patches for Aditi's repo: branch `claude/harness-v2`
 
+**Superseded (30 Dec): use `patches/harness-v5/` (new branch `claude/harness-v5`). Do NOT push 0002 below:**
+version 4 was replaced by version 5 before it was run. 0001 is already on GitHub (`9e44827`).
+
 Adeti1705/SceneGraphGeneration-ReActFramework. The explainer of every version and result:
 `notes/harness_plan_v2/Scene_graph_agent_versions_explained.pdf` (here).
 How to run: `docs/HARNESS_RUNBOOK.md` inside the patches, and `notes/harness_plan_v2/HARNESS_V2_HOW_TO_RUN.pdf` here.

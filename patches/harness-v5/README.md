@@ -1,0 +1,32 @@
+# Patches for Aditi's repo: new branch `claude/harness-v5`
+
+Repo: Adeti1705/SceneGraphGeneration-ReActFramework. Both patches go on top of `claude/harness-v2` (`9e44827`, already on GitHub).
+
+| Patch | What |
+|---|---|
+| `0003-harness-v5.patch` | **Version 5** (`--base_v5`): no secretary call, no time rule, overview 8 photos, direction line in the answer prompt (S5 as prompt only), honest focus, never-seen-together check. S4 with the new rules. Photo choice from score files (`--frame_select scores`) for S7 and S8. Action P/R/F1 + spatial recall in `compare_runs.py`. VidOR/VidVRD converter. Any `--split` name. Run script `scripts/run_harness_v5.sh`. Runbook `docs/HARNESS_RUNBOOK.md` |
+| `0004-s8-frame-scorer.patch` | New folder **`s8_frame_scorer/`**: splits, near-duplicates, labels, sharded features, staged training (weights at 50% and 100% of each dataset), checks, photo tests, score files for Aditi. Run script `s8_frame_scorer/run_s8.sh`, `s8_frame_scorer/README.md` |
+
+Tested here: both apply cleanly on `9e44827` and give exactly the tested code. All three test suites pass:
+- `python -m tests.test_harness_smoke` (no API calls);
+- `python s8_frame_scorer/tests/test_s8.py` (needs torch);
+- `python s8_frame_scorer/tests/test_splits.py`.
+
+## Push (on your Mac, in your clone of Aditi's repo)
+
+    cd <your clone of SceneGraphGeneration-ReActFramework>
+    git status                      # must be clean; if not, commit or stash first
+    git fetch origin
+    git checkout -b claude/harness-v5 origin/claude/harness-v2
+    git log --oneline -1            # must show 9e44827 Harness v2: ...
+    B=https://raw.githubusercontent.com/kanu2704/svg2-implementation/claude/traser-implementation-guide-xlshit/patches/harness-v5
+    curl -fsSL -o /tmp/0003-harness-v5.patch "$B/0003-harness-v5.patch"
+    curl -fsSL -o /tmp/0004-s8-frame-scorer.patch "$B/0004-s8-frame-scorer.patch"
+    git am /tmp/0003-harness-v5.patch /tmp/0004-s8-frame-scorer.patch
+    git log --oneline -3            # the two new commits on top of 9e44827
+    git push -u origin claude/harness-v5
+
+- If `git checkout -b` says the branch exists, use `git checkout claude/harness-v5`, then `git reset --hard origin/claude/harness-v2` (this only resets your local copy of that branch).
+- If `git am` stops with an error, run `git am --abort` and send the message.
+- Nothing changes on `claude/harness-v2` or `main`.
+- The old `0002-harness-v4.patch` (in `patches/harness-v2/`) must **not** be pushed: version 5 replaces it.

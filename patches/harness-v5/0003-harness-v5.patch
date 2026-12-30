@@ -1,0 +1,3366 @@
+From 339dceabbc4e1374562445af62ec086df9d1a751 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 16:24:18 +0000
+Subject: [PATCH 3/4] Harness version 5: no secretary, no time rule, overview
+ 8, seen-together check, S7/S8 score photos
+
+Agreed by Aditi and Kanupriya (docs/HARNESS_V2_PLAN.md, part "Version 5"; docs/HARNESS_RUNBOOK.md).
+
+--base_v5 = Aditi's prompts plus:
+- no secretary (per-reply extraction) call; spans exactly as the agent wrote them (no time rule)
+- overview 8 photos; one direction line in the answer prompt (S5 as prompt only); honest focus
+- never-seen-together check (code only): drop a final relation whose subject and object never
+  appear together in any one tool reply (dev80 ref offline: 78 removed, 4 right; F1 20.6 -> 20.8)
+
+Switches: S4 with new rules (--focus_check: short actions only, exact photo times, drop only on
+"no"); --frame_select scout | scores --frame_scores_dir (S7/S8 per-second score files: coverage
+half, two photos around each peak, same photo count).
+
+Removed: 2 s pad, frame-gap rule, secretary batch call, S1, S2, S3, S5 code rewrite, S9, S10,
+relation list, old learned scorer, and their flags.
+
+Tools: compare_runs reports action P/R/F1 and spatial recall at tIoU 0.1/0.3/0.5 (rule v5);
+replay_post replays the check offline; coverage_check uses score files;
+convert_to_pvsg_format turns VidOR/VidVRD tuning/test videos into the PVSG layout;
+evaluate_pvsg_benchmark takes any --split name. New run script scripts/run_harness_v5.sh.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01GQkCkULPPonDdWifCrN2xy
+---
+ docs/HARNESS_RUNBOOK.md                 | 226 ++++++++++++----
+ docs/HARNESS_V2_PLAN.md                 |  95 ++++++-
+ evaluate_pvsg_benchmark.py              |  72 ++---
+ evaluate_scenegraph.py                  |  34 +--
+ scripts/run_harness_v2.sh               | 120 ---------
+ scripts/run_harness_v5.sh               | 137 ++++++++++
+ tests/test_harness_smoke.py             | 192 ++++++++------
+ tools/harness/compare_runs.py           | 336 ++++++++++++++++++++----
+ tools/harness/convert_to_pvsg_format.py | 145 ++++++++++
+ tools/harness/coverage_check.py         |  92 +++----
+ tools/harness/replay_post.py            |  98 ++++---
+ tools/harness/train_frame_scorer.py     | 122 ---------
+ videoseek/harness/focus_check.py        |  92 +++----
+ videoseek/harness/frames.py             | 187 ++++++++-----
+ videoseek/harness/ledger.py             |  17 +-
+ videoseek/harness/post.py               | 132 ++++++----
+ videoseek/harness/relation_kinds.py     |  34 +++
+ videoseek/harness/reply_list.py         |  91 -------
+ videoseek/harness/rules.py              |  68 -----
+ videoseek/scenegraph_agent.py           |  99 +++----
+ videoseek/tools/scenegraph_tools.py     |  60 +----
+ 21 files changed, 1392 insertions(+), 1057 deletions(-)
+ delete mode 100755 scripts/run_harness_v2.sh
+ create mode 100755 scripts/run_harness_v5.sh
+ create mode 100644 tools/harness/convert_to_pvsg_format.py
+ delete mode 100644 tools/harness/train_frame_scorer.py
+ create mode 100644 videoseek/harness/relation_kinds.py
+ delete mode 100644 videoseek/harness/reply_list.py
+ delete mode 100644 videoseek/harness/rules.py
+
+diff --git a/docs/HARNESS_RUNBOOK.md b/docs/HARNESS_RUNBOOK.md
+index 732fde1..d1f601b 100644
+--- a/docs/HARNESS_RUNBOOK.md
++++ b/docs/HARNESS_RUNBOOK.md
+@@ -1,88 +1,212 @@
+-# Harness v2: how to run
++# Harness: how to run (version 5)
+ 
+-Branch `claude/harness-v2`. Why each change was made: `docs/HARNESS_V2_PLAN.md`.
+-The old base (`--harness_base`, Exp 1) is on branch `claude/harness-switches`; its flags are gone here.
++Branch `claude/harness-v5` (started from `claude/harness-v2`). Why each change was made: `docs/HARNESS_V2_PLAN.md` (part "Version 5") and the explainer PDF (`notes/harness_plan_v2/Scene_graph_agent_versions_explained.pdf` in the svg2-implementation repo).
+ 
+-**Without any new flag the agent is Aditi's agent exactly as before** (Pure ReAct, reference vocabulary, frame factor 1, extraction call after every tool reply). That is the `ref` run.
++- **Without any flag the agent is Aditi's agent exactly as before** (the `ref` run).
++- **Version 5** (`--base_v5`) is the new base, agreed by Aditi and Kanupriya.
++- The flags of versions 3 and 4 are gone. Their code stays on branch `claude/harness-v2` (commit `9e44827`), and their runs stay in `output/dev`.
+ 
+-## Flags
++## What version 5 is
+ 
+-| Flag | What |
++`--base_v5` = Aditi's agent with her tool prompts, plus:
++
++| Change | What it does |
++|---|---|
++| No secretary call | the logging-only extraction call after every overview/skim/focus is not made (the agent never read it). About 9.5 model calls per video instead of 13.25 |
++| No time rule | spans stay exactly as the agent wrote them: no 2 s pad, no frame-gap rule |
++| Overview 8 photos | was 6 (4 for videos up to 15 s); now the same as a long skim and a focus |
++| Direction line (S5 as prompt only) | the answer prompt says: write "adult holding cup", never "cup held by adult"; "cup on table", never "table under cup". No code rewrites the output |
++| Honest focus | a focus reply says which seconds were really looked at (at most 4 s) |
++| Never-seen-together check | code only, no model call: a final relation is removed when its subject and object never appear together in any one tool reply. A relation seen only once is kept |
++
++The never-seen-together check on old runs (offline, dev80, lenient, tIoU 0.5):
++
++| Run | Removed | Of them right | F1 per video (all relations) | Videos better / worse |
++|---|---|---|---|---|
++| Aditi ref | 78 of 1772 (1.0 per video) | 4 | 20.6 -> 20.8 | 24 / 4 |
++| ref2 (rerun) | 100 of 1835 | 5 | 19.6 -> 19.9 | 25 / 3 |
++| version 3 (without its pad) | 52 of 1264 | 1 | 21.4 -> 21.9 | 21 / 1 |
++
++**On the version 5 measures it is about neutral** (Aditi ref, totals, one-to-one):
++
++- action precision / recall / F1: 26.6 / 24.0 / 25.3 -> 27.1 / 23.5 / 25.2;
++- spatial recall: 34.2 -> 33.9 (4 human relations lost, none gained).
++
++It removes about one wrong relation per video and almost nothing right. It stays in the base as agreed. `ref_seen` and `v5_noseen` measure it again on the real version 5 run. If spatial recall drops there, turn it off with `--no_seen_check`.
++
++**Removed for good:**
++
++- the 2 s pad and the frame-gap rule;
++- the secretary and its one-call batch version;
++- S1 (static = whole video), S2 (spatial evidence), and S3 (the guard; replaced by the never-seen-together check);
++- the S5 code rewrite, S9 (photos every 2 s), S10 (definitions);
++- the in-reply relation list, and the old tiny learned frame scorer.
++
++## Switches (each tested alone on `--base_v5`)
++
++| Flag | Switch |
+ |---|---|
+-| `--base_v2` | new base: relation list in each tool reply (no extraction call), time rule, honest focus window |
+-| `--time_pad 2` | seconds added on both sides of every final span (with `--base_v2`; `0` = off) |
+-| `--static_prior` | S1: spatial/state relations span the whole video |
+-| `--spatial_evidence 3` | S2: keep a spatial relation only if reported 3+ times |
+-| `--answer_guard` | S3: remove final relations no tool reported |
+-| `--focus_check 2` | S4: ≤2 code-chosen one-call checks of doubtful action relations |
+-| `--output_rules` | S5: no "others"; passive → active direction |
+-| `--entity_anchored` | S6 (existing) |
+-| `--frame_select scout` / `learned --frame_scorer <json>` | S7 / S8 (existing); `--frame_budget`, `--scan_features` as before |
+-| `--frame_sampling_factor 2` | S9 (existing) |
+-| `--predicate_definitions` | S10: relation-word definitions in the skim, focus and answer prompts |
+-
+-Every setting is saved in `run_info.json` / `config_used.json`. Per video, `harness_log.json` has: relation lists found / missing / fallback calls, focus uses and clipped focus calls, guard removals, `post` (S2 drops, S4 checks with verdicts and new spans, S1 count, time pad), frames sent, the ledger.
++| `--focus_check 2` | **S4, new rules**: after the answer, at most 2 one-call looks at **short actions** (a span under 3 s), the span +- 2 s with 12 photos. "yes" re-times the span to the exact first and last photo where it is seen (no padding); "no" drops that span; "unsure" keeps it. Being seen once is never a reason to check or drop |
++| `--frame_select scout` | **S7 start**: built-in change peaks (no training) |
++| `--frame_select scores --frame_scores_dir DIR` | **S7 or S8**: photos from per-second score files (format below), for overview and skim |
++| `--no_seen_check` | ablation: the base without the check (the script does this offline, see `v5_noseen`) |
++| `--entity_anchored` | S6 (Aditi's): objects keep one id from first sight. Not part of this plan |
++
++How the score photos are chosen (same number of photos as now):
++
++1. half the photos evenly spread, with both window ends;
++2. the strongest peaks of the score, at least 2 s apart, with **two photos per peak, 0.5 s before and 0.5 s after**, so the agent sees the moment before and after a change;
++3. any photos left fill the biggest gaps.
++
++Focus is not changed: its 8 photos in up to 4 s are already 0.5 s apart.
++
++### Score file format (for S7 and S8)
++
++One file per video, `DIR/<video_id>.json` (the video file name without `.mp4`):
++
++```json
++{"video_id": "0010_8610561401", "fps": 1, "t0": 0.5,
++ "boundary": [0.02, 0.03, 0.61, 0.20, ...],
++ "short": [0.01, 0.02, 0.40, ...],
++ "active": [0.10, 0.12, 0.85, ...],
++ "source": "s8 stage vidor100+pvsg100"}
++```
++
++- Value `i` is about time `t0 + i / fps` seconds.
++- `boundary` = how likely a relation starts or ends there. `short` (optional) adds 0.5 x its value.
++- A file with a single list called `"score"` also works. For S7, Aditi can write her action peaks this way.
++- `evaluate_pvsg_benchmark.py` stops before the run if a video has no file.
++
++Per video, `harness_log.json` records:
++
++- the settings;
++- focus uses and clipped focus calls;
++- `post`: the relations removed by the check, and the S4 checks with verdicts and new spans;
++- photos sent;
++- `frame_scan` (method, score file, missing or not).
++
++`answer_log.json` keeps the graph before the check (`graph_before_harness_post`).
+ 
+ ## Setup (once)
+ 
+ ```bash
+ git fetch origin
+-git checkout claude/harness-v2
++git checkout claude/harness-v5
++git pull
+ pip install matplotlib            # plots of compare_runs
+-pip install open_clip_torch       # optional: CLIP features for S7 / S8
+-bash scripts/run_harness_v2.sh setup      # makes "datasets/PVSG dev80.json" if missing + smoke test (no API calls)
++pip install open_clip_torch       # optional: CLIP features for scout
++bash scripts/run_harness_v5.sh setup      # smoke test, no API calls: must end with ALL SMOKE TESTS PASSED
+ ```
+-The smoke test must end with `ALL SMOKE TESTS PASSED`.
+ 
+-Keep `output/dev/ref` from Exp 1: with no flags this branch runs the same agent, so it stays the reference. Commit before every run: the script refuses to start with uncommitted changes in tracked files (`ALLOW_DIRTY=1` only for a test).
++- Keep `output/dev/ref` and `output/dev/ref2`: they are the reference and the luck level.
++- Version 5 runs go to `output/dev5/`.
++- Commit before every run. The script refuses to start with uncommitted changes in tracked files (`ALLOW_DIRTY=1` is only for a test).
+ 
+ ## Runs (in order)
+ 
+ ```bash
+-# Step A: noise + new base (2 agent runs), then compare
+-bash scripts/run_harness_v2.sh ref2 base compare_base
++# Step A5: version 5 base (1 agent run) + 2 offline replays (minutes, no calls), then compare with ref
++bash scripts/run_harness_v5.sh v5_base ref_seen v5_noseen compare5_base
++
++# Step B5: switches, each alone on the v5 base
++bash scripts/run_harness_v5.sh v5_s4
++bash scripts/run_harness_v5.sh v5_s7_scout
++S7_SCORES=<folder of S7 score files> bash scripts/run_harness_v5.sh v5_s7
++S8_SCORES=<folder of S8 score files> bash scripts/run_harness_v5.sh coverage5 v5_s8   # coverage5 = offline photo check
++bash scripts/run_harness_v5.sh compare5_switches
++
++# Step C5: v5 base + every switch that was KEEP
++BEST_FLAGS="--focus_check 2 --frame_select scores --frame_scores_dir <folder>" bash scripts/run_harness_v5.sh v5_best compare5_best
++```
++
++`ref_seen` = the check alone on Aditi's ref run. `v5_noseen` = the v5 base without the check. Both are offline replays.
++
++### VidOR and VidVRD tuning sets (40 videos each)
++
++They are made from the S8 split files (`manifest_final.csv`, made by `s8_frame_scorer`; Kanupriya sends it):
++
++```bash
++python -m tools.harness.convert_to_pvsg_format --dataset vidor  --ann_root <vidor>/annotation \
++    --video_root <vidor>/video  --manifest <manifest_final.csv> --out_root ./datasets_v5
++python -m tools.harness.convert_to_pvsg_format --dataset vidvrd --ann_root <vidvrd> \
++    --video_root <vidvrd>/videos --manifest <manifest_final.csv> --out_root ./datasets_v5
++```
++
++Then the same run names with `tune_vidor_` or `tune_vidvrd_` in front:
++
++```bash
++bash scripts/run_harness_v5.sh tune_vidor_ref tune_vidor_v5_base compare_tune_vidor
++S8_SCORES=<folder> bash scripts/run_harness_v5.sh tune_vidor_v5_s8 compare_tune_vidor
++bash scripts/run_harness_v5.sh tune_vidvrd_ref tune_vidvrd_v5_base compare_tune_vidvrd
++```
+ 
+-# Step B: switches, each alone on the base
+-bash scripts/run_harness_v2.sh s1_static s2_spatial3          # offline replays of the base run: minutes, no calls
+-bash scripts/run_harness_v2.sh s3_guard s4_focus2 s5_rules s10_defs s6_anchored s9_factor2
+-bash scripts/run_harness_v2.sh stage0 s7_scout s8_learned
+-bash scripts/run_harness_v2.sh compare_switches
++The converter writes VidOR/VidVRD end frames as inclusive (their `end_fid` is exclusive), so the scorers read the same seconds as the dataset.
+ 
+-# Step C: base + every switch that was KEEP
+-BEST_FLAGS="--static_prior --focus_check 2" bash scripts/run_harness_v2.sh best compare_best
++### Step D5: final test, ONCE, at the very end
+ 
+-# Step D: once, on the 62 val videos, against Aditi's scored val run
+-BEST_FLAGS="..." REF_VAL=output/<aditi val run folder> bash scripts/run_harness_v2.sh val
++```bash
++BEST_FLAGS="..." REF_VAL=output/<Aditi's scored PVSG val run> bash scripts/run_harness_v5.sh test5
+ ```
+ 
+-More workers: `WORKERS=3 bash scripts/run_harness_v2.sh base` (one API key per worker). Model and judge: `MODEL=...`, `JUDGE=...` (defaults `agy/gemini-4-hydrogen-low` and `agy/gemini-helium-low`).
++It runs the best version 5 on:
++
++- PVSG val (62 videos);
++- VidOR test200 (a fixed random 200 of VidOR val minus PVSG);
++- VidVRD test (200 videos).
++
++It also runs Aditi's agent on VidOR and VidVRD, and compares the two. Nothing is tuned on these.
++
++What one agent step runs (for example `v5_base`):
+ 
+-What one agent step of the script runs (for example `base`):
+ ```bash
+-python evaluate_pvsg_benchmark.py --dataset_root ./datasets --gt_file "./datasets/PVSG dev80.json" \
+-  --datasets vidor,epic_kitchen,ego4d --split dev80 --model_name agy/gemini-4-hydrogen-low \
+-  --pure_react --vocab_mode reference --max_steps 10 --num_workers 1 --no_lenient_semantic \
+-  --output_dir output/dev/base --base_v2
+-python score_parallel.py --pred_dir output/dev/base --gt_file "./datasets/PVSG dev80.json" \
++python evaluate_pvsg_benchmark.py --model_name agy/gemini-4-hydrogen-low --pure_react --vocab_mode reference \
++  --max_steps 10 --num_workers 1 --no_lenient_semantic --dataset_root ./datasets --datasets vidor,epic_kitchen,ego4d \
++  --gt_file "./datasets/PVSG dev80.json" --split dev80 --output_dir output/dev5/base --base_v5
++python score_parallel.py --pred_dir output/dev5/base --gt_file "./datasets/PVSG dev80.json" \
+   --judge_model_name agy/gemini-helium-low --api_keys "$JUDGE_KEYS" --num_workers 1
+-python report_metrics.py --pred_dir output/dev/base --gt_file "./datasets/PVSG dev80.json"
++python report_metrics.py --pred_dir output/dev5/base --gt_file "./datasets/PVSG dev80.json"
+ ```
+-`JUDGE_KEYS` defaults to `$NVIDIA_API_KEYS`, else a placeholder: `score_parallel.py` only checks that a key is set, and the agy judge does not use it.
+ 
+-An offline replay (`s1_static`, `s2_spatial3`) runs `tools/harness/replay_post.py` on `output/dev/base`, then `report_metrics.py`. These rules only change the final graph after the answer, so the result is exact; the labels do not change, so the saved judge results are reused.
++- More workers: `WORKERS=3 bash scripts/run_harness_v5.sh v5_base` (one API key per worker).
++- Model and judge: `MODEL=...`, `JUDGE=...` (defaults `agy/gemini-4-hydrogen-low` and `agy/gemini-helium-low`).
++- `--split` now takes any split name in the GT file (`val`, `train`, `dev80`, `tune40`, ...), or `all`.
++
++## Reading the comparison (`output/harness/compare5_*/results.md`)
++
++One row per run:
++
++- **Actions**: precision, recall and F1 at tIoU 0.5, and the F1 difference with its 95% interval. Both precision and recall should be high.
++- **Spatial**: recall at tIoU 0.5 and its difference. Spatial precision is shown but not used, because the human labels miss many true spatial relations.
++- A second table gives the same at tIoU 0.1 / 0.3 / 0.5.
++- **flips**: human relations that became right / became wrong, with the luck p-value.
++- F1 for all relations, recall, precision, wrong guesses, calls, photos, S4 checks, check removals.
++- **KEEP / DROP with the reason.**
++
++The rule (`--rule v5`, default): KEEP when all of these hold:
+ 
+-## Reading the comparison
++- action F1 is up, with its interval above 0;
++- more relations became right than wrong, beyond luck (p < 0.05);
++- spatial recall is not lower;
++- at most +2 calls per video, or at least 1 point per extra call.
+ 
+-`output/harness/compare_*/results.md`: one row per run with strict and lenient recall, strict and lenient precision (per-video averages), paired differences with 95% intervals, model calls and extra calls, frames, focus uses, S4 checks, guard and S2 removals, and KEEP / DROP with the reason. Rule: lenient interval above 0; strict recall and both precisions not significantly lower; at most +2 calls per video, or at least 1 lenient point per extra call. Look at `ref2` vs `ref` first: it is the noise level.
++Look at `ref2` vs `ref` first: that is the luck level.
+ 
+-## Stage 0 (offline, before S7 / S8)
++Aditi's ref run on dev80 with this split, for reference:
+ 
+-`bash scripts/run_harness_v2.sh stage0` trains the frame scorer on the 258 non-dev train videos and writes `output/harness/coverage/coverage.md` (how many human relations get at least one frame at 8/16/24/32 frames, split by short/long and start/middle/end third).
++- action precision / recall / F1 @0.5: 26.6 / 24.0 / 25.3;
++- spatial recall @0.5: 34.2 (precision 9.9).
+ 
+ ## Send back
+ 
+-Every run folder: `run_info.json`, `config_used.json`, `metrics_report.json`, and per video `trajectory.json`, `harness_log.json`, `answer_log.json`, `scenegraph_raw.json`, `semantic_alignment.json`, `relation_diagnostics.json`. Plus `output/harness/`.
++- **Every run folder:** `run_info.json`, `config_used.json`, `metrics_report.json`.
++- **Per video:** `trajectory.json`, `harness_log.json`, `answer_log.json`, `scenegraph_raw.json`, `semantic_alignment.json`, `relation_diagnostics.json`.
++- **Plus** `output/harness/`.
+ 
+ ## Time
+ 
+-1 worker, about 1.5–2 min per video (ref took 105 s per video; the new base makes about 9.5 calls instead of 13.25). Step A ~4–5 h, Step B ~16 h (~6 h with 3 workers), Steps C and D ~2 h each.
++- **One run:** 1 worker, about 1.5 min per video, ~2 h for dev80.
++- **Step A5:** ~2 h (one agent run; the replays take minutes).
++- **Step B5:** 4 agent runs, ~8 h (~3 h with 3 workers).
++- **Step C5:** ~2 h.
++- **Tuning sets:** 40 videos, ~1 h per run.
++- **Step D5:** ~12 h with 1 worker (62 + 2 x 200 + 2 x 200 videos).
+diff --git a/docs/HARNESS_V2_PLAN.md b/docs/HARNESS_V2_PLAN.md
+index 5e7fc99..d999668 100644
+--- a/docs/HARNESS_V2_PLAN.md
++++ b/docs/HARNESS_V2_PLAN.md
+@@ -1,7 +1,100 @@
+ # Harness v2: new base and switches
+ 
+ Branch `claude/harness-v2`, built on `claude/harness-switches`. That branch stays as it was, so Exp 1 (dev80 `ref` vs `base`, commit `1011a8f`) can still be rerun.
+-How to run: `docs/HARNESS_RUNBOOK.md` and `scripts/run_harness_v2.sh`.
++How to run: `docs/HARNESS_RUNBOOK.md` and `scripts/run_harness_v5.sh` (version 5; branch `claude/harness-v5`).
++
++## Version 5 (30 Dec): agreed by Aditi and Kanupriya, replaces versions 3 and 4
++
++**Why.** Every time rule (the 2 s pad of version 3, the frame-gap rule of version 4) moves the
++agent's times by a rule we chose instead of the agent finding the right moment. So version 5 has
++no time rule at all, and the time is attacked where it goes wrong: which photos the agent sees.
++
++**The base (`--base_v5`):**
++
++1. **No secretary call** after each reply (the agent never read it): about 9.5 calls per video.
++2. **No time rule**: spans exactly as the agent wrote them.
++3. **Overview 8 photos**, the same as a long skim and a focus.
++4. **S5 as prompt only**: one direction line in the answer prompt ("adult holding cup", never
++   "cup held by adult"), so subject and object do not flip. No code rewrite.
++5. **Honest focus** (kept).
++6. **Never-seen-together check** (code only): remove a final relation whose subject and object
++   never appear together in any one tool reply. A relation seen once is kept (one look may be the
++   only time it was visible). Offline on Aditi's ref: 78 removed, 4 of them right; F1 (all
++   relations, per video) 20.6 -> 20.8, 24 videos better / 4 worse. On the version 5 measures it is
++   about neutral: action F1 25.3 -> 25.2, spatial recall 34.2 -> 33.9. Kept as agreed; measured
++   again on the real run (ref_seen, v5_noseen).
++
++**Removed:** the 2 s pad, the frame-gap rule, the secretary (also its batch version), S1, S2,
++S3 (replaced by the check), the S5 code rewrite, S9, S10, the relation list, the old learned
++scorer. The version 4 branch work was never run and is not pushed.
++
++**Switches on the v5 base:**
++
++- **S4, new rules** (`--focus_check 2`): only short actions (< 3 s); re-time to the exact first/last
++  photo; drop only on a clear "no"; never because a relation was seen once.
++- **S7 (Aditi)**: photo choice from action peaks. `--frame_select scout` is a built-in start; her own
++  method plugs in as score files (`--frame_select scores --frame_scores_dir`).
++- **S8 (Kanupriya)**: a trained frame scorer (`s8_frame_scorer/`), the same score-file format.
++  Staged training from VidOR, weights saved at 50% and 100% of each dataset, each stage trained
++  on all data so far, mixed evenly.
++
++**How results are read now (`compare_runs.py --rule v5`):**
++
++- actions: precision, recall and F1 (both should be high);
++- spatial relations: recall only (the human labels miss many true spatial relations, so precision
++  is shown but not used);
++- at tIoU 0.1 / 0.3 / 0.5.
++
++KEEP = action F1 @0.5 up beyond its interval, flips beyond luck, spatial recall not lower, call
++budget.
++
++**Data roles (no video in two roles; near-duplicates removed from train/tune, never from test):**
++
++- **frame scorer training:** PVSG train minus dev80, VidOR train minus PVSG minus 300 held out,
++  VidVRD 700, EPIC-KITCHENS-100 train minus the 17 people of dev80/PVSG val, optional SVG2 subset;
++- **tuning:** dev80, VidOR 300 (agent: fixed 40), VidVRD 100 (agent: fixed 40), SVG2 500 (S8 only);
++- **final test, once:** PVSG val 62, VidOR val minus PVSG (agent: fixed 200), VidVRD test 200,
++  SVG2test 100.
++
++## Update (29 Dec): version 4 replaces the version 3 base below (history)
++
++The full story, every result and every conclusion: `notes/harness_plan_v2/Scene_graph_agent_versions_explained.pdf` in the svg2-implementation repo.
++
++**What Step A (version 3, `--base_v2`, sections 2-3 below) showed:**
++
++- **Cheaper:** 8.43 calls per video instead of 13.25, and 61 s instead of 105 s per video.
++- **More precise:** lenient precision 16.3 -> 22.2.
++- **Recall did not move:** 31.0 -> 31.3, for two reasons:
++  - **The in-reply relation list changed the model's replies.** They got 37% shorter, mentioned 34 relations per video instead of 80, the planner skimmed less, and the answer wrote 16 relations instead of 22. It really lost relations: 76 became wrong and 37 became right.
++  - **The 2 s time rule worked** (+4.7), but 2 s is a number we chose.
++
++**Version 4 (`--base_v4`):**
++
++1. **Aditi's tool prompts unchanged**, so no relation list. Only the planner's focus line adds "a longer window is cut to its first 4 s".
++2. **No per-reply extraction call.** The agent never read it. About 9.5 calls per video.
++3. **The frame-gap rule instead of the 2 s.**
++   - 100% of the agent's start and end times sit exactly on a frame it was shown, so the real boundary lies in the gap around it.
++   - Each end moves halfway to the neighbouring shown frame. No chosen number, no human labels, and the move shrinks by itself when frames are denser.
++   - Offline on ref: 31.0 -> 35.6 lenient, 20.6 -> 23.9 strict; 52 relations became right, 8 became wrong.
++4. **Honest focus** (kept).
++5. **One end-of-video extraction call**, only when S2, S3 or S4 is on.
++
++**Switch changes:**
++
++- **S9 is now time-based skim photos** (`--skim_frame_every 2`). `--frame_sampling_factor` is capped at 8 photos per call and changed almost nothing.
++- Short actions get the time right 19% of the time with photos 1-3 s apart, and 0% beyond 5 s. A third of the time misses are the right action at the wrong moment, a median 10.8 s away. So the photo switches (S9, S7, S8) go first.
++
++**New keep rule (`compare_runs.py --rule f1`):**
++
++- F1 per video is up, with its interval above 0;
++- more human relations became right than wrong, beyond luck (sign test p < 0.05);
++- wrong guesses per video did not go up;
++- the call budget holds.
++
++Under this rule:
++
++- **The old base would DROP:** F1 did not go up, and it made 4 more wrong guesses per video.
++- **Version 3 would DROP:** F1 went up, but as many relations became wrong as right. Its gain came from writing less.
+ 
+ ## 1. Why a new base: what Exp 1 showed
+ 
+diff --git a/evaluate_pvsg_benchmark.py b/evaluate_pvsg_benchmark.py
+index 8353140..4c4910c 100755
+--- a/evaluate_pvsg_benchmark.py
++++ b/evaluate_pvsg_benchmark.py
+@@ -46,8 +46,7 @@ def parse_args():
+     p.add_argument(
+         "--split",
+         default="val",
+-        choices=["val", "train", "all"],
+-        help="Dataset split to evaluate (default: val).",
++        help="Split name in the GT file's \"split\" table (val, train, dev80, vidor_tune40, ...; 'all' = every video in the folder). Default: val.",
+     )
+     p.add_argument(
+         "--output_dir",
+@@ -141,22 +140,15 @@ def parse_args():
+         help="Force re-running already evaluated videos.",
+     )
+ 
+-    # ---- Harness base fixes and switches (see docs/HARNESS_RUNBOOK.md)
+-    p.add_argument("--frame_sampling_factor", type=int, default=1, help="Frame multiplier for overview/skim/focus (reference switch).")
+-    # New base (docs/HARNESS_V2_PLAN.md): in-reply relation list (no extraction call), time rule, honest focus
+-    p.add_argument("--base_v2", action="store_true", help="New base: relation list in each tool reply (no extraction call), time rule, honest focus window.")
+-    p.add_argument("--time_pad", type=float, default=2.0, help="Base time rule: widen every final span by this many seconds on both sides (with --base_v2; 0 = off).")
+-    # Switches, each tested alone on the new base
+-    p.add_argument("--static_prior", action="store_true", help="S1: spatial/state relations (on, next to, wearing, ...) span the whole video.")
+-    p.add_argument("--spatial_evidence", type=int, default=0, help="S2: keep a spatial/state relation only if the tool replies reported it at least N times (0 = off; plan: 3).")
+-    p.add_argument("--answer_guard", action="store_true", help="S3: remove final relations that no tool reply reported.")
+-    p.add_argument("--focus_check", type=int, default=0, help="S4: at most N code-chosen one-call checks of doubtful action relations after the answer (0 = off; plan: 2).")
+-    p.add_argument("--output_rules", action="store_true", help="S5: drop 'others' relations and fix passive direction.")
+-    p.add_argument("--predicate_definitions", action="store_true", help="S10: short definitions of relation words that get mixed up, in the skim/focus/answer prompts.")
+-    p.add_argument("--frame_select", default="uniform", choices=["uniform", "scout", "learned"], help="Switch: how overview/skim pick frames.")
+-    p.add_argument("--frame_budget", default="matched", choices=["matched", "adaptive"], help="matched = same frame count as uniform; adaptive = count follows the busy moments.")
+-    p.add_argument("--frame_scorer", default=None, help="Path to the learned frame scorer JSON (for --frame_select learned).")
+-    p.add_argument("--scan_features", default="auto", choices=["auto", "clip", "pixels"], help="Features for the 1 fps scan (auto = CLIP if installed, else pixels).")
++    # ---- Harness version 5 (docs/HARNESS_V2_PLAN.md, part "Version 5"; docs/HARNESS_RUNBOOK.md)
++    p.add_argument("--frame_sampling_factor", type=int, default=1, help="Frame multiplier for overview/skim/focus (Aditi's switch; capped at 8 photos).")
++    p.add_argument("--base_v5", action="store_true", help="Version 5 base: Aditi's prompts, no extraction (secretary) call, no time rule, overview 8 photos, direction lines in the answer prompt, honest focus, never-seen-together check.")
++    p.add_argument("--no_seen_check", action="store_true", help="With --base_v5: turn the never-seen-together check off (ablation).")
++    p.add_argument("--focus_check", type=int, default=0, help="S4 (new rules): at most N one-call checks of short (<3 s) action relations after the answer (0 = off).")
++    p.add_argument("--frame_select", default="uniform", choices=["uniform", "scout", "scores"], help="How overview/skim pick photos: uniform, scout (change peaks), scores (S7/S8 score files).")
++    p.add_argument("--frame_scores_dir", default=None, help="Folder of per-video score files <video_id>.json (for --frame_select scores).")
++    p.add_argument("--frame_budget", default="matched", choices=["matched", "adaptive"], help="matched = same photo count as uniform (use this).")
++    p.add_argument("--scan_features", default="auto", choices=["auto", "clip", "pixels"], help="Features for the 1 fps scan used by scout.")
+     return p.parse_args()
+ 
+ 
+@@ -185,7 +177,13 @@ def find_dataset_videos(
+     dataset_root: Path, gt_data: dict, dataset_name: str, split: str
+ ) -> list[tuple[str, Path]]:
+     split_dict = gt_data.get("split", {}).get(dataset_name, {})
+-    val_ids = set(split_dict.get(split, []))
++    if split == "all":
++        val_ids = {v for ids in split_dict.values() for v in ids}
++    else:
++        if split not in split_dict:
++            print(f"Warning: split {split!r} not in the GT file for {dataset_name} "
++                  f"(it has: {sorted(split_dict)})")
++        val_ids = set(split_dict.get(split, []))
+     vdir = dataset_root / dataset_name / "videos"
+     if not vdir.is_dir():
+         print(f"Warning: Directory not found: {vdir}")
+@@ -276,17 +274,15 @@ def run_video_job(job_args):
+     if args_dict.get("vocab_mode"):
+         cmd.extend(["--vocab_mode", args_dict["vocab_mode"]])
+     cmd.extend(["--frame_sampling_factor", str(args_dict.get("frame_sampling_factor", 1))])
+-    for flag in ("base_v2", "static_prior", "answer_guard", "output_rules", "predicate_definitions"):
++    for flag in ("base_v5", "no_seen_check"):
+         if args_dict.get(flag):
+             cmd.append(f"--{flag}")
+-    cmd.extend(["--time_pad", str(args_dict.get("time_pad", 2.0))])
+-    cmd.extend(["--spatial_evidence", str(int(args_dict.get("spatial_evidence") or 0))])
+     cmd.extend(["--focus_check", str(int(args_dict.get("focus_check") or 0))])
+     cmd.extend(["--frame_select", args_dict.get("frame_select") or "uniform"])
+     cmd.extend(["--frame_budget", args_dict.get("frame_budget") or "matched"])
+     cmd.extend(["--scan_features", args_dict.get("scan_features") or "auto"])
+-    if args_dict.get("frame_scorer"):
+-        cmd.extend(["--frame_scorer", str(args_dict["frame_scorer"])])
++    if args_dict.get("frame_scores_dir"):
++        cmd.extend(["--frame_scores_dir", str(args_dict["frame_scores_dir"])])
+     if args_dict.get("verbose"):
+         cmd.append("--verbose")
+ 
+@@ -495,6 +491,17 @@ def main():
+         print("No videos to evaluate. Exiting.")
+         return
+ 
++    if args.frame_select == "scores":
++        # every video needs its score file (S7 or S8), else the run would silently use even photos
++        if not args.frame_scores_dir:
++            raise SystemExit("--frame_select scores needs --frame_scores_dir <folder of <video_id>.json>")
++        sdir = Path(args.frame_scores_dir).expanduser().resolve()
++        missing = [p.stem for vids in video_plan.values() for _, p in vids if not (sdir / f"{p.stem}.json").is_file()]
++        if missing:
++            raise SystemExit(f"{len(missing)} of {total_all_videos} videos have no score file in {sdir} "
++                             f"(first: {missing[:5]}). Make them first (s8_frame_scorer/export_scores.py).")
++        args.frame_scores_dir = str(sdir)
++
+     output_dir = Path(args.output_dir).expanduser().resolve()
+     output_dir.mkdir(parents=True, exist_ok=True)
+ 
+@@ -540,19 +547,14 @@ def main():
+         "max_steps": args.max_steps,
+         "scenegraph_focus_max_seconds": 4.0,
+         "frame_sampling_factor": args.frame_sampling_factor,
+-        "base_v2": bool(args.base_v2),
+-        "reply_relation_list": bool(args.base_v2),
+-        "time_pad": float(args.time_pad) if args.base_v2 else 0.0,
+-        "honest_focus": bool(args.base_v2),
+-        "static_prior": bool(args.static_prior),
+-        "spatial_evidence": int(args.spatial_evidence or 0),
+-        "answer_guard": bool(args.answer_guard),
++        "base_v5": bool(args.base_v5),
++        "seen_check": bool(args.base_v5 and not args.no_seen_check),
++        "honest_focus": bool(args.base_v5),
++        "overview_num_frames": 8 if args.base_v5 else None,
+         "focus_check": int(args.focus_check or 0),
+-        "output_rules": bool(args.output_rules),
+-        "predicate_definitions": bool(args.predicate_definitions),
+         "frame_select": args.frame_select,
++        "frame_scores_dir": args.frame_scores_dir,
+         "frame_budget": args.frame_budget,
+-        "frame_scorer": args.frame_scorer,
+         "scan_features": args.scan_features,
+         "system_prompt_file_present": (Path(__file__).resolve().parent / "config" / "prompts_scenegraph.yaml").is_file(),
+         "tiou_thresholds": args.tiou_thresholds,
+@@ -560,7 +562,7 @@ def main():
+         "pure_react": bool(args.pure_react),
+         "entity_anchored": bool(args.entity_anchored),
+         "vocab_mode": resolved_vocab_mode,
+-        "log_reply_triplets": not bool(args.base_v2),
++        "log_reply_triplets": not bool(args.base_v5),
+         "num_workers": num_workers,
+         "limit_per_dataset": args.limit_per_dataset,
+     }
+diff --git a/evaluate_scenegraph.py b/evaluate_scenegraph.py
+index 3a45b2e..867471d 100644
+--- a/evaluate_scenegraph.py
++++ b/evaluate_scenegraph.py
+@@ -86,21 +86,14 @@ def parse_args():
+         help="Vocabulary mode for prompts: 'none' (strictly open-vocab), 'reference' (soft reference), or 'closed' (strictly constrained). Defaults to 'none' for svg2test and 'reference' for PVSG.",
+     )
+     p.add_argument("--verbose", action="store_true", help="Print step logs.")
+-    # ---- Harness base fixes and switches (see docs/HARNESS_RUNBOOK.md)
+-    # New base (docs/HARNESS_V2_PLAN.md): in-reply relation list (no extraction call), time rule, honest focus
+-    p.add_argument("--base_v2", action="store_true", help="New base: relation list in each tool reply (no extraction call), time rule, honest focus window.")
+-    p.add_argument("--time_pad", type=float, default=2.0, help="Base time rule: widen every final span by this many seconds on both sides (with --base_v2; 0 = off).")
+-    # Switches, each tested alone on the new base
+-    p.add_argument("--static_prior", action="store_true", help="S1: spatial/state relations (on, next to, wearing, ...) span the whole video.")
+-    p.add_argument("--spatial_evidence", type=int, default=0, help="S2: keep a spatial/state relation only if the tool replies reported it at least N times (0 = off; plan: 3).")
+-    p.add_argument("--answer_guard", action="store_true", help="S3: remove final relations that no tool reply reported.")
+-    p.add_argument("--focus_check", type=int, default=0, help="S4: at most N code-chosen one-call checks of doubtful action relations after the answer (0 = off; plan: 2).")
+-    p.add_argument("--output_rules", action="store_true", help="S5: drop 'others' relations and fix passive direction.")
+-    p.add_argument("--predicate_definitions", action="store_true", help="S10: short definitions of relation words that get mixed up, in the skim/focus/answer prompts.")
+-    p.add_argument("--frame_select", default="uniform", choices=["uniform", "scout", "learned"], help="Switch: how overview/skim pick frames.")
+-    p.add_argument("--frame_budget", default="matched", choices=["matched", "adaptive"], help="matched = same frame count as uniform; adaptive = count follows the busy moments.")
+-    p.add_argument("--frame_scorer", default=None, help="Path to the learned frame scorer JSON (for --frame_select learned).")
+-    p.add_argument("--scan_features", default="auto", choices=["auto", "clip", "pixels"], help="Features for the 1 fps scan (auto = CLIP if installed, else pixels).")
++    # ---- Harness version 5 (docs/HARNESS_V2_PLAN.md, part "Version 5"; docs/HARNESS_RUNBOOK.md)
++    p.add_argument("--base_v5", action="store_true", help="Version 5 base: Aditi's prompts, no extraction (secretary) call, no time rule, overview 8 photos, direction lines in the answer prompt, honest focus, never-seen-together check.")
++    p.add_argument("--no_seen_check", action="store_true", help="With --base_v5: keep relations whose subject and object never appear together in one tool reply (ablation).")
++    p.add_argument("--focus_check", type=int, default=0, help="S4 (new rules): at most N one-call checks of short (<3 s) action relations after the answer; re-time to the photos that show it, drop only on a clear no (0 = off).")
++    p.add_argument("--frame_select", default="uniform", choices=["uniform", "scout", "scores"], help="How overview/skim pick photos: uniform (even), scout (hand-made change peaks), scores (per-second score files from S7 or S8).")
++    p.add_argument("--frame_scores_dir", default=None, help="Folder of per-video score files <video_id>.json (for --frame_select scores).")
++    p.add_argument("--frame_budget", default="matched", choices=["matched", "adaptive"], help="matched = same photo count as uniform (use this); adaptive = count follows the busy moments (scout only).")
++    p.add_argument("--scan_features", default="auto", choices=["auto", "clip", "pixels"], help="Features for the 1 fps scan used by scout (auto = CLIP if installed, else pixels).")
+     return p.parse_args()
+ 
+ 
+@@ -1208,17 +1201,12 @@ def main():
+         "vocab_mode": vocab_mode,
+         "pure_react": args.pure_react,
+         "entity_anchored": args.entity_anchored,
+-        "base_v2": args.base_v2,
+-        "time_pad": args.time_pad,
+-        "static_prior": args.static_prior,
+-        "spatial_evidence": args.spatial_evidence,
+-        "answer_guard": args.answer_guard,
++        "base_v5": args.base_v5,
++        "seen_check": bool(args.base_v5 and not args.no_seen_check),
+         "focus_check": args.focus_check,
+-        "output_rules": args.output_rules,
+-        "predicate_definitions": args.predicate_definitions,
+         "frame_select": args.frame_select,
++        "frame_scores_dir": args.frame_scores_dir,
+         "frame_budget": args.frame_budget,
+-        "frame_scorer": args.frame_scorer,
+         "scan_features": args.scan_features,
+     })
+ 
+diff --git a/scripts/run_harness_v2.sh b/scripts/run_harness_v2.sh
+deleted file mode 100755
+index 6ab6674..0000000
+--- a/scripts/run_harness_v2.sh
++++ /dev/null
+@@ -1,120 +0,0 @@
+-#!/usr/bin/env bash
+-# Harness v2 on dev80: one command per experiment (plan: docs/HARNESS_V2_PLAN.md).
+-#
+-#   bash scripts/run_harness_v2.sh list                 # show the experiments
+-#   bash scripts/run_harness_v2.sh setup                # once: split file + smoke test (no API calls)
+-#   bash scripts/run_harness_v2.sh ref2 base            # Step A: noise run + new base (agent runs)
+-#   bash scripts/run_harness_v2.sh compare_base         # Step A: base vs ref (and ref2 vs ref = noise)
+-#   bash scripts/run_harness_v2.sh s1_static s2_spatial3          # Step B: offline replays, minutes, no calls
+-#   bash scripts/run_harness_v2.sh s3_guard s4_focus2 s5_rules s10_defs s6_anchored s9_factor2   # Step B: agent runs
+-#   bash scripts/run_harness_v2.sh stage0 s7_scout s8_learned     # Step B: frame selection
+-#   bash scripts/run_harness_v2.sh compare_switches     # Step B: each switch vs base
+-#   BEST_FLAGS="--static_prior --focus_check 2" bash scripts/run_harness_v2.sh best compare_best   # Step C
+-#   BEST_FLAGS="..." REF_VAL=output/<aditi val run> bash scripts/run_harness_v2.sh val           # Step D, once
+-#
+-# Settings you can change: WORKERS (parallel videos, 1 per API key), MODEL, JUDGE,
+-# JUDGE_KEYS (only checked by score_parallel.py; agy needs no real key), ALLOW_DIRTY=1.
+-set -euo pipefail
+-cd "$(dirname "$0")/.."
+-
+-GT="./datasets/PVSG dev80.json"
+-GT_FULL="./datasets/PVSG dataset.json"
+-OUT=output/dev
+-WORKERS=${WORKERS:-1}
+-MODEL=${MODEL:-agy/gemini-4-hydrogen-low}
+-JUDGE=${JUDGE:-agy/gemini-helium-low}
+-JUDGE_KEYS=${JUDGE_KEYS:-${NVIDIA_API_KEYS:-agy-needs-no-key}}
+-PY=${PY:-python}
+-
+-COMMON=(--dataset_root ./datasets --datasets vidor,epic_kitchen,ego4d --model_name "$MODEL"
+-        --pure_react --vocab_mode reference --max_steps 10 --num_workers "$WORKERS" --no_lenient_semantic)
+-
+-# name -> agent flags (all switches are tested ALONE on the new base)
+-flags_for() {
+-  case "$1" in
+-    ref|ref2)    echo "" ;;                                         # Aditi's agent, no flags
+-    base)        echo "--base_v2" ;;                                # new base
+-    s3_guard)    echo "--base_v2 --answer_guard" ;;
+-    s4_focus2)   echo "--base_v2 --focus_check 2" ;;
+-    s5_rules)    echo "--base_v2 --output_rules" ;;
+-    s6_anchored) echo "--base_v2 --entity_anchored" ;;
+-    s7_scout)    echo "--base_v2 --frame_select scout" ;;
+-    s8_learned)  echo "--base_v2 --frame_select learned --frame_scorer output/harness/frame_scorer.json" ;;
+-    s9_factor2)  echo "--base_v2 --frame_sampling_factor 2" ;;
+-    s10_defs)    echo "--base_v2 --predicate_definitions" ;;
+-    best)        echo "--base_v2 ${BEST_FLAGS:?set BEST_FLAGS to the switches that were KEPT}" ;;
+-    *) return 1 ;;
+-  esac
+-}
+-
+-AGENT_RUNS="ref ref2 base s3_guard s4_focus2 s5_rules s6_anchored s7_scout s8_learned s9_factor2 s10_defs best"
+-
+-check_clean() {
+-  # Runs must be on a committed state, so run_info.json names the exact code (git_dirty: false).
+-  if [[ "${ALLOW_DIRTY:-0}" != 1 ]] && ! git diff --quiet HEAD -- .; then
+-    echo "Uncommitted changes in tracked files:"; git status --short --untracked-files=no
+-    echo "Commit them first (or ALLOW_DIRTY=1 for a test run)."; exit 1
+-  fi
+-}
+-
+-score() {  # $1 = run folder, $2 = GT file
+-  "$PY" score_parallel.py --pred_dir "$1" --gt_file "$2" --judge_model_name "$JUDGE" --api_keys "$JUDGE_KEYS" --num_workers "$WORKERS"
+-  "$PY" report_metrics.py --pred_dir "$1" --gt_file "$2"
+-}
+-
+-run_agent() {  # $1 = name
+-  local name=$1 flags
+-  flags=$(flags_for "$name")
+-  check_clean
+-  echo "=== $name: $flags"
+-  # shellcheck disable=SC2086
+-  "$PY" evaluate_pvsg_benchmark.py "${COMMON[@]}" --gt_file "$GT" --split dev80 --output_dir "$OUT/$name" $flags
+-  score "$OUT/$name" "$GT"
+-}
+-
+-replay() {  # $1 = name, rest = replay flags (code-only rules on the base run: exact, no calls)
+-  local name=$1; shift
+-  [[ -f "$OUT/base/metrics_report.json" ]] || { echo "run 'base' first"; exit 1; }
+-  "$PY" -m tools.harness.replay_post --run "$OUT/base" --out "$OUT/$name" --gt_file "$GT" --force "$@"
+-  "$PY" report_metrics.py --pred_dir "$OUT/$name" --gt_file "$GT"
+-}
+-
+-existing() { for n in "$@"; do [[ -f "$OUT/$n/metrics_report.json" ]] && echo "$OUT/$n"; done; return 0; }
+-
+-for step in "$@"; do
+-  case "$step" in
+-    list)
+-      sed -n '2,16p' "$0" ;;
+-    setup)
+-      [[ -f "$GT" ]] || "$PY" -m tools.harness.make_split --gt_file "$GT_FULL" --out "$GT"
+-      "$PY" -m tests.test_harness_smoke ;;
+-    s1_static)   replay s1_static --static_prior ;;
+-    s2_spatial3) replay s2_spatial3 --spatial_evidence 3 ;;
+-    stage0)
+-      "$PY" -m tools.harness.train_frame_scorer --dataset_root ./datasets --gt_file "$GT_FULL" \
+-        --split train --exclude_run "$OUT/ref" --out output/harness/frame_scorer.json
+-      "$PY" -m tools.harness.coverage_check --dataset_root ./datasets --gt_file "$GT_FULL" \
+-        --split train --dev_run "$OUT/ref" --frame_scorer output/harness/frame_scorer.json \
+-        --budgets 8,16,24,32 --out output/harness/coverage ;;
+-    compare_base)
+-      # ref2 vs ref shows the run-to-run noise; base must beat ref by more than that.
+-      "$PY" -m tools.harness.compare_runs --reference "$OUT/ref" --runs $(existing ref2 base) --out output/harness/compare_base ;;
+-    compare_switches)
+-      "$PY" -m tools.harness.compare_runs --reference "$OUT/base" \
+-        --runs $(existing s1_static s2_spatial3 s3_guard s4_focus2 s5_rules s6_anchored s7_scout s8_learned s9_factor2 s10_defs) \
+-        --out output/harness/compare_switches ;;
+-    compare_best)
+-      "$PY" -m tools.harness.compare_runs --reference "$OUT/base" --runs $(existing best) --out output/harness/compare_best
+-      "$PY" -m tools.harness.compare_runs --reference "$OUT/ref" --runs $(existing base best) --out output/harness/compare_best_vs_ref ;;
+-    val)
+-      # Step D, ONCE: the best combination on the 62 val videos, against Aditi's val run.
+-      check_clean
+-      "$PY" evaluate_pvsg_benchmark.py "${COMMON[@]}" --gt_file "$GT_FULL" --split val \
+-        --output_dir output/val/best_v2 --base_v2 ${BEST_FLAGS:?set BEST_FLAGS}
+-      score output/val/best_v2 "$GT_FULL"
+-      "$PY" -m tools.harness.compare_runs --reference "${REF_VAL:?set REF_VAL to the scored val run folder of Aditi}" \
+-        --runs output/val/best_v2 --out output/harness/compare_val ;;
+-    *)
+-      if [[ " $AGENT_RUNS " == *" $step "* ]]; then run_agent "$step"; else echo "unknown step: $step (try: list)"; exit 1; fi ;;
+-  esac
+-done
+diff --git a/scripts/run_harness_v5.sh b/scripts/run_harness_v5.sh
+new file mode 100755
+index 0000000..e3c4de7
+--- /dev/null
++++ b/scripts/run_harness_v5.sh
+@@ -0,0 +1,137 @@
++#!/usr/bin/env bash
++# Harness VERSION 5 runs: one command per experiment (plan: docs/HARNESS_V2_PLAN.md, part "Version 5").
++# Folders: output/dev5 (PVSG dev80), output/tune5 (VidOR / VidVRD tuning 40), output/test5 (final, once).
++# ref and ref2 (Aditi's agent) stay in output/dev.
++#
++#   bash scripts/run_harness_v5.sh list                       # show this help
++#   bash scripts/run_harness_v5.sh setup                      # once: smoke test (no API calls)
++#   bash scripts/run_harness_v5.sh v5_base ref_seen v5_noseen compare5_base     # Step A5: new base (1 agent run + 2 replays)
++#   bash scripts/run_harness_v5.sh v5_s4                      # Step B5: S4 with the new rules
++#   S7_SCORES=<folder> bash scripts/run_harness_v5.sh v5_s7   # Step B5: Aditi's S7 photo choice (score files)
++#   bash scripts/run_harness_v5.sh v5_s7_scout                # Step B5: built-in change-peak photos (S7 start)
++#   S8_SCORES=<folder> bash scripts/run_harness_v5.sh coverage5 v5_s8   # Step B5: S8 photo choice (score files)
++#   bash scripts/run_harness_v5.sh compare5_switches          # each switch vs v5_base
++#   BEST_FLAGS="--focus_check 2" bash scripts/run_harness_v5.sh v5_best compare5_best   # Step C5
++#   bash scripts/run_harness_v5.sh tune_vidor_ref tune_vidor_v5_base ...      # same names on VidOR tune40
++#   bash scripts/run_harness_v5.sh tune_vidvrd_ref tune_vidvrd_v5_base ...    # and on VidVRD tune40
++#   BEST_FLAGS="..." REF_VAL=<Aditi's scored val run> bash scripts/run_harness_v5.sh test5   # Step D5, ONCE
++#
++# Settings you can change: WORKERS (parallel videos, 1 per API key), MODEL, JUDGE,
++# JUDGE_KEYS (only checked by score_parallel.py; agy needs no real key), ALLOW_DIRTY=1,
++# V5_ROOT (dataset root made by tools/harness/convert_to_pvsg_format.py, default ./datasets_v5).
++set -euo pipefail
++cd "$(dirname "$0")/.."
++
++GT="./datasets/PVSG dev80.json"
++GT_FULL="./datasets/PVSG dataset.json"
++V5_ROOT=${V5_ROOT:-./datasets_v5}
++OUT=output/dev
++OUT5=output/dev5
++WORKERS=${WORKERS:-1}
++MODEL=${MODEL:-agy/gemini-4-hydrogen-low}
++JUDGE=${JUDGE:-agy/gemini-helium-low}
++JUDGE_KEYS=${JUDGE_KEYS:-${NVIDIA_API_KEYS:-agy-needs-no-key}}
++PY=${PY:-python}
++
++AGENT=(--model_name "$MODEL" --pure_react --vocab_mode reference --max_steps 10 --num_workers "$WORKERS" --no_lenient_semantic)
++
++# name -> agent flags. Each switch is tested ALONE on the version 5 base.
++flags_for() {
++  case "$1" in
++    ref|ref2)     echo "" ;;                                     # Aditi's agent, no flags
++    v5_base)      echo "--base_v5" ;;
++    v5_s4)        echo "--base_v5 --focus_check 2" ;;
++    v5_s7_scout)  echo "--base_v5 --frame_select scout" ;;
++    v5_s7)        echo "--base_v5 --frame_select scores --frame_scores_dir ${S7_SCORES:?set S7_SCORES to the folder of S7 score files}" ;;
++    v5_s8)        echo "--base_v5 --frame_select scores --frame_scores_dir ${S8_SCORES:?set S8_SCORES to the folder of S8 score files}" ;;
++    v5_best)      echo "--base_v5 ${BEST_FLAGS:?set BEST_FLAGS to the switches that were KEPT}" ;;
++    *) return 1 ;;
++  esac
++}
++NAMES="ref ref2 v5_base v5_s4 v5_s7_scout v5_s7 v5_s8 v5_best"
++
++check_clean() {
++  # Runs must be on a committed state, so run_info.json names the exact code (git_dirty: false).
++  if [[ "${ALLOW_DIRTY:-0}" != 1 ]] && ! git diff --quiet HEAD -- .; then
++    echo "Uncommitted changes in tracked files:"; git status --short --untracked-files=no
++    echo "Commit them first (or ALLOW_DIRTY=1 for a test run)."; exit 1
++  fi
++}
++
++score() {  # $1 = run folder, $2 = GT file
++  "$PY" score_parallel.py --pred_dir "$1" --gt_file "$2" --judge_model_name "$JUDGE" --api_keys "$JUDGE_KEYS" --num_workers "$WORKERS"
++  "$PY" report_metrics.py --pred_dir "$1" --gt_file "$2"
++}
++
++# $1 = name, $2 = output folder, $3 = dataset root, $4 = datasets, $5 = GT file, $6 = split
++run_agent() {
++  local name=$1 dir=$2 root=$3 dsets=$4 gt=$5 split=$6 flags
++  flags=$(flags_for "$name")
++  [[ -f "$dir/metrics_report.json" ]] && { echo "=== $name: $dir already scored, skipped"; return 0; }
++  check_clean
++  echo "=== $name -> $dir ($dsets $split): $flags"
++  # shellcheck disable=SC2086
++  "$PY" evaluate_pvsg_benchmark.py "${AGENT[@]}" --dataset_root "$root" --datasets "$dsets" --gt_file "$gt" \
++    --split "$split" --output_dir "$dir" $flags
++  score "$dir" "$gt"
++}
++
++replay() {  # $1 = source folder, $2 = new folder, $3 = GT file, $4 = on|off (exact, no calls)
++  [[ -f "$1/metrics_report.json" ]] || { echo "run $1 first"; exit 1; }
++  "$PY" -m tools.harness.replay_post --run "$1" --out "$2" --seen_check "$4" --force
++  "$PY" report_metrics.py --pred_dir "$2" --gt_file "$3"
++}
++
++existing() { for d in "$@"; do [[ -f "$d/metrics_report.json" ]] && echo "$d"; done; return 0; }
++compare() {  # $1 = out, $2 = reference, rest = runs
++  local out=$1 ref=$2; shift 2
++  local runs; runs=$(existing "$@")
++  [[ -n "$runs" ]] || { echo "nothing to compare for $out yet"; return 0; }
++  # shellcheck disable=SC2086
++  "$PY" -m tools.harness.compare_runs --reference "$ref" --runs $runs --out "$out"
++}
++
++for step in "$@"; do
++  case "$step" in
++    list)  sed -n '2,24p' "$0" ;;
++    setup) "$PY" -m tests.test_harness_smoke ;;
++    ref_seen)  replay "$OUT/ref" "$OUT5/ref_seen" "$GT" on ;;          # the check alone on Aditi's run
++    v5_noseen) replay "$OUT5/base" "$OUT5/noseen" "$GT" off ;;         # v5 base without the check
++    compare5_base)
++      # ref2 vs ref = luck level; then the check alone, v5 without the check, v5 base
++      compare output/harness/compare5_base "$OUT/ref" "$OUT/ref2" "$OUT5/ref_seen" "$OUT5/noseen" "$OUT5/base" ;;
++    compare5_switches)
++      compare output/harness/compare5_switches "$OUT5/base" "$OUT5/s4" "$OUT5/s7_scout" "$OUT5/s7" "$OUT5/s8" ;;
++    compare5_best)
++      compare output/harness/compare5_best "$OUT5/base" "$OUT5/best"
++      compare output/harness/compare5_best_vs_ref "$OUT/ref" "$OUT5/base" "$OUT5/best" ;;
++    coverage5)
++      # offline: where the S8 (or S7) photos land on dev80, vs even photos. No calls.
++      "$PY" -m tools.harness.coverage_check --dataset_root ./datasets --gt_file "$GT" --split dev80 \
++        --frame_scores_dir "${S8_SCORES:-${S7_SCORES:?set S8_SCORES or S7_SCORES}}" --budgets 8,16,24 --out output/harness/coverage5 ;;
++    tune_vidor_*|tune_vidvrd_*)
++      ds=${step#tune_}; ds=${ds%%_*}; name=${step#tune_${ds}_}
++      [[ " $NAMES " == *" $name "* ]] || { echo "unknown run name $name"; exit 1; }
++      [[ -f "$V5_ROOT/${ds}_gt.json" ]] || { echo "make $V5_ROOT/${ds}_gt.json first (tools/harness/convert_to_pvsg_format.py)"; exit 1; }
++      run_agent "$name" "output/tune5/$ds/${name#v5_}" "$V5_ROOT" "$ds" "$V5_ROOT/${ds}_gt.json" tune40 ;;
++    compare_tune_vidor|compare_tune_vidvrd)
++      ds=${step#compare_tune_}; d=output/tune5/$ds
++      compare "output/harness/compare5_tune_$ds" "$d/ref" "$d/base" "$d/s4" "$d/s7_scout" "$d/s7" "$d/s8" "$d/best" ;;
++    test5)
++      # Step D5, ONCE, at the very end: the best version 5 on every final test set, against Aditi's agent.
++      check_clean
++      run_agent v5_best output/test5/pvsg/best ./datasets vidor,epic_kitchen,ego4d "$GT_FULL" val
++      compare output/harness/compare5_test_pvsg "${REF_VAL:?set REF_VAL to the scored val run folder of Aditi}" output/test5/pvsg/best
++      for ds in vidor vidvrd; do
++        split=test; [[ $ds == vidor ]] && split=test200
++        run_agent ref "output/test5/$ds/ref" "$V5_ROOT" "$ds" "$V5_ROOT/${ds}_gt.json" "$split"
++        run_agent v5_best "output/test5/$ds/best" "$V5_ROOT" "$ds" "$V5_ROOT/${ds}_gt.json" "$split"
++        compare "output/harness/compare5_test_$ds" "output/test5/$ds/ref" "output/test5/$ds/best"
++      done ;;
++    *)
++      if [[ " $NAMES " == *" $step "* ]]; then
++        dir=$OUT5/${step#v5_}; [[ $step == ref || $step == ref2 ]] && dir=$OUT/$step
++        run_agent "$step" "$dir" ./datasets vidor,epic_kitchen,ego4d "$GT" dev80
++      else echo "unknown step: $step (try: list)"; exit 1; fi ;;
++  esac
++done
+diff --git a/tests/test_harness_smoke.py b/tests/test_harness_smoke.py
+index c6bc439..125c0b9 100644
+--- a/tests/test_harness_smoke.py
++++ b/tests/test_harness_smoke.py
+@@ -1,9 +1,10 @@
+-"""Smoke test for harness v2 (new base + switches). No API calls: the model is faked.
++"""Smoke test for harness version 5. No API calls: the model is faked.
+ 
+ Run:  python -m tests.test_harness_smoke
+-Makes a 40 s synthetic video and runs the agent with (a) Aditi's settings (ref), (b) --base_v2,
+-(c) base + S1/S2/S3, (d) base + S4 focus checks, (e) base + S5 + S10 + scout frames, and checks
+-the logs, the model calls and the final graph.
++Makes a 40 s synthetic video and runs the agent with (a) Aditi's settings (ref, unchanged),
++(b) --base_v5, (c) v5 without the never-seen-together check, (d) v5 + S4 (new rules),
++(e) v5 + photo choice from a score file (S7/S8) and the fallback when the file is missing,
++(f) scout photos, and unit checks of the check, the photo planner and the replay tool.
+ """
+ import json
+ import sys
+@@ -18,7 +19,8 @@ sys.path.insert(0, str(ROOT))
+ 
+ import videoseek.scenegraph_agent as agent_mod  # noqa: E402
+ import videoseek.tools.scenegraph_tools as tools_mod  # noqa: E402
+-from videoseek.harness.reply_list import split_relation_list  # noqa: E402
++from videoseek.harness.frames import plan_times_scores  # noqa: E402
++from videoseek.harness.post import postprocess_graph, seen_together, text_stems  # noqa: E402
+ 
+ OBJS = {"thing": ["adult", "cup", "table", "knife", "others", "spoon"], "stuff": ["floor", "wall"]}
+ PREDS = ["holding", "on", "picking", "cutting", "standing on", "next to", "dancing on"]
+@@ -76,6 +78,17 @@ class FakeModel:
+             return resp(json.dumps({"triplets": [["Woman 1", "holds", "coffee cup", 0, 10],
+                                                  ["cup", "on", "table", None, None],
+                                                  ["woman", "picks up", "knife", None, None]]}))
++        if _purpose == "triplet_extract_batch":
++            obs = []
++            for part in text.split("### Observation ")[1:]:
++                if "picks up the knife between" in part:
++                    obs.append([["woman", "picks up", "knife", 12.5, 13.5]])
++                elif "holding a coffee cup" in part:
++                    obs.append([["Woman 1", "holds", "coffee cup", 0, 10], ["cup", "on", "table", None, None],
++                                ["woman", "picks up", "knife", 12, 14]])
++                else:
++                    obs.append([["adult", "holding", "cup", None, None], ["cup", "on", "table", None, None]])
++            return resp(json.dumps({"observations": [{"id": i + 1, "triplets": t} for i, t in enumerate(obs)]}))
+         if _purpose == "focus_check":
+             if "dancing on" in text:
+                 return resp("VISIBLE: no\nFIRST: none\nLAST: none")
+@@ -84,11 +97,12 @@ class FakeModel:
+             return resp(json.dumps({
+                 "objects": [{"object_id": 1, "category": "woman"}, {"object_id": 2, "category": "coffee cup"},
+                             {"object_id": 3, "category": "table"}, {"object_id": 4, "category": "knife"},
+-                            {"object_id": 5, "category": "others"}],
++                            {"object_id": 5, "category": "others"}, {"object_id": 6, "category": "spoon"}],
+                 "relations_seconds": [[1, 2, "holds", [[0, 10]]], [2, 3, "on", [[0, 20]]],
+                                       [1, 4, "picks up", [[12.5, 13.5]]],
+-                                      [1, 3, "dancing on", [[5, 6]]],        # made up: no tool reported it
+-                                      [5, 3, "on", [[0, 5]]]]}))
++                                      [1, 3, "dancing on", [[5, 6]]],        # made up, but woman + table were seen together
++                                      [5, 3, "on", [[0, 5]]],                # "others" never in a reply
++                                      [1, 6, "holding", [[20, 22]]]]}))      # spoon never in a reply
+         return resp("{}")
+ 
+ 
+@@ -111,27 +125,36 @@ def rels_of(traj):
+     return {(cats[s], p, cats[o]): spans for s, o, p, spans in g["relations_seconds"]}
+ 
+ 
+-def test_parser():
+-    prose, t, found = split_relation_list("Text here.\n\nRELATIONS:\n- a | on | b | 1-2\n* c | holding | d | ?\nnot a row\n")
+-    assert found and prose == "Text here.\n\n\nnot a row" and t == [["a", "on", "b", 1.0, 2.0], ["c", "holding", "d", None, None]], (prose, t)
+-    _, t, found = split_relation_list("x\n### RELATIONS\n| subject | predicate | object | start-end |\n| `a` | on | b | 3.5s to 7s |")
+-    assert found and t == [["a", "on", "b", 3.5, 7.0]], t
+-    _, t, found = split_relation_list("no list in this reply")
+-    assert not found and t == []
+-    txt = "**Relations:**\n- adult holding cup\n- cup on table\nMore prose."
+-    assert split_relation_list(txt) == (txt, [], False), "title-case heading must not be cut"
+-    prose, t, found = split_relation_list("Prose.\nRELATIONS:\na | on | b | 1-2\nLater I also saw a dog.")
+-    assert found and t == [["a", "on", "b", 1.0, 2.0]] and "Later I also saw a dog." in prose, (prose, t)
+-    txt = "Prose.\nRELATIONS:\nThe adult holds the cup.\na | on | b | 1-2"
+-    assert split_relation_list(txt) == (txt, [], False), "prose right after the header: leave untouched"
+-    _, t, found = split_relation_list("Prose.\nRELATIONS:\n```\na | on | b | 1-2\n```")
+-    assert found and t == [["a", "on", "b", 1.0, 2.0]], t
+-    print("parser ok")
++def test_units(tmp):
++    # never-seen-together check on its own
++    replies = ["A woman is holding a coffee cup. The cup is on the table.", "The adult picks up knives."]
++    st = [text_stems(r) for r in replies]
++    assert seen_together("woman", "table", st) and seen_together("adult", "knife", st)
++    assert not seen_together("woman", "knife", st) and not seen_together("woman", "spoon", st)
++    g = {"objects": [{"object_id": 1, "category": "woman"}, {"object_id": 2, "category": "table"},
++                     {"object_id": 3, "category": "knife"}],
++         "relations_seconds": [[1, 2, "next to", [[0, 4]]], [1, 3, "holding", [[1, 2], [1.5, 3]]]]}
++    out, rep = postprocess_graph(json.loads(json.dumps(g)), replies, duration=10, seen_check=True)
++    assert [r[2] for r in out["relations_seconds"]] == ["next to"] and rep["never_seen_together"] == [["woman", "holding", "knife"]]
++    out, rep = postprocess_graph(json.loads(json.dumps(g)), replies, duration=10, seen_check=False)
++    assert out["relations_seconds"][1][3] == [[1.0, 3.0]], "overlapping spans are merged, never widened"
++    out, rep = postprocess_graph(json.loads(json.dumps(g)), [], duration=10, seen_check=True)
++    assert len(out["relations_seconds"]) == 2, "no reply text: nothing removed"
++    # photo planner from scores: matched budget, both ends, two photos around each peak
++    times = [i + 0.5 for i in range(40)]
++    score = [0.05] * 40
++    score[12], score[30] = 0.9, 0.7
++    sel, info = plan_times_scores({"times": times, "score": score}, 0.0, 39.9, 8)
++    assert len(sel) == 8 and sel[0] == 0.0 and sel[-1] == 39.9, sel
++    assert any(abs(t - 12.0) < 1e-6 for t in sel) and any(abs(t - 30.0) < 1e-6 for t in sel) and any(abs(t - 31.0) < 1e-6 for t in sel), sel
++    sel, _ = plan_times_scores({"times": times, "score": [0.1] * 40}, 0.0, 39.9, 6)
++    assert len(sel) == 6, sel                      # flat scores: coverage + gap filling only
++    print("units ok")
+ 
+ 
+ def main():
+-    test_parser()
+     tmp = Path(tempfile.mkdtemp())
++    test_units(tmp)
+     video = tmp / "v.mp4"
+     make_video(video)
+     plan = ["ACTION: tool_call('overview')",
+@@ -143,80 +166,83 @@ def main():
+     a, traj, fake = run(video, {}, plan)
+     assert traj.final_answer, "ref run did not answer"
+     assert fake.calls.count("triplet_extract") == 3, fake.calls
+-    assert a.harness_log["post"] is None and a.harness_log["settings"]["base_v2"] is False
+-    assert all("RELATIONS:" not in p for p in fake.prompts["vlm"]), "ref prompts changed"
++    assert a.harness_log["post"] is None and a.harness_log["settings"]["base_v5"] is False
++    assert "Direction:" not in a.answer_log["prompt_full"], "ref answer prompt changed"
++    ov = [s for s in traj.steps if s.action.function_name == "overview"][0]
++    assert ov.extra["num_frames"] == 6, ov.extra["num_frames"]
+     r = rels_of(traj)
+-    assert r[("woman", "picks up", "knife")] == [[12.5, 13.5]], r
++    assert r[("woman", "picks up", "knife")] == [[12.5, 13.5]] and ("spoon" in str(r)), r
+     ref_calls = len(fake.calls)
+     print("ref ok; calls:", ref_calls, fake.calls)
+ 
+-    # (b) new base: relation list in the reply, no extraction call, time rule, honest focus
+-    a, traj, fake = run(video, {"base_v2": True}, plan)
++    # (b) version 5 base
++    a, traj, fake = run(video, {"base_v5": True}, plan)
+     hl = a.harness_log
+-    assert "triplet_extract" not in fake.calls, fake.calls
++    assert not any(c.startswith("triplet_extract") for c in fake.calls), fake.calls
+     assert len(fake.calls) == ref_calls - 3, (len(fake.calls), ref_calls)
+-    assert hl["relation_list"]["found"] == 3 and hl["relation_list"]["triplets"] == 6, hl["relation_list"]
++    ov = [s for s in traj.steps if s.action.function_name == "overview"][0]
++    assert ov.extra["num_frames"] == 8, ov.extra["num_frames"]
++    assert "Direction:" in a.answer_log["prompt_full"] and "'adult holding cup'" in a.answer_log["prompt_full"]
+     tool_msgs = [m["content"] for m in a.messages if m.get("role") == "tool"]
+-    assert not any("RELATIONS" in m for m in tool_msgs), "relation list leaked into the history"
+-    assert "| holds |" not in a.answer_log["prompt_full"]
+-    focus_msg = [m for m in tool_msgs if "'focus'" in m][0]
+-    assert "Focus looked only at 9.0s to 13.0s (you asked for 9.0s to 17.0s" in focus_msg, focus_msg[:300]
+-    assert hl["focus_clipped"] == 1
+-    assert any("cut to its first 4s" in p for p in fake.prompts["planner"])
+-    r = rels_of(traj)
+-    assert r[("woman", "picks up", "knife")] == [[10.5, 15.5]], r          # 12.5-13.5 widened by 2 s
+-    assert r[("woman", "holds", "coffee cup")] == [[0.0, 12.0]], r
+-    steps = [s for s in traj.steps if s.action.function_name == "skim"]
+-    assert steps[0].extra["reply_triplets_source"] == "reply_list"
+-    assert any(e["subject"] == "adult" and e["predicate"] == "picking" and len(e["steps"]) == 2 for e in a.ledger.to_json())
+-    print("base ok; calls:", len(fake.calls), "post:", {k: hl["post"][k] for k in ("relations_in", "relations_out")})
+-
+-    # (b2) a reply without the list: one fallback extraction call per such reply
+-    a, traj, fake = run(video, {"base_v2": True}, plan, with_list=False)
+-    assert a.harness_log["relation_list"]["missing"] == 3, a.harness_log["relation_list"]
+-    n_fb = a.harness_log["relation_list"]["fallback_extract_calls"]
+-    assert fake.calls.count("triplet_extract") == n_fb == 3, (fake.calls, n_fb)
+-    print("fallback ok;", n_fb, "fallback calls")
+-
+-    # (c) base + S1 static prior + S2 spatial evidence + S3 answer guard
+-    a, traj, fake = run(video, {"base_v2": True, "static_prior": True, "spatial_evidence": 3, "answer_guard": True}, plan)
+-    hl = a.harness_log
+-    r = rels_of(traj)
+-    assert ("woman", "dancing on", "table") not in r, "guard failed"
+-    assert any("dancing on" in str(x) for x in hl["answer_guard"]["guard_removed"])
+-    assert ("coffee cup", "on", "table") not in r, "S2 should drop 'on' seen 2x"
+-    assert hl["post"]["spatial_dropped"], hl["post"]
+-    a, traj, fake = run(video, {"base_v2": True, "static_prior": True, "spatial_evidence": 2}, plan)
++    assert any("Focus looked only at 9.0s to 13.0s (you asked for 9.0s to 17.0s" in m for m in tool_msgs)
++    assert hl["focus_clipped"] == 1 and any("cut to its first 4s" in p for p in fake.prompts["planner"])
+     r = rels_of(traj)
+-    assert r[("coffee cup", "on", "table")] == [[0.0, a.duration]], r     # S1: whole video
+-    print("S1/S2/S3 ok")
+-
+-    # (d) base + S4 focus checks: at most 2 one-call checks, never adds
+-    a, traj, fake = run(video, {"base_v2": True, "focus_check": 2}, plan)
++    assert r[("woman", "picks up", "knife")] == [[12.5, 13.5]], r        # times exactly as answered
++    assert r[("woman", "holds", "coffee cup")] == [[0.0, 10.0]], r
++    assert ("woman", "holding", "spoon") not in r and ("others", "on", "table") not in r, r
++    assert ("woman", "dancing on", "table") in r, "seen together once is enough: kept"
++    assert sorted(map(tuple, hl["post"]["never_seen_together"])) == [("others", "on", "table"), ("woman", "holding", "spoon")]
++    assert "graph_before_harness_post" in a.answer_log and len(a.reply_texts) == 3
++    print("v5 base ok; calls:", len(fake.calls), "removed:", hl["post"]["never_seen_together"])
++
++    # (c) v5 without the check
++    a, traj, fake = run(video, {"base_v5": True, "seen_check": False}, plan)
++    assert ("woman", "holding", "spoon") in rels_of(traj) and a.harness_log["post"] is None
++    print("v5 no check ok")
++
++    # (d) v5 + S4 new rules: short actions only, exact photo times, drop only on "no"
++    a, traj, fake = run(video, {"base_v5": True, "focus_check": 2}, plan)
+     hl = a.harness_log
+     assert fake.calls.count("focus_check") == 2, fake.calls
+     assert "planner" not in fake.calls[fake.calls.index("answer"):], "checks must not call the planner"
+-    acts = {tuple(c["relation"]): c["action"] for c in hl["post"]["focus_checks"]}
+-    assert acts[("woman", "dancing on", "table")] == "dropped relation", acts
+-    assert acts[("woman", "picks up", "knife")] == "re-timed", acts
++    acts = {tuple(c["relation"]): c for c in hl["post"]["focus_checks"]}
++    assert set(acts) == {("woman", "dancing on", "table"), ("woman", "picks up", "knife")}, acts.keys()
++    assert acts[("woman", "dancing on", "table")]["action"] == "dropped relation"
++    assert acts[("woman", "picks up", "knife")]["action"] == "re-timed"
+     r = rels_of(traj)
+     assert ("woman", "dancing on", "table") not in r
+-    s0, s1 = r[("woman", "picks up", "knife")][0]
+-    assert 9.0 < s0 < 10.0 and 15.0 < s1 < 16.0, (s0, s1)                 # 12-13 +- half gap, then +- 2 s
+-    assert len(r) <= 5 and hl["frames_sent_focus_checks"] == 16
+-    print("S4 ok;", acts)
+-
+-    # (e) base + S5 output rules + S10 definitions + scout frames
+-    a, traj, fake = run(video, {"base_v2": True, "output_rules": True, "predicate_definitions": True,
+-                                "frame_select": "scout", "scan_features": "pixels"}, plan)
+-    g = json.loads(traj.final_answer)
+-    assert not any(o["category"] == "others" for o in g["objects"])
+-    skim_prompt = [p for p in fake.prompts["vlm"] if "Segment Interval" in p][0]
+-    assert "Relation word guide" in skim_prompt and "Relation word guide" in a.answer_log["prompt_full"]
++    assert r[("woman", "picks up", "knife")] == [[12.0, 13.0]], r           # exact photos, no padding
++    assert hl["frames_sent_focus_checks"] == 24
++    print("v5 + S4 ok")
++
++    # (e) v5 + photos from a score file (S7 / S8), and the fallback when it is missing
++    sdir = tmp / "scores"
++    sdir.mkdir()
++    b = [0.05] * 40
++    b[12], b[30] = 0.9, 0.8
++    (sdir / "v.json").write_text(json.dumps({"video_id": "v", "fps": 1, "t0": 0.5, "boundary": b, "source": "test"}))
++    a, traj, fake = run(video, {"base_v5": True, "frame_select": "scores", "frame_scores_dir": str(sdir)}, plan)
++    ov = [s for s in traj.steps if s.action.function_name == "overview"][0]
++    ft = ov.extra["frame_times"]
++    assert ov.extra["num_frames"] == 8 and ft[0] == 0.0 and ft[-1] >= 39.0, ft
++    assert any(11.5 <= t <= 13.5 for t in ft) and any(29.0 <= t <= 31.5 for t in ft), ft
++    sk = [s for s in traj.steps if s.action.function_name == "skim"][0]
++    assert sk.extra["num_frames"] == 8 and any(11.5 <= t <= 13.5 for t in sk.extra["frame_times"]), sk.extra["frame_times"]
++    fc = [s for s in traj.steps if s.action.function_name == "focus"][0]
++    assert fc.extra["num_frames"] == 8, "focus photos unchanged"
++    assert a.harness_log["frame_scan"]["method"] == "scores" and not a.harness_log["frame_scan"]["missing"]
++    a, traj, fake = run(video, {"base_v5": True, "frame_select": "scores", "frame_scores_dir": str(tmp / "none")}, plan)
++    assert a.harness_log["frame_scan"]["missing"] and traj.final_answer
++    ov = [s for s in traj.steps if s.action.function_name == "overview"][0]
++    assert ov.extra["num_frames"] == 8
++    print("v5 + score-file photos ok:", ft)
++
++    # (f) scout photos (S7 starting point)
++    a, traj, fake = run(video, {"base_v5": True, "frame_select": "scout", "scan_features": "pixels"}, plan)
+     ov = [s for s in traj.steps if s.action.function_name == "overview"][0]
+     assert ov.extra["frame_times"][0] == 0.0 and ov.extra["frame_times"][-1] >= 39.0
+     assert any(11 <= t <= 15 or 29 <= t <= 32 for t in ov.extra["frame_times"]), "no busy frame chosen"
+-    print("S5/S10/scout ok")
++    print("scout ok")
+     print("ALL SMOKE TESTS PASSED")
+ 
+ 
+diff --git a/tools/harness/compare_runs.py b/tools/harness/compare_runs.py
+index f31e70b..eccd618 100644
+--- a/tools/harness/compare_runs.py
++++ b/tools/harness/compare_runs.py
+@@ -1,36 +1,56 @@
+ #!/usr/bin/env python3
+ """Compare harness runs against a reference run. No model calls.
+ 
+-Needs metrics_report.json in every run folder (made by report_metrics.py, see the runbook).
++Needs, in every run folder, metrics_report.json (report_metrics.py) and per video
++relation_diagnostics.json, scenegraph_raw.json and semantic_alignment.json (score_parallel.py).
+ 
+ Outputs (in --out):
+-  results.md / results.csv : one row per run: strict and lenient Triplet R@0.5 (macro over
+-      videos, as report_metrics.py), strict and lenient precision, paired differences vs the
+-      reference with a 95% bootstrap interval, frames, model calls, focus use, S4 checks,
+-      guard / S2 removals
+-  decision (harness v2 rule, docs/HARNESS_V2_PLAN.md):
+-      KEEP when  the lenient recall interval is above 0
+-            AND  strict recall is not significantly lower (its interval reaches 0 or above)
+-            AND  strict and lenient precision are not significantly lower
+-            AND  model calls rise by at most --max_extra_calls per video (default 2); a run
+-                 with more extra calls needs at least --points_per_extra_call (default 1)
+-                 lenient points per extra call (the old base, +9.5 calls for +3.7, fails this)
+-      otherwise DROP. Compare ref2 against ref first: that shows the run-to-run noise.
+-  frontier.png             : lenient recall per run in run order, kept runs joined
++  results.md / results.csv : one row per run:
++      - strict and lenient Triplet R@0.5 and precision (per-video averages, as report_metrics.py)
++      - F1 per video (lenient @0.5), with the paired difference vs the reference
++      - flip test (lenient @0.5): human relations that BECAME RIGHT and BECAME WRONG vs the
++        reference, and the sign-test p-value (how likely that split is by luck alone)
++      - wrong guesses per video (written relations that match no human relation), with the
++        paired difference
++      - frames, model calls, focus use, S4 checks, never-seen-together removals
++      - version 5 split (lenient labels, one-to-one matching, totals over all videos, tIoU
++        0.1 / 0.3 / 0.5): ACTION precision, recall and F1 (both must be high), and SPATIAL recall
++        (spatial precision is shown but not used: the human labels miss many true spatial
++        relations, so a "wrong" spatial guess is often right). Spatial words:
++        videoseek/harness/relation_kinds.py.
++  decision, --rule v5 (default, version 5 rule, docs/HARNESS_V2_PLAN.md part "Version 5"):
++      KEEP when  action F1 @0.5 is higher with its 95% interval above 0
++            AND  more human relations became right than wrong, beyond luck (sign test p < 0.05)
++            AND  spatial recall @0.5 is not lower (its interval reaches 0 or above)
++            AND  the same call budget as below.
++  --rule f1 (version 4 rule):
++      KEEP when  F1 per video is higher with its 95% interval above 0
++            AND  more human relations became right than wrong, beyond luck (sign test p < 0.05)
++            AND  wrong guesses per video did not go up (their interval reaches 0 or below)
++            AND  model calls rise by at most --max_extra_calls per video (default 2), or the F1
++                 gain is at least --points_per_extra_call (default 1) points per extra call
++      --rule recall: the earlier version 3 rule (lenient recall interval above 0, strict recall
++      and precision not significantly lower, same call budget on lenient recall).
++      Compare "ref2" against "ref" first: that is the luck level.
++  frontier.png             : F1 (or lenient recall) per run in run order, kept runs joined
+   recall_vs_frames.png     : lenient recall vs frames sent per video
+ 
+ Example:
+-  python -m tools.harness.compare_runs --reference output/dev/base \
+-      --runs output/dev/s1_static output/dev/s2_spatial3 --out output/harness/compare_switches
++  python -m tools.harness.compare_runs --reference output/dev4/base \\
++      --runs output/dev4/s1_static output/dev4/s9_frames2s --out output/harness/compare4_switches
+ """
+ import argparse
+ import csv
+ import json
++import math
+ import sys
+ from pathlib import Path
+ 
+ import numpy as np
+ 
++ROOT = Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(ROOT))
++
+ 
+ def per_video(run: Path, criterion: str, tiou=0.5):
+     rep = run / "metrics_report.json"
+@@ -42,15 +62,163 @@ def per_video(run: Path, criterion: str, tiou=0.5):
+         for r in v["rows"]:
+             if r["criterion"] == criterion and abs(float(r["tiou"]) - tiou) < 1e-6:
+                 npred = v["meta"].get("pred_relations") or 0
+-                out[vid] = {"recall": r["triplet_recall"] or 0.0, "matched": r["triplet_matched"],
+-                            "precision": (r["triplet_matched"] / npred) if npred else 0.0}
++                rec = r["triplet_recall"] or 0.0
++                prec = (r["triplet_matched"] / npred) if npred else 0.0
++                out[vid] = {"recall": rec, "matched": r["triplet_matched"], "precision": prec,
++                            "f1": (2 * prec * rec / (prec + rec)) if (prec + rec) else 0.0}
++    return out
++
++
++def relation_status(run: Path, tiou=0.5):
++    """{video: {"status": ["R"/"X" per human relation], "wrong": n, "pred": n}} (lenient labels).
++
++    "R" = some written relation has the same labels (as the judge accepted them) and time overlap
++    >= tiou. A written relation is a wrong guess when it matches no human relation that way."""
++    import report_metrics as RM
++    out = {}
++    for diag in sorted(run.glob("*/*/relation_diagnostics.json")):
++        vd = diag.parent
++        gts = []
++        for x in json.loads(diag.read_text()):
++            g = x["ground_truth"]
++            gts.append((str(g["subject"]).lower(), RM._norm_predicate(g["predicate"]), str(g["object"]).lower(),
++                        [tuple(s) for s in g["spans"]]))
++        raw = vd / "scenegraph_raw.json"
++        pred = RM._normalize_graph(json.loads(raw.read_text())) if raw.is_file() else []
++        al = RM.load_alignment(vd) or {}
++
++        def ok(kind, a, b):
++            return al.get((kind, a, b), "mismatch") != "mismatch"
++
++        def match(g, p):
++            return ok("object", g[0], p[0]) and ok("predicate", g[1], p[1]) and ok("object", g[2], p[2]) \
++                and RM.compute_tiou(g[3], p[3]) >= tiou
++
++        status = ["R" if any(match(g, p) for p in pred) else "X" for g in gts]
++        wrong = sum(1 for p in pred if not any(match(g, p) for g in gts))
++        out[vd.name] = {"status": status, "wrong": wrong, "pred": len(pred)}
+     return out
+ 
+ 
++TIOUS = (0.1, 0.3, 0.5)
++
++
++def _one_to_one(gts, preds, label_ok, tiou):
++    """Maximum one-to-one matching (augmenting paths), like report_metrics.py. pred index -> gt index."""
++    import report_metrics as RM
++    adj = {}
++    for gi, g in enumerate(gts):
++        hits = []
++        for pi, p in enumerate(preds):
++            if label_ok(g, p):
++                t = RM.compute_tiou(g[3], p[3])
++                if t >= tiou:
++                    hits.append((t, pi))
++        adj[gi] = [pi for _, pi in sorted(hits, reverse=True)]
++    p2g = {}
++
++    def assign(gi, seen):
++        for pi in adj[gi]:
++            if pi in seen:
++                continue
++            seen.add(pi)
++            if pi not in p2g or assign(p2g[pi], seen):
++                p2g[pi] = gi
++                return True
++        return False
++
++    for gi in range(len(gts)):
++        assign(gi, set())
++    return p2g
++
++
++def kind_counts(run: Path):
++    """{video: {tiou: {"action": [matched_gt, gt, matched_pred, pred], "spatial": [...]}}} (lenient labels)."""
++    import report_metrics as RM
++    from videoseek.harness.relation_kinds import kind
++    out = {}
++    for diag in sorted(run.glob("*/*/relation_diagnostics.json")):
++        vd = diag.parent
++        gts = []
++        for x in json.loads(diag.read_text()):
++            g = x["ground_truth"]
++            gts.append((str(g["subject"]).lower(), RM._norm_predicate(g["predicate"]), str(g["object"]).lower(),
++                        [tuple(s) for s in g["spans"]]))
++        raw = vd / "scenegraph_raw.json"
++        pred = RM._normalize_graph(json.loads(raw.read_text())) if raw.is_file() else []
++        al = RM.load_alignment(vd) or {}
++
++        def ok(kind_, a, b):
++            return al.get((kind_, a, b), "mismatch") != "mismatch"
++
++        def label_ok(g, p):
++            return ok("object", g[0], p[0]) and ok("predicate", g[1], p[1]) and ok("object", g[2], p[2])
++
++        res = {}
++        for t in TIOUS:
++            p2g = _one_to_one(gts, pred, label_ok, t)
++            gt_hit = set(p2g.values())
++            c = {"action": [0, 0, 0, 0], "spatial": [0, 0, 0, 0]}
++            for gi, g in enumerate(gts):
++                c[kind(g[1])][1] += 1
++                c[kind(g[1])][0] += int(gi in gt_hit)
++            for pi, p in enumerate(pred):
++                c[kind(p[1])][3] += 1
++                c[kind(p[1])][2] += int(pi in p2g)
++            res[t] = c
++        out[vd.name] = res
++    return out
++
++
++def kind_scores(counts: dict, vids, t, k):
++    """Totals over the videos: (precision, recall, F1) in %."""
++    mg = g = mp = p = 0
++    for v in vids:
++        c = counts[v][t][k]
++        mg, g, mp, p = mg + c[0], g + c[1], mp + c[2], p + c[3]
++    P = 100.0 * mp / p if p else 0.0
++    R = 100.0 * mg / g if g else 0.0
++    return P, R, (2 * P * R / (P + R) if P + R else 0.0)
++
++
++def paired_kind(ref_c, new_c, t, k, idx, n_boot=5000, seed=0):
++    """Paired bootstrap over videos of the difference in totals. idx: 0 = precision, 1 = recall, 2 = F1."""
++    vids = sorted(set(ref_c) & set(new_c))
++    if not vids:
++        return None
++    rng = np.random.default_rng(seed)
++    base = kind_scores(new_c, vids, t, k)[idx] - kind_scores(ref_c, vids, t, k)[idx]
++    boots = []
++    for _ in range(n_boot):
++        pick = [vids[i] for i in rng.integers(0, len(vids), size=len(vids))]
++        boots.append(kind_scores(new_c, pick, t, k)[idx] - kind_scores(ref_c, pick, t, k)[idx])
++    lo, hi = np.percentile(boots, [2.5, 97.5])
++    return {"videos": len(vids), "diff": base, "lo": lo, "hi": hi}
++
++
++def sign_p(b, c):
++    """Two-sided sign test: chance of a split at least this uneven if each flip were a coin toss."""
++    n = b + c
++    if n == 0:
++        return 1.0
++    k = max(b, c)
++    return min(1.0, 2 * sum(math.comb(n, i) for i in range(k, n + 1)) / 2 ** n)
++
++
++def flips(ref_st, new_st):
++    up = down = 0
++    for v in set(ref_st) & set(new_st):
++        a, b = ref_st[v]["status"], new_st[v]["status"]
++        if len(a) != len(b):
++            continue
++        up += sum(1 for x, y in zip(a, b) if x != "R" and y == "R")
++        down += sum(1 for x, y in zip(a, b) if x == "R" and y != "R")
++    return up, down, sign_p(up, down)
++
++
+ def run_logs(run: Path):
+-    """Per-video frames, model calls, focus use, S4 checks and removals from the saved logs."""
+-    frames, calls, focus, gate, removed, steps = [], [], [], [], [], []
+-    checks, spatial = [], []
++    """Per-video frames, model calls, focus use, S4 checks and never-seen-together removals."""
++    frames, calls, focus, removed, steps, checks = [], [], [], [], [], []
+     for traj in run.glob("*/*/trajectory.json"):
+         t = json.loads(traj.read_text())
+         st = t.get("steps", [])
+@@ -61,7 +229,7 @@ def run_logs(run: Path):
+             f += int(ex.get("num_frames") or 0)
+             c += len(ex.get("model_calls") or [])
+             act = s.get("action") or {}
+-            name = act.get("function", act.get("function_name"))
++            name = act.get("function", act.get("function_name")) if isinstance(act, dict) else None
+             fo += int(name == "focus" and not ex.get("harness_refused"))
+         frames.append(f)
+         calls.append(c)
+@@ -69,27 +237,24 @@ def run_logs(run: Path):
+         h = traj.parent / "harness_log.json"
+         if h.is_file():
+             hl = json.loads(h.read_text())
+-            gate.append(len(hl.get("answer_gate_refusals") or []))  # old base only
+-            removed.append(len(((hl.get("answer_guard") or {}).get("guard_removed")) or []))
+             post = hl.get("post") or {}
+             checks.append(len(post.get("focus_checks") or []))
+-            spatial.append(len(post.get("spatial_dropped") or []))
++            removed.append(len(post.get("never_seen_together") or []))
+             frames[-1] += int(hl.get("frames_sent_focus_checks") or 0)
+     mean = lambda x: round(float(np.mean(x)), 2) if x else None  # noqa: E731
+     return {"frames": mean(frames), "model_calls": mean(calls), "focus": mean(focus), "steps": mean(steps),
+-            "gate_refusals": mean(gate), "guard_removed": mean(removed), "focus_checks": mean(checks),
+-            "spatial_dropped": mean(spatial), "videos_logged": len(frames)}
++            "seen_removed": mean(removed), "focus_checks": mean(checks), "videos_logged": len(frames)}
+ 
+ 
+-def paired(ref: dict, new: dict, key="recall", n_boot=10000, seed=0):
++def paired(ref: dict, new: dict, key="recall", n_boot=10000, seed=0, scale=100.0):
+     vids = sorted(set(ref) & set(new))
+     if not vids:
+         return None
+-    d = np.array([new[v][key] - ref[v][key] for v in vids])
++    d = np.array([new[v][key] - ref[v][key] for v in vids], dtype=float)
+     rng = np.random.default_rng(seed)
+     boots = d[rng.integers(0, len(d), size=(n_boot, len(d)))].mean(1)
+     lo, hi = np.percentile(boots, [2.5, 97.5])
+-    return {"videos": len(vids), "diff": 100 * d.mean(), "lo": 100 * lo, "hi": 100 * hi}
++    return {"videos": len(vids), "diff": scale * d.mean(), "lo": scale * lo, "hi": scale * hi}
+ 
+ 
+ def main():
+@@ -97,10 +262,12 @@ def main():
+     ap.add_argument("--reference", required=True)
+     ap.add_argument("--runs", nargs="+", required=True)
+     ap.add_argument("--out", default="output/harness/compare")
++    ap.add_argument("--rule", default="v5", choices=["v5", "f1", "recall"],
++                    help="v5 = version 5 rule (default: action F1 up, flips beyond luck, spatial recall not lower); f1 = version 4 rule; recall = version 3 rule")
+     ap.add_argument("--max_extra_calls", type=float, default=2.0,
+                     help="KEEP needs model calls per video <= reference + this ...")
+     ap.add_argument("--points_per_extra_call", type=float, default=1.0,
+-                    help="... or at least this many lenient recall points per extra call")
++                    help="... or at least this many points (F1, or lenient recall with --rule recall) per extra call")
+     args = ap.parse_args()
+     out = Path(args.out)
+     out.mkdir(parents=True, exist_ok=True)
+@@ -108,33 +275,84 @@ def main():
+     ref = Path(args.reference)
+     R = {c: per_video(ref, c) for c in ("strict", "lenient")}
+     ref_logs = run_logs(ref)
+-    fmt = lambda p: f"{p['diff']:+.1f} [{p['lo']:+.1f}, {p['hi']:+.1f}]" if p else None  # noqa: E731
++    ref_st = relation_status(ref)
++    ref_kc = kind_counts(ref)
++    fmt = lambda p, nd=1: f"{p['diff']:+.{nd}f} [{p['lo']:+.{nd}f}, {p['hi']:+.{nd}f}]" if p else None  # noqa: E731
+     mean_pct = lambda d, k: round(100 * np.mean([d[v][k] for v in d]), 1) if d else None  # noqa: E731
+     rows = []
+-    for run in [ref] + [Path(r) for r in args.runs]:
++    kind_rows = {}
++    all_runs = [ref] + [Path(r) for r in args.runs]
++    names = [r.name for r in all_runs]
++
++    def label(run):  # folder name, or parent/name when two runs share a name
++        return run.name if names.count(run.name) == 1 else f"{run.parent.name}/{run.name}"
++
++    for run in all_runs:
+         S, L = per_video(run, "strict"), per_video(run, "lenient")
++        st = ref_st if run == ref else relation_status(run)
++        kc = ref_kc if run == ref else kind_counts(run)
++        kv = sorted(kc)
++        for t in TIOUS:
++            aP, aR, aF = kind_scores(kc, kv, t, "action")
++            sP, sR, _ = kind_scores(kc, kv, t, "spatial")
++            row_kind = {f"action_P@{t}": round(aP, 1), f"action_R@{t}": round(aR, 1), f"action_F1@{t}": round(aF, 1),
++                        f"spatial_R@{t}": round(sR, 1), f"spatial_P@{t}": round(sP, 1)}
++            kind_rows.setdefault(label(run), {}).update(row_kind)
+         common = sorted(set(S) & set(R["strict"]))
+-        row = {"run": run.name, "videos": len(S),
++        row = {"run": label(run), "videos": len(S),
+                "strict_R@0.5": mean_pct(S, "recall"), "lenient_R@0.5": mean_pct(L, "recall"),
+-               "strict_precision": mean_pct(S, "precision"), "lenient_precision": mean_pct(L, "precision")}
++               "strict_precision": mean_pct(S, "precision"), "lenient_precision": mean_pct(L, "precision"),
++               "F1": mean_pct(L, "f1"),
++               "wrong_guesses": round(float(np.mean([x["wrong"] for x in st.values()])), 1) if st else None,
++               "written": round(float(np.mean([x["pred"] for x in st.values()])), 1) if st else None}
++        row.update(kind_rows[label(run)])
+         row.update(run_logs(run) if run != ref else ref_logs)
+         if run != ref:
+             pl, ps = paired(R["lenient"], L), paired(R["strict"], S)
+             pps, ppl = paired(R["strict"], S, key="precision"), paired(R["lenient"], L, key="precision")
++            pf = paired(R["lenient"], L, key="f1")
++            pw = paired(ref_st, st, key="wrong", scale=1.0)
++            up, down, p = flips(ref_st, st)
+             row["lenient_diff"], row["strict_diff"] = fmt(pl), fmt(ps)
+             row["precision_diff_strict"], row["precision_diff_lenient"] = fmt(pps), fmt(ppl)
++            row["F1_diff"] = fmt(pf)
++            row["wrong_guesses_diff"] = fmt(pw)
++            row["became_right"], row["became_wrong"], row["flip_p"] = up, down, float(f"{p:.2g}")
++            row["flips"] = f"+{up} / -{down} (p={p:.2g})"
+             extra = None
+             if row.get("model_calls") is not None and ref_logs.get("model_calls") is not None:
+                 extra = round(row["model_calls"] - ref_logs["model_calls"], 2)
+             row["extra_calls"] = extra
++            paf = paired_kind(ref_kc, kc, 0.5, "action", 2)
++            psr = paired_kind(ref_kc, kc, 0.5, "spatial", 1)
++            row["action_F1_diff"] = fmt(paf)
++            row["spatial_R_diff"] = fmt(psr)
+             reasons = []
+-            if not (pl and pl["lo"] > 0):
+-                reasons.append("lenient interval not above 0")
+-            if not (ps and ps["hi"] >= 0):
+-                reasons.append("strict recall lower")
+-            if not (pps and pps["hi"] >= 0) or not (ppl and ppl["hi"] >= 0):
+-                reasons.append("precision lower")
+-            if extra is not None and extra > args.max_extra_calls and not (pl and pl["diff"] >= args.points_per_extra_call * extra):
++            if args.rule == "v5":
++                if not (paf and paf["lo"] > 0):
++                    reasons.append("action F1 interval not above 0")
++                if not (up > down and p < 0.05):
++                    reasons.append("flips not beyond luck")
++                if psr and psr["hi"] < 0:
++                    reasons.append("spatial recall lower")
++                gain = paf["diff"] if paf else 0.0
++            elif args.rule == "f1":
++                if not (pf and pf["lo"] > 0):
++                    reasons.append("F1 interval not above 0")
++                if not (up > down and p < 0.05):
++                    reasons.append("flips not beyond luck")
++                if pw and pw["lo"] > 0:
++                    reasons.append("more wrong guesses")
++                gain = pf["diff"] if pf else 0.0
++            else:
++                if not (pl and pl["lo"] > 0):
++                    reasons.append("lenient interval not above 0")
++                if not (ps and ps["hi"] >= 0):
++                    reasons.append("strict recall lower")
++                if not (pps and pps["hi"] >= 0) or not (ppl and ppl["hi"] >= 0):
++                    reasons.append("precision lower")
++                gain = pl["diff"] if pl else 0.0
++            if extra is not None and extra > args.max_extra_calls and gain < args.points_per_extra_call * extra:
+                 reasons.append(f"+{extra} calls per video")
+             row["decision"] = "KEEP" if not reasons else "DROP"
+             row["why"] = "; ".join(reasons)
+@@ -148,23 +366,39 @@ def main():
+         w = csv.DictWriter(f, fieldnames=keys)
+         w.writeheader()
+         w.writerows(rows)
+-    show = ["run", "videos", "strict_R@0.5", "lenient_R@0.5", "strict_precision", "lenient_precision",
+-            "lenient_diff", "strict_diff", "precision_diff_strict", "precision_diff_lenient",
+-            "model_calls", "extra_calls", "frames", "focus", "focus_checks", "guard_removed", "spatial_dropped",
+-            "decision", "why"]
++    show = ["run", "videos", "action_P@0.5", "action_R@0.5", "action_F1@0.5", "action_F1_diff",
++            "spatial_R@0.5", "spatial_R_diff", "spatial_P@0.5", "F1", "F1_diff", "flips", "wrong_guesses", "wrong_guesses_diff", "written",
++            "lenient_R@0.5", "lenient_diff", "strict_R@0.5", "strict_diff", "lenient_precision", "precision_diff_lenient",
++            "strict_precision", "precision_diff_strict", "model_calls", "extra_calls", "frames", "focus", "focus_checks",
++            "seen_removed", "decision", "why"]
+     md = ["| " + " | ".join(show) + " |", "|" + "---|" * len(show)]
+     md += ["| " + " | ".join("" if r.get(k) is None else str(r.get(k)) for k in show) + " |" for r in rows]
++    rule_txt = ("KEEP (rule v5) = action F1 @0.5 up with its interval above 0, more relations became right than "
++                "wrong beyond luck (p < 0.05), spatial recall @0.5 not lower, " if args.rule == "v5" else
++                "KEEP (rule f1) = F1 per video up with its interval above 0, more relations became right than wrong "
++                "beyond luck (p < 0.05), wrong guesses not up, " if args.rule == "f1" else
++                "KEEP (rule recall) = lenient interval above 0, strict recall and precision not significantly lower, ")
+     (out / "results.md").write_text("\n".join(md) + "\n\nDiffs are paired over the same videos, 95% bootstrap interval. "
+-                                    "KEEP = lenient interval above 0, strict recall and precision not significantly lower, "
+-                                    f"at most +{args.max_extra_calls:g} calls per video, or >= {args.points_per_extra_call:g} lenient point per extra call.\n")
+-    print("\n".join(md))
++                                    + rule_txt + f"at most +{args.max_extra_calls:g} calls per video, or >= "
++                                    f"{args.points_per_extra_call:g} point per extra call.\n")
++    kmd = ["", "Action / spatial split at every tIoU (lenient labels, totals over the videos):", "",
++           "| run | " + " | ".join(f"action P/R/F1 @{t}" for t in TIOUS) + " | " + " | ".join(f"spatial R (P) @{t}" for t in TIOUS) + " |",
++           "|---|" + "---|" * (2 * len(TIOUS))]
++    for r in rows:
++        kr = kind_rows[r["run"]]
++        kmd.append(f"| {r['run']} | " + " | ".join(f"{kr[f'action_P@{t}']}/{kr[f'action_R@{t}']}/{kr[f'action_F1@{t}']}" for t in TIOUS)
++                   + " | " + " | ".join(f"{kr[f'spatial_R@{t}']} ({kr[f'spatial_P@{t}']})" for t in TIOUS) + " |")
++    with open(out / "results.md", "a") as f:
++        f.write("\n".join(kmd) + "\n")
++    print("\n".join(md + kmd))
+ 
+     try:
+         import matplotlib
+         matplotlib.use("Agg")
+         import matplotlib.pyplot as plt
++        ykey = {"v5": "action_F1@0.5", "f1": "F1"}.get(args.rule, "lenient_R@0.5")
+         names = [r["run"] for r in rows]
+-        y = [r["lenient_R@0.5"] or 0 for r in rows]
++        y = [r[ykey] or 0 for r in rows]
+         fig, ax = plt.subplots(figsize=(max(5, 0.9 * len(rows)), 3.2))
+         ax.scatter(range(len(rows)), y, c=["#2a6" if r["decision"] in ("KEEP", "reference") else "#999" for r in rows])
+         best, fx, fy = -1, [], []
+@@ -176,7 +410,7 @@ def main():
+         ax.step(fx, fy, where="post", color="#2a6")
+         ax.set_xticks(range(len(rows)))
+         ax.set_xticklabels(names, rotation=30, ha="right", fontsize=7)
+-        ax.set_ylabel("lenient Triplet R@0.5 (%)")
++        ax.set_ylabel(f"{ykey} (%)")
+         ax.set_title("Frontier (green = kept)")
+         fig.tight_layout()
+         fig.savefig(out / "frontier.png", dpi=150)
+diff --git a/tools/harness/convert_to_pvsg_format.py b/tools/harness/convert_to_pvsg_format.py
+new file mode 100644
+index 0000000..812a81f
+--- /dev/null
++++ b/tools/harness/convert_to_pvsg_format.py
+@@ -0,0 +1,145 @@
++#!/usr/bin/env python3
++"""Turn VidOR or ImageNet-VidVRD annotations into the PVSG file layout, so the agent
++(evaluate_pvsg_benchmark.py) and the scorers (score_parallel.py, report_metrics.py) run on them
++unchanged. No model calls.
++
++Which videos: the tuning and test videos of the S8 split manifest (s8_frame_scorer/splits;
++use manifest_final.csv, i.e. after the near-duplicate check). Split names written:
++  vidor : tune (all 300 held-out train videos), tune40 (the fixed 40 for agent runs),
++          test (VidOR val minus PVSG), test200 (the fixed random 200 for the final agent test)
++  vidvrd: tune (100 held-out train videos), tune40, test (the 200 test videos)
++Training videos of the frame scorer are NOT written (the agent never runs on them).
++
++Times: VidOR/VidVRD end_fid is EXCLUSIVE; PVSG ends are inclusive and the scorers read a span
++as (start / fps, (end + 1) / fps). So [begin_fid, end_fid) is written as [begin_fid, end_fid - 1]
++with meta fps = the video's own fps: the scored seconds are exactly begin/fps .. end/fps.
++
++Output:
++  <out_root>/<dataset>/videos/<video id>.mp4   (symlinks to the real files; VidOR "0001/2401075277"
++                                                 becomes "0001_2401075277", as in PVSG)
++  <out_root>/<dataset>_gt.json                 {"objects": {"thing": [...], "stuff": []},
++                                                 "relations": [...], "split": {...}, "data": [...]}
++
++Example (VidOR):
++  python -m tools.harness.convert_to_pvsg_format --dataset vidor \\
++      --ann_root /data/vidor/annotation --video_root /data/vidor/video \\
++      --manifest s8_out/splits/manifest_final.csv --out_root ./datasets_v5
++  python evaluate_pvsg_benchmark.py --dataset_root ./datasets_v5 --gt_file ./datasets_v5/vidor_gt.json \\
++      --datasets vidor --split tune40 --base_v5 ...
++"""
++import argparse
++import csv
++import json
++import os
++import sys
++from collections import defaultdict
++from pathlib import Path
++
++
++def safe_id(video_id: str) -> str:
++    return str(video_id).replace("/", "_")
++
++
++def norm_pred(p) -> str:
++    return " ".join(str(p).replace("_", " ").replace("-", " ").split()).lower()
++
++
++def ann_path(dataset, ann_root: Path, video_id: str, role: str):
++    if dataset == "vidor":
++        sub = "training" if role == "tune" else "validation"
++        p = ann_root / sub / f"{video_id}.json"
++        if not p.is_file():  # try the other folder
++            p = ann_root / ("validation" if sub == "training" else "training") / f"{video_id}.json"
++        return p
++    sub = "train" if role == "tune" else "test"
++    p = ann_root / sub / f"{video_id}.json"
++    return p if p.is_file() else ann_root / ("test" if sub == "train" else "train") / f"{video_id}.json"
++
++
++def video_path(dataset, video_root: Path, video_id: str, ann: dict):
++    if dataset == "vidor":
++        rel = ann.get("video_path") or f"{video_id}.mp4"
++        return video_root / rel
++    return video_root / f"{video_id}.mp4"
++
++
++def convert_record(ann: dict, vid: str):
++    fps = float(ann.get("fps") or 30.0)
++    n = int(ann.get("frame_count") or 0)
++    objects = [{"object_id": int(o["tid"]), "category": str(o["category"]).replace("_", " ").lower(), "is_thing": True}
++               for o in ann.get("subject/objects", [])]
++    spans = defaultdict(list)
++    for r in ann.get("relation_instances", []):
++        b, e = int(r["begin_fid"]), int(r["end_fid"])
++        if e <= b:
++            continue
++        spans[(int(r["subject_tid"]), int(r["object_tid"]), norm_pred(r["predicate"]))].append([b, e - 1])
++    relations = [[s, o, p, sorted(v)] for (s, o, p), v in sorted(spans.items())]
++    meta = {"fps": fps, "num_frames": n, "width": ann.get("width"), "height": ann.get("height"),
++            "duration": round(n / fps, 2) if fps else None}
++    return {"video_id": safe_id(vid), "meta": meta, "objects": objects, "relations": relations}
++
++
++def main():
++    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    ap.add_argument("--dataset", required=True, choices=["vidor", "vidvrd"])
++    ap.add_argument("--ann_root", required=True, help="vidor: folder with training/ and validation/; vidvrd: folder with train/ and test/")
++    ap.add_argument("--video_root", required=True, help="vidor: the video/ folder (FFFF/VVVV.mp4); vidvrd: folder with <id>.mp4")
++    ap.add_argument("--manifest", required=True, help="manifest_final.csv from the S8 split step")
++    ap.add_argument("--out_root", required=True)
++    ap.add_argument("--copy", action="store_true", help="copy the videos instead of symlinking")
++    args = ap.parse_args()
++
++    ds = args.dataset
++    ann_root, video_root, out_root = Path(args.ann_root), Path(args.video_root), Path(args.out_root)
++    rows = [r for r in csv.DictReader(open(args.manifest)) if r["dataset"] == ds and r["role"] in ("tune", "test")]
++    if not rows:
++        sys.exit(f"no tune/test rows for {ds} in {args.manifest}")
++    vdir = out_root / ds / "videos"
++    vdir.mkdir(parents=True, exist_ok=True)
++
++    split = defaultdict(list)
++    data, objs, preds, missing = [], set(), set(), []
++    for r in sorted(rows, key=lambda x: x["video_id"]):
++        vid, role = r["video_id"], r["role"]
++        ap_ = ann_path(ds, ann_root, vid, role)
++        if not ap_.is_file():
++            missing.append(f"{vid}: no annotation {ap_}")
++            continue
++        ann = json.loads(ap_.read_text())
++        src = video_path(ds, video_root, vid, ann)
++        if not src.is_file():
++            missing.append(f"{vid}: no video {src}")
++            continue
++        dst = vdir / f"{safe_id(vid)}.mp4"
++        if not dst.exists():
++            if args.copy:
++                import shutil
++                shutil.copy2(src, dst)
++            else:
++                os.symlink(src.resolve(), dst)
++        rec = convert_record(ann, vid)
++        data.append(rec)
++        objs.update(o["category"] for o in rec["objects"])
++        preds.update(x[2] for x in rec["relations"])
++        split[role].append(rec["video_id"])
++        if r.get("agent_tune") == "1":
++            split["tune40"].append(rec["video_id"])
++        if r.get("agent_test") == "1":
++            split["test200" if ds == "vidor" else "test"].append(rec["video_id"])
++    if ds == "vidvrd":
++        split["test"] = sorted(set(split["test"]))
++    gt = {"objects": {"thing": sorted(objs), "stuff": []}, "relations": sorted(preds),
++          "split": {ds: {k: sorted(v) for k, v in split.items()}}, "data": data,
++          "source": f"{ds} converted by tools/harness/convert_to_pvsg_format.py (end_fid exclusive -> inclusive)"}
++    gt_path = out_root / f"{ds}_gt.json"
++    gt_path.write_text(json.dumps(gt), encoding="utf-8")
++    print(f"wrote {gt_path}: {len(data)} videos, {len(objs)} object words, {len(preds)} relation words")
++    print("splits:", {k: len(v) for k, v in gt["split"][ds].items()})
++    if missing:
++        (out_root / f"{ds}_missing.txt").write_text("\n".join(missing) + "\n")
++        print(f"{len(missing)} videos skipped (see {out_root / f'{ds}_missing.txt'})")
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/tools/harness/coverage_check.py b/tools/harness/coverage_check.py
+index 2c3b2db..ad8f6f3 100644
+--- a/tools/harness/coverage_check.py
++++ b/tools/harness/coverage_check.py
+@@ -1,19 +1,17 @@
+ #!/usr/bin/env python3
+-"""Stage 0: offline frame coverage. No model calls, no API cost.
++"""Offline photo coverage for the overview and skim photo choice. No model calls, no API cost.
+ 
+-Question: with the SAME number of frames, which method puts at least one frame inside more
+-human relations? Split by relation length (short < 4.6 s / long) and by where the relation is
+-(start / middle / end third of the video), because Test 1 showed never-seen misses are
+-concentrated in short relations (30%) and in the start (15%) and end (19%) thirds (middle 4%).
++Question: with the SAME number of photos, which method puts at least one photo inside more human
++relations, and how close does a photo come to each start and end? Split by relation length
++(short < 4.6 s / long), by kind (action / spatial) and by where the relation is (start / middle /
++end third), because the misses are concentrated in short relations and at the start and end.
+ 
+-Methods: uniform (evenly spaced, like today), scout (busy score), learned (needs --frame_scorer;
+-counted only on dev videos, because the scorer was trained on the rest).
++Methods: uniform (evenly spaced, like today), scout (hand-made change peaks), scores (per-second
++score files of S7 or S8, --frame_scores_dir; only the videos that have a file are counted).
+ 
+-Example:
+-  python -m tools.harness.coverage_check --dataset_root ./datasets \
+-      --gt_file "./datasets/PVSG dataset.json" --split train \
+-      --dev_run output/interp40_base --frame_scorer output/harness/frame_scorer.json \
+-      --budgets 8,16,24,32 --out output/harness/coverage
++Example (dev80 = the tuning set; never run this on the test videos while choosing):
++  python -m tools.harness.coverage_check --dataset_root ./datasets --gt_file "./datasets/PVSG dev80.json" \
++      --split dev80 --frame_scores_dir s8_out/scores/stage_final --budgets 8,16,24 --out output/harness/coverage5
+ """
+ import argparse
+ import csv
+@@ -25,8 +23,9 @@ from pathlib import Path
+ import numpy as np
+ 
+ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+-from tools.harness.common import SHORT_SECONDS, cached_base_scan, dev_ids_from_run, find_videos, load_gt  # noqa: E402
+-from videoseek.harness.frames import finish_scan, load_scorer, plan_times  # noqa: E402
++from tools.harness.common import SHORT_SECONDS, cached_base_scan, find_videos, load_gt  # noqa: E402
++from videoseek.harness.frames import finish_scan, load_score_scan, plan_times, plan_times_scores  # noqa: E402
++from videoseek.harness.relation_kinds import kind  # noqa: E402
+ 
+ 
+ def uniform_times(duration, n):
+@@ -48,82 +47,83 @@ def main():
+     ap.add_argument("--dataset_root", default="./datasets")
+     ap.add_argument("--gt_file", default="./datasets/PVSG dataset.json")
+     ap.add_argument("--datasets", default="vidor,epic_kitchen,ego4d")
+-    ap.add_argument("--split", default="train")
+-    ap.add_argument("--dev_run", required=True, help="finished run with the 40 dev videos (e.g. output/interp40_base)")
+-    ap.add_argument("--frame_scorer", default=None)
++    ap.add_argument("--split", default="dev80")
++    ap.add_argument("--frame_scores_dir", default=None, help="score files <video_id>.json (S7 or S8)")
++    ap.add_argument("--scores_name", default="scores", help="name of the scores method in the table")
+     ap.add_argument("--budgets", default="8,16,24,32", help="frames per video to compare at")
+     ap.add_argument("--scan_features", default="auto", choices=["auto", "clip", "pixels"])
+     ap.add_argument("--cache_dir", default="output/harness/scan_cache")
+     ap.add_argument("--out", default="output/harness/coverage")
+     args = ap.parse_args()
+-    if args.split == "val":
+-        sys.exit("Stage 0 runs on train only")
++    if args.split in ("val", "test"):
++        sys.exit("coverage is for choosing: run it on a tuning split, never on the final test")
+ 
+     gt_data, gt = load_gt(args.gt_file)
+-    dev = dev_ids_from_run(args.dev_run)
+     vids = find_videos(args.dataset_root, gt_data, args.datasets.split(","), args.split)
+-    scorer = load_scorer(args.frame_scorer) if args.frame_scorer else None
+     budgets = [int(x) for x in args.budgets.split(",")]
+-    methods = ["uniform", "scout"] + (["learned"] if scorer else [])
++    methods = ["uniform", "scout"] + ([args.scores_name] if args.frame_scores_dir else [])
+ 
+     # counts[(subset, method, budget, group)] = [covered, total]
+-    counts = defaultdict(lambda: [0, 0])
++    counts = defaultdict(lambda: [0, 0, 0.0])
+     for i, (ds, vid, path) in enumerate(vids, 1):
+         rels = gt.get(vid, {}).get("relations", [])
+         if not rels:
+             continue
+         base = cached_base_scan(path, args.cache_dir, args.scan_features)
+         dur = base["duration"]
+-        subset = "dev" if vid in dev else "rest"
+-        scans = {"scout": finish_scan(base, "scout")}
+-        if scorer:
+-            scans["learned"] = finish_scan(base, "learned", scorer=scorer)
++        scout = finish_scan(base, "scout")
++        sc = load_score_scan(args.frame_scores_dir, vid, dur) if args.frame_scores_dir else None
++        has_scores = sc is not None and sc.get("method") == "scores"
+         for n in budgets:
+             chosen = {"uniform": uniform_times(dur, n)}
+-            for m, sc in scans.items():
+-                chosen[m], _ = plan_times(sc, 0.0, dur, n, "overview")
++            chosen["scout"], _ = plan_times(scout, 0.0, dur, n, "overview")
++            if has_scores:
++                chosen[args.scores_name], _ = plan_times_scores(sc, 0.0, dur, n)
+             for m in methods:
+-                if m == "learned" and subset != "dev":
+-                    continue  # in-sample for the scorer: not reported
+-                for s, p, o, spans in rels:
++                if m not in chosen:
++                    continue
++                for s_, p, o, spans in rels:
+                     groups = ["all", "short" if sum(b - a for a, b in spans) < SHORT_SECONDS else "long",
+-                              third(spans, dur) + " third", ds]
++                              kind(p), third(spans, dur) + " third", ds]
+                     hit = covered(spans, chosen[m])
++                    # nearest photo to each start and end (seconds)
++                    ends = [x for a, b in spans for x in (a, b)]
++                    dist = float(np.mean([min(abs(x - t) for t in chosen[m]) for x in ends]))
+                     for g in groups:
+-                        for sub in (subset, "all"):
+-                            if m == "learned" and sub == "all":
+-                                continue
++                        for sub in (("scored" if has_scores else "no_scores"), "all"):
+                             c = counts[(sub, m, n, g)]
+                             c[0] += int(hit)
+                             c[1] += 1
++                            c[2] += dist
+         if i % 25 == 0:
+             print(f"  {i}/{len(vids)} videos")
+ 
+     out = Path(args.out)
+     out.mkdir(parents=True, exist_ok=True)
+     rows = [{"subset": k[0], "method": k[1], "frames": k[2], "group": k[3], "covered": v[0], "relations": v[1],
+-             "coverage_pct": round(100 * v[0] / v[1], 1) if v[1] else None} for k, v in sorted(counts.items())]
++             "coverage_pct": round(100 * v[0] / v[1], 1) if v[1] else None,
++             "mean_s_to_nearest_photo": round(v[2] / v[1], 2) if v[1] else None} for k, v in sorted(counts.items())]
+     with open(out / "coverage.csv", "w", newline="") as f:
+         w = csv.DictWriter(f, fieldnames=list(rows[0]))
+         w.writeheader()
+         w.writerows(rows)
+ 
+-    # short markdown summary: dev subset, all groups, every budget
+-    groups = ["all", "short", "long", "start third", "middle third", "end third"]
+-    lines = ["# Stage 0: frame coverage (% of human relations with >= 1 frame inside)", ""]
+-    for sub in ("dev", "all"):
+-        ms = [m for m in methods if not (m == "learned" and sub == "all")]
+-        lines += [f"## {sub} videos", "", "| frames | method | " + " | ".join(groups) + " |",
++    # short markdown summary: videos with score files (all videos if no scores), every budget
++    groups = ["all", "short", "long", "action", "spatial", "start third", "middle third", "end third"]
++    lines = ["# Photo coverage (% of human relations with >= 1 photo inside; in brackets: mean seconds "
++             "from a start/end to the nearest photo)", ""]
++    subs = ["scored"] if args.frame_scores_dir else ["all"]
++    for sub in subs:
++        lines += [f"## {sub} videos", "", "| photos | method | " + " | ".join(groups) + " |",
+                   "|---|---|" + "---|" * len(groups)]
+         for n in budgets:
+-            for m in ms:
++            for m in methods:
+                 vals = []
+                 for g in groups:
+                     c = counts.get((sub, m, n, g))
+-                    vals.append(f"{100 * c[0] / c[1]:.1f}" if c and c[1] else "-")
++                    vals.append(f"{100 * c[0] / c[1]:.1f} ({c[2] / c[1]:.1f})" if c and c[1] else "-")
+                 lines.append(f"| {n} | {m} | " + " | ".join(vals) + " |")
+         lines.append("")
+-    lines.append(f"scan features: {sorted({cached_base_scan(p, args.cache_dir, args.scan_features).get('features') for _, _, p in vids[:3]})}")
+     (out / "coverage.md").write_text("\n".join(lines))
+     print("\n".join(lines))
+     print("saved", out / "coverage.csv")
+diff --git a/tools/harness/replay_post.py b/tools/harness/replay_post.py
+index a5a1ade..5e12f0c 100644
+--- a/tools/harness/replay_post.py
++++ b/tools/harness/replay_post.py
+@@ -1,22 +1,24 @@
+ #!/usr/bin/env python3
+-"""Replay the code-only final-graph rules on a finished run. No model calls, no judge calls.
++"""Replay the version 5 never-seen-together check on a finished run. No model calls, no judge.
+ 
+-S1 (--static_prior), S2 (--spatial_evidence N) and the base time rule (--time_pad) only change
+-the final graph AFTER the answer step. So applying them to a finished run gives exactly what a
+-new agent run with the same answers would give, at no cost. The relation labels do not change
+-(relations are only removed or re-timed), so each video's saved semantic_alignment.json still
+-covers every label pair and report_metrics.py can score the copy without the judge.
++The check only changes the final graph AFTER the answer step (it removes relations, never adds
++or re-times), so applying it to a finished run gives exactly what a new run with the same answers
++would give, at no cost. The relation labels do not change, so each video's saved
++semantic_alignment.json still covers every label pair and report_metrics.py can score the copy
++without the judge.
+ 
+-The copy keeps the source run's trajectories (so model calls and frames stay those of the
+-source run). It removes the stale evaluation.json / relation_diagnostics.json / metrics_report.json.
++Uses: (a) the check on Aditi's ref run or any older run; (b) a --base_v5 run WITHOUT the check
++(--seen_check off), instead of a second agent run.
++
++The copy keeps the source run's trajectories (model calls and photos stay those of the source
++run). It removes the stale evaluation.json and metrics_report.json, and keeps only the human
++labels ("ground_truth") in relation_diagnostics.json (compare_runs.py needs them for the flip test).
++A run made with S4 (--focus_check) cannot be replayed: its checks were model calls.
+ 
+ Examples:
+-  # S1 and S2 on the new base run
+-  python -m tools.harness.replay_post --run output/dev/base --out output/dev/s1_static --gt_file "./datasets/PVSG dev80.json" --static_prior
+-  python -m tools.harness.replay_post --run output/dev/base --out output/dev/s2_spatial3 --gt_file "./datasets/PVSG dev80.json" --spatial_evidence 3
+-  # the base time rule alone on Aditi's ref run (the offline check behind the new base)
+-  python -m tools.harness.replay_post --run output/dev/ref --out output/dev/ref_pad2 --gt_file "./datasets/PVSG dev80.json" --time_pad 2
+-  python report_metrics.py --pred_dir output/dev/s1_static --gt_file "./datasets/PVSG dev80.json"
++  python -m tools.harness.replay_post --run output/dev/ref --out output/dev/ref_seen --seen_check on
++  python -m tools.harness.replay_post --run output/dev5/v5_base --out output/dev5/v5_noseen --seen_check off
++  python report_metrics.py --pred_dir output/dev/ref_seen --gt_file "./datasets/PVSG dev80.json"
+ """
+ import argparse
+ import ast
+@@ -30,10 +32,9 @@ from pathlib import Path
+ ROOT = Path(__file__).resolve().parents[2]
+ sys.path.insert(0, str(ROOT))
+ 
+-from videoseek.harness.ledger import Ledger  # noqa: E402
+ from videoseek.harness.post import postprocess_graph  # noqa: E402
+ 
+-STALE = ("evaluation.json", "relation_diagnostics.json")
++STALE = ("evaluation.json",)
+ 
+ 
+ def _lit(x):
+@@ -43,36 +44,26 @@ def _lit(x):
+         return x
+ 
+ 
+-def _flat_objects(cats):
+-    if isinstance(cats, dict) and ("thing" in cats or "stuff" in cats):
+-        return list(cats.get("thing", [])) + list(cats.get("stuff", []))
+-    return [str(c) for c in cats] if isinstance(cats, list) else []
+-
+-
+-def ledger_from_trajectory(traj: dict, objs, preds, duration):
+-    led = Ledger(objs, preds, duration=duration, map_names=True)
+-    for s in traj.get("steps", []):
+-        ex = s.get("extra") or s
+-        a = _lit(s.get("action")) or {}
++def reply_texts_from_trajectory(traj: dict) -> list:
++    out = []
++    for st in traj.get("steps", []):
++        ex = st.get("extra") or st
++        a = _lit(st.get("action")) or {}
+         tool = a.get("function", a.get("function_name")) if isinstance(a, dict) else None
+-        if tool not in ("overview", "skim", "focus"):
+-            continue
+-        trip = _lit(ex.get("reply_triplets")) or []
+-        win = _lit(ex.get("used_window"))
+-        ft = _lit(ex.get("frame_times"))
+-        led.add_reply(trip if isinstance(trip, list) else [], tool, int(s.get("step_id") or 0),
+-                      window=win if isinstance(win, list) else None, frame_times=ft if isinstance(ft, list) else None)
+-    return led
++        if tool in ("overview", "skim", "focus"):
++            txt = ex.get("vlm_reply_full")
++            if txt is None:
++                txt = st.get("observation") or ""
++            out.append(str(txt))
++    return out
+ 
+ 
+ def main():
+     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+     ap.add_argument("--run", required=True, help="finished run folder (e.g. output/dev/base)")
+     ap.add_argument("--out", required=True, help="new run folder to write")
+-    ap.add_argument("--gt_file", required=True, help="PVSG json (for the reference word lists)")
+-    ap.add_argument("--time_pad", type=float, default=None, help="seconds; default = the source run's setting")
+-    ap.add_argument("--static_prior", action="store_true", help="S1")
+-    ap.add_argument("--spatial_evidence", type=int, default=0, help="S2 (e.g. 3)")
++    ap.add_argument("--seen_check", required=True, choices=["on", "off"],
++                    help="on = remove relations whose subject and object never appear together in one tool reply")
+     ap.add_argument("--force", action="store_true", help="overwrite --out")
+     args = ap.parse_args()
+ 
+@@ -84,11 +75,9 @@ def main():
+     shutil.copytree(src, out)
+     (out / "metrics_report.json").unlink(missing_ok=True)
+ 
+-    gt = json.loads(Path(args.gt_file).read_text(encoding="utf-8"))
+-    objs, preds = _flat_objects(gt.get("objects", {})), list(gt.get("relations", []) or [])
+ 
+     n = changed = 0
+-    totals = {"relations_in": 0, "relations_out": 0, "spatial_dropped": 0, "static_whole_video": 0}
++    totals = {"relations_in": 0, "relations_out": 0, "never_seen_together": 0}
+     for vd in sorted(p.parent for p in out.glob("*/*/trajectory.json")):
+         raw_path = vd / "scenegraph_raw.json"
+         if not raw_path.is_file():
+@@ -100,17 +89,22 @@ def main():
+         graph = copy.deepcopy(before) if isinstance(before, dict) else copy.deepcopy(raw)
+         info = json.loads((vd / "video_info.json").read_text()) if (vd / "video_info.json").is_file() else {}
+         duration = float(info.get("duration") or (raw.get("meta") or {}).get("duration") or 0.0)
+-        pad = args.time_pad
+-        if pad is None:
+-            pad = float(((hlog.get("settings") or {}).get("time_pad")) or 0.0)
+-        led = ledger_from_trajectory(json.loads((vd / "trajectory.json").read_text()), objs, preds, duration)
+-        graph, report = postprocess_graph(graph, led, duration=duration, time_pad=pad,
+-                                          static_prior=args.static_prior, spatial_min=args.spatial_evidence)
++        settings = hlog.get("settings") or {}
++        if int(settings.get("focus_check") or 0) > 0:
++            sys.exit(f"{vd}: this run used S4 (--focus_check); its checks were model calls and cannot be replayed")
++        traj = json.loads((vd / "trajectory.json").read_text())
++        graph, report = postprocess_graph(graph, reply_texts_from_trajectory(traj), duration=duration,
++                                          seen_check=(args.seen_check == "on"))
+         new = dict(raw)
+         new["objects"] = graph.get("objects", raw.get("objects"))
+         new["relations_seconds"] = graph["relations_seconds"]
+         changed += int(new["relations_seconds"] != raw.get("relations_seconds"))
+         raw_path.write_text(json.dumps(new, indent=2, ensure_ascii=False), encoding="utf-8")
++        diag = vd / "relation_diagnostics.json"
++        if diag.is_file():  # keep the human labels, drop the match results of the source run
++            rows = [{"ground_truth": r.get("ground_truth"), "match_fields": "removed by replay_post (stale)"}
++                    for r in json.loads(diag.read_text(encoding="utf-8"))]
++            diag.write_text(json.dumps(rows, indent=1, ensure_ascii=False), encoding="utf-8")
+         for f in STALE:
+             (vd / f).unlink(missing_ok=True)
+         hlog["post"] = report
+@@ -119,19 +113,17 @@ def main():
+         n += 1
+         totals["relations_in"] += report["relations_in"]
+         totals["relations_out"] += report["relations_out"]
+-        totals["spatial_dropped"] += len(report["spatial_dropped"])
+-        totals["static_whole_video"] += report["static_whole_video"]
++        totals["never_seen_together"] += len(report["never_seen_together"])
+ 
+     try:
+         commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+     except Exception:
+         commit = None
+-    info = {"source_run": str(src), "time_pad": args.time_pad, "static_prior": args.static_prior,
+-            "spatial_evidence": args.spatial_evidence, "videos": n, "videos_changed": changed,
++    info = {"source_run": str(src), "seen_check": args.seen_check, "videos": n, "videos_changed": changed,
+             "git_commit": commit, **totals}
+     (out / "replay_info.json").write_text(json.dumps(info, indent=2), encoding="utf-8")
+     print(json.dumps(info, indent=2))
+-    print(f"now score it:  python report_metrics.py --pred_dir {out} --gt_file \"{args.gt_file}\"")
++    print(f"now score it:  python report_metrics.py --pred_dir {out} --gt_file <the run's GT file>")
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/tools/harness/train_frame_scorer.py b/tools/harness/train_frame_scorer.py
+deleted file mode 100644
+index 8b4891b..0000000
+--- a/tools/harness/train_frame_scorer.py
++++ /dev/null
+@@ -1,122 +0,0 @@
+-#!/usr/bin/env python3
+-"""Train the tiny frame scorer for --frame_select learned. No model calls.
+-
+-Each second of a train video is one example. Label = 1 when a human relation starts or ends
+-within 1 s of it, or a short relation (< 4.6 s) covers it: these are the moments uniform frames
+-miss (Test 1: short relations 30% of the never-seen misses). Features come from the 1 fps scan
+-(busy score, neighbours, scene cuts, position in the video). The model is a logistic regression
+-(numpy only); weights are saved as JSON.
+-
+-The 40 dev videos are EXCLUDED (pass their finished run with --exclude_run), so dev results
+-stay fair. Val is never touched.
+-
+-Example:
+-  python -m tools.harness.train_frame_scorer --dataset_root ./datasets \
+-      --gt_file "./datasets/PVSG dataset.json" --split train \
+-      --exclude_run output/interp40_base --out output/harness/frame_scorer.json
+-"""
+-import argparse
+-import json
+-import sys
+-from pathlib import Path
+-
+-import numpy as np
+-
+-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+-from tools.harness.common import SHORT_SECONDS, cached_base_scan, dev_ids_from_run, find_videos, load_gt  # noqa: E402
+-from videoseek.harness.frames import per_second_features  # noqa: E402
+-
+-
+-def labels_for(times, relations):
+-    t = np.asarray(times)
+-    y = np.zeros(len(t))
+-    for _, _, _, spans in relations:
+-        for a, b in spans:
+-            y[np.abs(t - a) <= 1.0] = 1
+-            y[np.abs(t - b) <= 1.0] = 1
+-            if b - a < SHORT_SECONDS:
+-                y[(t >= a - 0.5) & (t <= b + 0.5)] = 1
+-    return y
+-
+-
+-def fit_logistic(X, y, l2=1e-2, iters=3000, lr=0.5):
+-    mu, sd = X.mean(0), X.std(0)
+-    sd[sd == 0] = 1.0
+-    Z = (X - mu) / sd
+-    w = np.zeros(Z.shape[1])
+-    b = 0.0
+-    pos = max(y.mean(), 1e-3)
+-    sw = np.where(y == 1, 0.5 / pos, 0.5 / max(1 - pos, 1e-3))  # balance the classes
+-    for _ in range(iters):
+-        p = 1 / (1 + np.exp(-(Z @ w + b)))
+-        g = sw * (p - y)
+-        w -= lr * (Z.T @ g / len(y) + l2 * w)
+-        b -= lr * g.mean()
+-    return w, b, mu, sd
+-
+-
+-def auc(score, y):
+-    order = np.argsort(score)
+-    ranks = np.empty(len(score))
+-    ranks[order] = np.arange(1, len(score) + 1)
+-    npos, nneg = y.sum(), len(y) - y.sum()
+-    if npos == 0 or nneg == 0:
+-        return float("nan")
+-    return float((ranks[y == 1].sum() - npos * (npos + 1) / 2) / (npos * nneg))
+-
+-
+-def main():
+-    ap = argparse.ArgumentParser()
+-    ap.add_argument("--dataset_root", default="./datasets")
+-    ap.add_argument("--gt_file", default="./datasets/PVSG dataset.json")
+-    ap.add_argument("--datasets", default="vidor,epic_kitchen,ego4d")
+-    ap.add_argument("--split", default="train")
+-    ap.add_argument("--exclude_run", required=True, help="finished run whose videos are the dev set (excluded)")
+-    ap.add_argument("--scan_features", default="auto", choices=["auto", "clip", "pixels"])
+-    ap.add_argument("--cache_dir", default="output/harness/scan_cache")
+-    ap.add_argument("--out", default="output/harness/frame_scorer.json")
+-    args = ap.parse_args()
+-    if args.split == "val":
+-        sys.exit("refusing to train on val")
+-
+-    gt_data, gt = load_gt(args.gt_file)
+-    dev = dev_ids_from_run(args.exclude_run)
+-    vids = [v for v in find_videos(args.dataset_root, gt_data, args.datasets.split(","), args.split) if v[1] not in dev]
+-    print(f"training on {len(vids)} videos ({len(dev)} dev videos excluded)")
+-    Xs, ys, groups, names, feats_kind = [], [], [], None, set()
+-    for i, (ds, vid, path) in enumerate(vids, 1):
+-        scan = cached_base_scan(path, args.cache_dir, args.scan_features)
+-        feats_kind.add(scan.get("features"))
+-        X, names = per_second_features(scan["times"], scan["busy"], scan["sim_prev"], scan["cuts"], scan["duration"])
+-        Xs.append(X)
+-        ys.append(labels_for(scan["times"], gt.get(vid, {}).get("relations", [])))
+-        groups += [i] * len(X)
+-        if i % 25 == 0:
+-            print(f"  scanned {i}/{len(vids)}")
+-    X, y, groups = np.concatenate(Xs), np.concatenate(ys), np.asarray(groups)
+-
+-    # 5-fold by video: how well does the score rank the label seconds? (AUC; 0.5 = chance)
+-    rng = np.random.default_rng(0)
+-    fold_of = {g: f for g, f in zip(np.unique(groups), rng.permutation(len(np.unique(groups))) % 5)}
+-    folds = np.asarray([fold_of[g] for g in groups])
+-    aucs, busy_aucs = [], []
+-    bi = names.index("busy")
+-    for f in range(5):
+-        tr, te = folds != f, folds == f
+-        w, b, mu, sd = fit_logistic(X[tr], y[tr])
+-        aucs.append(auc(((X[te] - mu) / sd) @ w + b, y[te]))
+-        busy_aucs.append(auc(X[te][:, bi], y[te]))
+-    w, b, mu, sd = fit_logistic(X, y)
+-    model = {"features": names, "weights": w.tolist(), "bias": float(b), "mean": mu.tolist(), "std": sd.tolist(),
+-             "scan_features": sorted(feats_kind), "train_videos": len(vids), "excluded_dev_videos": len(dev),
+-             "positive_rate": float(y.mean()),
+-             "cv_auc_learned": float(np.nanmean(aucs)), "cv_auc_busy_only": float(np.nanmean(busy_aucs))}
+-    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+-    Path(args.out).write_text(json.dumps(model, indent=2))
+-    print(json.dumps({k: model[k] for k in ("train_videos", "positive_rate", "cv_auc_learned", "cv_auc_busy_only")}, indent=2))
+-    print("weights:", {n: round(float(v), 3) for n, v in zip(names, w)})
+-    print("saved", args.out)
+-
+-
+-if __name__ == "__main__":
+-    main()
+diff --git a/videoseek/harness/focus_check.py b/videoseek/harness/focus_check.py
+index 23631f7..d8358b4 100644
+--- a/videoseek/harness/focus_check.py
++++ b/videoseek/harness/focus_check.py
+@@ -1,16 +1,14 @@
+-"""S4 (--focus_check N): focus as a checker, chosen by code, one model call per check.
++"""S4 (--focus_check N), version 5 rules: one model call per check, chosen by code.
+ 
+-Why (dev80 Exp 1): the old fix made the planner use focus (2.8 uses per video, 3 calls each:
+-planner + vlm + extraction). Relations reported ONLY by focus were right 5% of the time;
+-relations that focus CONFIRMED after another tool had seen them were right about 28%.
+-Relations reported once were right 6.8%, relations shorter than 2 s 6.1%.
+-
+-So here focus never adds anything. After the answer step, code picks at most N final ACTION
+-relations that are doubtful (reported by at most one tool reply, or shorter than 2 s), and for
+-each sends ONE direct look (no planner call) at an 8 s window with about 8 frames:
+-  VISIBLE: no      -> that span is removed (the relation goes if no span is left)
+-  VISIBLE: yes     -> kept; a span of <= 6 s is re-timed to the first/last frame where it is seen
+-  VISIBLE: unsure  -> kept as it was
++Old S4 picked relations "seen once" and padded the new span by half a photo gap. Version 5:
++  - only ACTION relations with a span shorter than 3 s are checked (short actions are where the
++    time is most often wrong: 19% right with photos 1-3 s apart, 0% beyond 5 s);
++  - being seen only once is never a reason to check or drop;
++  - one direct look (no planner call) at the span +- 2 s with 12 photos (about 0.5 s apart);
++  - VISIBLE: yes    -> re-timed to the exact first and last photo where it is seen (no padding;
++                       kept as it was if it is seen in one photo only)
++    VISIBLE: no     -> that span is removed (the relation goes if no span is left)
++    VISIBLE: unsure -> kept as it was
+ """
+ from __future__ import annotations
+ 
+@@ -18,7 +16,7 @@ import re
+ 
+ import numpy as np
+ 
+-from .post import is_static, mentions, norm_pred
++from .relation_kinds import is_spatial, norm_pred
+ 
+ _TS = r"(\d+(?:\.\d+)?)"
+ 
+@@ -35,56 +33,45 @@ def _parse(text: str):
+ 
+ class FocusChecker:
+     def __init__(self, vr, config: dict, call_llm_api, get_message_content, max_checks=2,
+-                 window_seconds=8.0, frames=8, short_seconds=2.0, retime_max_seconds=6.0, duration=None):
++                 margin_seconds=2.0, frames=12, short_seconds=3.0, duration=None):
+         self.vr = vr
+         self.config = config
+         self.call = call_llm_api
+         self.content = get_message_content
+         self.max_checks = int(max_checks)
+-        self.window = float(config.get("focus_check_seconds", window_seconds))
+-        factor = max(1, int(config.get("frame_sampling_factor", 1) or 1))
+-        self.frames = min(16, int(config.get("focus_check_frames", frames)) * factor)
+-        self.short = float(short_seconds)
+-        self.retime_max = float(retime_max_seconds)
++        self.margin = float(config.get("focus_check_margin", margin_seconds))
++        self.frames = int(config.get("focus_check_frames", frames))
++        self.short = float(config.get("focus_check_short", short_seconds))
+         self.fps = float(vr.get_avg_fps())
+         self.duration = float(duration if duration is not None else (len(vr) - 1) / self.fps)
+         self.frames_sent = 0
+ 
+-    # ---------------- which relations
+-    def pick(self, rels, cats, ledger):
++    # ---------------- which relations: short actions, shortest first
++    def pick(self, rels):
+         cand = []
+         for i, r in enumerate(rels):
+-            if is_static(r[2]):
+-                continue
+-            spans = [(float(a), float(b)) for a, b in (r[3] or []) if b is not None and float(b) >= float(a)]
+-            if not spans:
++            if is_spatial(r[2]):
+                 continue
+-            m = mentions(ledger, cats, r) if ledger is not None else None
+-            total = sum(b - a for a, b in spans)
+-            if m is not None and m <= 1:
+-                prio, why = 0, f"reported by {m} tool repl{'y' if m == 1 else 'ies'}"
+-            elif total < self.short:
+-                prio, why = 1, f"shorter than {self.short:.0f} s"
+-            else:
++            spans = [(float(a), float(b)) for a, b in (r[3] or []) if a is not None and b is not None and float(b) >= float(a)]
++            short = [sp for sp in spans if sp[1] - sp[0] < self.short]
++            if not short:
+                 continue
+-            span = min(spans, key=lambda x: x[1] - x[0])
+-            cand.append((prio, total, i, span, why, m))
+-        cand.sort(key=lambda x: (x[0], x[1], x[3][0]))
+-        return cand[: self.max_checks]
++            span = min(short, key=lambda x: x[1] - x[0])
++            cand.append((span[1] - span[0], span[0], i, span))
++        cand.sort()
++        return [(i, span) for _, _, i, span in cand[: self.max_checks]]
+ 
+     # ---------------- one look
+     def look(self, subj, pred, obj, span):
+-        c = (span[0] + span[1]) / 2.0
+-        w0 = max(0.0, c - self.window / 2.0)
+-        w1 = min(self.duration, w0 + self.window)
+-        w0 = max(0.0, w1 - self.window)
++        w0 = max(0.0, span[0] - self.margin)
++        w1 = min(self.duration, span[1] + self.margin)
+         n = max(2, self.frames)
+         idx = np.unique(np.linspace(int(w0 * self.fps), min(len(self.vr) - 1, int(w1 * self.fps)), num=n, dtype=int))
+         frames = [self.vr[int(k)].asnumpy() for k in idx]
+-        times = [round(float(k) / self.fps, 1) for k in idx]
++        times = [round(float(k) / self.fps, 2) for k in idx]
+         self.frames_sent += len(frames)
+         prompt = (
+-            f"Frames from {w0:.1f}s to {w1:.1f}s. Frame timestamps (seconds): {', '.join(f'{t:.1f}' for t in times)}\n"
++            f"Frames from {w0:.1f}s to {w1:.1f}s. Frame timestamps (seconds): {', '.join(f'{t:.2f}' for t in times)}\n"
+             f"Check ONE relation: \"{subj} {pred} {obj}\" (reported at about {span[0]:.1f}s to {span[1]:.1f}s).\n"
+             "Is this exact relation visible in these frames? Judge only what you can see.\n"
+             "Answer in exactly three lines:\n"
+@@ -93,7 +80,7 @@ class FocusChecker:
+             "LAST: <timestamp of the last frame where it is visible, or none>"
+         )
+         from ..tools.scenegraph_tools import _format_visual_content
+-        content = _format_visual_content(frames, [f"{t:.1f}s" for t in times], prompt, self.config)
++        content = _format_visual_content(frames, [f"{t:.2f}s" for t in times], prompt, self.config)
+         resp = self.call(
+             messages=[{"role": "user", "content": content}],
+             model_name=self.config["model_name"], api_base=self.config["api_base"], api_key=self.config["api_key"],
+@@ -103,20 +90,18 @@ class FocusChecker:
+         )
+         text = self.content(resp) or ""
+         verdict, first, last = _parse(text)
+-        gap = (w1 - w0) / max(1, len(times) - 1)
+         return {"window": [round(w0, 2), round(w1, 2)], "frame_times": times, "reply": text[:600],
+-                "verdict": verdict, "first": first, "last": last, "frame_gap": round(gap, 2)}
++                "verdict": verdict, "first": first, "last": last}
+ 
+     # ---------------- apply
+-    def check(self, rels, cats, ledger):
++    def check(self, rels, cats):
+         log = []
+         rels = [list(r) for r in rels]
+         drop = set()
+-        for prio, total, i, span, why, m in self.pick(rels, cats, ledger):
++        for i, span in self.pick(rels):
+             r = rels[i]
+             subj, obj, pred = cats.get(r[0], str(r[0])), cats.get(r[1], str(r[1])), norm_pred(r[2])
+-            entry = {"relation": [subj, pred, obj], "span": [round(span[0], 2), round(span[1], 2)],
+-                     "why": why, "mentions": m}
++            entry = {"relation": [subj, pred, obj], "span": [round(span[0], 2), round(span[1], 2)]}
+             try:
+                 res = self.look(subj, pred, obj, span)
+             except Exception as exc:  # a failed check never changes the graph
+@@ -126,16 +111,15 @@ class FocusChecker:
+             entry.update(res)
+             spans = [[float(a), float(b)] for a, b in r[3]]
+             k = next((j for j, sp in enumerate(spans) if abs(sp[0] - span[0]) < 1e-6 and abs(sp[1] - span[1]) < 1e-6), None)
++            first, last = res["first"], res["last"]
+             if res["verdict"] == "no" and k is not None:
+                 spans.pop(k)
+                 entry["action"] = "dropped span" if spans else "dropped relation"
+                 if not spans:
+                     drop.add(i)
+-            elif (res["verdict"] == "yes" and k is not None and res["first"] is not None and res["last"] is not None
+-                  and res["first"] <= res["last"] and (span[1] - span[0]) <= self.retime_max
+-                  and res["window"][0] - 0.5 <= res["first"] and res["last"] <= res["window"][1] + 0.5):
+-                half = res["frame_gap"] / 2.0
+-                spans[k] = [max(0.0, res["first"] - half), min(self.duration, res["last"] + half)]
++            elif (res["verdict"] == "yes" and k is not None and first is not None and last is not None
++                  and first < last and res["window"][0] - 0.3 <= first and last <= res["window"][1] + 0.3):
++                spans[k] = [max(0.0, first), min(self.duration, last)]
+                 entry["action"] = "re-timed"
+                 entry["new_span"] = [round(spans[k][0], 2), round(spans[k][1], 2)]
+             else:
+diff --git a/videoseek/harness/frames.py b/videoseek/harness/frames.py
+index 7d3163f..b9a485a 100644
+--- a/videoseek/harness/frames.py
++++ b/videoseek/harness/frames.py
+@@ -1,25 +1,26 @@
+-"""Frame choice switches: --frame_select scout | learned.
++"""Frame choice switches: --frame_select scout | scores (version 5).
+ 
+-Both methods start from a cheap scan of the video at 1 frame per second (no VLM call):
+-  features : CLIP image embeddings if open_clip or transformers+torch is installed, else small
+-             pixel features (16x16 grey thumbnail + colour histogram). The choice is logged.
+-  busy     : 1 - similarity of a second to its neighbours (how much changes there)
+-  scenes   : a cut where similarity to the previous second drops far below normal
++uniform (default): photos evenly spread over the window, as in Aditi's agent.
+ 
+-Scout ("hand-made busy score"):
+-  peaks    = seconds whose busy score is above mean + 2 spread (local maxima)
++scout (S7 starting point, hand-made, no training):
++  a cheap 1 fps scan (CLIP if installed, else small pixel features); busy = 1 - similarity of a
++  second to its neighbours; peaks = busy above mean + 2 spread.
+   overview = first and last second, the middle of every scene, then the top peaks
+-  skim     = window start and end, 3 frames around each peak (-0.5 s, 0, +0.5 s),
+-             no near-duplicates, and at least one frame every 15 s (safety)
+-Learned:
+-  same selection, but the per-second score comes from a tiny logistic model trained on PVSG
+-  train videos (dev videos excluded) to predict where relations start, end or are short
+-  (tools/harness/train_frame_scorer.py).
+-
+-Budget: "matched" keeps exactly the number of frames uniform sampling would send (fair
+-comparison); "adaptive" lets the number follow the busy moments (capped at 2x uniform).
+-Start/end coverage is built in: the first and last second are always selected for overview,
+-and window ends for skim (Test 1: misses in the start third 15%, end third 19%, middle 4%).
++  skim     = window start and end, 3 frames around each peak (-0.5 s, 0, +0.5 s), no
++             near-duplicates, and at least one frame every 15 s (safety)
++
++scores (S7 or S8): one score file per video, <frame_scores_dir>/<video_id>.json:
++  {"video_id": "...", "fps": 1, "t0": 0.5,            # value i is about time t0 + i / fps
++   "boundary": [...],                                  # chance a relation starts/ends here
++   "short": [...], "active": [...],                    # optional
++   "source": "s8 stage vidor100+pvsg100"}               # free text, logged
++  (a file with one list called "score" also works, e.g. Aditi's S7 action peaks)
++  Selection with the SAME number of photos as uniform (matched budget):
++    1. coverage: half the photos evenly spread, both window ends included
++    2. peaks of boundary (+ 0.5 x short), best first, at least 2 s apart: two photos per peak,
++       0.5 s before and 0.5 s after, so the agent sees the moment before and after the change
++    3. any photos left: the middle of the biggest gap
++  Focus is not changed (8 photos in <= 4 s are already 0.5 s apart).
+ """
+ from __future__ import annotations
+ 
+@@ -148,23 +149,15 @@ def base_scan(vr, scan_features: str = "auto", scan_fps: float = 1.0) -> dict:
+     }
+ 
+ 
+-def finish_scan(base: dict, method: str, budget: str = "matched", scorer=None) -> dict:
+-    """Add the per-second score used for selection. method: scout | learned."""
+-    method = (method or "scout").lower()
++def finish_scan(base: dict, method: str = "scout", budget: str = "matched") -> dict:
++    """Add the per-second score used by scout (the busy score)."""
+     scan = dict(base)
+-    score = np.asarray(base["busy"], dtype=float)
+-    scorer_info = None
+-    if method == "learned":
+-        model = load_scorer(scorer) if isinstance(scorer, (str, Path)) or scorer is None else scorer
+-        score = score_with_model(model, base["times"], base["busy"], base["sim_prev"], base["cuts"], base["duration"])
+-        scorer_info = {"path": str(scorer) if isinstance(scorer, (str, Path)) else "in-memory",
+-                       "features": model.get("features")}
+     scan.update({
+-        "score": np.asarray(score, dtype=float).tolist(),
++        "score": np.asarray(base["busy"], dtype=float).tolist(),
+         "budget": (budget or "matched").lower(),
+-        "method": method,
+-        "summary": {"method": method, "features": base.get("features"), "scan_frames": len(base["times"]),
+-                    "scenes": len(base["scenes"]), "scorer": scorer_info},
++        "method": "scout",
++        "summary": {"method": "scout", "features": base.get("features"), "scan_frames": len(base["times"]),
++                    "scenes": len(base["scenes"])},
+     })
+     return scan
+ 
+@@ -172,47 +165,91 @@ def finish_scan(base: dict, method: str, budget: str = "matched", scorer=None) -
+ def scan_video(vr, config: dict) -> dict:
+     """1 fps scan used by the agent for the whole video."""
+     base = base_scan(vr, config.get("scan_features", "auto"), float(config.get("scan_fps", 1.0)))
+-    return finish_scan(base, config.get("frame_select"), config.get("frame_budget", "matched"), config.get("frame_scorer"))
+-
+-
+-# ------------------------------------------------------------------ learned scorer
+-def per_second_features(times, busy, sim_prev, cuts, duration):
+-    """Features for the learned scorer (same at train and run time)."""
+-    t = np.asarray(times, dtype=float)
+-    b = np.asarray(busy, dtype=float)
+-    sp = np.asarray(sim_prev, dtype=float)
+-    n = len(t)
+-    bl = np.concatenate([[b[0]], b[:-1]]) if n else b
+-    br = np.concatenate([b[1:], [b[-1]]]) if n else b
+-    z = (b - b.mean()) / (b.std() + 1e-6) if n else b
+-    pos = t / max(duration, 1e-6)
+-    cut_near = np.array([any(abs(x - c) <= 1.0 for c in cuts) for x in t], dtype=float)
+-    first = (t <= 3.0).astype(float)
+-    last = (t >= duration - 3.0).astype(float)
+-    cols = {
+-        "busy": b, "busy_z": z, "busy_left": bl, "busy_right": br, "change_prev": 1.0 - sp,
+-        "pos": pos, "pos_sq": pos ** 2, "start_third": (pos < 1 / 3).astype(float),
+-        "end_third": (pos > 2 / 3).astype(float), "first_3s": first, "last_3s": last,
+-        "cut_near": cut_near, "log_duration": np.full(n, math.log1p(duration)),
+-    }
+-    names = list(cols)
+-    return np.stack([cols[k] for k in names], axis=1) if n else np.zeros((0, len(names))), names
++    return finish_scan(base, "scout", config.get("frame_budget", "matched"))
+ 
+ 
+-def load_scorer(path):
+-    if not path:
+-        raise ValueError("--frame_select learned needs --frame_scorer <path to frame_scorer.json>")
+-    return json.loads(Path(path).read_text(encoding="utf-8"))
++# ------------------------------------------------------------------ score files (S7 / S8)
++BRACKET = 0.5     # seconds before and after a predicted boundary
++PEAK_GAP = 2.0    # seconds between two peaks
+ 
+ 
+-def score_with_model(model, times, busy, sim_prev, cuts, duration):
+-    X, names = per_second_features(times, busy, sim_prev, cuts, duration)
+-    if names != model["features"]:
+-        raise ValueError("frame scorer was trained with other features; retrain it")
+-    mu, sd = np.asarray(model["mean"]), np.asarray(model["std"])
+-    w, b0 = np.asarray(model["weights"]), float(model["bias"])
+-    zx = (X - mu) / np.where(sd > 0, sd, 1.0)
+-    return 1.0 / (1.0 + np.exp(-(zx @ w + b0)))
++def load_score_scan(scores_dir, video_id: str, duration: float, config: dict | None = None) -> dict:
++    """Read <scores_dir>/<video_id>.json. A missing or broken file falls back to uniform photos
++    (logged in harness_log.json -> frame_scan, so a run can be checked afterwards)."""
++    path = Path(scores_dir or ".") / f"{video_id}.json"
++    summary = {"method": "scores", "file": str(path), "missing": False}
++    try:
++        d = json.loads(path.read_text(encoding="utf-8"))
++        key = "boundary" if "boundary" in d else "score"
++        score = np.asarray(d[key], dtype=float)
++        if "short" in d and key == "boundary" and len(d["short"]) == len(score):
++            score = score + 0.5 * np.asarray(d["short"], dtype=float)
++        fps = float(d.get("fps", 1.0) or 1.0)
++        t0 = float(d.get("t0", 0.5 / fps))
++        times = (t0 + np.arange(len(score)) / fps).tolist()
++        summary.update({"source": d.get("source"), "seconds": len(score), "key": key})
++        return {"method": "scores", "times": times, "score": score.tolist(), "duration": float(duration),
++                "budget": "matched", "summary": summary}
++    except Exception as exc:  # never crash the video
++        summary.update({"missing": True, "error": f"{type(exc).__name__}: {exc}"})
++        print(f"warning: no usable frame score file for {video_id}: {exc} (uniform photos used)")
++        return {"method": "uniform_fallback", "summary": summary}
++
++
++def score_peaks(times, score, lo, hi, min_gap=PEAK_GAP):
++    """Local maxima inside [lo, hi] above the window mean + 0.5 spread, best first, >= min_gap apart."""
++    t, s = np.asarray(times, dtype=float), np.asarray(score, dtype=float)
++    m = np.where((t >= lo) & (t <= hi))[0]
++    if len(m) < 3:
++        return []
++    w = s[m]
++    thr = w.mean() + 0.5 * w.std()
++    cand = []
++    for i in m:
++        left = s[i - 1] if i > 0 else -np.inf
++        right = s[i + 1] if i + 1 < len(s) else -np.inf
++        if s[i] > thr and s[i] >= left and s[i] >= right:
++            cand.append((float(s[i]), float(t[i])))
++    cand.sort(reverse=True)
++    out = []
++    for _, x in cand:
++        if all(abs(x - y) >= min_gap for y in out):
++            out.append(x)
++    return out
++
++
++def plan_times_scores(scan: dict, lo: float, hi: float, n: int):
++    """Matched budget: coverage half, bracketed peaks, then fill the biggest gaps."""
++    n = max(1, int(n))
++    lo, hi = float(lo), float(hi)
++    if n == 1 or hi - lo <= MIN_GAP:
++        return [(lo + hi) / 2], {"peaks": 0, "selected": 1, "uniform_count": n}
++    sel = []
++    n_cov = max(2, int(math.ceil(n / 2)))
++    for x in np.linspace(lo, hi, n_cov):
++        _add(sel, x, lo, hi)
++    peaks = score_peaks(scan["times"], scan["score"], lo, hi)
++    used = 0
++    for p in peaks:
++        room = n - len(sel)
++        if room <= 0:
++            break
++        added = False
++        if room >= 2:
++            added = _add(sel, p - BRACKET, lo, hi) | _add(sel, p + BRACKET, lo, hi)
++        if not added and len(sel) < n:
++            added = _add(sel, p, lo, hi)
++        used += int(added)
++    while len(sel) < n:
++        xs = sorted(sel)
++        gaps = [(b - a, a, b) for a, b in zip(xs, xs[1:])]
++        if not gaps:
++            break
++        g, a, b = max(gaps)
++        if g < 2 * MIN_GAP or not _add(sel, (a + b) / 2, lo, hi):
++            break
++    sel = sorted(sel)
++    return sel, {"peaks": len(peaks), "peaks_used": used, "selected": len(sel), "uniform_count": n}
+ 
+ 
+ # ------------------------------------------------------------------ selection
+@@ -244,7 +281,7 @@ def plan_times(scan: dict, lo: float, hi: float, n_uniform: int, kind: str):
+     """Return (times, info). kind: overview | skim."""
+     times, score = scan["times"], scan["score"]
+     budget = scan.get("budget", "matched")
+-    k_std = 2.0 if scan.get("method") == "scout" else 1.0
++    k_std = 2.0
+     must, ranked = [], []
+     # overview frames must be spread out: gap grows with the span (skim keeps 0.4 s)
+     gap = max(MIN_GAP, (hi - lo) / (3.0 * max(n_uniform, 1))) if kind == "overview" else MIN_GAP
+@@ -309,6 +346,12 @@ def plan_times(scan: dict, lo: float, hi: float, n_uniform: int, kind: str):
+ def select_indices(scan: dict, vr, lo: float, hi: float, n_uniform: int, kind: str, config: dict):
+     fps = float(vr.get_avg_fps())
+     n = len(vr)
+-    times, _ = plan_times(scan, float(lo), float(hi), int(n_uniform), kind)
++    method = scan.get("method")
++    if method == "scores":
++        times, _ = plan_times_scores(scan, float(lo), float(hi), int(n_uniform))
++    elif method == "scout":
++        times, _ = plan_times(scan, float(lo), float(hi), int(n_uniform), kind)
++    else:  # uniform fallback (missing score file)
++        times = list(np.linspace(float(lo), float(hi), max(1, int(n_uniform))))
+     idx = sorted({int(min(max(round(t * fps), 0), n - 1)) for t in times})
+     return np.asarray(idx, dtype=int)
+diff --git a/videoseek/harness/ledger.py b/videoseek/harness/ledger.py
+index d86271d..dcb436a 100644
+--- a/videoseek/harness/ledger.py
++++ b/videoseek/harness/ledger.py
+@@ -1,15 +1,8 @@
+-"""Ledger of what the tool replies reported, used by the harness v2 switches.
+-
+-Plain code, no model call. The ledger collects every reply triplet (from the in-reply
+-RELATIONS: list with --base_v2, or from Aditi's logging-only extraction call), with merged times
+-and the number of mentions. It is used to:
+-  S2 spatial evidence : count how often a spatial relation was reported (post.py)
+-  S3 answer guard     : remove final relations that no tool reply reported (map_and_guard_graph)
+-  S4 focus checks     : find doubtful action relations (reported once) (focus_check.py)
+-Names are only MATCHED here (spelling, plural, verb form, people words: VocabMapper). The output
+-is never renamed: the old name mapping (B3) and its batched model call were removed, since
+-98-99% of final words were already PVSG words on dev80 and renaming changed 0.01 objects per video.
+-The old reply memory (B2) and "to verify" list (B1) were removed as well (see docs/HARNESS_V2_PLAN.md).
++"""Ledger of what the tool replies reported (Aditi's logging-only extraction call, ref runs only).
++
++Plain code, no model call. Version 5 makes no extraction call, so in version 5 runs the ledger
++stays empty; it is kept for reading and replaying the older runs (merged times and the number of
++mentions per reported relation) and for the name matching helpers (spelling, plural, verb form).
+ """
+ from __future__ import annotations
+ 
+diff --git a/videoseek/harness/post.py b/videoseek/harness/post.py
+index 7674b24..d495985 100644
+--- a/videoseek/harness/post.py
++++ b/videoseek/harness/post.py
+@@ -1,55 +1,79 @@
+-"""Code rules applied to the final graph, after the answer step. No model calls here
+-(S4 focus checks make their own calls, see focus_check.py).
+-
+-Order (each step is logged in harness_log.json -> "post"):
+-  1. S2 spatial evidence (--spatial_evidence N): drop a spatial/state relation that the tool
+-     replies reported fewer than N times. dev80 ref, offline: N=3 -> precision 14.6 -> 20.1,
+-     lenient recall 31.0 -> 26.1 (spatial relations are 61% of base's output, 9% right).
+-  2. S4 focus checks (--focus_check N): at most N one-call looks at doubtful action relations;
+-     confirm, re-time or drop, never add.
+-  3. S1 static prior (--static_prior): a spatial/state relation spans the whole video.
+-  4. Base time rule (--time_pad, default 2 s with --base_v2): widen every span by the pad on
+-     both sides, clip to the video, merge overlaps. The agent only sees sampled frames (about one
+-     every 4 s in skim), so its spans start and end on a frame and are too short.
+-     Offline: dev80 ref 31.0 -> 35.8 lenient, 20.6 -> 24.4 strict; the other 258 train videos
+-     35.1 -> 40.8 lenient, 21.8 -> 25.2 strict, precision up as well.
++"""Version 5: code rules on the final graph, after the answer step.
++
++Spans are NEVER widened or moved by a fixed rule (no 2 s pad, no frame-gap rule): the times are
++the agent's own. Each step is logged in harness_log.json -> "post", and the graph before this
++step is kept in answer_log.json -> "graph_before_harness_post" (so tools/harness/replay_post.py
++can redo or undo it offline).
++
++1. Never-seen-together check (on with --base_v5, off with --no_seen_check). No model call.
++   A final relation is removed when its subject word and its object word never appear together
++   in ANY ONE tool reply (overview, skim or focus text). A relation seen only once is kept: one
++   look may be the only time it was visible. Offline on dev80 (lenient labels, tIoU 0.5, F1 per
++   video), this exact code on saved runs:
++     Aditi ref    : removes 78 of 1772 relations (1.0 per video), only 4 of them right;
++                    F1 20.6 -> 20.8, 24 videos better / 4 worse
++     ref2 (rerun) : removes 100 of 1835, 5 right; F1 19.6 -> 19.9, 25 better / 3 worse
++     version 2    : removes 22 of 2119, 1 right; F1 20.3 -> 20.3, 13 better / 1 worse
++     version 3    : (without its 2 s pad) removes 52 of 1264, 1 right; F1 21.4 -> 21.9, 21 better / 1 worse
++   On the version 5 measures (compare_runs.py, lenient, one-to-one) it is about NEUTRAL on ref:
++   action P/R/F1 26.6/24.0/25.3 -> 27.1/23.5/25.2, spatial recall 34.2 -> 33.9 (4 human relations
++   lost, none gained). It stays in the base as agreed; the replays ref_seen / v5_noseen measure it
++   again on the real version 5 run, and --no_seen_check turns it off if spatial recall drops.
++2. S4 (--focus_check N, optional): at most N one-call looks at SHORT action relations
++   (a span < 3 s); re-time to the photos that show it, drop only on a clear "no"
++   (videoseek/harness/focus_check.py).
+ """
+ from __future__ import annotations
+ 
+ import re
+ 
+-from .ledger import STATIC_PREDICATES, merge_spans
++from .relation_kinds import is_spatial, norm_pred
+ 
++_STOP = {"on", "in", "of", "to", "at", "with", "from", "the", "a", "an", "front", "next", "over",
++         "beside", "by"}
+ 
+-def norm_pred(p) -> str:
+-    return re.sub(r"[_\-\s]+", " ", str(p or "")).strip().lower()
+ 
++def _toks(s) -> list:
++    return re.findall(r"[a-z]+", str(s or "").lower())
+ 
+-def is_static(p) -> bool:
+-    return norm_pred(p) in STATIC_PREDICATES
+ 
++def _stem(w: str) -> str:
++    """Rough stem so plural and verb forms match: knives/knife, tables/table, glasses/glass,
++    holding/holds/hold."""
++    if len(w) > 4 and w.endswith("ves"):
++        return w[:-3] + "f"
++    for suf in ("ing", "es", "s", "ed"):
++        if suf == "s" and w.endswith("ss"):
++            continue
++        if len(w) > 4 and w.endswith(suf):
++            w = w[: -len(suf)]
++            break
++    if len(w) > 3 and w.endswith("e"):
++        w = w[:-1]
++    return w
+ 
+-def _cats(graph):
+-    return {o.get("object_id"): str(o.get("category", "")) for o in graph.get("objects") or [] if isinstance(o, dict)}
++
++def text_stems(text) -> set:
++    return {_stem(t) for t in _toks(text)}
+ 
+ 
+-def ledger_entry(ledger, cats, rel):
+-    """The ledger entry (tool reports) that matches a final relation, or None."""
+-    if ledger is None:
+-        return None
+-    s, o, p = rel[0], rel[1], rel[2]
+-    key = (ledger.word(cats.get(s, s), "object"), ledger.word(p, "predicate"), ledger.word(cats.get(o, o), "object"))
+-    return ledger.entries.get(key)
++def word_in(word, stems: set) -> bool:
++    """All content words of `word` (e.g. 'table cloth') appear in the reply (plural/verb forms ok)."""
++    ws = [_stem(t) for t in _toks(word) if t not in _STOP] or [_stem(t) for t in _toks(word)]
++    return all(w in stems for w in ws)
+ 
+ 
+-def mentions(ledger, cats, rel) -> int:
+-    e = ledger_entry(ledger, cats, rel)
+-    return len(e.steps) if e else 0
++def seen_together(subj, obj, reply_stems) -> bool:
++    return any(word_in(subj, st) and word_in(obj, st) for st in reply_stems)
++
++
++def _cats(graph):
++    return {o.get("object_id"): str(o.get("category", "")) for o in graph.get("objects") or [] if isinstance(o, dict)}
+ 
+ 
+ def _merge(spans):
+     out = []
+-    for a, b in sorted((float(a), float(b)) for a, b in spans if b > a):
++    for a, b in sorted((float(a), float(b)) for a, b in spans if b >= a):
+         if out and a <= out[-1][1]:
+             out[-1][1] = max(out[-1][1], b)
+         else:
+@@ -57,49 +81,43 @@ def _merge(spans):
+     return out
+ 
+ 
+-def postprocess_graph(graph: dict, ledger=None, duration: float = 0.0, time_pad: float = 0.0,
+-                      static_prior: bool = False, spatial_min: int = 0, checker=None):
++def postprocess_graph(graph: dict, reply_texts=None, duration: float = 0.0, seen_check: bool = True,
++                      checker=None):
+     """graph: the open-vocabulary graph from the answer step
+     ({"objects": [{"object_id", "category"}], "relations_seconds": [[sid, oid, pred, [[s, e], ...]]]}).
+-    Returns (graph, report)."""
+-    report = {"relations_in": 0, "spatial_dropped": [], "focus_checks": [], "static_whole_video": 0,
+-              "time_pad_s": time_pad, "relations_out": 0}
++    reply_texts: the overview/skim/focus reply texts, in order. Returns (graph, report)."""
++    report = {"relations_in": 0, "seen_check": bool(seen_check), "never_seen_together": [],
++              "focus_checks": [], "relations_out": 0}
+     rels = [r for r in graph.get("relations_seconds") or [] if isinstance(r, (list, tuple)) and len(r) >= 4]
+     report["relations_in"] = len(rels)
+     cats = _cats(graph)
+-    dur = float(duration or 0.0)
+ 
+-    # 1. S2 spatial evidence
+-    if spatial_min and spatial_min > 0 and ledger is not None and ledger.entries:
++    # 1. never-seen-together check (skipped when there is no reply text at all)
++    texts = [t for t in (reply_texts or []) if isinstance(t, str) and t.strip()]
++    if seen_check and texts:
++        stems = [text_stems(t) for t in texts]
+         kept = []
+         for r in rels:
+-            m = mentions(ledger, cats, r)
+-            if is_static(r[2]) and m < spatial_min:
+-                report["spatial_dropped"].append([cats.get(r[0], r[0]), norm_pred(r[2]), cats.get(r[1], r[1]), m])
+-            else:
++            s, o = cats.get(r[0], str(r[0])), cats.get(r[1], str(r[1]))
++            if seen_together(s, o, stems):
+                 kept.append(r)
++            else:
++                report["never_seen_together"].append([s, norm_pred(r[2]), o])
+         rels = kept
+ 
+-    # 2. S4 focus checks (the checker decides which relations and makes the calls)
++    # 2. S4 focus checks (the checker picks the relations and makes the calls)
+     if checker is not None and rels:
+-        rels, report["focus_checks"] = checker.check(rels, cats, ledger)
++        rels, report["focus_checks"] = checker.check(rels, cats)
+ 
+-    # 3. S1 static prior + 4. time rule
+     out = []
+     for r in rels:
+-        s, o, p, spans = r[0], r[1], r[2], r[3]
+-        spans = [[float(a), float(b)] for a, b in (spans or []) if b is not None and a is not None and float(b) >= float(a)]
+-        if static_prior and is_static(p) and dur > 0:
+-            spans = [[0.0, dur]]
+-            report["static_whole_video"] += 1
+-        elif time_pad and time_pad > 0:
+-            spans = [[max(0.0, a - time_pad), min(dur, b + time_pad) if dur > 0 else b + time_pad] for a, b in spans]
++        spans = [[float(a), float(b)] for a, b in (r[3] or []) if a is not None and b is not None and float(b) >= float(a)]
+         spans = _merge(spans)
+         if spans:
+-            out.append([s, o, p, spans] + list(r[4:]))
++            out.append([r[0], r[1], r[2], spans] + list(r[4:]))
+     graph["relations_seconds"] = out
+     report["relations_out"] = len(out)
+     return graph, report
+ 
+ 
+-__all__ = ["postprocess_graph", "is_static", "norm_pred", "mentions", "ledger_entry", "merge_spans"]
++__all__ = ["postprocess_graph", "seen_together", "text_stems", "word_in", "is_spatial", "norm_pred"]
+diff --git a/videoseek/harness/relation_kinds.py b/videoseek/harness/relation_kinds.py
+new file mode 100644
+index 0000000..282a91e
+--- /dev/null
++++ b/videoseek/harness/relation_kinds.py
+@@ -0,0 +1,34 @@
++"""Which relation words are spatial (where things are) and which are actions (what someone does).
++
++Used by the version 5 metrics (tools/harness/compare_runs.py: action precision/recall/F1,
++spatial recall) and by S4 (it only checks actions). The PVSG spatial words agreed with Aditi:
++beside, in, in front of, next to, on, over, hanging from, lying on, sitting on, standing on,
++wearing. Every other PVSG word is an action. A few extra state words from other datasets
++(VidOR/VidVRD: behind, above, beneath, ...) are also counted as spatial.
++"""
++from __future__ import annotations
++
++import re
++
++PVSG_SPATIAL = {
++    "beside", "in", "in front of", "next to", "on", "over", "hanging from", "lying on",
++    "sitting on", "standing on", "wearing",
++}
++OTHER_SPATIAL = {
++    "inside", "near", "behind", "above", "below", "under", "beneath", "on top of", "attached to",
++    "leaning on", "away", "toward", "left", "right", "front", "larger", "smaller", "taller",
++    "next_to", "in_front_of", "faster", "slower",
++}
++SPATIAL_PREDICATES = PVSG_SPATIAL | {p.replace("_", " ") for p in OTHER_SPATIAL}
++
++
++def norm_pred(p) -> str:
++    return re.sub(r"[_\-\s]+", " ", str(p or "")).strip().lower()
++
++
++def is_spatial(p) -> bool:
++    return norm_pred(p) in SPATIAL_PREDICATES
++
++
++def kind(p) -> str:
++    return "spatial" if is_spatial(p) else "action"
+diff --git a/videoseek/harness/reply_list.py b/videoseek/harness/reply_list.py
+deleted file mode 100644
+index 85fd314..0000000
+--- a/videoseek/harness/reply_list.py
++++ /dev/null
+@@ -1,91 +0,0 @@
+-"""Base fix 1: each tool reply ends with a short relation list that code reads.
+-
+-Before, every overview / skim / focus reply was followed by a SEPARATE model call
+-(`extract_reply_triplets`, purpose "triplet_extract") that turned the prose into triplets.
+-That call was logging only (never shown to the agent) and cost 3.75 of ref's 13.25 calls per
+-video on dev80. Now the tool's own reply ends with the list, so no extra call is needed.
+-
+-The list is cut out of the text the planner and the answer step see, so they get the same
+-prose as before. The full reply (with the list) stays in `vlm_reply_full` of the trajectory.
+-"""
+-from __future__ import annotations
+-
+-import re
+-
+-HEADER = "RELATIONS:"
+-
+-INSTRUCTION = (
+-    "\n\nAt the very end of your reply, add a line with only the word RELATIONS: and then one line per "
+-    "relation you reported above, in exactly this form:\n"
+-    "subject | predicate | object | start-end\n"
+-    "Use seconds for start and end, taken from the frame timestamps (for example 3.0-7.5). "
+-    "If you cannot tell when it happens, write ? instead of start-end. "
+-    "Use the same names and predicates as in your text. Write nothing after this list."
+-)
+-
+-_NUM = r"(\d+(?:\.\d+)?)"
+-_SPAN = re.compile(rf"^\s*\[?\s*{_NUM}\s*s?\s*(?:-|–|—|to|,)\s*{_NUM}\s*s?\s*\]?\s*$", re.IGNORECASE)
+-_ONE = re.compile(rf"^\s*{_NUM}\s*s?\s*$")
+-
+-
+-def _clean(cell: str) -> str:
+-    cell = re.sub(r"[`*]+", "", cell or "")
+-    return cell.strip().strip('"').strip("'").strip()
+-
+-
+-def _parse_time(cell: str):
+-    cell = _clean(cell).lower().replace("seconds", "").replace("sec", "")
+-    if not cell or cell in {"?", "none", "unknown", "n/a", "-"}:
+-        return None, None
+-    m = _SPAN.match(cell)
+-    if m:
+-        a, b = float(m.group(1)), float(m.group(2))
+-        return min(a, b), max(a, b)
+-    m = _ONE.match(cell)
+-    if m:
+-        return float(m.group(1)), float(m.group(1))
+-    return None, None
+-
+-
+-def split_relation_list(text: str):
+-    """Return (text_without_list, triplets, found).
+-
+-    triplets: [[subject, predicate, object, start|None, end|None], ...] (same format as
+-    `extract_reply_triplets`, so the ledger and the interp scripts work unchanged).
+-    found: True when the LAST upper-case "RELATIONS:" header is followed by list rows (blank
+-    lines, code fences and a table rule are skipped). A title-case "Relations:" heading inside the
+-    prose is never taken as the list. If prose comes right after the header (before any row),
+-    the reply is left untouched (found=False) and the fallback call runs. Prose lines after the
+-    rows (a closing note) are kept in the text. So prose is never cut.
+-    """
+-    if not isinstance(text, str) or not text:
+-        return text, [], False
+-    lines = text.splitlines()
+-    head = None
+-    for i in range(len(lines) - 1, -1, -1):
+-        if re.match(r"^\s*[#*\s]*RELATIONS\s*:?\s*[*]*\s*$", lines[i]):  # case-sensitive on purpose
+-            head = i
+-            break
+-    if head is None:
+-        return text, [], False
+-    triplets, trailing = [], []
+-    for line in lines[head + 1:]:
+-        row = re.sub(r"^\s*(?:[-*•]|\d+[.)])\s*", "", line).strip()
+-        if not row or row.startswith("```") or re.fullmatch(r"[|\s:\-]+", row):
+-            continue  # blank line, code fence, or a markdown table rule
+-        if row.count("|") < 2:
+-            if not triplets:
+-                return text, [], False  # prose right after the header: not our list
+-            trailing.append(line)  # a note after the list stays in the text
+-            continue
+-        cells = row.strip("|").split("|")
+-        if len(cells) < 3:
+-            continue
+-        s_, p_, o_ = (_clean(c) for c in cells[:3])
+-        if not s_ or not p_ or not o_ or s_.lower() == "subject":
+-            continue  # empty cells or the example header line
+-        start, end = _parse_time(cells[3]) if len(cells) > 3 else (None, None)
+-        triplets.append([s_, p_, o_, round(start, 2) if start is not None else None,
+-                         round(end, 2) if end is not None else None])
+-    prose = "\n".join(lines[:head] + ([""] + trailing if trailing else [])).rstrip()
+-    return prose, triplets, True
+diff --git a/videoseek/harness/rules.py b/videoseek/harness/rules.py
+deleted file mode 100644
+index fc286c0..0000000
+--- a/videoseek/harness/rules.py
++++ /dev/null
+@@ -1,68 +0,0 @@
+-"""--output_rules switch: two small output fixes seen in Test 2.
+-
+-1. "others": 175 predictions used the category "other(s)", only 2 were correct
+-   (humans use it in 66 of 3,618 train relations). Relations touching such an object are dropped.
+-2. Direction: passive predicates ("cup held by adult") are turned around ("adult holding cup").
+-"""
+-import re
+-
+-OTHER_WORDS = {"other", "others", "other object", "other objects", "object", "thing", "something"}
+-
+-PASSIVE = {
+-    "held by": "holding", "carried by": "carrying", "worn by": "wearing", "ridden by": "riding",
+-    "pushed by": "pushing", "pulled by": "pulling", "fed by": "feeding", "kissed by": "kissing",
+-    "hugged by": "hugging", "touched by": "touching", "opened by": "opening", "closed by": "closing",
+-    "cut by": "cutting", "eaten by": "eating", "thrown by": "throwing", "caught by": "catching",
+-    "picked by": "picking", "picked up by": "picking", "watched by": "looking at",
+-    "looked at by": "looking at", "played with by": "playing with", "under": "on",
+-}
+-
+-
+-def apply_output_rules(graph: dict):
+-    report = {"others_removed": [], "direction_swapped": []}
+-    objs = graph.get("objects") or []
+-    other_ids = set()
+-    for o in objs:
+-        if isinstance(o, dict) and str(o.get("category", o.get("label", ""))).strip().lower() in OTHER_WORDS:
+-            other_ids.add(o.get("object_id", o.get("id")))
+-    out = []
+-    for r in graph.get("relations_seconds") or []:
+-        if not (isinstance(r, (list, tuple)) and len(r) >= 4):
+-            out.append(r)
+-            continue
+-        s, o, p = r[0], r[1], re.sub(r"[_\-\s]+", " ", str(r[2])).strip().lower()
+-        names = {str(s).strip().lower(), str(o).strip().lower()}
+-        if s in other_ids or o in other_ids or names & OTHER_WORDS:
+-            report["others_removed"].append([s, p, o])
+-            continue
+-        if p in PASSIVE:
+-            report["direction_swapped"].append([[s, p, o], [o, PASSIVE[p], s]])
+-            s, o, p = o, s, PASSIVE[p]
+-        out.append([s, o, p] + list(r[3:]))
+-    graph["relations_seconds"] = out
+-    if other_ids:
+-        graph["objects"] = [x for x in objs if not (isinstance(x, dict) and x.get("object_id", x.get("id")) in other_ids)]
+-    return graph, report
+-
+-
+-# --predicate_definitions switch (S10). Short definitions for PVSG relation words that the agent
+-# mixes up. Taken from the wrong-word cases of dev80 ref + 258 train videos (same pair, overlapping
+-# time, other word): the agent often writes a general word (holding, looking at, next to, on)
+-# where the annotators wrote the specific one: talking to -> looking at (10), cleaning -> holding (7),
+-# playing with -> looking at (7), closing -> holding (4), blowing -> looking at (4), on -> in (7),
+-# walking on -> in (5); and "in front of" (254 human uses) -> on / standing on / looking at (32).
+-PREDICATE_DEFINITIONS = (
+-    "Relation word guide (use the most specific word that is true):\n"
+-    "- Name the action done with an object, not only 'holding': cleaning, cutting, stirring, opening, closing, "
+-    "brushing, blowing, lighting, watering, throwing, pushing, pulling. 'holding' can be reported as well for the "
+-    "time the object is in the hand.\n"
+-    "- 'carrying' = holding while moving from one place to another; 'picking' = lifting it up; 'grabbing' = a quick grasp.\n"
+-    "- 'talking to' = a person speaking to another person; use it instead of 'looking at' when they talk.\n"
+-    "- 'playing with' = using a toy, ball or animal for fun; use it instead of 'holding' or 'looking at'.\n"
+-    "- 'looking at' only when looking is the main thing and no action word fits.\n"
+-    "- 'in front of' = a person or thing in front of another (for example adult in front of table, sink or stove "
+-    "while working there); 'next to' / 'beside' = side by side without contact.\n"
+-    "- 'on' = resting on top of a surface (cup on table); 'in' = inside a container or closed area (food in bowl, "
+-    "child in crib).\n"
+-    "- 'standing on' when still, 'walking on' / 'running on' when moving over a surface, 'sitting on', 'lying on'."
+-)
+diff --git a/videoseek/scenegraph_agent.py b/videoseek/scenegraph_agent.py
+index 939e805..ed73c7b 100644
+--- a/videoseek/scenegraph_agent.py
++++ b/videoseek/scenegraph_agent.py
+@@ -102,34 +102,32 @@ class SceneGraphAgent(BaseAgent):
+         self.log_errors: List[dict] = []
+         self.forced_answer_last_step: bool = False
+ 
+-        # ---- Harness v2: new base and switches (docs/HARNESS_V2_PLAN.md). Everything is off unless
++        # ---- Harness version 5 (docs/HARNESS_V2_PLAN.md, part "Version 5"). Everything is off unless
+         # a flag is given, so a run without flags is Aditi's agent exactly as before (the ref run).
+-        self.base_v2 = bool(config.get("base_v2", False))
+-        # base fix 1: tool replies end with a RELATIONS: list read by code (no extraction call)
+-        self.reply_relation_list = self.base_v2 and bool(config.get("reply_relation_list", True))
+-        # base fix 2: widen every final span by this many seconds (0 = off)
+-        self.time_pad = float(config.get("time_pad", 2.0) if self.base_v2 else 0.0)
+-        # base fix 3: focus replies say which seconds were really looked at
+-        self.honest_focus = self.base_v2 and bool(config.get("honest_focus", True))
+-        # switches
+-        self.static_prior = bool(config.get("static_prior", False))            # S1
+-        self.spatial_evidence = int(config.get("spatial_evidence", 0) or 0)    # S2 (0 = off)
+-        self.answer_guard = bool(config.get("answer_guard", False))            # S3
++        # --base_v5: Aditi's prompts; NO extraction (secretary) call after the replies; NO time rule
++        # (spans are written by the agent and never widened); overview 8 photos like skim/focus;
++        # direction lines in the answer prompt (prompt only, no code rewrite); honest focus window;
++        # code-only never-seen-together check on the final relations (no model call).
++        self.base_v5 = bool(config.get("base_v5", False))
++        self.honest_focus = self.base_v5 and bool(config.get("honest_focus", True))
++        self.seen_check = self.base_v5 and bool(config.get("seen_check", True))
+         self.focus_check = int(config.get("focus_check", 0) or 0)              # S4 (0 = off)
+-        self.output_rules = bool(config.get("output_rules", False))            # S5
+-        self.predicate_definitions = bool(config.get("predicate_definitions", False))  # S10
+         self.frame_select = (config.get("frame_select") or "uniform").strip().lower()  # S7 / S8
+-        if self.reply_relation_list:
+-            self.config["reply_relation_list"] = True
+-            self.config["log_reply_triplets"] = False  # the separate extraction call is not needed
++        if self.base_v5:
++            self.config["log_reply_triplets"] = False   # no secretary call
++            self.config["direction_lines"] = True       # S5 as prompt lines in the answer step
++            self.config["overview_num_frames"] = 8      # same as a long skim and a focus
++            self.config["overview_base"] = 8            # (contact-sheet models)
+         if self.honest_focus:
+             self.config["honest_focus"] = True
+-        if self.predicate_definitions:
+-            self.config["predicate_definitions"] = True
+         self.frame_scan = None
+-        if self.frame_select in ("scout", "learned"):
++        if self.frame_select == "scout":
+             from .harness.frames import scan_video
+             self.frame_scan = scan_video(self.vr, self.config)
++        elif self.frame_select == "scores":
++            from .harness.frames import load_score_scan
++            self.frame_scan = load_score_scan(self.config.get("frame_scores_dir"), self.video_id,
++                                              self.duration, self.config)
+         self.ledger = None
+         self.harness_log: dict = {}
+ 
+@@ -153,30 +151,26 @@ class SceneGraphAgent(BaseAgent):
+         self.log_errors = []
+         self.forced_answer_last_step = False
+         self.ledger = self._new_ledger()
++        self.reply_texts = []
+         self.harness_log = {
+             "settings": {
+-                "base_v2": self.base_v2,
+-                "reply_relation_list": self.reply_relation_list,
+-                "time_pad": self.time_pad,
++                "base_v5": self.base_v5,
+                 "honest_focus": self.honest_focus,
+-                "static_prior": self.static_prior,
+-                "spatial_evidence": self.spatial_evidence,
+-                "answer_guard": self.answer_guard,
++                "seen_check": self.seen_check,
+                 "focus_check": self.focus_check,
+-                "output_rules": self.output_rules,
+                 "entity_anchored": self.entity_anchored,
+-                "predicate_definitions": self.predicate_definitions,
+                 "frame_select": self.frame_select,
++                "frame_scores_dir": self.config.get("frame_scores_dir"),
+                 "frame_budget": self.config.get("frame_budget", "matched"),
+                 "frame_sampling_factor": self.config.get("frame_sampling_factor", 1),
++                "overview_num_frames": self.config.get("overview_num_frames"),
+                 "focus_max_seconds": self.config.get("scenegraph_focus_max_seconds", 4.0),
+                 "log_reply_triplets": bool(self.config.get("log_reply_triplets", True)),
++                "direction_lines": bool(self.config.get("direction_lines", False)),
+                 "system_prompt_chars": len(self.system_prompt_template or ""),
+             },
+             "focus_uses": 0,
+             "focus_clipped": 0,
+-            "relation_list": {"found": 0, "missing": 0, "fallback_extract_calls": 0, "triplets": 0},
+-            "answer_guard": None,
+             "post": None,
+             "frames_sent": 0,
+             "frames_sent_focus_checks": 0,
+@@ -328,9 +322,10 @@ class SceneGraphAgent(BaseAgent):
+             thought = "Fallback: no valid tool call was extracted, so finalize from the available observations."
+         return action, thought
+ 
+-    # ------------------------------------------------------------------ harness v2 helpers
++    # ------------------------------------------------------------------ harness v5 helpers
+     def _postprocess(self, graph):
+-        """Final-graph rules (S2, S4, S1, base time rule). Called by the answer tool."""
++        """Final-graph rules of version 5 (never-seen-together check, optional S4). Called by the
++        answer tool after the graph is built; the graph before this step is kept in answer_log."""
+         from .harness.post import postprocess_graph
+         checker = None
+         if self.focus_check > 0:
+@@ -338,8 +333,8 @@ class SceneGraphAgent(BaseAgent):
+             checker = FocusChecker(self.vr, self.config, call_llm_api, get_message_content,
+                                    max_checks=self.focus_check, duration=self.duration)
+         graph, report = postprocess_graph(
+-            graph, self.ledger, duration=self.duration, time_pad=self.time_pad,
+-            static_prior=self.static_prior, spatial_min=self.spatial_evidence, checker=checker,
++            graph, self.reply_texts, duration=self.duration,
++            seen_check=self.seen_check, checker=checker,
+         )
+         if checker is not None:
+             self.harness_log["frames_sent_focus_checks"] = checker.frames_sent
+@@ -353,7 +348,7 @@ class SceneGraphAgent(BaseAgent):
+         return "[short clip <= 4s]"
+ 
+     def _needs_post(self) -> bool:
+-        return bool(self.time_pad > 0 or self.static_prior or self.spatial_evidence > 0 or self.focus_check > 0)
++        return bool(self.seen_check or self.focus_check > 0)
+ 
+     def __scheduled_action(self, step: int) -> Action | None:
+         if self.pure_react:
+@@ -411,10 +406,6 @@ class SceneGraphAgent(BaseAgent):
+                 "predicates": self.config.get("scenegraph_predicates", []),
+                 "anchored_objects": self.anchored_objects if self.entity_anchored else None,
+                 "_answer_log": answer_log,
+-                "_ledger": self.ledger if self.answer_guard else None,
+-                "_name_mapping": False,
+-                "_answer_guard": self.answer_guard,
+-                "_output_rules": self.output_rules,
+                 "_postprocess": self._postprocess if self._needs_post() else None,
+             }
+         else:
+@@ -595,19 +586,6 @@ class SceneGraphAgent(BaseAgent):
+                         if step_forced and step == self.max_steps - 1:
+                             self.forced_answer_last_step = True
+ 
+-                    # Base fix 1: read the RELATIONS: list at the end of the tool reply and cut it out
+-                    # of the text the planner and the answer step see (they get the same prose as before).
+-                    list_triplets, list_found = None, False
+-                    if self.reply_relation_list and action.function_name in ("overview", "skim", "focus") and isinstance(outcome, str):
+-                        from .harness.reply_list import split_relation_list
+-                        prose, list_triplets, list_found = split_relation_list(outcome)
+-                        if list_found:
+-                            outcome = prose
+-                            self.harness_log["relation_list"]["found"] += 1
+-                            self.harness_log["relation_list"]["triplets"] += len(list_triplets)
+-                        else:
+-                            self.harness_log["relation_list"]["missing"] += 1
+-
+                     if self.verbose:
+                         print(f"[STEP {step+1} / {self.max_steps}] OBSERVATION\n{outcome}\n" + "-"*40)
+ 
+@@ -669,23 +647,16 @@ class SceneGraphAgent(BaseAgent):
+                         catalog_after = copy.deepcopy(self.anchored_objects)
+                         catalog_added_ids = []
+ 
+-                    # Reply triplets: from the in-reply list (base v2), else from the logging-only
+-                    # extraction call (Aditi's setting; also the fallback when a reply has no list).
++                    # Reply triplets: only Aditi's logging-only extraction call (the ref run). Version 5
++                    # makes no such call; its never-seen-together check reads the reply text itself.
+                     reply_triplets = None
+                     triplet_source = None
+                     if action.function_name in ("overview", "skim", "focus"):
+-                        need_call = self.config.get("log_reply_triplets", True)
+-                        if self.reply_relation_list:
+-                            if list_found:
+-                                reply_triplets, triplet_source = list_triplets, "reply_list"
+-                            need_call = (not list_found) and isinstance(outcome, str) and len(outcome.strip()) > 80
+-                        if need_call:
++                        if self.config.get("log_reply_triplets", True):
+                             try:
+                                 from .tools.scenegraph_tools import extract_reply_triplets
+                                 reply_triplets = extract_reply_triplets(outcome, self.config)
+                                 triplet_source = "extract_call"
+-                                if self.reply_relation_list:
+-                                    self.harness_log["relation_list"]["fallback_extract_calls"] += 1
+                             except Exception as log_exc:
+                                 self.log_errors.append({
+                                     "video": self.video_id,
+@@ -700,14 +671,14 @@ class SceneGraphAgent(BaseAgent):
+                                 window=tool_log_meta.get("used_window"),
+                                 frame_times=tool_log_meta.get("frame_times"),
+                             )
++                        reply_text = tool_log_meta.get("vlm_reply_full")
++                        self.reply_texts.append(str(reply_text if reply_text is not None else (outcome or "")))
+                     if action.function_name == "focus":
+                         self.harness_log["focus_uses"] += 1
+                         if tool_log_meta.get("window_was_clipped"):
+                             self.harness_log["focus_clipped"] += 1
+                     if action.function_name in ("overview", "skim", "focus"):
+                         self.harness_log["frames_sent"] += int(tool_log_meta.get("num_frames") or 0)
+-                    if action.function_name == "answer" and isinstance(ans_log, dict):
+-                        self.harness_log["answer_guard"] = ans_log.get("harness")
+ 
+                     step_model_calls = drain_recorded_calls()
+                     step_extra = {
+diff --git a/videoseek/tools/scenegraph_tools.py b/videoseek/tools/scenegraph_tools.py
+index f473a05..a7d81f6 100644
+--- a/videoseek/tools/scenegraph_tools.py
++++ b/videoseek/tools/scenegraph_tools.py
+@@ -92,24 +92,6 @@ def _ontology_guidance(config: dict) -> str:
+         )
+     return "\n".join(lines)
+ 
+-def _harness_prompt_tail(config: dict, definitions: bool = True) -> str:
+-    """Text added at the end of overview / skim / focus prompts by the harness (off by default).
+-
+-    - base fix 1 (--base_v2): the reply ends with a RELATIONS: list read by code, instead of a
+-      separate extraction call per reply.
+-    - S10 (--predicate_definitions): short definitions of relation words that get mixed up.
+-    """
+-    tail = ""
+-    vocab_mode = str(config.get("vocab_mode", "reference")).strip().lower()
+-    if definitions and config.get("predicate_definitions") and vocab_mode != "none":
+-        from ..harness.rules import PREDICATE_DEFINITIONS
+-        tail += "\n\n" + PREDICATE_DEFINITIONS
+-    if config.get("reply_relation_list"):
+-        from ..harness.reply_list import INSTRUCTION
+-        tail += INSTRUCTION
+-    return tail
+-
+-
+ def _format_visual_content(frames: list, timestamps: list, prompt_text: str, config: dict) -> list:
+     """Formats visual prompt content, choosing between a single contact sheet (for single-image
+     models) and discrete individual images (for multi-image models like Kimi K3).
+@@ -181,7 +163,6 @@ def execute_overview_scenegraph(config: dict, parameters: dict) -> str:
+         "3. Describe prominent static spatial and support relations (e.g. object on table person sitting on chair, cabinet on wall).\n"
+         "Do not assign numeric IDs; the finalizer assigns stable IDs."
+     )
+-    prompt_text += _harness_prompt_tail(config, definitions=False)
+ 
+     content = _format_visual_content(frames, timestamps, prompt_text, config)
+ 
+@@ -252,7 +233,6 @@ def execute_skim_scenegraph(config: dict, parameters: dict) -> str:
+             max_skim_frames,
+             max(base_frames, int(math.ceil(interval_seconds))),
+         )
+-
+     indices = _sample_indices(vr, start_time, end_time, num_frames)
+     frame_scan = parameters.get("_frame_scan")
+     if frame_scan is not None:
+@@ -289,7 +269,6 @@ def execute_skim_scenegraph(config: dict, parameters: dict) -> str:
+         "- Object category and distinguishing attributes (or instance identifier)\n"
+         "- Temporal bounds in seconds: For ongoing/static relations, span across the timestamps where they co-exist in that state. For transient actions, tightly bound start/end to the specific timestamps where the action occurs. Keep discontinuous intervals separate."
+     )
+-    prompt_text += _harness_prompt_tail(config)
+ 
+     content = _format_visual_content(frames, timestamps, prompt_text, config)
+ 
+@@ -376,7 +355,6 @@ def execute_focus_scenegraph(config: dict, parameters: dict) -> str:
+         "2. Specifically describe the subject and object (including furniture/structural 'stuff' like table, chair, countertop, wall, or specific persons/props).\n"
+         "3. Cite the exact sample timestamps supporting the relation. Provide tight start/end bounds in seconds based on visible evidence (do not guess beyond the observed timestamps). If unverified, report unverified."
+     )
+-    prompt_text += _harness_prompt_tail(config)
+ 
+     content = _format_visual_content(frames, timestamps, prompt_text, config)
+ 
+@@ -1161,22 +1139,13 @@ def execute_answer_scenegraph(config: dict, parameters: dict) -> str:
+         vocab_lines.append(f"{pred_hdr}: {json.dumps(predicates)}")
+     vocab_block = ("\n".join(vocab_lines) + "\n\n") if vocab_lines else "\n"
+ 
+-    ledger = parameters.get("_ledger")
+     harness_block = ""
+-    if config.get("predicate_definitions") and vocab_mode != "none":
+-        from ..harness.rules import PREDICATE_DEFINITIONS
+-        harness_block += PREDICATE_DEFINITIONS + "\n\n"
+-    if parameters.get("_answer_guard") and ledger is not None:
++    if config.get("direction_lines"):
++        # Version 5, S5 as prompt only (no code rewrite of the output)
+         harness_block += (
+-            "Only output relations that appear in the observations above. Do not add relations, objects or "
+-            "predicates that no observation reported.\n\n"
+-        )
+-    if parameters.get("_output_rules"):
+-        harness_block += (
+-            "Output rules:\n"
+-            "- Never use the category 'other' or 'others'; if no listed word fits, use the plain name of the thing.\n"
+-            "- Direction: the subject is the one doing the action or the thing that rests/is placed; "
+-            "write 'adult holding cup', never 'cup held by adult'; write 'cup on table', never 'table under cup'.\n\n"
++            "Direction: the subject is the one doing the action, or the thing that rests or is placed. "
++            "Always write the active form: 'adult holding cup', never 'cup held by adult'; "
++            "'cup on table', never 'table under cup'.\n\n"
+         )
+ 
+     clean_prompt = [
+@@ -1362,23 +1331,6 @@ def execute_answer_scenegraph(config: dict, parameters: dict) -> str:
+                 })
+         graph["objects"] = sorted(out_objs, key=lambda x: x.get("object_id", 0))
+ 
+-    if ledger is not None or parameters.get("_output_rules"):
+-        from ..harness.ledger import map_and_guard_graph
+-        from ..harness.rules import apply_output_rules
+-        harness_report = {}
+-        if parameters.get("_output_rules"):
+-            graph, harness_report["output_rules"] = apply_output_rules(graph)
+-        if ledger is not None and (parameters.get("_name_mapping") or parameters.get("_answer_guard")):
+-            graph, report = map_and_guard_graph(
+-                graph,
+-                ledger,
+-                map_names=bool(parameters.get("_name_mapping")),
+-                guard=bool(parameters.get("_answer_guard")),
+-            )
+-            harness_report.update(report)
+-        if isinstance(answer_log, dict):
+-            answer_log["harness"] = harness_report
+-
+     try:
+         raw_graph = _to_open_vocabulary_graph(graph, video_id, meta)
+     except (TypeError, ValueError) as exc:
+@@ -1389,7 +1341,7 @@ def execute_answer_scenegraph(config: dict, parameters: dict) -> str:
+         raise ValueError(err_msg) from exc
+     postprocess = parameters.get("_postprocess")
+     if postprocess is not None:
+-        # Harness rules on the final graph: S2, S4, S1 and the base time rule (videoseek/harness/post.py)
++        # Version 5 rules on the final graph: never-seen-together check, optional S4 (videoseek/harness/post.py)
+         if isinstance(answer_log, dict):
+             try:
+                 answer_log["graph_before_harness_post"] = copy.deepcopy(raw_graph)
+-- 
+2.43.0
+

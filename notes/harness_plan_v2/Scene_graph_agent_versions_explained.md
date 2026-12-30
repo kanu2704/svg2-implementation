@@ -1,6 +1,6 @@
 ---
 title: "The scene-graph agent: every version, every result, every conclusion"
-subtitle: "Edition 3 (29 Dec 2026). A living document: updated after every new run."
+subtitle: "Edition 4 (30 Dec 2026). A living document: updated after every new run."
 ---
 
 # What's new in this edition
@@ -9,9 +9,10 @@ subtitle: "Edition 3 (29 Dec 2026). A living document: updated after every new r
 |---|---|---|
 | 1 | 29 Dec 2026 | First version: the three versions explained simply, with all Step A results. |
 | 2 | 29 Dec 2026 | Added a "What we concluded" section after every version; how frames are chosen today; the frame-gap time rule (replaces the fixed 2 s); do better frames fix the times; what the wrong predictions are; the Stage 0 frame-placement results; the S9 cap problem; the earlier interp findings; a decisions log; open questions; the version 4 plan. |
+| 4 | 30 Dec 2026 | **Version 5** agreed with Aditi and built (patch 0003, new branch `claude/harness-v5`): no time rule of any kind, no secretary, overview 8 photos, direction line in the prompt, never-seen-together check; S4 with new rules; S7 (Aditi) and S8 (us) as photo-choice switches. New way to read results: action precision/recall/F1 and spatial recall. The S8 frame scorer is written and tested (patch 0004, folder `s8_frame_scorer/`), with the data split and staged training. Version 4 was never run (Part G). New Part H; decisions log updated. |
 | 3 | 29 Dec 2026 | Version 4 is built (patch 0002 on branch `claude/harness-v2`): no fixed 2 s anywhere in version 4, only the frame-gap rule; S9 is now time-based skim photos; the comparison tool now judges by F1 + flip test + wrong guesses. Part G updated with how version 4 will be run and judged; decisions log updated. |
 
-**How to read this document.** Part A explains the basics. Part B is where all this started (the interp tests). Parts C, D and E are the three versions that were actually run, each ending with **What we concluded**. Part F has the general findings that apply to all versions. Part G is the plan for version 4. Parts H and I are the decisions log and the open questions. Part J explains the words used.
+**How to read this document.** Part A explains the basics. Part B is where all this started (the interp tests). Parts C, D and E are the three versions that were actually run, each ending with **What we concluded**. Part F has the general findings that apply to all versions. Part G is version 4 (built, never run). **Part H is version 5, the current plan.** Parts I and J are the decisions log and the open questions. Part K explains the words used.
 
 # Part A. The basics
 
@@ -434,7 +435,7 @@ How scout and learned work (switches S7 and S8, overview and skim only): a scan 
 
 About a third of the wrong predictions could become right by fixing times and words: these are real fixes, not guesses. Almost half involve objects or pairs the humans did not label: we cannot tell how many are truly wrong without checking a sample by hand (planned: 75 predictions). Until then we should not chase precision there blindly.
 
-# Part G. Version 4 (built, waiting for Aditi's run)
+# Part G. Version 4 (built, never run: replaced by version 5, Part H)
 
 ## G1. What it is (flag `--base_v4`, patch 0002)
 
@@ -488,7 +489,177 @@ Checked on the runs we already have (F1 here is per video, one-to-one matching, 
 3. **Step C4**: version 4 + every KEEP switch (`v4_best`).
 4. **Step D4**: once on the 62 val videos (`val4`).
 
-# Part H. Decisions log
+# Part H. Version 5 (agreed with Aditi; to be run)
+
+## H1. Why a version 5
+
+Kanupriya and Aditi looked at versions 3 and 4 together and decided:
+
+- **No temporal padding of any kind.** Version 3 widened every span by 2 s. Version 4 moved every end halfway to the next photo. Both raise the score by a rule we chose, not because the agent found the right moment ("deliberately achieving the results"). Version 5 keeps the agent's own times. The time is fixed where it goes wrong: **which photos the agent sees** (S7, S8).
+- **No secretary.** Its notebook was never read by the agent.
+- **Keep only a hallucination check in the answer.** A relation seen only once is kept: one look may be the only time it was visible.
+- **S5 only as a prompt line** ("holding", not "held by"), so subject and object do not flip. No code rewrites the output.
+- **The overview gets 8 photos**, like the other tools.
+- **Judge actions and spatial relations separately:**
+  - actions need precision AND recall;
+  - for spatial relations only recall counts, because the human labels miss many true spatial relations.
+- **Who does what:** Aditi does S7 (photos at action peaks); we do S8 (a trained frame scorer).
+
+## H2. What version 5 is (flag `--base_v5`, patch 0003, branch `claude/harness-v5`)
+
+| Change | What it does | On the example video (Part A1) |
+|---|---|---|
+| No secretary call | about 9.5 model calls per video instead of 13.25 | the answer is the same; 3-4 fewer calls |
+| No time rule | spans stay exactly as the agent wrote them | if the agent saw the woman holding the cup in photos at 11 s and 19 s, it writes 11-19 s: not 9-21 s (version 3), and not moved halfway to the next photos (version 4) |
+| Overview 8 photos | was 6 (4 for videos up to 15 s) | 60 s video: a photo every 8.6 s instead of every 12 s |
+| Direction line in the answer prompt | "adult holding cup", never "cup held by adult"; "cup on table", never "table under cup" | the answer writes "cup on table", not "table under cup" |
+| Honest focus | a focus reply says which seconds were really looked at (at most 4 s) | "focus 8-16 s" is told it looked at 8-12 s only |
+| Never-seen-together check | a final relation is removed when its subject and object never appear together in any one tool reply; no model call | "woman holding spoon" is removed if no reply ever mentions a spoon with the woman |
+
+**Removed for good:**
+
+- the 2 s pad and the frame-gap rule;
+- the secretary and its one-call batch version;
+- S1 (whole video), S2 (spatial evidence), and S3 (guard; replaced by the check);
+- the S5 code rewrite, S9 (time-based skim photos), S10 (definitions);
+- the in-reply relation list, and the old tiny learned scorer.
+
+## H3. The never-seen-together check, measured on old runs (offline, exact)
+
+| Run | Removed | Of them right | F1 per video (all relations) | Videos better / worse |
+|---|---|---|---|---|
+| V1 (Aditi ref) | 78 of 1772 (1.0 per video) | 4 | 20.6 -> 20.8 | 24 / 4 |
+| V1 again | 100 of 1835 | 5 | 19.6 -> 19.9 | 25 / 3 |
+| V2 old base | 22 of 2119 | 1 | 20.3 -> 20.3 | 13 / 1 |
+| V3 (without its pad) | 52 of 1264 | 1 | 21.4 -> 21.9 | 21 / 1 |
+
+Other rules were tested too, on V1:
+
+- "subject or object word never in any reply" removes almost the same relations;
+- "relation word never said" removes almost nothing;
+- "no single line with subject, relation word and object" removes twice as many, but also 10 right ones.
+
+So "never seen together" is the cleanest.
+
+**On the version 5 measures it is about neutral** (H4):
+
+- V1's action precision/recall/F1 go from 26.6 / 24.0 / 25.3 to 27.1 / 23.5 / 25.2;
+- spatial recall goes from 34.2 to 33.9 (4 human relations lost, none gained).
+
+It mostly removes wrong guesses, but it does not raise recall. It stays in the base as agreed. Two offline replays measure it again on the real version 5 run: `ref_seen` (V1 + the check) and `v5_noseen` (V5 without the check).
+
+## H4. The new way to read results: actions vs spatial relations
+
+Spatial words (PVSG): beside, in, in front of, next to, on, over, hanging from, lying on, sitting on, standing on, wearing. Every other word is an action. One-to-one matching, lenient labels, totals over the 80 dev80 videos:
+
+| Run | Action P / R / F1 @0.5 | Action F1 @0.1 / @0.3 | Spatial recall @0.5 (precision) | Spatial recall @0.1 / @0.3 | Calls per video |
+|---|---|---|---|---|---|
+| V1 (Aditi ref) | 26.6 / 24.0 / 25.3 | 42.6 / 34.5 | 34.2 (9.9) | 52.4 / 43.3 | 13.25 |
+| V1 again (luck) | 25.5 / 23.1 / 24.3 | 45.2 / 35.8 | 33.9 (9.3) | 52.7 / 44.2 | 13.4 |
+| V1 + check (offline) | 27.1 / 23.5 / 25.2 | 42.2 / 34.5 | 33.9 (10.2) | 52.1 / 43.0 | 13.25 |
+| V2 old base | 20.4 / 29.2 / 24.0 | 42.1 / 34.7 | 32.8 (9.0) | 49.6 / 42.2 | 22.76 |
+| V3 new base (with 2 s pad) | 39.2 / 24.5 / 30.2 | 42.5 / 37.3 | 33.6 (13.7) | 47.0 / 42.5 | 8.43 |
+
+**What this shows:**
+
+- **V1 gets about a quarter of the human actions** right at tIoU 0.5, and about 40% at 0.1. So the action is often found, but its time is off.
+- **Spatial relations are found more often** (34% at 0.5, 52% at 0.1). Their precision is low (10%) because the agent writes many true spatial relations that the labels do not have.
+- **V3's action F1 gain (+4.9) came from writing less** (precision 39 vs 27; recall about the same), and it needed the 2 s pad. Its flips: 58 became right and 62 became wrong, which is luck.
+
+**The keep rule** (`compare_runs.py --rule v5`):
+
+- action F1 @0.5 up, with its 95% interval above 0;
+- more human relations became right than wrong, beyond luck;
+- spatial recall not lower;
+- the call budget.
+
+Under this rule, none of the old versions passes.
+
+## H5. The switches on version 5
+
+| Switch | Flag | What it does | Extra calls |
+|---|---|---|---|
+| **S4, new rules** | `--focus_check 2` | after the answer, at most 2 one-call looks at **short actions only** (a span under 3 s), the span +- 2 s with 12 photos. "yes" re-times it to the exact first and last photo where it is seen (no padding); "no" drops that span; "unsure" keeps it. Being seen once is never a reason to check or drop | at most +2 |
+| **S7 (Aditi)** | `--frame_select scout`, or her own score files | photos where the action peaks | 0 |
+| **S8 (us)** | `--frame_select scores --frame_scores_dir DIR` | photos from the trained frame scorer (H6) | 0 |
+
+How the S7/S8 photos are chosen, with the same number of photos as today:
+
+1. **half the photos evenly spread**, both window ends included (so nothing is left blind);
+2. the strongest **peaks** of the score, at least 2 s apart, with **two photos per peak: 0.5 s before and 0.5 s after**, so the agent sees the moment before and after a change (that is where starts and ends are);
+3. any photos left fill the biggest gaps.
+
+On the example video: if the score peaks around 9.5 s (cup picked up) and 19.5 s (cup put down), an 8-photo overview gets photos at 0, 9, 10, 19, 20, 40, 50 and 60 s, instead of 0, 8.6, 17.1, 25.7, 34.3, 42.9, 51.4 and 60 s. The agent now sees the moment before and after each change.
+
+Focus is not changed: its 8 photos in up to 4 s are already 0.5 s apart.
+
+## H6. S8, the frame scorer (patch 0004, folder `s8_frame_scorer/`)
+
+- **What is trained:** a small model (about 0.3M weights). It reads numbers for each second of the video:
+  - what is in the picture (CLIP);
+  - motion (optical flow, camera vs things moving);
+  - objects, people and hands (OWLv2);
+  - cuts and position.
+- **What it gives:** three scores per second: "a relation starts or ends here", "a short relation is happening", "an action is happening".
+- **Frozen, not trained:** CLIP, RAFT, OWLv2 and the agent's model.
+- **The agent is never trained.**
+
+**Which videos do what** (no video in two roles; near-duplicates removed, never from a test set):
+
+| Dataset | Train the frame scorer | Tuning (every choice; agent runs) | Final test (once) |
+|---|---|---|---|
+| PVSG | train minus dev80 (258) | dev80 (80) | val (62) |
+| VidOR | train minus PVSG minus 300 (about 6,400) | 300 (agent: fixed 40) | val minus PVSG (agent: fixed 200) |
+| VidVRD | 700 | 100 (agent: fixed 40) | test (200) |
+| EPIC-KITCHENS-100 | train minus PVSG's EPIC videos and all videos of the 17 people of dev80 / PVSG val | - | - |
+| SVG2 | 20K subset, only if it helps | 500 (S8 only) | SVG2test (100) |
+
+**Staged training**, starting from VidOR:
+
+- order: VidOR 50%, VidOR 100%, + PVSG 50%, 100%, + EPIC 50%, 100%, + VidVRD 50%, 100% (+ SVG2 only if it helps);
+- weights are saved at every stage;
+- each stage learns from all data so far, mixed evenly, so nothing is forgotten and VidOR does not drown the rest;
+- the stage Aditi gets is chosen on the tuning videos.
+
+**It must prove it learns**, before Aditi runs it:
+
+- it beats the change score and a position-only model;
+- shuffled labels fall to chance;
+- more data helps;
+- leaving out a feature group or a dataset shows where the signal is;
+- photo coverage and best-case time overlap (exact photos) beat even photos.
+
+**Time on research2** (only the free RTX 2080 Ti cards 1, 3, 4 and 6, never someone else's job):
+
+- features: about half a day on 4 GPUs;
+- training: minutes per stage;
+- checks: about 1 h.
+
+## H7. How it will be run
+
+**Aditi** (`scripts/run_harness_v5.sh`, folder `output/dev5`):
+
+1. **Step A5:** `v5_base` (1 agent run), plus `ref_seen` and `v5_noseen` (offline), then `compare5_base` against V1 and V1 again.
+2. **Step B5:** `v5_s4`, `v5_s7_scout`, `v5_s7` (her S7 score files), `v5_s8` (our S8 score files, after `coverage5`), then `compare5_switches`.
+3. **Step C5:** `v5_best`.
+4. **The same on the VidOR and VidVRD tuning 40:** `tune_vidor_...`, `tune_vidvrd_...` (made with `convert_to_pvsg_format.py` from our split).
+5. **Step D5, once at the end:** `test5`: PVSG val, VidOR test200, VidVRD test.
+
+**We** (`s8_frame_scorer/run_s8.sh` on research2): `splits dedup labels`, `phase0`, `features`, `train checks evaluate export`. Then we send Aditi the score folder.
+
+## H8. What we concluded for version 5 (before its run)
+
+1. **Every rule that moves times is gone.** Any gain in version 5 must come from what the agent sees and writes, which is what we want to measure.
+2. **The cost drops by about 28%** (no secretary), with the agent's prompts unchanged except one direction line.
+3. **The hallucination check is clean but small.** It removes about one wrong relation per video and almost nothing right. It does not raise recall, so it is not where the gain will come from.
+4. **The gain must come from the photos.** The facts:
+   - about 40% of human actions are found at tIoU 0.1 but only 24% at 0.5, so the moment is often wrong;
+   - short actions get the time right 19% of the time with photos 1-3 s apart, and 0% beyond 5 s.
+
+   So S7 and S8 (photos around the boundaries) are the main bets, and S4 checks the short actions.
+5. **Judge by actions and spatial relations separately.** One mixed F1 hides that actions need precision AND recall, while spatial precision is mostly a label problem.
+
+# Part I. Decisions log
 
 | Date | Decision | Why |
 |---|---|---|
@@ -503,18 +674,29 @@ Checked on the runs we already have (F1 here is per video, one-to-one matching, 
 | 29 Dec 2026 | Version 4 built (patch 0002, same branch `claude/harness-v2`); no fixed 2 s in version 4 | Keep the mechanism (the agent's own photos), not a chosen number |
 | 29 Dec 2026 | The comparison tool's default rule is now F1 + flip test + wrong guesses (`--rule f1`) | Checked on V1 again, V2 and V3: only real fixes pass |
 | 29 Dec 2026 | In Step B4, run the photo switches first | They target the wrong-moment and never-written errors (Part F4) |
+| 30 Dec 2026 | **Version 5** replaces versions 3 and 4 (version 4 is never run or pushed) | Agreed with Aditi: no temporal padding of any kind (2 s or frame-gap); results must come from what the agent sees |
+| 30 Dec 2026 | Remove the secretary, S1, S2, S3, the S5 code rewrite, S9, S10 | Not read by the agent / rules that move or force results / did not help |
+| 30 Dec 2026 | Keep only a hallucination check: "never seen together in one reply" | Offline: removes 1 wrong relation per video and almost nothing right; a relation seen once stays |
+| 30 Dec 2026 | S5 as one prompt line only; overview 8 photos | No code rewrite of the output; same photo count as the other tools |
+| 30 Dec 2026 | S4 kept as a switch with new rules (short actions only, exact photos, drop only on "no") | The old rules dropped relations for being seen once and padded the new span |
+| 30 Dec 2026 | Read results as action precision/recall/F1 and spatial recall (`--rule v5`) | Actions need both; spatial precision is mostly missing labels |
+| 30 Dec 2026 | Aditi does S7; we do S8; both give per-second score files to the same photo planner | One fair comparison, the same photo count |
+| 30 Dec 2026 | S8 data: four large datasets with human times (PVSG, VidOR, VidVRD, SVG2) + EPIC as extra training; one role per video; near-duplicates removed, never from a test set | The model must learn, and no test video may leak into training or tuning |
+| 30 Dec 2026 | S8 staged training from VidOR, weights at 50% and 100% of each dataset, each stage on all data so far mixed evenly; features sharded over the free GPUs | A learning curve, no forgetting, and half a day instead of two |
+| 30 Dec 2026 | Aditi gets score files, not only weights; new branch `claude/harness-v5` | She runs the agent; the files plug straight into `--frame_select scores` |
 
-# Part I. Open questions and next tests
+# Part J. Open questions and next tests
 
-1. **Hand check of 75 "wrong" predictions** that use pairs or objects not in the human labels: how many are truly wrong, and how many are true but unlabelled?
-2. **Do time-based photos (fixed S9) and S7/S8 find the 19% never written, and fix the wrong moments?** (Part F4 says they should, especially for short actions.)
-3. **Does S4 (one-call checks) re-time and remove doubtful actions correctly**, and is it worth its +2 calls?
-4. **Does S10 reduce wrong relation words** (talking to vs looking at, cleaning vs holding ...)?
-5. **Version 4 run on dev80**: does it match the offline expectation (~35.6 lenient, ~9.5 calls)?
-6. **Run-to-run luck**: with 80 videos, a change needs about +3 points to show as real. Promising switches may need a second run or more videos.
-7. **Val (62 videos)**: run the best combination once at the end, against Aditi's val run (17.6 strict / 26.7 lenient).
+1. **Version 5 run on dev80:** does it keep V1's action and spatial recall with about 28% fewer calls? (`compare5_base`)
+2. **Is the never-seen-together check worth keeping on the real run?** (`ref_seen`, `v5_noseen`)
+3. **S7 and S8:** do photos around boundaries raise action recall at tIoU 0.5 and spatial recall, beyond luck? Offline first: `coverage5` and the S8 photo tests (M1-M4).
+4. **S8 learning:** does it beat the change score and a position-only model, and fall to chance with shuffled labels? Which datasets and feature groups help (the stages and the checks)?
+5. **S4 with the new rules:** does re-timing short actions to the exact photos help, and is it worth +2 calls?
+6. **Does it carry over** to the VidOR and VidVRD tuning 40?
+7. **Hand check of 75 "wrong" predictions** that use pairs or objects not in the labels: how many are true but unlabelled?
+8. **Final test, once:** PVSG val, VidOR test200, VidVRD test.
 
-# Part J. Words used
+# Part K. Words used
 
 - **Frame / photo**: one still image from the video that the agent is shown.
 - **tIoU**: time overlap divided by the total time covered by the two spans; "@0.5" means it must be more than half.
@@ -527,3 +709,9 @@ Checked on the runs we already have (F1 here is per video, one-to-one matching, 
 - **Offline replay**: applying a rule that only changes the final answer to a finished run, with no new model calls.
 - **Secretary call**: the hidden extraction call after each tool reply in Aditi's agent; the agent never reads its output.
 - **Switch**: a change that can be turned on or off with a flag, tested alone on the base.
+- **Action / spatial relation**: what someone does (holding, cutting) / where things are (on, next to, wearing).
+- **Never-seen-together check**: removing a final relation whose subject and object never appear together in one tool reply.
+- **Frame scorer (S8)**: the small trained model that scores each second of a video; the agent puts photos around its peaks.
+- **Score file**: one JSON per video with the frame scorer's three scores per second, read by `--frame_select scores`.
+- **Stage**: one step of S8's training (for example "VidOR 50%"), with its own saved weights.
+- **Tuning set / test set**: videos used for every choice / videos used once at the very end.
