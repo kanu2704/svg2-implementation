@@ -7,6 +7,7 @@ Repo: Adeti1705/SceneGraphGeneration-ReActFramework. Both patches go on top of `
 | `0003-harness-v5.patch` | **Version 5** (`--base_v5`): no secretary call, no time rule, overview 8 photos, direction line in the answer prompt (S5 as prompt only), honest focus, never-seen-together check. S4 with the new rules. Photo choice from score files (`--frame_select scores`) for S7 and S8. Action P/R/F1 + spatial recall in `compare_runs.py`. VidOR/VidVRD converter. Any `--split` name. Run script `scripts/run_harness_v5.sh`. Runbook `docs/HARNESS_RUNBOOK.md` |
 | `0005-dedup-opencv.patch` | **Fix, on top of the pushed branch:** the near-duplicate check now reads videos with OpenCV (decord is not installed on the server, so before this fix it compared nothing) |
 | `0006-features-early-stop.patch` | **Fix, after 0005:** `scipy` added to the S8 install line (OWLv2 needs it); a feature shard now stops when its first 3 videos fail with the same error, and the progress line counts failed videos |
+| `0007-svg2test-final-and-overview-test.patch` | **After 0006:** SVG2test added to the final agent test (open vocabulary, `datasets/svg2test_gt.json`); S8 reads SVG2test labels from that file; `--overview_frames 6` and run steps `v5_ov6`, `compare5_overview` for the version 5 overview test |
 | `0004-s8-frame-scorer.patch` | New folder **`s8_frame_scorer/`**: splits, near-duplicates, labels, sharded features, staged training (weights at 50% and 100% of each dataset), checks, photo tests, score files for Aditi. Run script `s8_frame_scorer/run_s8.sh`, `s8_frame_scorer/README.md` |
 
 Tested here: both apply cleanly on `9e44827` and give exactly the tested code. All three test suites pass:
@@ -46,3 +47,15 @@ On your Mac, in the same repo folder:
     git push
 
 Then on research2: `cd /media/nas_mount/kanupriya/sgg && git pull`.
+
+## Patch 0007 (after 0006)
+
+On your Mac, in the same repo folder:
+
+    git checkout claude/harness-v5
+    git pull
+    curl -fsSL -o /tmp/0007.patch "https://raw.githubusercontent.com/kanu2704/svg2-implementation/claude/traser-implementation-guide-xlshit/patches/harness-v5/0007-svg2test-final-and-overview-test.patch"
+    git am /tmp/0007.patch
+    git push
+
+On research2, only after the S8 queue says ALL DONE: `cd /media/nas_mount/kanupriya/sgg && git pull`.
