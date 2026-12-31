@@ -1,6 +1,6 @@
 ---
 title: "Version 7 idea: choose frames by a change signal, use fewer VLM calls"
-subtitle: "31 Dec 2026. An idea only: nothing here is built yet. What it is, every step in detail, a worked example on a real video, what is new against what we already have, the risks, and how we would test it."
+subtitle: "31 Dec 2026. An idea only: nothing here is built yet. What it is, every step in detail, a worked example on a real video, what is new against what we already have, the risks, and how we would test it. Part 10: how to keep the agent in charge (code informs, the agent decides)."
 ---
 
 # How this document is organised
@@ -17,7 +17,8 @@ subtitle: "31 Dec 2026. An idea only: nothing here is built yet. What it is, eve
 | 7 | Calls and frames per video |
 | 8 | How we would test version 7 later |
 | 9 | Decisions we still need to make |
-| 10 | Words used |
+| 10 | **Keeping the agent: code informs, the agent decides** (the informed agent, with a worked example and the key experiment) |
+| 11 | Words used |
 
 # Part 0. The idea on one page
 
@@ -45,12 +46,14 @@ subtitle: "31 Dec 2026. An idea only: nothing here is built yet. What it is, eve
 **My view of the best strategy (Part 6):** a **hybrid**:
 
 - an **even backbone** of frames (so nothing is blind) plus **extra frames around change peaks**;
-- **no planner**: code decides the events;
+- code decides the events (Part 3), **or better, the agent decides them with code's help (Part 10)**;
 - **batch** the event checks into one or two calls;
 - **structured** answers from the VLM;
 - **code** to merge the spans.
 
 And **fix the two bugs first** (single sightings deleted, the seen-together check and V6 names), or every comparison is unfair.
+
+**But a pipeline where code makes every choice is no longer an agent.** Part 10 shows how to keep the agent in charge: code only **measures** (a change map) and **keeps track** (an evidence list of open claims, and the budget); the agent makes **every** choice, ideally in the same call that looks at the frames. The key experiment then compares a blind agent, a fixed pipeline and this informed agent at the same frame budget.
 
 # Part 1. What goes wrong now
 
@@ -275,7 +278,7 @@ final scene graph                       VLM calls per video: 2 to 4
 
 **Important:** the real change signal for this video is in the S8 score files on the server; it is not in this document. The peak times below are **illustrative**, placed where the true actions start and end, to show how the steps would run. The true relations are real.
 
-**Step 1, signal.** The boy is busy almost all the time: the true actions have **18 start/end times** in 86.6 s (1.8, 4.2, 6.2, 8.8, 15.6, 19.8, 21.6, 25.0, 25.4, 29.0, 35.6, 38.4, 43.0, 46.0, 60.0, 62.8, 78.0, 81.0). With peaks at least 2 s apart, a good signal would show about **15 peaks**.
+**Step 1, signal.** The boy is busy almost all the time: the true actions have **18 start/end times** in 86.6 s (1.8, 4.2, 6.2, 8.8, 15.6, 19.8, 21.6, 25.0, 25.4, 29.0, 35.6, 38.4, 43.0, 46.0, 60.0, 62.8, 78.0, 81.0). With peaks at least 2 s apart, a good signal would show about **15 to 17 peaks**.
 
 **Step 2, frames.** Backbone: 12 frames, one every ~7.9 s (0, 7.9, 15.7, ... 86.6). Events: if we cap at 6 events, only the 6 strongest peaks get 7 frames each (42 frames). Total 54 frames.
 
@@ -372,7 +375,7 @@ final scene graph                       VLM calls per video: 2 to 4
 | 0 | **Fix the two bugs** (single sightings kept as short spans; seen-together check accepts person/man/woman for adult and kid/boy/girl for child); **re-score V1, V5, V6 offline** with the saved answers | none | - (this becomes the fair base) |
 | 1 | **Signal tests on dev80**, with the change score and the S8 score files: (a) share of true action starts/ends within 1.5 s of a detected peak, for 4, 6, 8 peaks per video; (b) share of true short actions (under 5 s) that have a peak nearby; (c) share of true spatial relations that do not change inside a plateau; each per source (VidOR, EPIC, Ego4D) | none | (a) clearly above even spacing at the same frame count |
 | 2 | **Small VLM tests, 20 videos:** (a) the same frames as separate images against as a contact sheet; (b) does the structured output parse; (c) are bounds in event windows correct | about 40-60 | grids lose no more than a few points, or we use separate images |
-| 3 | **Full dev80, matched frame budget:** V7-lite (then V7-full) against the fixed V5; then switch parts off one at a time (even frames in V7; no event list; LLM answer instead of code merge) | 2-7 per video | the version 5 rule: action F1 @0.5 up with its interval above 0, flips beyond luck, spatial recall not lower, call budget |
+| 3 | **Full dev80, matched frame budget:** V7-lite (then V7-full) against the fixed V5; then switch parts off one at a time (even frames in V7; no event list; LLM answer instead of code merge); then **blind agent, fixed pipeline and informed agent** at the same budget (Part 10.14) | 2-7 per video | the version 5 rule: action F1 @0.5 up with its interval above 0, flips beyond luck, spatial recall not lower, call budget |
 | 4 | **Tuning sets** (VidOR tune40, VidVRD tune40), then the **final test once** (PVSG val, VidOR test200, VidVRD 200, SVG2test) | as stage 3 | frozen settings, no choices on test |
 
 Stages 0 and 1 cost no VLM calls and can be done first; they tell us whether the signal is good enough before any money is spent.
@@ -386,11 +389,283 @@ Stages 0 and 1 cost no VLM calls and can be done first; they tell us whether the
 | Event window | width and density | 3 s at 2 frames per second (7 frames) |
 | Events per call | 4, 6, or by peak count | by peak count, with a hard frame cap |
 | Many images or grids | A or B | A; B only if the model limits images per call |
-| Keep the planner | none, or a small final check | 7-lite first, keeping a small planner step; remove it if it adds nothing |
+| Who decides | code (fixed pipeline) or the agent | the agent, with code's instruments (Part 10): Way A (informed planner) first, then Way B (look and decide); compare with the fixed pipeline at the same budget |
 | Joining rule for states | strict (both frames + no break) or loose | strict, logged |
 | Single sightings | half the gap to the neighbouring frames, or to the nearest clear absence | nearest clear absence when the VLM gives it, else half the gap |
 
-# Part 10. Words used
+# Part 10. Keeping the agent: code informs, the agent decides
+
+## 10.1 The problem with Parts 3 and 4
+
+In the version 7 described so far, **code makes every choice**: which moments to check (the event rules), how many frames, when to stop. The VLM only describes what it is shown. That is a **fixed pipeline**, not an agent. If we build it, there is no reason to call it an agent, and no research question about agents is left.
+
+So the real question is: **what should an agent decide that code cannot?**
+
+## 10.2 What today's agent actually decides
+
+Before adding anything, look at what the planner does today. The numbers come from the saved runs on dev80:
+
+| Habit | Evidence |
+|---|---|
+| **Copies the overview's times as skim borders** | V6: 433 of 482 skim start/end times (90%) are times the overview mentioned; 44 are 0 s; only 5 are its own choice |
+| **Cuts the video into equal pieces** | V5: the first skim covers about half the video in 51 of 80 videos; "half" appears in 96 skim thoughts |
+| **Answers when everything is "covered"** | V5: 77 of 80 answer thoughts say the whole video was covered |
+| **Rarely looks closely** | 10 focus calls in 80 videos (V6); 5 (V5) |
+| **Asks the same kind of question every time** | V6: 234 of 241 skim questions are "Track [list]"; 85% of their words come from the overview |
+
+**So today's agent already behaves like a fixed rule, just a worse one.** Version 7's code would not be removing a working agent. It would be replacing an agent that, in practice, makes no real decisions.
+
+## 10.3 Why the agent makes no real decisions
+
+An agent's choices only matter if three things are true. Today none of them is:
+
+| What an agent needs | Today |
+|---|---|
+| **Information that changes the best choice** | it never sees a frame; it does not know where the picture changes; it does not know which claims are still unsure. It only reads prose written by another call |
+| **Choices that lead to different results** | it must cover the whole video anyway, so cutting it into halves or thirds looks equally good to it |
+| **A cost for each choice** | it is never told how many looks or frames are left, so it has no reason to prefer one look over another |
+
+With no information, no real options and no cost, any agent ends up following a habit. That is what we see.
+
+## 10.4 The principle: code measures and keeps track; the agent judges and chooses
+
+The fix is to move code from **deciding** to **informing**:
+
+| Code does (measuring and bookkeeping; never chooses) | The agent does (judgement; every choice) |
+|---|---|
+| computes the change signal and shows it as a **change map** | decides **which peaks matter** for this video ("24 s is a camera shake: skip") |
+| keeps an **evidence list** of every claim and its status | decides **which open claims are worth checking** and which to accept |
+| shows the **budget**: looks and frames left | decides **how to spend it** ("busy video: spend everything on the boy and the dog") |
+| offers a **multi-window look** tool | decides **which windows to check together**, how many frames each gets, and what to ask |
+| applies **safety rules** (below) | resolves **who is who** and **conflicting replies** |
+| builds the graph from the evidence list at the end | decides **when to stop**, and says why |
+
+**One rule to remember: code never chooses; it only measures, keeps the books and enforces limits.**
+
+## 10.5 The three instruments the agent gets
+
+These are pieces of text that code writes into the agent's prompt at every step. They cost no VLM calls.
+
+**(a) The change map.** A short summary of the change signal (Part 3, Step 1):
+
+```
+CHANGE MAP  (from the change score; no model call)
+strong peaks (s): 2.0 4.2 6.2 9.0 15.8 20.0 22.0 25.2 29.0 35.8 38.5 43.0 46.0 60.2 62.8 78.2 81.0
+weak peaks (s):   51.0 70.4
+quiet stretches:  46.5-59.8 (13 s), 63.2-77.8 (15 s)
+camera motion:    low all video (camera does not move)
+```
+
+It tells the agent **where** things probably start or stop, including inside stretches whose two ends look the same (problem P2).
+
+**(b) The evidence list.** Every claim the looks have made, with its status. The VLM returns its findings as a table (Part 3, Step 5); code files each finding here and updates its status:
+
+| Status | Meaning |
+|---|---|
+| **confirmed** | seen in 2 or more frames, with a first and last time |
+| **seen once** | seen in one frame only; start and end unknown |
+| **start/end unknown** | seen, but the frames around it do not show where it begins or ends |
+| **conflict** | two looks disagree (one says holding, one says not) |
+| **accepted** | the agent closed it without looking again, with a reason |
+
+```
+EVIDENCE LIST  (after look 2, shortened)
+ID  claim                         status             time (s)          from
+R1  E2 lying on E4 (floor)        confirmed          0-86.6            all backbone frames
+R2  E1 sitting on E4              confirmed          0-78.0, 81.8-86.6 backbone + look 2
+R3  E1 caressing E2               confirmed          16.0-19.5         look 2, window A
+R4  E1 shaking hand with E2       confirmed          21.5-25.0         look 2, window B
+R5  E1 touching E2                seen once          62.0              look 1
+R6  E1 caressing E2               start/end unknown  near 43-46        look 1
+OPEN: R5, R6; strong peaks not yet checked: 43.0, 46.0, 60.2, 62.8
+```
+
+It gives the agent a memory of **what is still unsure**, so single sightings (P3) can no longer be forgotten.
+
+**(c) The budget line.**
+
+```
+BUDGET: 1 look and 18 frames left (of 3 looks / 64 frames for this video)
+```
+
+It gives every choice a **cost**, so the agent has to choose what matters most.
+
+## 10.6 The tools the agent can use
+
+| Tool | What it does | Cost |
+|---|---|---|
+| `overview()` | the first look: code picks the backbone frames (even, both ends; Part 3, Step 2); the VLM returns entities with IDs and the states in each frame | 1 look, about 8 frames |
+| `look(windows, questions, frames)` | checks **up to 6 windows in one call**; the agent chooses each window (any length), its question, and its number of frames (4 to 8) | 1 look, the frames it asks for |
+| `accept(id, reason)` | closes an open claim without looking (for example "a paw touch lasts under 1 s; one frame is enough") | free, but logged |
+| `answer()` | stops; code builds the graph from the evidence list | free |
+
+`look` replaces both skim and focus: a long window with few frames is a skim; a short window with many frames is a focus. The agent decides which it needs.
+
+## 10.7 The decisions the agent makes, and what it uses for each
+
+| Decision | Information it uses | Example |
+|---|---|---|
+| Which peaks to check | change map + the entities from the overview | in a head-camera kitchen video, skip peaks where only the camera moves; in 1155, check the boy-dog peaks |
+| What to check first | evidence list + what is most often missed | single sightings of actions before states that are already confirmed |
+| How many frames per window | how fast the action is | paw shake: 8 frames over 3 s; slowly sitting down: 4 frames over 6 s |
+| Which windows to group | budget | two windows 3 s apart go into one look |
+| What to ask | entity IDs + the open claim | "When does E1 start and stop caressing E2?" |
+| Check or accept | how strong the evidence is + budget | accept a one-frame paw touch as a short span; check a one-frame "holding" (it may be long) |
+| Who is who | entity list + looks | "the man in brown" is E1, an adult |
+| When to stop | open claims against the budget | stop when what is left is only states already confirmed elsewhere |
+
+None of these can be written as a simple fixed rule without losing something; each one depends on **what this video is**.
+
+## 10.8 Safety rules code keeps (limits, not choices)
+
+| Rule | Why |
+|---|---|
+| hard cap on looks and frames per video | the agent cannot overspend |
+| a single sighting is **never deleted**: it becomes a short span (to the nearest clear absence, else half-way to the neighbouring frames) | fixes P4 in every case |
+| a state is joined across frames only if it is seen in both neighbouring frames and no look reports a break | stops invented long spans (risk R5) |
+| the seen-together check uses **entity IDs**, not words | fixes the "man" against "adult" bug |
+| windows outside the video are refused | - |
+| every agent decision is logged with its reason | so we can study what the agent did, offline |
+
+## 10.9 Two ways to build the informed agent
+
+**Way A: informed planner.** Keep today's structure: a text-only planner call, then a look. The planner now also reads the change map, the evidence list and the budget.
+
+**Way B: look and decide.** **One VLM call looks at the frames and also decides the next move.** It gets the frames, the change map, the evidence list and the budget; it returns what it sees **and** what to do next. There is no separate planner call.
+
+| | Way A: informed planner | Way B: look and decide |
+|---|---|---|
+| Who decides | a text model that reads summaries | the model that **sees the frames** |
+| Calls per step | 2 (planner + look) | **1** |
+| Calls per video (estimate) | about 6-8 | **about 3-5** |
+| Change from today's code | small | larger |
+| Risk | the planner still decides from prose | one model must see and plan at once; longer prompts |
+| Good for | a first, safe test | the target design |
+
+My suggestion: build **A first** (small change, quick to test), then **B**. Today the planner's calls are half of all calls, and B removes them while keeping every decision with the agent.
+
+## 10.10 The loop, step by step (Way B)
+
+```
+code: change signal -> change map                               (no VLM call)
+code: backbone frames
+look 1 = overview: frames + change map + budget
+     VLM returns: entities with IDs, states per frame, first claims, NEXT MOVE
+code: files the claims in the evidence list, updates the budget
+look 2: the windows, questions and frame counts the agent chose
+     + change map + evidence list + budget
+     VLM returns: findings per window (actions with first/last times, state changes), NEXT MOVE
+code: updates the evidence list and budget
+... repeat until the agent answers or the budget runs out ...
+code: builds the graph from the evidence list (safety rules applied)
+```
+
+**What one "look and decide" reply looks like** (illustrative):
+
+```
+{"seen": [{"claim": ["E1","caressing","E2"], "first": 16.0, "last": 19.5,
+           "absent_before": 15.5, "absent_after": 20.0}],
+ "states": [{"t": 17.0, "triplets": [["E2","lying on","E4"], ["E1","sitting on","E4"]]}],
+ "new_entities": [],
+ "accept": [{"id": "R5", "why": "the paw touch lasts under 1 s; one frame is enough"}],
+ "next": {"action": "look",
+          "windows": [[41.5, 47.5], [59.0, 64.0]],
+          "frames": [8, 6],
+          "questions": ["When does E1 start and stop caressing E2?",
+                        "When does E1 shake E2's paw, and for how long?"],
+          "why": "the last strong boy-dog peaks are unchecked; 1 look left"}}
+```
+
+**What the prompt for each look contains:**
+
+1. the task (every relation, with times) and the vocabulary;
+2. the entity list with IDs and looks;
+3. the frames, each with its time;
+4. the change map, the evidence list and the budget line;
+5. the agent's question for each window;
+6. the required reply format (as above).
+
+## 10.11 Worked example: video 1155 with the informed agent (illustrative)
+
+The change map numbers here are **illustrative** (the real ones are in the S8 score files on the server). The true relations are real.
+
+**Look 1 (overview).** 12 backbone frames over 86.6 s, plus the change map (17 strong peaks, camera still).
+
+- Sees: E1 boy, E2 dog, E3 sofa, E4 floor. States in every frame: E2 lying on E4; E1 sitting on E4 (except near 80 s).
+- Claims: R5 "E1 touching E2" at 62 s (seen once), R6 "E1 caressing E2" near 43-46 s.
+- **Agent's decision:** "The boy and the dog interact all the time and the camera is still, so the peaks are real. Floor and sofa never change. I will spend the budget on boy-dog actions, starting with the strongest peaks."
+- Next: 5 windows: 1.0-9.5 (8 frames), 15.0-25.5 (8), 25.0-29.5 (6), 35.0-39.0 (6), 77.5-81.5 (6).
+
+**Look 2.** 34 frames in one call.
+
+- Finds: shaking hand 1.8-4.5 and 21.5-25.0; caressing 6.0-9.0, 16.0-19.5, 25.5-29.0, 78.0-81.0; touching 35.5-38.5.
+- Evidence list: R5 (seen once at 62 s) and R6 (near 43-46 s) still open; peaks at 43.0, 46.0, 60.2, 62.8 unchecked.
+- **Agent's decision:** "1 look left. R6 and the 43/46 peaks are the same caressing; R5 and the 60/62.8 peaks are probably the paw again. Check both in one look."
+
+**Look 3.** 2 windows: 41.5-47.5 (8 frames) and 59.0-64.0 (6 frames).
+
+- Finds: caressing 43.0-46.0; shaking hand 60.0-62.8 (R5 was part of it).
+- **Agent's decision:** "No open claims left on the boy and dog; states confirmed. Answer."
+
+**Result if every step works:** all 9 true action pieces checked with real bounds, plus the two floor states: 3 VLM calls and about 60 frames (12 + 34 + 14), against version 6's 12 calls and 40 frames on this video (which found none of the 9 action pieces). Note the frame count: this busy video needs **more** frames, which the budget must allow. A quiet video would use far fewer.
+
+**What a fixed pipeline would do differently:** it would take the top 6 peaks by strength and stop. It could not notice that R5 and the 60/62.8 peaks belong together, that the camera is still (so every peak is real), or that a quiet video needs no event looks at all.
+
+## 10.12 How the informed agent addresses each problem from Part 1
+
+| Problem | How it is addressed | By code or agent |
+|---|---|---|
+| P1 overview guesses continuity | claims between two far-apart frames are filed as "start/end unknown" unless seen in between | code (filing), agent (whether to check) |
+| P2 same-state blind spot | the change map shows peaks inside a stretch even when both ends look alike | code (map), agent (which to check) |
+| P3 single sightings never focused | they stay **open** in the evidence list until checked or accepted with a reason | code (list), agent (check or accept) |
+| P4 single sightings deleted | never deleted; they become short spans | code (safety rule) |
+| P5 long relations cut short | states are reported per frame and joined only with evidence | code (rule) |
+| P6 states and actions mixed | the reply format keeps them apart | the reply format |
+| P7 half the calls are the planner | Way B: one call both looks and decides | design |
+| P8 even against peak frames | backbone for the overview; the agent picks frames per window | code (backbone), agent (windows) |
+
+## 10.13 Risks of the agent version
+
+| Risk | What would reduce it |
+|---|---|
+| a VLM that sees many frames may plan worse than a text-only planner | test Way A against Way B on the same videos |
+| the agent ignores the evidence list, or loops on the same window | hard caps; repeated windows are flagged in the evidence list; decisions are logged and checked |
+| the agent answers too early to save budget | the answer must list any open claims with a reason (logged, not forced); we measure how often this happens |
+| the reply format breaks | a repair step; parse rate measured in stage 2 of Part 8 |
+| prompts grow long as the evidence list grows | keep the list compact (IDs and times), at most about 40 lines |
+| run-to-run luck | the ref against ref2 luck level, as today |
+
+## 10.14 Proving that the agent earns its place
+
+This is the key experiment. All runs use **the same change signal, the same backbone and the same frame budget**; only "who decides" changes:
+
+| Run | Change map | Evidence list | Budget line | Who decides | What it tells us |
+|---|---|---|---|---|---|
+| V5, bugs fixed | no | no | no | blind agent | the base |
+| V7-fixed (Parts 3-4) | used by code | used by code | - | code rules | the fixed pipeline |
+| **V7-agent** | yes | yes | yes | **the agent** | **the main claim** |
+| V7-agent without the map | no | yes | yes | agent | the value of the change signal |
+| V7-agent without the list | yes | no | yes | agent | the value of the bookkeeping |
+| V7-agent without the budget line | yes | yes | no | agent | the value of knowing the cost |
+
+**How to read the results:**
+
+- **V7-agent beats V7-fixed** (by the version 5 rule: action F1 @0.5 up with its interval above 0, flips beyond luck, spatial recall not lower, calls within budget): the agent's judgement adds real value. This is the research claim: **an agent with cheap instruments beats both a blind agent and a fixed pipeline.**
+- **V7-agent ties V7-fixed:** the gains come from the instruments (signal, evidence list, safety rules), not from the agent. That is still a clear, honest finding, and it tells us where to invest.
+- **The three "without" runs** tell us which instrument matters most.
+
+## 10.15 What this changes in the plan
+
+| Before (Parts 3-9) | Now |
+|---|---|
+| code decides the events | code **suggests** (change map, open claims); the agent decides |
+| skim and focus as separate tools | one `look` tool with windows of any size |
+| planner + tool calls | Way A first, then Way B (one call looks and decides) |
+| test V7 against V5 | test **blind agent, fixed pipeline and informed agent** at the same budget |
+| "keep the planner?" (Part 9) | the agent stays; the question is now Way A or Way B |
+
+
+# Part 11. Words used
 
 | Word | Meaning |
 |---|---|
@@ -409,3 +684,10 @@ Stages 0 and 1 cost no VLM calls and can be done first; they tell us whether the
 | tIoU | time overlap: shared time divided by total time, all pieces together |
 | Matched frame budget | two methods compared with the same number of frames per video |
 | S7 / S8 | Aditi's change-peak frame choice / our trained frame scorer |
+| Fixed pipeline | a design where code makes every choice and the VLM only describes |
+| Informed agent | a design where code measures and keeps track, and the agent makes every choice |
+| Change map | a short text summary of the change signal shown to the agent (peaks, quiet stretches, camera motion) |
+| Evidence list | code's record of every claim and its status (confirmed, seen once, start/end unknown, conflict, accepted) |
+| Budget line | how many looks and frames are left for this video |
+| Look and decide | one VLM call that sees the frames and also chooses the next move (no separate planner call) |
+| Safety rule | a limit code enforces (budget cap, never delete a single sighting); not a choice |
