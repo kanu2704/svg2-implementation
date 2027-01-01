@@ -1,0 +1,198 @@
+From b396a7cef55a10678e5f9aa677323465118a3042 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 10:53:15 +0000
+Subject: [PATCH] Version 7: back to the plain half-way rule for action spans
+ (no 3 s limit); the limit stays as an option, --v7_action_cap, off by default
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01GQkCkULPPonDdWifCrN2xy
+---
+ docs/HARNESS_RUNBOOK.md    |  5 +++--
+ evaluate_pvsg_benchmark.py |  4 ++++
+ evaluate_scenegraph.py     |  2 ++
+ tests/test_v7.py           | 10 ++++++++--
+ videoseek/v7/agent.py      |  8 +++++---
+ videoseek/v7/notebook.py   | 16 +++++++++-------
+ 6 files changed, 31 insertions(+), 14 deletions(-)
+
+diff --git a/docs/HARNESS_RUNBOOK.md b/docs/HARNESS_RUNBOOK.md
+index ec60e58..7d5d0a3 100644
+--- a/docs/HARNESS_RUNBOOK.md
++++ b/docs/HARNESS_RUNBOOK.md
+@@ -239,8 +239,9 @@ Explained step by step, with one real video, in `notes/harness_plan_v2/Version7_
+    frames, a question each), with the change map, notebook and budget. It reports every frame and
+    chooses again, until it answers or the budget is spent. There is no planner call and no answer call.
+ 6. **Code builds the graph from the notebook:** an action's piece runs half-way to the nearest frame
+-   where it is not seen (at most 3 s per side); a state joins across frames until a frame shows it
+-   is not there; a single sighting is never thrown away.
++   where it is not seen; a state joins across frames until a frame shows it is not there; a single
++   sighting is never thrown away (it runs half-way to its neighbouring frames). No limit on how far
++   half-way reaches (`--v7_action_cap N` would limit each side of an action to N s; off).
+ 
+ **Pilot:** 40 dev80 videos fixed before any run (`scripts/v7_pilot40.txt`: per source, the 1st, 3rd,
+ 5th, ... of the sorted ids: 20 VidOR, 10 EPIC, 10 Ego4D).
+diff --git a/evaluate_pvsg_benchmark.py b/evaluate_pvsg_benchmark.py
+index b399813..2a72ae4 100755
+--- a/evaluate_pvsg_benchmark.py
++++ b/evaluate_pvsg_benchmark.py
+@@ -155,6 +155,7 @@ def parse_args():
+     p.add_argument("--v7_looks", type=int, default=4, help="Version 7: looks per video, the overview included.")
+     p.add_argument("--v7_frame_budget", default="auto", help="Version 7: frames per video (auto = 16 + 0.4 x seconds, 32..72).")
+     p.add_argument("--v7_max_frames_per_look", type=int, default=32, help="Version 7: at most this many frames in one call.")
++    p.add_argument("--v7_action_cap", type=float, default=None, help="Version 7: limit each side of an action span to this many seconds (default: none, plain half-way to the neighbouring frames).")
+     p.add_argument("--video_list", default=None, help="Only these videos: a text file with one video id per line (# starts a comment), e.g. scripts/v7_pilot40.txt.")
+     return p.parse_args()
+ 
+@@ -297,6 +298,8 @@ def run_video_job(job_args):
+         cmd.extend(["--v7_looks", str(int(args_dict.get("v7_looks") or 4))])
+         cmd.extend(["--v7_frame_budget", str(args_dict.get("v7_frame_budget") or "auto")])
+         cmd.extend(["--v7_max_frames_per_look", str(int(args_dict.get("v7_max_frames_per_look") or 32))])
++        if args_dict.get("v7_action_cap"):
++            cmd.extend(["--v7_action_cap", str(float(args_dict["v7_action_cap"]))])
+     if args_dict.get("verbose"):
+         cmd.append("--verbose")
+ 
+@@ -592,6 +595,7 @@ def main():
+         "v7_looks": int(args.v7_looks) if args.v7 else None,
+         "v7_frame_budget": args.v7_frame_budget if args.v7 else None,
+         "v7_max_frames_per_look": int(args.v7_max_frames_per_look) if args.v7 else None,
++        "v7_action_cap": args.v7_action_cap if args.v7 else None,
+     }
+     initial_counts = {
+         "videos_total": total_all_videos,
+diff --git a/evaluate_scenegraph.py b/evaluate_scenegraph.py
+index 70c4135..2a6a8f2 100644
+--- a/evaluate_scenegraph.py
++++ b/evaluate_scenegraph.py
+@@ -100,6 +100,7 @@ def parse_args():
+     p.add_argument("--v7_looks", type=int, default=4, help="Version 7: looks per video, the overview included (default 4).")
+     p.add_argument("--v7_frame_budget", default="auto", help="Version 7: frames per video; auto = 16 + 0.4 x seconds, between 32 and 72.")
+     p.add_argument("--v7_max_frames_per_look", type=int, default=32, help="Version 7: at most this many frames in one call (default 32).")
++    p.add_argument("--v7_action_cap", type=float, default=None, help="Version 7: limit each side of an action span to this many seconds (default: none, plain half-way to the neighbouring frames).")
+     return p.parse_args()
+ 
+ 
+@@ -1222,6 +1223,7 @@ def main():
+         "v7_looks": args.v7_looks,
+         "v7_frame_budget": args.v7_frame_budget,
+         "v7_max_frames_per_look": args.v7_max_frames_per_look,
++        "v7_action_cap": args.v7_action_cap,
+     })
+ 
+     # Collect videos
+diff --git a/tests/test_v7.py b/tests/test_v7.py
+index 2859c78..2fb1871 100644
+--- a/tests/test_v7.py
++++ b/tests/test_v7.py
+@@ -109,8 +109,8 @@ def test_notebook_rules():
+     look1 = [fr(t, acts1.get(t, []), sit=(t != 78.7)) for t in backbone]
+     nb.add_look(look1, backbone, 1)
+     p = {k[1]: nb.pieces(k) for k in nb.order}
+-    # Rule 3: the one-frame paw shake is kept; each side capped at 3 s (half-gaps would be 3.95 s)
+-    assert p["shaking hand with"] == [dict(p["shaking hand with"][0], start=20.6, end=26.6)], p["shaking hand with"]
++    # Rule 3: the one-frame paw shake is kept: half-way to the neighbouring frames 15.7 and 31.5 (no limit)
++    assert p["shaking hand with"] == [dict(p["shaking hand with"][0], start=19.65, end=27.55)], p["shaking hand with"]
+     assert p["shaking hand with"][0]["status"] == "seen once"
+     # Rule 2: a state seen in every frame runs edge to edge
+     assert (p["lying on"][0]["start"], p["lying on"][0]["end"]) == (0.0, 86.6)
+@@ -135,6 +135,12 @@ def test_notebook_rules():
+     assert nb.open_items() == [] and "ACCEPTED" in nb.render()
+     g = nb.to_graph()
+     assert len(g["objects"]) == 3 and all(s2 > s1 for r in g["relations_seconds"] for s1, s2 in r[3])
++    # the optional limit (--v7_action_cap 3): at most 3 s on each side
++    nb3 = Notebook(86.6, action_cap=3.0)
++    nb3.add_entities([{"id": "E1", "category": "child"}, {"id": "E2", "category": "dog"}, {"id": "E4", "category": "floor"}], 1)
++    nb3.add_look(look1, backbone, 1)
++    paw = nb3.pieces(("E1", "shaking hand with", "E2"))[0]
++    assert (paw["start"], paw["end"]) == (20.6, 26.6), paw
+     print("notebook rules ok")
+ 
+ 
+diff --git a/videoseek/v7/agent.py b/videoseek/v7/agent.py
+index 4256e84..307aa71 100644
+--- a/videoseek/v7/agent.py
++++ b/videoseek/v7/agent.py
+@@ -36,7 +36,7 @@ from ..utils import (
+     stop_call_recording,
+ )
+ from . import prompts
+-from .notebook import ACTION_JOIN_GAP, MAX_HALF_GAP, ROUGH_GAP, Notebook
++from .notebook import ACTION_JOIN_GAP, ROUGH_GAP, Notebook
+ 
+ MAX_WINDOWS = 6
+ MIN_WIN_FRAMES, MAX_WIN_FRAMES = 3, 10
+@@ -92,7 +92,8 @@ class InformedAgentV7:
+         n_bb = int(min(16, max(6, round(self.duration / 8.0) + 1)))
+         self.n_backbone = int(min(n_bb, self.max_per_look, max(6, self.frames_max // 2)))
+ 
+-        self.notebook = Notebook(self.duration)
++        self.action_cap = float(config["v7_action_cap"]) if config.get("v7_action_cap") else None
++        self.notebook = Notebook(self.duration, action_cap=self.action_cap)
+         self.ledger = None                      # (version 5 ledger; not used here)
+         self.answer_log: dict = {}
+         self.log_errors: list = []
+@@ -107,7 +108,8 @@ class InformedAgentV7:
+                 "frame_budget_rule": "auto: 16 + 0.4 x seconds, 32..72" if fb == "auto" else f"fixed {self.frames_max}",
+                 "max_frames_per_look": self.max_per_look, "max_windows_per_look": MAX_WINDOWS,
+                 "backbone_frames": self.n_backbone,
+-                "rules": {"action_join_gap_s": ACTION_JOIN_GAP, "action_max_half_gap_s": MAX_HALF_GAP,
++                "rules": {"action_join_gap_s": ACTION_JOIN_GAP,
++                          "action_max_half_gap_s": self.action_cap if self.action_cap else "none (plain half-way)",
+                           "rough_gap_s": ROUGH_GAP},
+                 "model": config.get("model_name"),
+             },
+diff --git a/videoseek/v7/notebook.py b/videoseek/v7/notebook.py
+index a24cf7a..3042859 100644
+--- a/videoseek/v7/notebook.py
++++ b/videoseek/v7/notebook.py
+@@ -14,7 +14,8 @@ From these marks, code (never the model) builds the spans:
+         no gap over ACTION_JOIN_GAP s between two "yes" frames). It starts half-way between the last
+         "no" before it and its first "yes", and ends half-way between its last "yes" and the next
+         "no". Without a "no" on a side, half-way to the nearest frame of any kind; at the video
+-        edge, the edge. For actions each half-way step is capped at MAX_HALF_GAP s.
++        edge, the edge. No limit on how far half-way reaches (the agreed rule; --v7_action_cap N would
++        limit each side of an action to N s, off by default).
+     Rule 2 (states): the same, but "yes" frames are joined across any gap (a state holds until a
+         frame shows it is not there), and the half-way steps are not capped.
+     Rule 3: a single sighting is never thrown away: a one-frame piece gets a span by Rule 1.
+@@ -31,7 +32,7 @@ import re
+ from ..harness.relation_kinds import is_spatial, norm_pred
+ 
+ ACTION_JOIN_GAP = 3.0   # s: two "yes" frames of an action further apart than this are separate pieces
+-MAX_HALF_GAP = 3.0      # s: an action edge never reaches further than this from a "yes" frame
++MAX_HALF_GAP = None     # s or None: default limit for one side of an action (None = plain half-way)
+ ROUGH_GAP = 2.0         # s: an edge is "rough" when the nearest frame beyond it is further than this
+ SNAP = 0.5              # s: a reported frame time is matched to a sent frame within this distance
+ 
+@@ -44,8 +45,9 @@ def _eid(x):
+ 
+ 
+ class Notebook:
+-    def __init__(self, duration: float):
++    def __init__(self, duration: float, action_cap=MAX_HALF_GAP):
+         self.duration = float(duration)
++        self.action_cap = float(action_cap) if action_cap else None   # None: plain half-way (the agreed rule)
+         self.entities = {}          # "E1" -> {"category": str, "looks": str, "look": n}
+         self.frames = {}            # t -> {"visible": set, "look": n}
+         self.marks = {}             # (s, p, o) -> {t: "yes" | "no" | "unclear"}
+@@ -200,13 +202,13 @@ class Notebook:
+         ref = no_t if no_t is not None else any_t
+         if ref is None:                       # nothing observed beyond this frame: the video edge
+             gap = abs(t - edge)
+-            if kind == "state" or gap <= MAX_HALF_GAP:
++            if kind == "state" or self.action_cap is None or gap <= self.action_cap:
+                 return edge, gap > ROUGH_GAP and kind == "action"
+-            return t + sign * MAX_HALF_GAP, True
++            return t + sign * self.action_cap, True
+         half = abs(t - ref) / 2.0
+         rough = abs(t - ref) > ROUGH_GAP
+-        if kind == "action":
+-            half = min(half, MAX_HALF_GAP)
++        if kind == "action" and self.action_cap is not None:
++            half = min(half, self.action_cap)
+         return t + sign * half, rough
+ 
+     def open_items(self):
+-- 
+2.43.0
+
