@@ -13,9 +13,12 @@ subtitle: "20 of the 40 pilot videos (dev80), tIoU 0.5, one-to-one matching exac
 - Each human relation can be matched by at most one written relation, and each written relation can be used once (as in the scorer).
 - **Written by V7 but not in the human labels:** relations that matched no human relation (lenient). Many are true but were not annotated (for example looking at, next to).
 - **Why not right:** for every row that is not right, the reason: **words** (the judge did not accept one of the three words; which word is named), **time** (the words were accepted but the time overlap is below 0.5), **used up** (words and time were fine, but that written relation was already matched to another human relation, and each can count once), or **nothing close** (V7 wrote nothing with a close subject and object or predicate). For rows right with lenient but not strict: which word differs.
+- **The graph above each table** (one per video): the top row is V7's **change map** as the run computed it, before any model call (orange lines = peaks, tall = strong, short = weak; grey band = quiet stretch; triangle = scene cut). On Aditi's machine the change scan used small pixel features (CLIP is not installed there). The next rows show **where V7 looked**: look 1 = the evenly spread backbone frames; looks 2-4 = the windows the agent chose (shaded) and their frames (dots). The blue rows are the **true action pieces** (up to 8 action relations). So you can see whether the peaks sit where true actions start and end, and whether the agent looked there.
 - For the last 4 videos the judge file was not saved (scores-only videos), so only **Strict** can be shown; **Lenient** is marked n/a and the reasons use exact words.
 
 # 0018_3057666738 (vidor, 90.0 s)
+
+![Change map and looks for 0018_3057666738](v7_pilot_maps/0018_3057666738.png){width=100%}
 
 **Human relations: 16. Right: strict 2 of 16, lenient 7 of 16. V7 wrote 16 relations.**
 
@@ -42,6 +45,8 @@ subtitle: "20 of the 40 pilot videos (dev80), tIoU 0.5, one-to-one matching exac
 
 # 0078_4964516093 (vidor, 54.8 s)
 
+![Change map and looks for 0078_4964516093](v7_pilot_maps/0078_4964516093.png){width=100%}
+
 **Human relations: 8. Right: strict 5 of 8, lenient 5 of 8. V7 wrote 16 relations.**
 
 | # | Human relation | Human time (s) | V7's relation | V7 time (s) | tIoU | Strict | Lenient | Why not right |
@@ -58,6 +63,8 @@ subtitle: "20 of the 40 pilot videos (dev80), tIoU 0.5, one-to-one matching exac
 **Written by V7 but not in the human labels (10):** child wearing cloth (0-51.7); child next to child (0-54.8); child hugging child (0-27.3, 40.5-43.8); fan on carpet (19.5-33.3, 46.3-46.9, 54.3-54.8); child touching child (36.7-40.5); child touching cloth (46.3-46.9, 50.3-51.7); hat on carpet (43.8-48.3); child sitting on carpet (48.8-51.7); child sitting on carpet (48.8-51.7); cloth on fan (53.2-54.3)
 
 # 1008_8843452460 (vidor, 37.6 s)
+
+![Change map and looks for 1008_8843452460](v7_pilot_maps/1008_8843452460.png){width=100%}
 
 **Human relations: 10. Right: strict 3 of 10, lenient 4 of 10. V7 wrote 14 relations.**
 
@@ -78,6 +85,8 @@ subtitle: "20 of the 40 pilot videos (dev80), tIoU 0.5, one-to-one matching exac
 
 # 1011_8212773822 (vidor, 61.0 s)
 
+![Change map and looks for 1011_8212773822](v7_pilot_maps/1011_8212773822.png){width=100%}
+
 **Human relations: 10. Right: strict 4 of 10, lenient 5 of 10. V7 wrote 17 relations.**
 
 | # | Human relation | Human time (s) | V7's relation | V7 time (s) | tIoU | Strict | Lenient | Why not right |
@@ -97,6 +106,8 @@ subtitle: "20 of the 40 pilot videos (dev80), tIoU 0.5, one-to-one matching exac
 
 # 1019_6076181626 (vidor, 46.4 s)
 
+![Change map and looks for 1019_6076181626](v7_pilot_maps/1019_6076181626.png){width=100%}
+
 **Human relations: 10. Right: strict 2 of 10, lenient 4 of 10. V7 wrote 16 relations.**
 
 | # | Human relation | Human time (s) | V7's relation | V7 time (s) | tIoU | Strict | Lenient | Why not right |
@@ -115,6 +126,8 @@ subtitle: "20 of the 40 pilot videos (dev80), tIoU 0.5, one-to-one matching exac
 **Written by V7 but not in the human labels (12):** cat on floor (0-6.8, 11.3-21.1, 27-46.4); cat on floor (0-44); cat next to box (0-44); cat touching box (0-6.8, 11.3-21.1, 38.7-41); cat playing with toy (0-1, 2.7-4); cat looking at toy (2.7-18.3, 27-38.7); cat touching toy (11.3-21.1); cat touching toy (21.1-27, 38.7-44); cat looking at toy (4-6.1, 15.9-17, 21.1-27, 44-46.4); cat touching box (34.6-38.7); cat next to wall (44-46.4); cat playing with toy (1-2.7)
 
 # 1024_3915869562 (vidor, 39.6 s)
+
+![Change map and looks for 1024_3915869562](v7_pilot_maps/1024_3915869562.png){width=100%}
 
 **Human relations: 11. Right: strict 4 of 11, lenient 4 of 11. V7 wrote 11 relations.**
 
@@ -136,6 +149,8 @@ subtitle: "20 of the 40 pilot videos (dev80), tIoU 0.5, one-to-one matching exac
 
 # 1120_7471812372 (vidor, 57.2 s)
 
+![Change map and looks for 1120_7471812372](v7_pilot_maps/1120_7471812372.png){width=100%}
+
 **Human relations: 7. Right: strict 1 of 7, lenient 1 of 7. V7 wrote 9 relations.**
 
 | # | Human relation | Human time (s) | V7's relation | V7 time (s) | tIoU | Strict | Lenient | Why not right |
@@ -152,6 +167,8 @@ subtitle: "20 of the 40 pilot videos (dev80), tIoU 0.5, one-to-one matching exac
 
 # 1155_5810255954 (vidor, 86.6 s)
 
+![Change map and looks for 1155_5810255954](v7_pilot_maps/1155_5810255954.png){width=100%}
+
 **Human relations: 6. Right: strict 2 of 6, lenient 4 of 6. V7 wrote 7 relations.**
 
 | # | Human relation | Human time (s) | V7's relation | V7 time (s) | tIoU | Strict | Lenient | Why not right |
@@ -166,6 +183,8 @@ subtitle: "20 of the 40 pilot videos (dev80), tIoU 0.5, one-to-one matching exac
 **Written by V7 but not in the human labels (3):** child next to dog (0-86.6); child touching dog (4.7-6.6, 14.7-15.6, 21.7-25.8, 59-65); child looking at dog (1-6.6, 8.7-15.6, 20.3-25, 29.5-42.1, 46.1-51.5, 59-60.6, 62.5-76.9, 80.8-86.6)
 
 # 1162_8177922734 (vidor, 19.0 s)
+
+![Change map and looks for 1162_8177922734](v7_pilot_maps/1162_8177922734.png){width=100%}
 
 **Human relations: 7. Right: strict 3 of 7, lenient 3 of 7. V7 wrote 9 relations.**
 
@@ -182,6 +201,8 @@ subtitle: "20 of the 40 pilot videos (dev80), tIoU 0.5, one-to-one matching exac
 **Written by V7 but not in the human labels (6):** child standing on grass (0-19); stand on grass (0-13.5); ball on stand (0-13.5); child swinging bat (3.4-4.4, 12.5-14.5); bat touching grass (5.2-8.8, 14.5-16.9); adult holding ball (10.5-11.6)
 
 # P04_07 (epic_kitchen, 123.0 s)
+
+![Change map and looks for P04_07](v7_pilot_maps/P04_07.png){width=100%}
 
 **Human relations: 21. Right: strict 2 of 21, lenient 4 of 21. V7 wrote 31 relations.**
 
@@ -213,6 +234,8 @@ subtitle: "20 of the 40 pilot videos (dev80), tIoU 0.5, one-to-one matching exac
 
 # P11_23 (epic_kitchen, 62.8 s)
 
+![Change map and looks for P11_23](v7_pilot_maps/P11_23.png){width=100%}
+
 **Human relations: 9. Right: strict 2 of 9, lenient 2 of 9. V7 wrote 27 relations.**
 
 | # | Human relation | Human time (s) | V7's relation | V7 time (s) | tIoU | Strict | Lenient | Why not right |
@@ -230,6 +253,8 @@ subtitle: "20 of the 40 pilot videos (dev80), tIoU 0.5, one-to-one matching exac
 **Written by V7 but not in the human labels (25):** adult standing on floor (0-38.6, 42.2-61.2); stove on countertop (0-59.1); cloth hanging from oven (0-59.1); dustbin on floor (0-56.8); bowl in cabinet (6.9-8.1); adult touching bowl (6.9-8.1); bowl on countertop (13.7-59.1); spoon in bowl (13.7-62.8); beverage in bowl (16.6-62.8); adult closing fridge (21.9-25); chair on floor (25-62.8); table on floor (11.8-62.8); adult grabbing box (32.8-41.4); pot on stove (13.7-52.2); adult opening box (25-32.8, 44.9-52.2); grain in bowl (54.1-62.8); adult sitting on chair (61.2-62.8); bowl on table (61.9-62.8); box on floor (60.5-62.8); paper on table (59.1-62.8); adult opening cabinet (3-6.9); adult holding bowl (8.1-13.7, 56.8-61.9); fridge on floor (6.5-15.3, 25-28.8, 37.4-44.9); bottle on countertop (11.8-15); box on countertop (56.8-59.1)
 
 # P18_12 (epic_kitchen, 208.0 s)
+
+![Change map and looks for P18_12](v7_pilot_maps/P18_12.png){width=100%}
 
 **Human relations: 16. Right: strict 7 of 16, lenient 8 of 16. V7 wrote 46 relations.**
 
@@ -256,6 +281,8 @@ subtitle: "20 of the 40 pilot videos (dev80), tIoU 0.5, one-to-one matching exac
 
 # 03f2ed96-1719-427d-acf4-8bf504f1d66d (ego4d, 176.8 s)
 
+![Change map and looks for 03f2ed96-1719-427d-acf4-8bf504f1d66d](v7_pilot_maps/03f2ed96-1719-427d-acf4-8bf504f1d66d.png){width=100%}
+
 **Human relations: 8. Right: strict 3 of 8, lenient 6 of 8. V7 wrote 15 relations.**
 
 | # | Human relation | Human time (s) | V7's relation | V7 time (s) | tIoU | Strict | Lenient | Why not right |
@@ -272,6 +299,8 @@ subtitle: "20 of the 40 pilot videos (dev80), tIoU 0.5, one-to-one matching exac
 **Written by V7 but not in the human labels (9):** adult standing on floor (0-1.2, 10.7-11.9, 22.6-23.8, 29.7-64.4); glasses hanging from adult (0-176.8); mat on cloth (0-176.8); brush on can (0-18, 119.6-130.4, 175.1-176.8); tray on cloth (0-176.8); adult holding others (1.2-47, 99.2-130.4); adult standing on cloth (1.2-3.6, 15.6-21.4, 64.4-73.9); adult sitting on cloth (73.9-79.8, 87-111.9); others on tray (0-1.2, 47-99.2, 130.4-176.8)
 
 # 6e0a6558-c212-4cab-b374-007671edb59c_1 (ego4d, 74.0 s)
+
+![Change map and looks for 6e0a6558-c212-4cab-b374-007671edb59c_1](v7_pilot_maps/6e0a6558-c212-4cab-b374-007671edb59c_1.png){width=100%}
 
 **Human relations: 14. Right: strict 2 of 14, lenient 4 of 14. V7 wrote 15 relations.**
 
@@ -295,6 +324,8 @@ subtitle: "20 of the 40 pilot videos (dev80), tIoU 0.5, one-to-one matching exac
 **Written by V7 but not in the human labels (11):** adult standing on floor (0-71.4); mop on floor (0-5, 27.1-51); bucket on floor (0-9.1, 15.1-56.2); adult holding mop (0-29.1, 45-49, 51-53.5); adult cleaning floor (0-3); faucet on sink (9.1-65); mop in sink (9.1-65); adult touching bucket (17.4-19.6, 48.6-51); adult touching faucet (19.6-21.9, 53.5-63.2); mop in bucket (53.5-56.2); adult opening door (69.8-71.4)
 
 # a95dcb11-e878-47c0-9a3a-c2252aae40ba (ego4d, 308.0 s)
+
+![Change map and looks for a95dcb11-e878-47c0-9a3a-c2252aae40ba](v7_pilot_maps/a95dcb11-e878-47c0-9a3a-c2252aae40ba.png){width=100%}
 
 **Human relations: 15. Right: strict 5 of 15, lenient 8 of 15. V7 wrote 19 relations.**
 
@@ -320,6 +351,8 @@ subtitle: "20 of the 40 pilot videos (dev80), tIoU 0.5, one-to-one matching exac
 
 # ec2e69c1-fd07-48ec-adff-0b2cf3ab25b6 (ego4d, 82.4 s)
 
+![Change map and looks for ec2e69c1-fd07-48ec-adff-0b2cf3ab25b6](v7_pilot_maps/ec2e69c1-fd07-48ec-adff-0b2cf3ab25b6.png){width=100%}
+
 **Human relations: 9. Right: strict 0 of 9, lenient 0 of 9. V7 wrote 17 relations.**
 
 | # | Human relation | Human time (s) | V7's relation | V7 time (s) | tIoU | Strict | Lenient | Why not right |
@@ -337,6 +370,8 @@ subtitle: "20 of the 40 pilot videos (dev80), tIoU 0.5, one-to-one matching exac
 **Written by V7 but not in the human labels (17):** bowl on table (0-82.4); plate on table (0-82.4); cup on table (0-82.4); cup on table (0-82.4); adult next to table (0-82.4); adult next to table (0-82.4); adult next to table (0-82.4); adult holding bowl (0-0.2); adult touching table (0-1.2, 4.3-10.8); adult holding card (7.2-82.4); adult looking at card (10.8-50.1, 52.1-82.4); card on table (24.3-79); adult touching bowl (0.2-1.2); card on table (5.7-7.2); adult touching card (5.7-7.2); adult touching card (50.1-53.4); adult sitting on chair (15.2-24.3, 59.8-82.1)
 
 # 0052_3159914409 (vidor, 42.6 s)
+
+*No change map saved for this video (scores-only video: its harness_log.json was not kept).*
 
 **Human relations: 10. Right: strict 6 of 10, lenient n/a. V7 wrote 11 relations.**
 
@@ -357,6 +392,8 @@ subtitle: "20 of the 40 pilot videos (dev80), tIoU 0.5, one-to-one matching exac
 
 # 1023_4664554429 (vidor, 40.0 s)
 
+*No change map saved for this video (scores-only video: its harness_log.json was not kept).*
+
 **Human relations: 7. Right: strict 4 of 7, lenient n/a. V7 wrote 12 relations.**
 
 | # | Human relation | Human time (s) | V7's relation | V7 time (s) | tIoU | Strict | Lenient | Why not right |
@@ -372,6 +409,8 @@ subtitle: "20 of the 40 pilot videos (dev80), tIoU 0.5, one-to-one matching exac
 **Written by V7 but not in the human labels (8):** child in front of chair (0-40); cake on plate (0-40); plate on table (0-40); child touching table (0-4, 10.5-24.1, 37-40); child looking at cake (0-26.4, 29.7-40); child blowing candle (15.7-17.2, 27.1-31.1); child in front of window (25.2-28.3); chair in front of window (25.2-28.3)
 
 # P15_01 (epic_kitchen, 46.8 s)
+
+*No change map saved for this video (scores-only video: its harness_log.json was not kept).*
 
 **Human relations: 16. Right: strict 7 of 16, lenient n/a. V7 wrote 18 relations.**
 
@@ -397,6 +436,8 @@ subtitle: "20 of the 40 pilot videos (dev80), tIoU 0.5, one-to-one matching exac
 **Written by V7 but not in the human labels (11):** adult standing on floor (0-46.8); glass on countertop (0-46.8); adult touching drawer (20-24.1); box on countertop (24.1-46.8); adult holding cover (30.5-37); beverage on countertop (20-29, 37-46.8); bag on countertop (45.3-46.8); adult touching spoon (22-25); adult closing drawer (24.1-26); bag in box (26-38.4); adult touching cover (29-30.5)
 
 # 181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8 (ego4d, 316.0 s)
+
+*No change map saved for this video (scores-only video: its harness_log.json was not kept).*
 
 **Human relations: 14. Right: strict 7 of 14, lenient n/a. V7 wrote 33 relations.**
 
