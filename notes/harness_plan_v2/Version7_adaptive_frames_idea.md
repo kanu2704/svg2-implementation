@@ -1,12 +1,16 @@
 ---
-title: "Version 7 idea: choose frames by a change signal, use fewer VLM calls"
-subtitle: "31 Dec 2026. An idea only: nothing here is built yet. What it is, every step in detail, a worked example on a real video, what is new against what we already have, the risks, and how we would test it. Part 10: how to keep the agent in charge (code informs, the agent decides)."
+title: "Version 7: an informed agent that chooses where to look, with fewer VLM calls"
+subtitle: "1 Jan 2027. An idea only: nothing here is built yet. Parts A-D are the short version: the versions so far, what version 7 changes, the plan in four steps, and how the fixed pipeline became an informed agent. Parts 0-11 give every detail."
 ---
 
 # How this document is organised
 
 | Part | What it explains |
 |---|---|
+| A | **Where we are:** versions 1, 5 and 6 in short, with results |
+| B | **What version 7 changes**, compared with versions 1, 5 and 6 |
+| C | **The plan in four steps:** bug fixes, the offline signal test, version 7-lite, the full informed agent: the problems and how each step solves them |
+| D | **From a fixed pipeline to an informed agent:** how code-only decisions were replaced by the new method |
 | 0 | The idea on one page |
 | 1 | What goes wrong now: the evidence behind version 7 (with a real video) |
 | 2 | What the true relations look like, and why that needs two strategies |
@@ -19,6 +23,130 @@ subtitle: "31 Dec 2026. An idea only: nothing here is built yet. What it is, eve
 | 9 | Decisions we still need to make |
 | 10 | **Keeping the agent: code informs, the agent decides** (the informed agent, with a worked example and the key experiment) |
 | 11 | Words used |
+
+# Part A. Where we are: versions 1, 5 and 6 in short
+
+All numbers are on the same 80 dev80 videos (action P/R/F1 and spatial recall at tIoU 0.5, lenient labels).
+
+**Version 1: Aditi's agent** (built on VideoSeek)
+
+- A text-only **planner** chooses one tool per step: **overview** (6 frames over the whole video; 4 if the video is 15 s or shorter), **skim** (a window longer than 4 s, 4/6/8 frames), **focus** (up to 4 s), **answer**.
+- Frames inside every window are spread **evenly**.
+- After every look, a **secretary** call writes triplets, only for the logs.
+- The planner gets **no instructions** beyond one line per tool (its instruction file was never in the repository).
+- **Result:** action 26.6 / 24.0 / **25.3**, spatial recall **34.2**, 13.3 calls and 27.7 frames per video.
+
+**Version 5: our new base** (agreed with Aditi)
+
+- No secretary call; no fixed time rule; overview with **8** frames; a direction line in the answer prompt ("adult holding cup", never "cup held by adult"); honest focus (the planner is told a long focus is cut to 4 s); a **never-seen-together check** (delete a relation whose two words never appear together in any reply); S4/S7/S8 as switches.
+- **Result:** action 28.0 / 20.4 / **23.6**, spatial recall **32.8**, **8.6 calls** and 26.1 frames per video.
+- **Decision: drop as a replacement** (recall fell 3.2 points). **Cause:** the planner skimmed less (2.25 skims per video against 2.7), so windows were longer and frames further apart.
+
+**Version 6: Aditi's new prompts** (tested together with the S8 Phase 0 frames)
+
+- The **first real planner instructions** (when to skim, when to focus, when to answer); the photo model is asked to flag unclear moments; people are described by their looks ("man in brown"); strict answer rules (no guesses, no padding).
+- **Result:** action 15.8 / 7.8 / **10.4**, spatial recall **18.2**, 10.3 calls and 31.6 frames per video. **Decision: drop.**
+- **Good:** the planner skimmed more (3.0 per video, shorter windows) and focused twice as often.
+- **Bad:** the seen-together check deleted true relations because replies said "man" instead of "adult"; skim questions became narrow "Track [list]" lists; spans got shorter. This run changed the prompts **and** the frames at once, so the two cannot be separated yet.
+
+**What all three share (the real problems):**
+
+- the planner **never sees a frame**, and does not know where the picture changes or what is still unsure;
+- it cuts the video into pieces, skims each once, and **answers when everything is "covered"**;
+- it **rarely looks closely** (5 to 10 focus calls in 80 videos);
+- actions seen in **one frame** are **deleted** by the code (27-30% of relations);
+- **short actions are almost never found** (V5: 94% of true actions whose pieces are all under 5 s are never found with the right words).
+
+# Part B. What version 7 changes, compared with versions 1, 5 and 6
+
+| | V1 | V5 | V6 | **V7 (informed agent, Part 10)** |
+|---|---|---|---|---|
+| Who chooses the next step | planner (no instructions) | planner (no instructions) | planner (with instructions) | **the agent, with code's instruments** |
+| Does the decider see frames? | no | no | no | **yes** (look and decide) |
+| Does it know where the picture changes? | no | no | no | **yes: a change map** |
+| Does it know what is still unsure? | no | no | partly (prose) | **yes: an evidence list** |
+| Does it know the cost of a look? | no | no | no | **yes: a budget line** |
+| How frames are chosen | even | even | S8 scores (in this run) | even backbone + **the agent picks windows and frame counts** |
+| Tools | overview, skim, focus, answer | overview, skim, focus, answer | overview, skim, focus, answer | overview, **one `look` (many windows per call)**, accept, answer |
+| Calls per step | 3 (planner, look, secretary) | 2 | 2 | **1** |
+| Single sightings | deleted | deleted | deleted | **kept as short spans; listed as open** |
+| Long states ("pillow on sofa") | cut at frame times | cut at frame times | cut shorter (no padding) | **joined across frames when seen in both and no break is reported** |
+| Reply format | prose | prose | prose with first/last times | **a table: states per frame + actions with first/last times** |
+| Calls per video | 13.3 | 8.6 | 10.3 | **about 3-5** |
+
+# Part C. The plan in four steps
+
+## Step 1. Bug fixes (cheap, almost certain gains)
+
+These are mistakes in today's code, found while analysing V5 and V6. They affect every version, so they come first: without them no comparison is fair.
+
+| Bug | What was happening | The fix | Expected gain |
+|---|---|---|---|
+| **1. Single sightings deleted** | when an action is seen in one frame, the answer writes a span like 19.2-19.2. The code keeps only spans where end > start, so it throws the span away, and the whole relation if it had no other span. About **42%** of all spans written are lost; **27-30%** of relations vanish (V1, V5, V6 alike). In video 1155 the deleted moments (19.2, 22, 23, 28.8, 62 s) sit inside true caressing and paw-shaking | turn a one-time span into a short span: out to the nearest frame where the action is clearly absent, or else half-way to the neighbouring frames | about **35** more true relations pass tIoU 0.5 in V5: roughly **+4 recall points** |
+| **2. Seen-together check against V6's names** | the check looks for the exact word "adult" in the replies. V6's replies say "man", "woman", "person", so it deletes true relations: **6 per video** (V5: 1). In video 1011, "adult" appears 0 times, so 17 of 29 relations were deleted, 4 of them exactly true (adult carrying child, child sitting on adult, adult sitting on sofa, adult on floor) | let the check accept the usual names (adult = person, man, woman; child = kid, boy, girl, toddler, baby), or match by entity ID | in V6, **72** relations with the right words were deleted this way |
+| **3. Questions cut at an apostrophe** (small) | "Track the person's hand ..." reaches the tool as "Track the person\\" | read escaped quotes correctly | 2-4% of calls |
+
+**How we check them:** replay the saved answers of V1, V5 and V6 offline with the fixes and score them again. **No API calls.** The fixed scores become the fair base for everything after.
+
+## Step 2. The offline signal test (no API cost)
+
+**What it solves:** before spending money on new runs, it tells us whether a change signal really points at the moments we miss.
+
+**How:** with the change score and the S8 score files we already have, and the true relations of dev80:
+
+- (a) the share of true action starts and ends within 1.5 s of a detected peak, for 4, 6 and 8 peaks per video, against even frames with the same count;
+- (b) the share of **short** true actions (under 5 s) that have a peak nearby. This is the key number: V5 never finds **94%** of them;
+- (c) the share of true states that stay the same inside quiet stretches (so one frame per stretch is enough);
+- each per source (VidOR, EPIC, Ego4D), because head-camera videos move all the time.
+
+**Pass rule:** (a) and (b) clearly above even frames. If not, the signal is not good enough and we fix it first.
+
+## Step 3. Version 7-lite (small steps inside today's agent)
+
+**What it solves:** single sightings that are never checked (P3), long states cut short (P5), states and actions mixed in prose (P6), and it measures each new piece alone.
+
+**How:** keep today's tools and planner, and add pieces one at a time, each as a switch tested against the fixed V5:
+
+1. **structured replies:** states per frame, actions with first/last times;
+2. **an evidence list:** every claim and its status (confirmed, seen once, start/end unknown), shown to the planner;
+3. **a multi-window look:** several short windows checked in one call;
+4. **a budget line:** looks and frames left;
+5. **code merge rules:** join states across frames when seen in both and no break is reported; single sightings kept as short spans.
+
+## Step 4. The full informed agent
+
+**What it solves:** the same-state blind spot (P2), the planner's extra calls (P7), finding short actions (94% missed today), and the open question of whether an agent adds value at all.
+
+**How:** everything from Step 3, plus:
+
+- a **change map** (peaks, quiet stretches, camera motion) in every prompt;
+- **one `look` tool** replacing skim and focus: the agent picks each window's range, number of frames and question;
+- **look and decide:** one VLM call both sees the frames and chooses the next move (no separate planner call);
+- the **key experiment:** a blind agent (fixed V5), a fixed pipeline (code decides) and the informed agent, all with the same signal and frame budget (Part 10.14).
+
+# Part D. From a fixed pipeline to an informed agent
+
+**The first design (Parts 3 and 4) let code make every choice:** which moments to check (fixed event rules), how many frames, when to stop. The VLM only described what it was shown. That is a **fixed pipeline**: it removes the agent, and with it any question about agents.
+
+**Then we looked at what today's agent actually decides.** It copies the overview's times for 90% of its skim borders, cuts the video into equal pieces, answers when everything is "covered", and focuses 10 times in 80 videos. **It already behaves like a fixed rule.** The reason is not that agents are useless: it has **no information** (it never sees frames, does not know where things change or what is unsure), **no real options** (it must cover everything anyway) and **no cost** (it never knows what is left).
+
+**The new method: code informs, the agent decides.**
+
+| | Fixed pipeline (first design) | Informed agent (new method) |
+|---|---|---|
+| Change signal | code picks the peaks to check | code shows a **change map**; the agent decides which peaks matter |
+| Open claims | code queues every single sighting | code keeps an **evidence list**; the agent decides what to check and what to accept (with a reason) |
+| Frames per window | fixed (7 frames over 3 s) | the agent chooses (a long window with few frames, or a short one with many) |
+| Grouping checks | fixed cap per call | the agent groups windows into one look within the **budget** |
+| When to stop | when the event list is empty | the agent decides, and says why; code only enforces the hard budget |
+| Safety | - | code keeps limits only: budget cap, single sightings never deleted, states joined only with evidence |
+
+**One rule: code never chooses; it only measures, keeps the books and enforces limits.** Every choice is the agent's, and now every choice has real information behind it and a real cost.
+
+**How we will know it was worth it:** the three-way comparison at the same budget (Part 10.14). If the informed agent beats the fixed pipeline, agents add real value; if it only ties, the gains come from the instruments, which is still a clear finding.
+
+Part 10 explains this method in full, step by step, with a worked example.
+
 
 # Part 0. The idea on one page
 
@@ -125,6 +253,8 @@ All 930 true relations in dev80, split by kind (the spatial words are: beside, i
 | Last 90% or more of the video | **241 of 349** | 38 of 581 |
 | Happen 2 or more times (2+ pieces) | 23 | **169** |
 | Most common | on, next to, in, standing on | **holding 233 (40%)**, opening 54, touching 44, closing 41 |
+
+**Short actions are almost never found today.** In V5, 243 of the 259 true actions whose pieces are all under 5 s (**94%**) are never found with the right words, against 178 of 322 longer ones (55%). The most-missed short ones are quick, visible movements: opening (48), closing (40), short holding such as picking up (57), touching (26). These change the picture, so they make peaks: exactly where version 7 puts its dense windows.
 
 **The lesson behind version 7:** there are two very different kinds of relation.
 
