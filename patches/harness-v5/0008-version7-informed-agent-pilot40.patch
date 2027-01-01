@@ -1,0 +1,1624 @@
+From 9df4b3f99cb5c426ecd9fc2da5ce36f258f57e13 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 10:25:55 +0000
+Subject: [PATCH] Version 7, the informed agent (--v7): change map, notebook
+ and budget by code; one call per look sees and decides; 40-video pilot with
+ every step saved
+
+- videoseek/v7: the agent (look and decide), the notebook (yes/no/unclear per frame; spans by rules 1-3), the prompts
+- evaluate_scenegraph.py / evaluate_pvsg_benchmark.py: --v7, --v7_looks, --v7_frame_budget, --v7_max_frames_per_look, --video_list
+- scripts/v7_pilot40.txt: 40 dev80 videos fixed before any run (20 VidOR, 10 EPIC, 10 Ego4D)
+- scripts/run_harness_v5.sh: setup7, v7, v7_dev80, compare7, report7, publish7
+- tools/v7/steps_report.py: every step of every video as steps.md + logs in results/v7_pilot40 (stops on anything like a key)
+- tests/test_v7.py: no API calls; the smoke test still passes
+- docs/HARNESS_RUNBOOK.md: part Version 7
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01GQkCkULPPonDdWifCrN2xy
+---
+ docs/HARNESS_RUNBOOK.md       |  50 +++++
+ evaluate_pvsg_benchmark.py    |  24 +++
+ evaluate_scenegraph.py        |  14 +-
+ scripts/run_harness_v5.sh     |  36 +++-
+ scripts/v7_pilot40.txt        |  42 ++++
+ tests/test_v7.py              | 230 ++++++++++++++++++++++
+ tools/harness/compare_runs.py |   2 +-
+ tools/v7/__init__.py          |   0
+ tools/v7/steps_report.py      | 325 +++++++++++++++++++++++++++++++
+ videoseek/v7/__init__.py      |   1 +
+ videoseek/v7/agent.py         | 353 ++++++++++++++++++++++++++++++++++
+ videoseek/v7/notebook.py      | 267 +++++++++++++++++++++++++
+ videoseek/v7/prompts.py       |  72 +++++++
+ 13 files changed, 1412 insertions(+), 4 deletions(-)
+ create mode 100644 scripts/v7_pilot40.txt
+ create mode 100644 tests/test_v7.py
+ create mode 100644 tools/v7/__init__.py
+ create mode 100644 tools/v7/steps_report.py
+ create mode 100644 videoseek/v7/__init__.py
+ create mode 100644 videoseek/v7/agent.py
+ create mode 100644 videoseek/v7/notebook.py
+ create mode 100644 videoseek/v7/prompts.py
+
+diff --git a/docs/HARNESS_RUNBOOK.md b/docs/HARNESS_RUNBOOK.md
+index 5fc28273..8c1956d3 100644
+--- a/docs/HARNESS_RUNBOOK.md
++++ b/docs/HARNESS_RUNBOOK.md
+@@ -216,3 +216,53 @@ Aditi's ref run on dev80 with this split, for reference:
+ - **Step C5:** ~2 h.
+ - **Tuning sets:** 40 videos, ~1 h per run.
+ - **Step D5:** ~12 h with 1 worker (62 + 2 x 200 + 2 x 200 videos).
++
++## Version 7: the informed agent (look and decide)
++
++Explained step by step, with one real video, in `notes/harness_plan_v2/Version7_walkthrough.pdf`
++(kanu2704/svg2-implementation). Code: `videoseek/v7/` (switch `--v7`; every other run is unchanged).
++
++**The pipeline, in order:**
++
++1. **Code measures the change** (no model call): a per-second change signal (the built-in 1 fps scan
++   used by S7 scout, or an S8/S7 score file when `V7_SCORES` is set) becomes the **change map**:
++   strong and weak peaks, quiet stretches, scene cuts.
++2. **Code prepares the start:** backbone frames spread evenly (about one every 8 s, both ends), an
++   empty **notebook**, and the **budget** (default 4 looks, frames = 16 + 0.4 x seconds, 32 to 72).
++3. **Look 1 (overview):** ONE call sees the backbone frames + change map + budget. For every frame
++   it reports the entities it sees and every state and action, registers entities with IDs
++   (E1, E2, ...), and chooses its next move.
++4. **Code writes the notebook:** one mark per relation per frame (yes / no / unclear; "no" = not
++   listed while both entities are visible). It also lists what is OPEN: actions seen in one frame,
++   starts or ends that are still rough.
++5. **Look 2, 3, ...:** ONE call per look checks up to 6 windows the agent chose (start, end, 3 to 10
++   frames, a question each), with the change map, notebook and budget. It reports every frame and
++   chooses again, until it answers or the budget is spent. There is no planner call and no answer call.
++6. **Code builds the graph from the notebook:** an action's piece runs half-way to the nearest frame
++   where it is not seen (at most 3 s per side); a state joins across frames until a frame shows it
++   is not there; a single sighting is never thrown away.
++
++**Pilot:** 40 dev80 videos fixed before any run (`scripts/v7_pilot40.txt`: per source, the 1st, 3rd,
++5th, ... of the sorted ids: 20 VidOR, 10 EPIC, 10 Ego4D).
++
++```bash
++git pull
++bash scripts/run_harness_v5.sh setup7                  # V7 tests, no API calls (about 1 minute)
++bash scripts/run_harness_v5.sh v7 compare7 report7     # run on the 40, score, compare, write results/v7_pilot40
++bash scripts/run_harness_v5.sh publish7                # commit + push results/v7_pilot40
++```
++
++`compare7` compares version 7 with the version 5 base (`output/dev5/base`) and with Aditi's agent
++(`output/dev/ref`) on the same 40 videos (`--videos scripts/v7_pilot40.txt`), with the version 5 rule.
++
++**What `results/v7_pilot40/` holds:** `README.md` (totals, the comparison tables, one line per video
++with a link), and for every video `videos/<source>/<id>/steps.md`: the change map, the start, every
++look (why it was chosen, its windows, the frames shown, what the agent reported for each frame, what
++it accepted, its next move), the notebook after every look, the final graph and the score against
++the human labels, plus `harness_log.json` (every notebook), `trajectory.json` (every prompt and
++reply), `scenegraph_raw.json`, `evaluation.json`, `relation_diagnostics.json`,
++`semantic_alignment.json`, `video_info.json`. The report stops if anything looks like an API key.
++
++**Options:** `--v7_looks` (default 4), `--v7_frame_budget` (auto or a number),
++`--v7_max_frames_per_look` (default 32). If the model refuses many images in one call:
++`V7_MAX=24 bash scripts/run_harness_v5.sh v7` (use a new output folder, or delete `output/dev7/v7` first).
+diff --git a/evaluate_pvsg_benchmark.py b/evaluate_pvsg_benchmark.py
+index 53c34d15..b3998137 100755
+--- a/evaluate_pvsg_benchmark.py
++++ b/evaluate_pvsg_benchmark.py
+@@ -150,6 +150,12 @@ def parse_args():
+     p.add_argument("--frame_scores_dir", default=None, help="Folder of per-video score files <video_id>.json (for --frame_select scores).")
+     p.add_argument("--frame_budget", default="matched", choices=["matched", "adaptive"], help="matched = same photo count as uniform (use this).")
+     p.add_argument("--scan_features", default="auto", choices=["auto", "clip", "pixels"], help="Features for the 1 fps scan used by scout.")
++    # ---- Version 7 (docs/HARNESS_RUNBOOK.md, part "Version 7")
++    p.add_argument("--v7", action="store_true", help="Version 7, the informed agent (videoseek/v7): one call per look sees the frames and decides the next look; code keeps the change map, notebook and budget and builds the graph.")
++    p.add_argument("--v7_looks", type=int, default=4, help="Version 7: looks per video, the overview included.")
++    p.add_argument("--v7_frame_budget", default="auto", help="Version 7: frames per video (auto = 16 + 0.4 x seconds, 32..72).")
++    p.add_argument("--v7_max_frames_per_look", type=int, default=32, help="Version 7: at most this many frames in one call.")
++    p.add_argument("--video_list", default=None, help="Only these videos: a text file with one video id per line (# starts a comment), e.g. scripts/v7_pilot40.txt.")
+     return p.parse_args()
+ 
+ 
+@@ -286,6 +292,11 @@ def run_video_job(job_args):
+     cmd.extend(["--scan_features", args_dict.get("scan_features") or "auto"])
+     if args_dict.get("frame_scores_dir"):
+         cmd.extend(["--frame_scores_dir", str(args_dict["frame_scores_dir"])])
++    if args_dict.get("v7"):
++        cmd.append("--v7")
++        cmd.extend(["--v7_looks", str(int(args_dict.get("v7_looks") or 4))])
++        cmd.extend(["--v7_frame_budget", str(args_dict.get("v7_frame_budget") or "auto")])
++        cmd.extend(["--v7_max_frames_per_look", str(int(args_dict.get("v7_max_frames_per_look") or 32))])
+     if args_dict.get("verbose"):
+         cmd.append("--verbose")
+ 
+@@ -480,6 +491,9 @@ def main():
+     video_plan = {}
+     for ds in target_datasets:
+         vids = find_dataset_videos(dataset_root, gt_data, ds, args.split)
++        if args.video_list:
++            keep_ids = {x.strip() for x in Path(args.video_list).read_text().splitlines() if x.strip() and not x.strip().startswith("#")}
++            vids = [v for v in vids if v[1].stem in keep_ids]
+         if args.limit_per_dataset:
+             vids = vids[: args.limit_per_dataset]
+         video_plan[ds] = vids
+@@ -506,6 +520,11 @@ def main():
+         args.frame_scores_dir = str(sdir)
+ 
+     output_dir = Path(args.output_dir).expanduser().resolve()
++    saved = output_dir / "config_used.json"
++    if saved.is_file() and not args.no_resume:
++        # never mix version 7 and another agent in one folder (finished videos are skipped on resume)
++        if bool(json.loads(saved.read_text(encoding="utf-8")).get("v7")) != bool(args.v7):
++            raise SystemExit(f"{output_dir} holds a run of the other agent (--v7 differs). Use a separate --output_dir.")
+     output_dir.mkdir(parents=True, exist_ok=True)
+ 
+     args_dict = vars(args)
+@@ -568,6 +587,11 @@ def main():
+         "log_reply_triplets": not bool(args.base_v5),
+         "num_workers": num_workers,
+         "limit_per_dataset": args.limit_per_dataset,
++        "video_list": args.video_list,
++        "v7": bool(args.v7),
++        "v7_looks": int(args.v7_looks) if args.v7 else None,
++        "v7_frame_budget": args.v7_frame_budget if args.v7 else None,
++        "v7_max_frames_per_look": int(args.v7_max_frames_per_look) if args.v7 else None,
+     }
+     initial_counts = {
+         "videos_total": total_all_videos,
+diff --git a/evaluate_scenegraph.py b/evaluate_scenegraph.py
+index e4780012..70c41354 100644
+--- a/evaluate_scenegraph.py
++++ b/evaluate_scenegraph.py
+@@ -95,6 +95,11 @@ def parse_args():
+     p.add_argument("--frame_scores_dir", default=None, help="Folder of per-video score files <video_id>.json (for --frame_select scores).")
+     p.add_argument("--frame_budget", default="matched", choices=["matched", "adaptive"], help="matched = same photo count as uniform (use this); adaptive = count follows the busy moments (scout only).")
+     p.add_argument("--scan_features", default="auto", choices=["auto", "clip", "pixels"], help="Features for the 1 fps scan used by scout (auto = CLIP if installed, else pixels).")
++    # ---- Version 7 (docs/HARNESS_RUNBOOK.md, part "Version 7")
++    p.add_argument("--v7", action="store_true", help="Version 7, the informed agent: one call per look both sees the frames and decides the next look; code keeps a change map, a notebook and a budget, and builds the graph (videoseek/v7). The version 5 flags do not apply.")
++    p.add_argument("--v7_looks", type=int, default=4, help="Version 7: looks per video, the overview included (default 4).")
++    p.add_argument("--v7_frame_budget", default="auto", help="Version 7: frames per video; auto = 16 + 0.4 x seconds, between 32 and 72.")
++    p.add_argument("--v7_max_frames_per_look", type=int, default=32, help="Version 7: at most this many frames in one call (default 32).")
+     return p.parse_args()
+ 
+ 
+@@ -712,7 +717,10 @@ def evaluate_single_video(
+     print(f"Running SceneGraphAgent on: {video_path.name}")
+     print(f"========================================")
+ 
+-    agent = SceneGraphAgent(
++    agent_cls = SceneGraphAgent
++    if config.get("v7"):
++        from videoseek.v7.agent import InformedAgentV7 as agent_cls
++    agent = agent_cls(
+         config=config,
+         video_path=str(video_path),
+         subtitle_path=args.subtitle_path,
+@@ -1210,6 +1218,10 @@ def main():
+         "frame_scores_dir": args.frame_scores_dir,
+         "frame_budget": args.frame_budget,
+         "scan_features": args.scan_features,
++        "v7": args.v7,
++        "v7_looks": args.v7_looks,
++        "v7_frame_budget": args.v7_frame_budget,
++        "v7_max_frames_per_look": args.v7_max_frames_per_look,
+     })
+ 
+     # Collect videos
+diff --git a/scripts/run_harness_v5.sh b/scripts/run_harness_v5.sh
+index 96c2a68f..2a488940 100755
+--- a/scripts/run_harness_v5.sh
++++ b/scripts/run_harness_v5.sh
+@@ -17,6 +17,14 @@
+ #   bash scripts/run_harness_v5.sh tune_vidvrd_ref tune_vidvrd_v5_base ...    # and on VidVRD tune40
+ #   BEST_FLAGS="..." REF_VAL=<Aditi's scored val run> FROZEN=<S8 splits/frozen.json> bash scripts/run_harness_v5.sh test5   # Step D5, ONCE
+ #
++# Version 7 (the informed agent; docs/HARNESS_RUNBOOK.md, part "Version 7"), on the fixed 40-video pilot list
++# scripts/v7_pilot40.txt (20 VidOR, 10 EPIC, 10 Ego4D of dev80):
++#   bash scripts/run_harness_v5.sh setup7                     # once: V7 tests (no API calls)
++#   bash scripts/run_harness_v5.sh v7 compare7 report7        # run, compare with V5 and V1 on the same 40, write results/v7_pilot40
++#   bash scripts/run_harness_v5.sh publish7                   # commit + push results/v7_pilot40 and the comparison tables
++#   V7_SCORES=<S8 score folder> bash scripts/run_harness_v5.sh v7   # change map from S8 score files instead of the built-in scan
++#   V7_MAX=24 bash scripts/run_harness_v5.sh v7               # if the model refuses 32 images in one call
++#
+ # Settings you can change: WORKERS (parallel videos, 1 per API key), MODEL, JUDGE,
+ # JUDGE_KEYS (only checked by score_parallel.py; agy needs no real key), ALLOW_DIRTY=1,
+ # V5_ROOT (dataset root made by tools/harness/convert_to_pvsg_format.py, default ./datasets_v5).
+@@ -28,6 +36,8 @@ GT_FULL="./datasets/PVSG dataset.json"
+ V5_ROOT=${V5_ROOT:-./datasets_v5}
+ OUT=output/dev
+ OUT5=output/dev5
++OUT7=output/dev7
++PILOT=scripts/v7_pilot40.txt
+ WORKERS=${WORKERS:-1}
+ MODEL=${MODEL:-agy/gemini-4-hydrogen-low}
+ JUDGE=${JUDGE:-agy/gemini-helium-low}
+@@ -47,10 +57,12 @@ flags_for() {
+     v5_ov6)       echo "--base_v5 --overview_frames 6" ;;          # test: does the 8-photo overview make the planner skim less?
+     v5_s8)        echo "--base_v5 --frame_select scores --frame_scores_dir ${S8_SCORES:?set S8_SCORES to the folder of S8 score files}" ;;
+     v5_best)      echo "--base_v5 ${BEST_FLAGS:?set BEST_FLAGS to the switches that were KEPT}" ;;
++    v7)           echo "--v7 --video_list scripts/v7_pilot40.txt ${V7_SCORES:+--frame_scores_dir $V7_SCORES} ${V7_MAX:+--v7_max_frames_per_look $V7_MAX}" ;;   # version 7 on the 40-video pilot
++    v7_dev80)     echo "--v7 ${V7_SCORES:+--frame_scores_dir $V7_SCORES} ${V7_MAX:+--v7_max_frames_per_look $V7_MAX}" ;;                                       # version 7 on all of dev80
+     *) return 1 ;;
+   esac
+ }
+-NAMES="ref ref2 v5_base v5_ov6 v5_s4 v5_s7_scout v5_s7 v5_s8 v5_best"
++NAMES="ref ref2 v5_base v5_ov6 v5_s4 v5_s7_scout v5_s7 v5_s8 v5_best v7 v7_dev80"
+ 
+ check_clean() {
+   # Runs must be on a committed state, so run_info.json names the exact code (git_dirty: false).
+@@ -97,8 +109,28 @@ compare() {  # $1 = out, $2 = reference, rest = runs
+ 
+ for step in "$@"; do
+   case "$step" in
+-    list)  sed -n '2,24p' "$0" ;;
++    list)  sed -n '2,30p' "$0" ;;
+     setup) "$PY" -m tests.test_harness_smoke ;;
++    setup7) "$PY" -m tests.test_v7 ;;
++    v7)       run_agent v7 "$OUT7/v7" ./datasets vidor,epic_kitchen,ego4d "$GT" dev80 ;;
++    v7_dev80) run_agent v7_dev80 "$OUT7/v7_dev80" ./datasets vidor,epic_kitchen,ego4d "$GT" dev80 ;;
++    compare7)
++      # version 7 against the version 5 base and against Aditi's agent, on the SAME 40 videos
++      [[ -f "$OUT7/v7/metrics_report.json" ]] || { echo "run: bash scripts/run_harness_v5.sh v7"; exit 1; }
++      "$PY" -m tools.harness.compare_runs --reference "$OUT5/base" --runs "$OUT7/v7" --videos "$PILOT" --out output/harness/compare7
++      "$PY" -m tools.harness.compare_runs --reference "$OUT/ref" --runs $(existing "$OUT/ref2" "$OUT5/base" "$OUT7/v7") --videos "$PILOT" --out output/harness/compare7_vs_ref ;;
++    report7)
++      # every step of every video as readable files (steps.md) + the per-video logs, ready to commit
++      "$PY" -m tools.v7.steps_report --run "$OUT7/v7" --ref "$OUT5/base" --videos "$PILOT" --compare output/harness/compare7 --out results/v7_pilot40
++      [[ -d output/harness/compare7_vs_ref ]] && cp output/harness/compare7_vs_ref/results.md results/v7_pilot40/compare_vs_aditi_ref.md
++      [[ -d output/harness/compare7 ]] && cp output/harness/compare7/results.md results/v7_pilot40/compare_vs_v5_base.md
++      true ;;
++    publish7)
++      # commit and push ONLY the results folder (the report refuses to write anything that looks like a key)
++      [[ -f results/v7_pilot40/README.md ]] || { echo "run: bash scripts/run_harness_v5.sh report7"; exit 1; }
++      git add results/v7_pilot40
++      git commit -m "Version 7 pilot results: 40 dev80 videos, every step and notebook" || echo "(nothing new to commit)"
++      git push origin HEAD ;;
+     ref_seen)  replay "$OUT/ref" "$OUT5/ref_seen" "$GT" on ;;          # the check alone on Aditi's run
+     v5_noseen) replay "$OUT5/base" "$OUT5/noseen" "$GT" off ;;         # v5 base without the check
+     compare5_base)
+diff --git a/scripts/v7_pilot40.txt b/scripts/v7_pilot40.txt
+new file mode 100644
+index 00000000..fd8f56ee
+--- /dev/null
++++ b/scripts/v7_pilot40.txt
+@@ -0,0 +1,42 @@
++# V7 pilot set: 40 of the 80 dev80 videos, fixed before any V7 run.
++# Rule: per source, sort the dev80 ids and keep the 1st, 3rd, 5th, ... (20 VidOR, 10 EPIC, 10 Ego4D).
++0018_3057666738
++0052_3159914409
++0059_6883644517
++0078_4964516093
++1005_4247712487
++1006_4323033143
++1008_8843452460
++1011_8212773822
++1014_7980911107
++1019_6076181626
++1021_8019115246
++1023_4664554429
++1024_3915869562
++1027_7054879809
++1103_6593447729
++1120_7471812372
++1130_3863283218
++1155_5810255954
++1162_8177922734
++1201_8448503290
++P01_10
++P04_07
++P04_33
++P08_14
++P11_23
++P13_06
++P15_01
++P18_12
++P19_05
++P26_01
++03f2ed96-1719-427d-acf4-8bf504f1d66d
++181a2c5e-5b2c-4436-ba8d-26c7d7db4bb8
++3751590f-3a97-4024-845b-b800e5df6166
++6e0a6558-c212-4cab-b374-007671edb59c_1
++85f21d37-73c8-42e8-bdda-1ff89dd6eb15
++97eb4a18-87f2-47f2-9a67-11fca6bdae64
++a95dcb11-e878-47c0-9a3a-c2252aae40ba
++c2e6d807-d903-4b64-98e1-2c07ca700c78_3
++e2e4e68a-b464-4876-82ec-009b5a3cb257
++ec2e69c1-fd07-48ec-adff-0b2cf3ab25b6
+diff --git a/tests/test_v7.py b/tests/test_v7.py
+new file mode 100644
+index 00000000..145cb795
+--- /dev/null
++++ b/tests/test_v7.py
+@@ -0,0 +1,230 @@
++"""Smoke test for version 7 (the informed agent). No API calls: the model is faked.
++
++Run:  python -m tests.test_v7
++Checks: (a) the notebook rules on the walkthrough's numbers (video 1155), (b) a full run on a 40 s
++synthetic video: only "look" calls (no planner, no answer call), the frames it reports become
++notebook marks, the code builds the spans, the budget is respected, every look is logged with its
++notebook; (c) a broken JSON reply is repaired once; (d) windows are clipped and fitted to the budget.
++"""
++import json
++import re
++import sys
++import tempfile
++from pathlib import Path
++from types import SimpleNamespace
++
++ROOT = Path(__file__).resolve().parent.parent
++sys.path.insert(0, str(ROOT))
++
++import videoseek.v7.agent as v7  # noqa: E402
++from videoseek.v7.notebook import Notebook  # noqa: E402
++from tests.test_harness_smoke import OBJS, PREDS, make_video  # noqa: E402
++
++
++def resp(text):
++    return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=text))], usage=None)
++
++
++def frame_times(prompt):
++    return [float(x) for x in re.findall(r"Image \d+: t = ([0-9.]+) s", prompt)]
++
++
++def truth(t):
++    """The synthetic video: an adult holds a cup from 12 to 14 s and picks it at 30-31 s;
++    the cup is on the table and the adult stands on the floor the whole time."""
++    acts = []
++    if 12.0 <= t <= 14.0:
++        acts.append(["E1", "holding", "E2"])
++    if 30.0 <= t <= 31.0:
++        acts.append(["E1", "picking", "E2"])
++    return {"t": round(t, 1), "visible": ["E1", "E2", "E3", "E4"],
++            "states": [["E2", "on", "E3"], ["E1", "standing on", "E4"]], "actions": acts, "unclear": []}
++
++
++class FakeV7:
++    def __init__(self, broken_first=False):
++        self.calls, self.prompts, self.broken_first = [], [], broken_first
++
++    def __call__(self, messages=None, _purpose=None, **kw):
++        self.calls.append(_purpose)
++        user = messages[-1]["content"]
++        text = user if isinstance(user, str) else " ".join(c.get("text", "") for c in user if isinstance(c, dict))
++        self.prompts.append(text)
++        if _purpose == "v7_repair":
++            return resp(json.dumps(self._overview(self._last_times)))
++        ts = frame_times(text)
++        if _purpose == "v7_overview":
++            self._last_times = ts
++            if self.broken_first:
++                return resp("Here is what I see: E1 is an adult... (no JSON)")
++            return resp(json.dumps(self._overview(ts)))
++        if _purpose == "v7_look":
++            return resp(json.dumps({"new_entities": [], "frames": [truth(t) for t in ts], "accept": [],
++                                    "next": {"action": "answer", "why": "nothing open"}}))
++        raise AssertionError(f"unexpected call {_purpose}")
++
++    def _overview(self, ts):
++        return {"new_entities": [{"id": "E1", "category": "adult", "looks": "person"},
++                                 {"id": "E2", "category": "cup", "looks": "red cup"},
++                                 {"id": "E3", "category": "table", "looks": ""},
++                                 {"id": "E4", "category": "floor", "looks": ""}],
++                "frames": [truth(t) for t in ts], "accept": [],
++                "next": {"action": "look", "why": "check the two busy moments",
++                         "windows": [{"start": 11.0, "end": 15.0, "frames": 9, "question": "When does E1 hold E2?"},
++                                     {"start": 29.0, "end": 32.0, "frames": 7, "question": "When does E1 pick E2?"},
++                                     {"start": -5, "end": 0.2, "frames": 50, "question": "clipped window"}]}}
++
++
++def run(video, fake, extra=None):
++    v7.call_llm_api = fake
++    cfg = {"model_name": "fake", "api_base": "x", "api_key": "k", "vocab_mode": "reference",
++           "scenegraph_object_categories": OBJS, "scenegraph_predicates": PREDS, "scan_features": "pixels",
++           "v7": True, "v7_looks": 4, "v7_frame_budget": "auto", "v7_max_frames_per_look": 32}
++    cfg.update(extra or {})
++    a = v7.InformedAgentV7(cfg, str(video), output_dir=tempfile.mkdtemp())
++    return a, a.run()
++
++
++def spans_of(traj):
++    g = json.loads(traj.final_answer)
++    cats = {o["object_id"]: o["category"] for o in g["objects"]}
++    return {(cats[s], p, cats[o]): sp for s, o, p, sp in g["relations_seconds"]}
++
++
++def tiou(a, b):
++    inter = sum(max(0, min(x2, y2) - max(x1, y1)) for x1, x2 in a for y1, y2 in b)
++    union = sum(x2 - x1 for x1, x2 in a) + sum(y2 - y1 for y1, y2 in b) - inter
++    return inter / union if union > 0 else 0
++
++
++def test_notebook_rules():
++    """The walkthrough's numbers (video 1155, 86.6 s)."""
++    nb = Notebook(86.6)
++    nb.add_entities([{"id": "E1", "category": "child"}, {"id": "E2", "category": "dog"}, {"id": "E4", "category": "floor"}], 1)
++    backbone = [0, 7.9, 15.7, 23.6, 31.5, 39.4, 47.2, 55.1, 63.0, 70.9, 78.7, 86.6]
++    fr = lambda t, acts, sit=True: {"t": t, "visible": ["E1", "E2", "E4"],  # noqa: E731
++                                    "states": [["E2", "lying on", "E4"]] + ([["E1", "sitting on", "E4"]] if sit else []),
++                                    "actions": acts}
++    acts1 = {23.6: [["E1", "shaking hand with", "E2"]], 78.7: [["E1", "caressing", "E2"]]}
++    look1 = [fr(t, acts1.get(t, []), sit=(t != 78.7)) for t in backbone]
++    nb.add_look(look1, backbone, 1)
++    p = {k[1]: nb.pieces(k) for k in nb.order}
++    # Rule 3: the one-frame paw shake is kept; each side capped at 3 s (half-gaps would be 3.95 s)
++    assert p["shaking hand with"] == [dict(p["shaking hand with"][0], start=20.6, end=26.6)], p["shaking hand with"]
++    assert p["shaking hand with"][0]["status"] == "seen once"
++    # Rule 2: a state seen in every frame runs edge to edge
++    assert (p["lying on"][0]["start"], p["lying on"][0]["end"]) == (0.0, 86.6)
++    # look 2: window 35.0-39.0 (touching) and 77.5-81.5 (leaning over: not sitting)
++    w1 = [35.0, 35.8, 36.6, 37.4, 38.2, 39.0]
++    w2 = [77.5, 78.3, 79.1, 79.9, 80.7, 81.5]
++    look2 = [fr(t, [["E1", "touching", "E2"]] if 35.8 <= t <= 38.2 else []) for t in w1]
++    look2 += [fr(t, [["E1", "caressing", "E2"]] if 78.3 <= t <= 80.7 else [], sit=not (78.3 <= t <= 80.7)) for t in w2]
++    nb.add_look(look2, w1 + w2, 2)
++    p = {k[1]: nb.pieces(k) for k in nb.order}
++    touch = p["touching"][0]
++    assert (touch["start"], touch["end"], touch["status"]) == (35.4, 38.6, "confirmed"), touch    # Rule 1
++    sit = [(x["start"], x["end"]) for x in p["sitting on"]]
++    assert sit == [(0.0, 77.9), (81.1, 86.6)], sit                                              # Rule 2 with a break
++    car = p["caressing"][0]
++    assert (car["start"], car["end"]) == (77.9, 81.1), car
++    # a relation first seen in look 2 gets "no" marks in the look-1 frames too
++    assert nb.marks[("E1", "touching", "E2")][31.5] == "no"
++    # the open list: the paw shake (seen once) until accepted
++    assert [x[0] for x in nb.open_items()] == [nb.rid(("E1", "shaking hand with", "E2"))]
++    nb.accept([{"id": nb.rid(("E1", "shaking hand with", "E2")), "why": "a paw shake is short"}], 2)
++    assert nb.open_items() == [] and "ACCEPTED" in nb.render()
++    g = nb.to_graph()
++    assert len(g["objects"]) == 3 and all(s2 > s1 for r in g["relations_seconds"] for s1, s2 in r[3])
++    print("notebook rules ok")
++
++
++def test_windows(a):
++    a.frames_used, a.looks_used = a.frames_max - 10, 1
++    wins, notes = a._plan_windows({"windows": [{"start": 50, "end": 60, "frames": 8}, {"start": 1, "end": 5, "frames": 8},
++                                               {"start": "x"}]})
++    assert sum(w["frames"] for w in wins) <= 10 and all(w["end"] <= a.t_last for w in wins), (wins, notes)
++    assert any("budget" in n for n in notes) and any("no usable start" in n for n in notes), notes
++    print("window fitting ok:", [(w["start"], w["end"], w["frames"]) for w in wins])
++
++
++def test_report(tmp, a, traj):
++    """Save the run like evaluate_scenegraph.py does, then write the readable report."""
++    from videoseek.interpretability_log import build_video_info
++    import tools.v7.steps_report as rep
++    run = tmp / "run"
++    d = run / "vidor" / "syn"
++    d.mkdir(parents=True)
++    td = traj.to_dict()
++    (d / "trajectory.json").write_text(json.dumps(td))
++    (d / "harness_log.json").write_text(json.dumps(a.harness_log))
++    (d / "video_info.json").write_text(json.dumps(build_video_info("syn", "vidor", a.video_meta, td, 1.0, "answered")))
++    g = json.loads(traj.final_answer)
++    (d / "scenegraph_raw.json").write_text(json.dumps(g))
++    gt = [{"ground_truth": {"subject": "adult", "predicate": "holding", "object": "cup", "spans": [[12.0, 14.0]]}},
++          {"ground_truth": {"subject": "cup", "predicate": "on", "object": "table", "spans": [[0.0, 40.0]]}},
++          {"ground_truth": {"subject": "adult", "predicate": "opening", "object": "door", "spans": [[5.0, 7.0]]}}]
++    (d / "relation_diagnostics.json").write_text(json.dumps(gt))
++    (d / "evaluation.json").write_text(json.dumps({"lenient": {"0.5": {"recall": 0.67, "precision": 0.5}}, "0.5": {"recall": 0.67}}))
++    (run / "config_used.json").write_text(json.dumps({"model_name": "fake", "v7_looks": 4, "v7_frame_budget": "auto", "api_keys": "***REDACTED***"}))
++    out = tmp / "results"
++    sys.argv = ["steps_report", "--run", str(run), "--out", str(out)]
++    rep.main()
++    md = (out / "videos" / "vidor" / "syn" / "steps.md").read_text()
++    for part in ("Step 1. The code measures the change", "## Look 1 (overview)", "## Look 2 (look)",
++                 "What the agent reported for each frame", "Notebook after look 2", "The code builds the scene graph",
++                 "Score against the human labels", "**Right: 2 of 3.**"):
++        assert part in md, part
++    readme = (out / "README.md").read_text()
++    assert "[syn](videos/vidor/syn/steps.md)" in readme and (out / "videos/vidor/syn/harness_log.json").is_file()
++    print("steps report ok:", len(md.splitlines()), "lines for one video")
++
++
++def main():
++    tmp = Path(tempfile.mkdtemp())
++    video = tmp / "syn.mp4"
++    make_video(video)
++    test_notebook_rules()
++
++    fake = FakeV7()
++    a, traj = run(video, fake)
++    assert fake.calls == ["v7_overview", "v7_look"], fake.calls          # no planner call, no answer call
++    hl = a.harness_log
++    looks = hl["v7"]["looks"]
++    assert len(looks) == 2 and looks[0]["kind"] == "overview" and looks[1]["kind"] == "look"
++    assert hl["frames_sent"] == looks[0]["num_frames"] + looks[1]["num_frames"] <= a.frames_max
++    assert looks[1]["num_frames"] <= a.max_per_look
++    w = looks[1]["windows"]
++    assert [x["label"] for x in w] == ["A", "B", "C"] and w[2]["start"] == 0.0 and w[2]["frames"] == 10, w
++    # the overview frames (0, 8, 16, 24, 32, 40 s) miss both actions; look 2 sees the notebook with the states
++    assert "E2 on E3 (state)" in fake.prompts[1] and "holding" not in fake.prompts[1].split("NOTEBOOK")[1].split("BUDGET")[0]
++    assert "CHANGE MAP" in fake.prompts[0] and "strong peaks" in fake.prompts[0]
++    sp = spans_of(traj)
++    assert tiou(sp[("adult", "holding", "cup")], [[12.0, 14.0]]) > 0.7, sp[("adult", "holding", "cup")]
++    assert tiou(sp[("adult", "picking", "cup")], [[30.0, 31.0]]) > 0.5, sp[("adult", "picking", "cup")]
++    assert sp[("cup", "on", "table")] == [[0.0, a.duration]], sp[("cup", "on", "table")]
++    steps = traj.to_dict()["steps"]
++    assert [s["action"]["function"] for s in steps] == ["overview", "look", "answer"]
++    assert all("notebook_after" in s for s in steps) and steps[-1]["model_calls"] == []
++    assert hl["v7"]["finish_reason"] == "agent answered" and a.answer_log["graph_after_cleanup"]["relations_seconds"]
++    print("v7 run ok: calls", fake.calls, "frames", hl["frames_sent"], "of", a.frames_max,
++          "| holding", sp[("adult", "holding", "cup")], "| picking", sp[("adult", "picking", "cup")])
++
++    test_report(tmp, a, traj)
++
++    fake = FakeV7(broken_first=True)
++    a, traj = run(video, fake)
++    assert fake.calls == ["v7_overview", "v7_repair", "v7_look"], fake.calls
++    assert a.harness_log["v7"]["looks"][0]["repaired"] is True
++    print("repair ok")
++
++    fake = FakeV7()
++    a, traj = run(video, fake, {"v7_looks": 1})
++    assert fake.calls == ["v7_overview"] and a.harness_log["v7"]["finish_reason"] == "budget: no looks left"
++    print("look budget ok")
++
++    test_windows(a)
++    print("ALL V7 TESTS PASSED")
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/tools/harness/compare_runs.py b/tools/harness/compare_runs.py
+index 270362d8..01d7b2ea 100644
+--- a/tools/harness/compare_runs.py
++++ b/tools/harness/compare_runs.py
+@@ -70,7 +70,7 @@ def read_video_list(spec):
+     try:
+         return set(json.loads(text))
+     except json.JSONDecodeError:
+-        return {x.strip() for x in text.splitlines() if x.strip()}
++        return {x.strip() for x in text.splitlines() if x.strip() and not x.strip().startswith("#")}
+ 
+ 
+ def per_video(run: Path, criterion: str, tiou=0.5):
+diff --git a/tools/v7/__init__.py b/tools/v7/__init__.py
+new file mode 100644
+index 00000000..e69de29b
+diff --git a/tools/v7/steps_report.py b/tools/v7/steps_report.py
+new file mode 100644
+index 00000000..7cbe9336
+--- /dev/null
++++ b/tools/v7/steps_report.py
+@@ -0,0 +1,325 @@
++#!/usr/bin/env python3
++"""Write the version 7 results as readable files, ready to commit. No model calls.
++
++For every video of a version 7 run it writes <out>/videos/<source>/<video_id>/steps.md: the change
++map, the start (backbone frames, budget), EVERY look (why it was chosen, the windows, the frames
++shown, what the agent reported for each frame, what it accepted, its next move), the NOTEBOOK
++after every look, the final graph built by the code, and the score against the human labels
++(subject / predicate / object match and time overlap for every human relation). It also copies the
++small per-video files (harness_log.json with every notebook, trajectory.json with every prompt and
++reply, scenegraph_raw.json, evaluation.json, relation_diagnostics.json, semantic_alignment.json,
++video_info.json) and writes <out>/README.md with the totals, the comparison table and one line per
++video.
++
++  python -m tools.v7.steps_report --run output/dev7/v7 --ref output/dev5/base \\
++      --videos scripts/v7_pilot40.txt --compare output/harness/compare7 --out results/v7_pilot40
++"""
++from __future__ import annotations
++
++import argparse
++import json
++import re
++import shutil
++import sys
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(ROOT))
++
++from videoseek.v7.agent import parse_reply  # noqa: E402
++
++COPY = ["harness_log.json", "trajectory.json", "scenegraph_raw.json", "evaluation.json",
++        "relation_diagnostics.json", "semantic_alignment.json", "video_info.json"]
++SECRET = re.compile(r"(nvapi-[A-Za-z0-9_\-]{10,}|sk-[A-Za-z0-9]{20,}|gsk_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_\-]{30,}|hf_[A-Za-z0-9]{30,})")
++
++
++def load(p: Path, default=None):
++    try:
++        return json.loads(p.read_text(encoding="utf-8"))
++    except Exception:
++        return default
++
++
++def read_list(path):
++    if not path:
++        return None
++    return {x.strip() for x in Path(path).read_text().splitlines() if x.strip() and not x.strip().startswith("#")}
++
++
++def fmt_t(x):
++    return f"{float(x):g}"
++
++
++def spans_txt(sp):
++    return ", ".join(f"{fmt_t(a)}-{fmt_t(b)}" if float(b) > float(a) else fmt_t(a) for a, b in sp) or "-"
++
++
++def trip_txt(t, ents=None):
++    if not isinstance(t, (list, tuple)) or len(t) < 3:
++        return str(t)
++    name = lambda e: f"{e} ({ents[e]['category']})" if ents and e in ents else str(e)  # noqa: E731
++    return f"{name(t[0])} {t[1]} {name(t[2])}"
++
++
++def cell(x):
++    return str(x).replace("|", "/").replace("\n", " ")
++
++
++def tiou(A, B):
++    def merge(sp):
++        out = []
++        for a, b in sorted((float(a), float(b)) for a, b in sp if float(b) > float(a)):
++            if out and a <= out[-1][1]:
++                out[-1][1] = max(out[-1][1], b)
++            else:
++                out.append([a, b])
++        return out
++    A, B = merge(A), merge(B)
++    inter = sum(max(0.0, min(a2, b2) - max(a1, b1)) for a1, a2 in A for b1, b2 in B)
++    uni = sum(b - a for a, b in A) + sum(b - a for a, b in B) - inter
++    return inter / uni if uni > 0 else 0.0
++
++
++def score_table(vdir: Path):
++    """Every human relation against the closest written relation (lenient words when the judge file exists)."""
++    gts = [x["ground_truth"] for x in load(vdir / "relation_diagnostics.json", []) or []]
++    raw = load(vdir / "scenegraph_raw.json", {}) or {}
++    cat = {o.get("object_id"): str(o.get("category", "")) for o in raw.get("objects", []) if isinstance(o, dict)}
++    preds = {}
++    for r in raw.get("relations_seconds", []):
++        if isinstance(r, list) and len(r) >= 4:
++            preds.setdefault((cat.get(r[0], str(r[0])), re.sub(r"[_\-\s]+", " ", str(r[2])).strip().lower(),
++                              cat.get(r[1], str(r[1]))), []).extend(r[3])
++    al = {(x["element_type"], x["ground_truth"], x["prediction"]): x["class"]
++          for x in load(vdir / "semantic_alignment.json", []) or [] if isinstance(x, dict)}
++    lenient = bool(al)
++
++    def mark(kind, g, p):
++        if g == p:
++            return "same"
++        c = al.get((kind, g, p))
++        return "close" if c and c != "mismatch" else "different"
++
++    rows, used = [], set()
++    for g in gts:
++        gs, gp, go = g["subject"], re.sub(r"[_\-\s]+", " ", g["predicate"]).strip().lower(), g["object"]
++        best = None
++        for k, sp in preds.items():
++            m = [mark("object", gs, k[0]), mark("predicate", gp, k[1]), mark("object", go, k[2])]
++            if m[0] == "different" or (m[1] == "different" and m[2] == "different"):
++                continue
++            key = (sum(x != "different" for x in m), tiou(g["spans"], sp))
++            if best is None or key > best[0]:
++                best = (key, k, sp, m)
++        if best is None:
++            rows.append([f"{gs} **{gp}** {go}", spans_txt(g["spans"]), "(nothing close)", "", "", "", "", "", "no"])
++            continue
++        (_, t), k, sp, m = best
++        ok = all(x != "different" for x in m) and t >= 0.5
++        if ok:
++            used.add(k)
++        rows.append([f"{gs} **{gp}** {go}", spans_txt(g["spans"]), f"{k[0]} **{k[1]}** {k[2]}", spans_txt(sp),
++                     m[0], m[1], m[2], f"{t:.2f}", "yes" if ok else "no"])
++    extra = [(k, sp) for k, sp in preds.items() if k not in used]
++    return rows, extra, lenient
++
++
++def video_md(vdir: Path, source: str, ref_eval=None):
++    hl = load(vdir / "harness_log.json", {}) or {}
++    v7 = hl.get("v7") or {}
++    traj = load(vdir / "trajectory.json", {}) or {}
++    info = load(vdir / "video_info.json", {}) or {}
++    ev = load(vdir / "evaluation.json", {}) or {}
++    st = hl.get("settings") or {}
++    steps = [s for s in traj.get("steps", []) if (s.get("action") or {}).get("function") in ("overview", "look")]
++    vid = vdir.name
++    L = []
++    lr = (ev.get("lenient") or {}).get("0.5") or {}
++    er = ev.get("0.5") or {}
++    L.append(f"# Video {vid} ({source}, {info.get('duration', '?')} s): every step of version 7\n")
++    L.append(f"**Looks used:** {len(v7.get('looks', []))} of {st.get('looks_max')}  |  "
++             f"**frames:** {hl.get('frames_sent')} of {st.get('frames_max')}  |  "
++             f"**model calls:** {info.get('total_model_calls')}  |  **finish:** {v7.get('finish_reason')}\n")
++    if lr or er:
++        L.append(f"**Score @ tIoU 0.5:** lenient words: recall {100 * lr.get('recall', 0):.1f}%, precision "
++                 f"{100 * lr.get('precision', 0):.1f}%; exact words: recall {100 * er.get('recall', 0):.1f}%"
++                 + (f"  |  **version 5 on this video:** lenient recall {100 * ref_eval['recall']:.1f}%, precision "
++                    f"{100 * ref_eval['precision']:.1f}%" if ref_eval else "") + "\n")
++    cm = v7.get("change_map") or {}
++    L.append("## Step 1. The code measures the change (no model call)\n")
++    L.append(f"- source: {cm.get('source')}")
++    L.append(f"- strong peaks (s): {' '.join(fmt_t(x) for x in cm.get('strong', [])) or 'none'}")
++    L.append(f"- weak peaks (s): {' '.join(fmt_t(x) for x in cm.get('weak', [])) or 'none'}")
++    L.append(f"- quiet stretches: {', '.join(f'{fmt_t(a)}-{fmt_t(b)} s' for a, b in cm.get('quiet', [])) or 'none'}")
++    L.append(f"- scene cuts (s): {' '.join(fmt_t(x) for x in cm.get('cuts', [])) or 'none'}\n")
++    L.append("## Step 2. The code prepares the start\n")
++    L.append(f"- backbone frames (s): {', '.join(fmt_t(x) for x in v7.get('backbone', []))}")
++    L.append(f"- budget: {st.get('looks_max')} looks and {st.get('frames_max')} frames ({st.get('frame_budget_rule')}); "
++             f"at most {st.get('max_frames_per_look')} frames and {st.get('max_windows_per_look')} windows per look")
++    L.append("- notebook: empty\n")
++
++    ents = {}
++    for i, lk in enumerate(v7.get("looks", [])):
++        stp = steps[i] if i < len(steps) else {}
++        reply = parse_reply(stp.get("vlm_reply_full") or "") or {}
++        snap = lk.get("notebook_after") or {}
++        ents = snap.get("entities") or ents
++        L.append(f"## Look {lk['look']} ({lk['kind']})\n")
++        L.append(f"**Why this look:** {lk.get('why_chosen') or '-'}\n")
++        if lk.get("windows"):
++            L.append("| Window | Time (s) | Frames | Question | Asked for |")
++            L.append("|---|---|---|---|---|")
++            for w in lk["windows"]:
++                rq = w.get("requested") or {}
++                L.append(f"| {w['label']} | {fmt_t(w['start'])}-{fmt_t(w['end'])} | {w['frames']} | {cell(w.get('question') or '-')} | "
++                         f"{cell(rq.get('start'))}-{cell(rq.get('end'))} s, {cell(rq.get('frames'))} frames |")
++            notes = (lk["windows"][0].get("notes") or []) if lk["windows"] else []
++            if notes:
++                L.append(f"\n*Budget notes:* {'; '.join(notes)}")
++            L.append("")
++        L.append(f"**Frames shown ({lk.get('num_frames')}):** {', '.join(fmt_t(x) for x in lk.get('frame_times', []))} s  "
++                 f"(reported back: {lk.get('frames_reported')}; reply parsed: {lk.get('parse_ok')}"
++                 f"{'; repaired once' if lk.get('repaired') else ''})\n")
++        if lk.get("new_entities"):
++            L.append("**New entities:** " + "; ".join(f"{e.get('id')} = {e.get('category')}" + (f" ({e.get('looks')})" if e.get('looks') else "")
++                                                     for e in lk["new_entities"] if isinstance(e, dict)) + "\n")
++        frames = reply.get("frames") or []
++        if frames:
++            L.append("**What the agent reported for each frame:**\n")
++            L.append("| t (s) | Visible | States | Actions | Unclear |")
++            L.append("|---|---|---|---|---|")
++            for fr in frames:
++                if not isinstance(fr, dict):
++                    continue
++                L.append(f"| {cell(fr.get('t'))} | {cell(' '.join(fr.get('visible') or []))} | "
++                         f"{cell('; '.join(trip_txt(t) for t in fr.get('states') or [])) or '-'} | "
++                         f"{cell('; '.join(trip_txt(t) for t in fr.get('actions') or [])) or '-'} | "
++                         f"{cell('; '.join(trip_txt(t) for t in fr.get('unclear') or [])) or '-'} |")
++            L.append("")
++        if lk.get("accept"):
++            L.append("**Accepted without looking again:** " + "; ".join(f"{a.get('id')}: {a.get('why')}" for a in lk["accept"] if isinstance(a, dict)) + "\n")
++        nxt = lk.get("next") or {}
++        L.append(f"**Next move:** {nxt.get('action') or '(none)'}: {nxt.get('why') or '-'}\n")
++        L.append(f"**Notebook after look {lk['look']}:**\n")
++        rels = snap.get("relations") or []
++        if rels:
++            L.append("| ID | Relation | Kind | Frames where seen | Pieces: span (status) |")
++            L.append("|---|---|---|---|---|")
++            for r in rels:
++                ps = r.get("pieces") or []
++                seen = "; ".join(", ".join(fmt_t(x) for x in p.get("frames_yes", [])) for p in ps)
++                pieces = "; ".join(f"{fmt_t(p['start'])}-{fmt_t(p['end'])} ({p['status']})" for p in ps)
++                acc = f" ACCEPTED: {r['accepted']}" if r.get("accepted") else ""
++                L.append(f"| {r['id']} | {cell(trip_txt([r['subject'], r['predicate'], r['object']], ents))} | {r['kind']} | "
++                         f"{cell(seen) or '-'} | {cell(pieces) or '-'}{cell(acc)} |")
++        else:
++            L.append("(nothing reported)")
++        op = snap.get("open") or []
++        L.append("\n**Still open:** " + ("; ".join(f"{o['id']} {fmt_t(o['first'])}-{fmt_t(o['last'])} s ({o['status']})" for o in op) or "nothing"))
++        b = lk.get("budget_after") or {}
++        L.append(f"\n**Budget after:** {b.get('looks_left')} look(s) and {b.get('frames_left')} frame(s) left\n")
++
++    raw = load(vdir / "scenegraph_raw.json", {}) or {}
++    cat = {o.get("object_id"): o.get("category") for o in raw.get("objects", []) if isinstance(o, dict)}
++    L.append("## The code builds the scene graph (rules 1-3)\n")
++    L.append("| Relation | Time spans (s) |")
++    L.append("|---|---|")
++    for r in raw.get("relations_seconds", []):
++        if isinstance(r, list) and len(r) >= 4:
++            L.append(f"| {cat.get(r[0], r[0])} **{r[2]}** {cat.get(r[1], r[1])} | {spans_txt(r[3])} |")
++    rows, extra, lenient = score_table(vdir)
++    L.append(f"\n## Score against the human labels (tIoU 0.5, {'lenient words from the judge' if lenient else 'exact words; lenient judge file not found'})\n")
++    if rows:
++        L.append("| Human relation | Human time (s) | Closest written relation | Written time (s) | Subject | Predicate | Object | tIoU | Right |")
++        L.append("|---|---|---|---|---|---|---|---|---|")
++        for r in rows:
++            L.append("| " + " | ".join(cell(x) for x in r) + " |")
++        L.append(f"\n**Right: {sum(r[-1] == 'yes' for r in rows)} of {len(rows)}.** Written but matching no human relation ({len(extra)}): "
++                 + ("; ".join(f"{k[0]} {k[1]} {k[2]} ({spans_txt(sp)})" for k, sp in extra[:40]) or "none"))
++    else:
++        L.append("(no human labels found for this video)")
++    if v7.get("dropped"):
++        L.append(f"\n*Reported items the code could not use: {len(v7['dropped'])} (see harness_log.json -> v7 -> dropped).*")
++    return "\n".join(L) + "\n"
++
++
++def main():
++    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    ap.add_argument("--run", required=True, help="the version 7 run folder (for example output/dev7/v7)")
++    ap.add_argument("--ref", default=None, help="a run to show next to it, video by video (for example output/dev5/base)")
++    ap.add_argument("--videos", default=None, help="only these video ids (text file, one per line)")
++    ap.add_argument("--compare", default=None, help="a compare_runs output folder whose results.md is copied into the README")
++    ap.add_argument("--out", required=True, help="where to write (for example results/v7_pilot40)")
++    a = ap.parse_args()
++    run, out = Path(a.run), Path(a.out)
++    only = read_list(a.videos)
++    out.mkdir(parents=True, exist_ok=True)
++    rows, tot = [], {"v7": [], "ref": []}
++    for vdir in sorted(p.parent for p in run.glob("*/*/harness_log.json")):
++        if only and vdir.name not in only:
++            continue
++        if not (load(vdir / "harness_log.json", {}) or {}).get("v7"):
++            continue
++        source = vdir.parent.name
++        ref_eval = None
++        if a.ref:
++            re_ = load(Path(a.ref) / source / vdir.name / "evaluation.json", {}) or {}
++            ref_eval = (re_.get("lenient") or {}).get("0.5")
++        dest = out / "videos" / source / vdir.name
++        dest.mkdir(parents=True, exist_ok=True)
++        (dest / "steps.md").write_text(video_md(vdir, source, ref_eval), encoding="utf-8")
++        for f in COPY:
++            if (vdir / f).is_file():
++                shutil.copy2(vdir / f, dest / f)
++        ev = (load(vdir / "evaluation.json", {}) or {}).get("lenient", {}).get("0.5") or {}
++        info = load(vdir / "video_info.json", {}) or {}
++        hl = load(vdir / "harness_log.json", {}) or {}
++        rows.append((source, vdir.name, info.get("duration"), len(hl["v7"].get("looks", [])), hl.get("frames_sent"),
++                     info.get("total_model_calls"), ev, ref_eval, hl["v7"].get("finish_reason")))
++        if ev:
++            tot["v7"].append(ev)
++        if ref_eval:
++            tot["ref"].append(ref_eval)
++
++    mean = lambda xs, k: 100 * sum(x.get(k, 0) for x in xs) / len(xs) if xs else float("nan")  # noqa: E731
++    cfg = load(run / "config_used.json", {}) or {}
++    ri = load(run / "run_info.json", {}) or {}
++    R = ["# Version 7 pilot: results and every step\n",
++         "Version 7 is the informed agent: code measures the change in the video (change map), keeps a notebook "
++         "of what every frame showed and counts the budget; the agent, in ONE call per look, sees the frames and "
++         "decides the next look; code builds the scene graph from the notebook (docs/HARNESS_RUNBOOK.md, part \"Version 7\").\n",
++         f"- run folder: `{run}`; code: `{ri.get('git_commit', '?')}` (dirty: {ri.get('git_dirty')}); model: {cfg.get('model_name')}",
++         f"- looks per video: {cfg.get('v7_looks')}; frame budget: {cfg.get('v7_frame_budget')}; at most {cfg.get('v7_max_frames_per_look')} frames per look",
++         f"- videos: {len(rows)}" + (f" (list: `{a.videos}`)" if a.videos else ""), ""]
++    R.append("## Totals (per-video averages, lenient words, tIoU 0.5)\n")
++    R.append("| Run | Videos | Recall | Precision | Model calls | Frames |")
++    R.append("|---|---|---|---|---|---|")
++    calls = [r[5] for r in rows if r[5] is not None]
++    frames = [r[4] for r in rows if r[4] is not None]
++    R.append(f"| version 7 | {len(tot['v7'])} | {mean(tot['v7'], 'recall'):.1f} | {mean(tot['v7'], 'precision'):.1f} | "
++             f"{sum(calls) / max(len(calls), 1):.2f} | {sum(frames) / max(len(frames), 1):.1f} |")
++    if a.ref:
++        R.append(f"| reference ({a.ref}) | {len(tot['ref'])} | {mean(tot['ref'], 'recall'):.1f} | {mean(tot['ref'], 'precision'):.1f} | - | - |")
++    if a.compare and (Path(a.compare) / "results.md").is_file():
++        R += ["", "## Comparison (tools/harness/compare_runs.py, the version 5 rule)\n", (Path(a.compare) / "results.md").read_text()]
++    R += ["", "## Every video (click for every step: change map, each look, each notebook, the graph, the score)\n",
++          "| Source | Video | Length (s) | Looks | Frames | Calls | V7 recall | V7 precision | Reference recall | Finish |",
++          "|---|---|---|---|---|---|---|---|---|---|"]
++    for s, v, d, lks, fr, c, ev, rf, fin in rows:
++        ref_r = "%.1f" % (100 * rf.get("recall", 0)) if rf else "-"
++        R.append(f"| {s} | [{v}](videos/{s}/{v}/steps.md) | {d} | {lks} | {fr} | {c} | "
++                 f"{100 * ev.get('recall', 0):.1f} | {100 * ev.get('precision', 0):.1f} | {ref_r} | {cell(fin)} |")
++    R += ["", "Each video folder also holds harness_log.json (every notebook), trajectory.json (every prompt and reply), "
++          "scenegraph_raw.json, evaluation.json, relation_diagnostics.json, semantic_alignment.json and video_info.json."]
++    (out / "README.md").write_text("\n".join(R) + "\n", encoding="utf-8")
++    for f in ("run_info.json", "config_used.json", "metrics_report.json"):
++        if (run / f).is_file():
++            shutil.copy2(run / f, out / f)
++    bad = [str(p) for p in out.rglob("*") if p.is_file() and SECRET.search(p.read_text(errors="ignore"))]
++    if bad:
++        raise SystemExit(f"STOP: something that looks like an API key is in {bad[:3]}; nothing should be committed.")
++    print(f"wrote {out}/README.md and {len(rows)} video folders (no keys found)")
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/videoseek/v7/__init__.py b/videoseek/v7/__init__.py
+new file mode 100644
+index 00000000..f67b79da
+--- /dev/null
++++ b/videoseek/v7/__init__.py
+@@ -0,0 +1 @@
++"""Version 7: the informed agent (look and decide). See videoseek/v7/agent.py."""
+diff --git a/videoseek/v7/agent.py b/videoseek/v7/agent.py
+new file mode 100644
+index 00000000..4256e84c
+--- /dev/null
++++ b/videoseek/v7/agent.py
+@@ -0,0 +1,353 @@
++"""Version 7: the informed agent ("look and decide"). Switched on with --v7; everything else unchanged.
++
++Pipeline (docs/HARNESS_RUNBOOK.md, part "Version 7"; notes: Version7_walkthrough.pdf):
++  1. code: change signal -> CHANGE MAP (score file if --frame_scores_dir has one for the video,
++     else the built-in 1 fps change scan used by S7 scout). No model call.
++  2. code: BACKBONE frames (evenly, both ends, about one every 8 s), empty NOTEBOOK, BUDGET.
++  3. look 1 (overview): ONE call sees the backbone frames + change map + budget; it reports every
++     frame (visible entities, states, actions, unclear), registers entities with IDs, and chooses
++     its next move.
++  4. code: files the frames in the notebook; takes the frames off the budget.
++  5. look 2, 3, ...: ONE call per look checks up to 6 windows the agent chose (range, frames,
++     question each), with the change map, notebook and budget; it reports every frame and chooses
++     its next move. Repeat until it answers or the budget is spent.
++  6. code: builds the graph from the notebook (videoseek/v7/notebook.py: rules 1-3).
++There is no separate planner call and no answer call: every model call is a look.
++"""
++from __future__ import annotations
++
++import json
++import math
++from pathlib import Path
++
++import numpy as np
++from decord import VideoReader
++
++from ..core import Action, Observation, Trajectory, TrajectoryStep
++from ..harness.frames import load_score_scan, scan_video, score_peaks
++from ..tools.scenegraph_tools import _format_visual_content, _ontology_guidance, _to_open_vocabulary_graph
++from ..utils import (
++    call_llm_api,
++    convert_to_free_form_text_representation,
++    drain_recorded_calls,
++    get_message_content,
++    load_subtitles,
++    start_call_recording,
++    stop_call_recording,
++)
++from . import prompts
++from .notebook import ACTION_JOIN_GAP, MAX_HALF_GAP, ROUGH_GAP, Notebook
++
++MAX_WINDOWS = 6
++MIN_WIN_FRAMES, MAX_WIN_FRAMES = 3, 10
++QUIET_MIN = 8.0          # s: a stretch below the median change for this long is "quiet"
++
++
++def auto_frame_budget(duration: float) -> int:
++    """Frames per video when --v7_frame_budget is auto: 16 + 0.4 per second, between 32 and 72."""
++    return int(min(72, max(32, round(16 + 0.4 * float(duration)))))
++
++
++def parse_reply(text: str):
++    """The first {...} block of the reply as JSON, or None."""
++    if not isinstance(text, str):
++        return None
++    i, j = text.find("{"), text.rfind("}")
++    if i < 0 or j <= i:
++        return None
++    try:
++        d = json.loads(text[i:j + 1])
++        return d if isinstance(d, dict) else None
++    except json.JSONDecodeError:
++        return None
++
++
++class InformedAgentV7:
++    def __init__(self, config: dict, video_path: str, subtitle_path: str = None,
++                 output_dir: str = "./output/scenegraph", verbose: bool = False, **_):
++        self.config = config
++        self.video_path = video_path
++        self.vr = VideoReader(video_path)
++        self.frame_count = len(self.vr)
++        if self.frame_count == 0:
++            raise ValueError(f"Video contains no frames: {video_path}")
++        self.source_fps = float(self.vr.get_avg_fps())
++        if not math.isfinite(self.source_fps) or self.source_fps <= 0:
++            raise ValueError(f"Video has invalid source FPS {self.source_fps!r}: {video_path}")
++        self.video_id = Path(video_path).stem
++        self.verbose = verbose
++        exact = self.frame_count / self.source_fps
++        self.duration = round(exact, 2)
++        self.t_last = (self.frame_count - 1) / self.source_fps
++        annotation_fps = float(config.get("scenegraph_fps", 5))
++        h, w = self.vr[0].asnumpy().shape[:2]
++        self.video_meta = {"height": h, "width": w, "fps": annotation_fps, "duration": self.duration,
++                           "num_frames": round(exact * annotation_fps)}
++        self.subtitles = load_subtitles(subtitle_path)
++
++        self.looks_max = max(1, int(config.get("v7_looks") or 4))
++        fb = str(config.get("v7_frame_budget") or "auto").strip().lower()
++        self.frames_max = auto_frame_budget(self.duration) if fb == "auto" else max(8, int(fb))
++        self.max_per_look = max(MIN_WIN_FRAMES, int(config.get("v7_max_frames_per_look") or 32))
++        n_bb = int(min(16, max(6, round(self.duration / 8.0) + 1)))
++        self.n_backbone = int(min(n_bb, self.max_per_look, max(6, self.frames_max // 2)))
++
++        self.notebook = Notebook(self.duration)
++        self.ledger = None                      # (version 5 ledger; not used here)
++        self.answer_log: dict = {}
++        self.log_errors: list = []
++        self.forced_answer_last_step = False
++        self.trajectory_steps: list = []
++        self.frames_used = 0
++        self.looks_used = 0
++        self.harness_log: dict = {
++            "settings": {
++                "agent": "v7 (informed agent, look and decide)",
++                "looks_max": self.looks_max, "frames_max": self.frames_max,
++                "frame_budget_rule": "auto: 16 + 0.4 x seconds, 32..72" if fb == "auto" else f"fixed {self.frames_max}",
++                "max_frames_per_look": self.max_per_look, "max_windows_per_look": MAX_WINDOWS,
++                "backbone_frames": self.n_backbone,
++                "rules": {"action_join_gap_s": ACTION_JOIN_GAP, "action_max_half_gap_s": MAX_HALF_GAP,
++                          "rough_gap_s": ROUGH_GAP},
++                "model": config.get("model_name"),
++            },
++            "focus_uses": 0, "focus_clipped": 0, "frames_sent": 0, "post": None,
++            "v7": {"looks": []},
++        }
++
++    # ------------------------------------------------------------------ step 1: change map
++    def _change_signal(self):
++        sd = self.config.get("frame_scores_dir")
++        if sd and (Path(sd) / f"{self.video_id}.json").is_file():
++            scan = load_score_scan(sd, self.video_id, self.duration, self.config)
++            if scan.get("method") == "scores":
++                return scan, f"score file ({(scan.get('summary') or {}).get('source') or Path(sd).name})"
++        scan = scan_video(self.vr, self.config)
++        return scan, f"built-in change scan, 1 per s ({scan.get('features')})"
++
++    def _change_map(self):
++        scan, source = self._change_signal()
++        times = np.asarray(scan.get("times") or [], dtype=float)
++        score = np.asarray(scan.get("score") or [], dtype=float)
++        info = {"source": source, "strong": [], "weak": [], "quiet": [], "cuts": [round(float(c), 1) for c in scan.get("cuts") or []]}
++        if len(times) >= 3 and len(times) == len(score):
++            peaks = score_peaks(times, score, 0.0, self.duration)
++            val = {p: float(score[int(np.argmin(np.abs(times - p)))]) for p in peaks}
++            strong_thr = float(score.mean() + score.std())
++            info["strong"] = sorted(round(p, 1) for p in peaks if val[p] >= strong_thr)[:40]
++            info["weak"] = sorted(round(p, 1) for p in peaks if val[p] < strong_thr)[:20]
++            med = float(np.median(score))
++            run = None
++            for t, s in zip(times, score):
++                if s <= med:
++                    run = [t, t] if run is None else [run[0], t]
++                else:
++                    if run and run[1] - run[0] >= QUIET_MIN:
++                        info["quiet"].append([round(run[0], 1), round(run[1], 1)])
++                    run = None
++            if run and run[1] - run[0] >= QUIET_MIN:
++                info["quiet"].append([round(run[0], 1), round(run[1], 1)])
++        fmt = lambda xs: " ".join(f"{x:g}" for x in xs) or "none"  # noqa: E731
++        text = "\n".join([
++            f"source: {source}",
++            f"strong peaks (s): {fmt(info['strong'])}",
++            f"weak peaks (s): {fmt(info['weak'])}",
++            "quiet stretches: " + (", ".join(f"{a:g}-{b:g} s" for a, b in info["quiet"]) or "none"),
++            f"scene cuts (s): {fmt(info['cuts'])}",
++            f"video length: {self.duration:g} s",
++        ])
++        return text, info
++
++    # ------------------------------------------------------------------ helpers
++    def _budget_text(self, frames_now: int) -> str:
++        looks_after = self.looks_max - self.looks_used - 1
++        frames_after = self.frames_max - self.frames_used - frames_now
++        return (f"This look uses {frames_now} frames. After it: {max(0, looks_after)} look(s) and "
++                f"{max(0, frames_after)} frame(s) left (of {self.looks_max} looks / {self.frames_max} frames for this video). "
++                f"At most {self.max_per_look} frames and {MAX_WINDOWS} windows per look; {MIN_WIN_FRAMES}-{MAX_WIN_FRAMES} frames per window.")
++
++    def _frames_at(self, times):
++        idx = sorted({int(min(self.frame_count - 1, max(0, round(t * self.source_fps)))) for t in times})
++        frames = self.vr.get_batch(idx).asnumpy()
++        return [f for f in frames], [i / self.source_fps for i in idx]
++
++    def _call(self, prompt_text, frames, labels, purpose):
++        content = _format_visual_content(frames, labels, prompt_text, self.config)
++        kw = dict(model_name=self.config["model_name"], api_base=self.config["api_base"], api_key=self.config["api_key"],
++                  api_version=self.config.get("api_version"),
++                  max_tokens=max(int(self.config.get("max_tokens") or 4096), 8192),
++                  reasoning_effort=self.config.get("reasoning_effort"), seed=self.config.get("seed", 42),
++                  temperature=self.config.get("temperature", 0.2))
++        resp = call_llm_api(messages=[{"role": "system", "content": prompts.SYSTEM}, {"role": "user", "content": content}],
++                            _purpose=purpose, **kw)
++        raw = get_message_content(resp) or ""
++        reply = parse_reply(raw)
++        repaired = False
++        if reply is None and raw.strip():
++            r2 = call_llm_api(messages=[{"role": "user", "content": prompts.REPAIR.format(raw=raw[:12000])}],
++                              _purpose="v7_repair", **kw)
++            raw2 = get_message_content(r2) or ""
++            reply = parse_reply(raw2)
++            repaired = reply is not None
++            if repaired:
++                raw = raw + "\n\n[repaired reply]\n" + raw2
++        return raw, reply, repaired
++
++    def _plan_windows(self, nxt: dict):
++        """The agent's windows, clipped to the video and fitted to the budget (logged)."""
++        notes, wins = [], []
++        for i, w in enumerate((nxt.get("windows") or [])[:MAX_WINDOWS]):
++            if not isinstance(w, dict):
++                continue
++            try:
++                s, e = float(w.get("start")), float(w.get("end"))
++            except (TypeError, ValueError):
++                notes.append(f"window {i + 1} has no usable start/end")
++                continue
++            s, e = max(0.0, min(s, self.t_last)), max(0.0, min(e, self.t_last))
++            if e < s:
++                s, e = e, s
++            if e - s < 0.5:
++                e = min(self.t_last, s + 1.0)
++                s = max(0.0, e - 1.0)
++            try:
++                n = int(w.get("frames") or 6)
++            except (TypeError, ValueError):
++                n = 6
++            n = min(MAX_WIN_FRAMES, max(MIN_WIN_FRAMES, n))
++            wins.append({"label": chr(65 + len(wins)), "start": round(s, 2), "end": round(e, 2), "frames": n,
++                         "question": str(w.get("question") or "").strip()[:300],
++                         "requested": {k: w.get(k) for k in ("start", "end", "frames")}})
++        allowed = min(self.frames_max - self.frames_used, self.max_per_look)
++        total = sum(w["frames"] for w in wins)
++        if wins and total > allowed:
++            f = allowed / total
++            for w in wins:
++                w["frames"] = max(MIN_WIN_FRAMES, int(math.floor(w["frames"] * f)))
++            while len(wins) > 1 and sum(w["frames"] for w in wins) > allowed:
++                notes.append(f"window {wins[-1]['label']} dropped: budget")
++                wins.pop()
++            if sum(w["frames"] for w in wins) > allowed:
++                if allowed >= MIN_WIN_FRAMES:
++                    wins[0]["frames"] = allowed
++                else:
++                    notes.append("not enough frames left for a window")
++                    wins = []
++            notes.append(f"frames fitted to the budget: {total} asked, {sum(w['frames'] for w in wins)} given")
++        return wins, notes
++
++    # ------------------------------------------------------------------ one look
++    def _look(self, kind: str, times_by_window, windows, thought: str, change_text: str):
++        items, all_frames, labels, sent = [], [], [], []
++        for wlabel, times in times_by_window:
++            frames, real = self._frames_at(times)
++            for f, t in zip(frames, real):
++                if any(abs(t - x) < 1e-6 for x in sent):
++                    continue
++                sent.append(t)
++                all_frames.append(f)
++                labels.append(f"{t:.1f}s" + (f" (window {wlabel})" if wlabel else ""))
++                items.append((len(sent), t, wlabel))
++        n = len(sent)
++        if kind == "overview":
++            task = prompts.OVERVIEW_TASK
++        else:
++            task = prompts.LOOK_TASK.format(n=self.looks_used + 1, windows="\n".join(
++                f"window {w['label']}: {w['start']:g}-{w['end']:g} s, {w['frames']} frames, question: {w['question'] or '(none)'}"
++                for w in windows))
++        subs = convert_to_free_form_text_representation(self.subtitles, content_type="subtitle") if self.subtitles else ""
++        text = prompts.user_prompt(task, _ontology_guidance(self.config), subs, change_text,
++                                   self.notebook.render(), self._budget_text(n), prompts.frame_labels(items))
++        raw, reply, repaired = self._call(text, all_frames, labels, "v7_" + kind)
++        self.looks_used += 1
++        self.frames_used += n
++        self.harness_log["frames_sent"] = self.frames_used
++        reply = reply or {}
++        self.notebook.add_entities(reply.get("new_entities"), self.looks_used)
++        matched = self.notebook.add_look(reply.get("frames"), sent, self.looks_used)
++        self.notebook.accept(reply.get("accept"), self.looks_used)
++        nxt = reply.get("next") if isinstance(reply.get("next"), dict) else {}
++        snap = self.notebook.snapshot()
++        entry = {
++            "look": self.looks_used, "kind": kind, "why_chosen": thought, "windows": windows,
++            "frame_times": [round(t, 2) for t in sent], "num_frames": n, "frames_reported": matched,
++            "parse_ok": bool(reply), "repaired": repaired, "new_entities": reply.get("new_entities") or [],
++            "accept": reply.get("accept") or [], "next": nxt,
++            "budget_after": {"looks_left": self.looks_max - self.looks_used, "frames_left": self.frames_max - self.frames_used},
++            "notebook_after": snap,
++        }
++        self.harness_log["v7"]["looks"].append(entry)
++        if not reply:
++            self.log_errors.append({"video": self.video_id, "step": self.looks_used,
++                                    "message": "v7: reply was not valid JSON (after one repair try)"})
++        action = Action(function_name=kind, parameters={"windows": windows} if windows else {},
++                        function_id=f"{kind}:{self.looks_used}")
++        step_extra = {
++            "frame_times": entry["frame_times"], "num_frames": n, "used_window": None,
++            "vlm_prompt_full": text, "vlm_reply_full": raw, "windows": windows,
++            "notebook_after": snap, "budget_after": entry["budget_after"], "next": nxt,
++            "model_calls": drain_recorded_calls(),
++        }
++        self.trajectory_steps.append(TrajectoryStep(step_id=self.looks_used, thought=thought, action=action,
++                                                    observation=Observation(action, raw), extra=step_extra))
++        if self.verbose:
++            print(f"[V7 look {self.looks_used}] {kind}: {n} frames, {matched} reported; next = {nxt.get('action')}")
++        return nxt
++
++    # ------------------------------------------------------------------ run
++    def run(self, query_instruction: str = "Generate a complete spatio-temporal scene graph for this video.") -> Trajectory:
++        start_call_recording()
++        finish = "agent answered"
++        try:
++            change_text, change_info = self._change_map()
++            self.harness_log["v7"]["change_map"] = change_info
++            bb = list(np.linspace(0.0, self.t_last, self.n_backbone))
++            self.harness_log["v7"]["backbone"] = [round(float(t), 2) for t in bb]
++            nxt = self._look("overview", [(None, bb)], [], "Start: look at evenly spread frames over the whole video.",
++                             change_text)
++            while True:
++                act = str(nxt.get("action") or "").strip().lower()
++                if act != "look":
++                    finish = "agent answered" if act == "answer" else "no valid next move (treated as answer)"
++                    break
++                if self.looks_used >= self.looks_max:
++                    finish = "budget: no looks left"
++                    break
++                if self.frames_max - self.frames_used < MIN_WIN_FRAMES:
++                    finish = "budget: no frames left"
++                    break
++                windows, notes = self._plan_windows(nxt)
++                if not windows:
++                    finish = "no usable windows (treated as answer)"
++                    break
++                plan = [(w["label"], list(np.linspace(w["start"], w["end"], w["frames"]))) for w in windows]
++                for w in windows:
++                    w["notes"] = notes
++                nxt = self._look("look", plan, windows, str(nxt.get("why") or ""), change_text)
++        except Exception as exc:  # keep what the notebook has; the video is logged, not lost
++            finish = f"error: {type(exc).__name__}: {exc}"
++            self.log_errors.append({"video": self.video_id, "step": self.looks_used, "message": finish})
++        finally:
++            stop_call_recording()
++
++        graph = self.notebook.to_graph()
++        cleaned = _to_open_vocabulary_graph(json.loads(json.dumps(graph)), self.video_id, self.video_meta)
++        final = {"objects": cleaned["objects"], "relations_seconds": cleaned["relations_seconds"]}
++        final_answer = json.dumps(final, ensure_ascii=False)
++        self.harness_log["v7"]["finish_reason"] = finish
++        self.harness_log["v7"]["notebook_final"] = self.notebook.snapshot()
++        self.harness_log["v7"]["dropped"] = self.notebook.dropped[:300]
++        self.answer_log = {
++            "prompt_full": None, "prompt_tokens": None, "raw_reply": final_answer,
++            "parse_ok_first_try": True, "retry_used": False, "retry_raw_reply": None, "parse_ok_after_retry": None,
++            "placeholder_objects_removed": [], "graph_before_cleanup": graph, "graph_after_cleanup": cleaned,
++            "graph_before_harness_post": cleaned, "error": None if not finish.startswith("error") else finish,
++            "harness": {"v7_finish": finish},
++        }
++        ans = Action(function_name="answer", parameters={}, function_id="answer:code")
++        self.trajectory_steps.append(TrajectoryStep(
++            step_id=self.looks_used + 1, thought=f"Finish: {finish}. The code builds the graph from the notebook.",
++            action=ans, observation=Observation(ans, final_answer),
++            extra={"num_frames": 0, "frame_times": [], "model_calls": [], "notebook_after": self.notebook.snapshot()}))
++        return Trajectory(question=query_instruction, steps=self.trajectory_steps, final_answer=final_answer,
++                          finish_reason="answer_tool")
+diff --git a/videoseek/v7/notebook.py b/videoseek/v7/notebook.py
+new file mode 100644
+index 00000000..a24cf7a9
+--- /dev/null
++++ b/videoseek/v7/notebook.py
+@@ -0,0 +1,267 @@
++"""Version 7 notebook: what every frame showed, and the three rules that turn it into time spans.
++
++The agent reports, for EVERY frame it is shown, the entities it can see and every state and action
++it can see in that frame (docs/HARNESS_RUNBOOK.md, part "Version 7"). The notebook keeps, for each
++relation (subject id, predicate, object id), one mark per frame:
++
++    yes      listed in that frame
++    no       not listed, and both entities visible in that frame (so it is not happening)
++    unclear  listed as unclear, or one of the two entities not visible (cannot be judged)
++
++From these marks, code (never the model) builds the spans:
++
++    Rule 1 (actions): a piece is a run of "yes" frames with no "no" between them (and, for actions,
++        no gap over ACTION_JOIN_GAP s between two "yes" frames). It starts half-way between the last
++        "no" before it and its first "yes", and ends half-way between its last "yes" and the next
++        "no". Without a "no" on a side, half-way to the nearest frame of any kind; at the video
++        edge, the edge. For actions each half-way step is capped at MAX_HALF_GAP s.
++    Rule 2 (states): the same, but "yes" frames are joined across any gap (a state holds until a
++        frame shows it is not there), and the half-way steps are not capped.
++    Rule 3: a single sighting is never thrown away: a one-frame piece gets a span by Rule 1.
++
++The notebook also says what is still OPEN, so the agent can decide what to check next:
++    seen once        an action piece with one "yes" frame
++    start/end rough  the nearest "no" (or frame) is more than ROUGH_GAP s away from a piece edge
++    accepted         the agent closed the item without looking again (the span is kept as built)
++"""
++from __future__ import annotations
++
++import re
++
++from ..harness.relation_kinds import is_spatial, norm_pred
++
++ACTION_JOIN_GAP = 3.0   # s: two "yes" frames of an action further apart than this are separate pieces
++MAX_HALF_GAP = 3.0      # s: an action edge never reaches further than this from a "yes" frame
++ROUGH_GAP = 2.0         # s: an edge is "rough" when the nearest frame beyond it is further than this
++SNAP = 0.5              # s: a reported frame time is matched to a sent frame within this distance
++
++_ID = re.compile(r"^E\d+$", re.I)
++
++
++def _eid(x):
++    s = str(x or "").strip().upper()
++    return s if _ID.match(s) else None
++
++
++class Notebook:
++    def __init__(self, duration: float):
++        self.duration = float(duration)
++        self.entities = {}          # "E1" -> {"category": str, "looks": str, "look": n}
++        self.frames = {}            # t -> {"visible": set, "look": n}
++        self.marks = {}             # (s, p, o) -> {t: "yes" | "no" | "unclear"}
++        self.order = []             # relation keys in order of first report -> R1, R2, ...
++        self.accepted = {}          # "R3" -> reason
++        self.dropped = []           # reported items the code could not use (logged)
++
++    # ---------------------------------------------------------------- filling
++    def add_entities(self, items, look: int):
++        for e in items or []:
++            if not isinstance(e, dict):
++                continue
++            eid = _eid(e.get("id"))
++            cat = str(e.get("category") or "").strip().lower()
++            if not eid or not cat:
++                self.dropped.append({"look": look, "entity": e, "why": "needs an id like E3 and a category"})
++                continue
++            if eid not in self.entities:
++                self.entities[eid] = {"category": cat, "looks": str(e.get("looks") or "").strip(), "look": look}
++
++    def _triplet(self, t, look):
++        if not isinstance(t, (list, tuple)) or len(t) < 3:
++            return None
++        s, p, o = _eid(t[0]), norm_pred(t[1]), _eid(t[2])
++        if not s or not o or not p:
++            self.dropped.append({"look": look, "triplet": t, "why": "needs [E_subject, predicate, E_object]"})
++            return None
++        if s not in self.entities or o not in self.entities:
++            self.dropped.append({"look": look, "triplet": t, "why": "unknown entity id"})
++            return None
++        return (s, p, o)
++
++    def add_look(self, reported_frames, sent_times, look: int):
++        """reported_frames: the reply's "frames" list; sent_times: the frame times this look showed.
++        Returns how many reported frames were matched to a sent frame."""
++        sent = sorted(float(x) for x in sent_times)
++        matched = 0
++        seen_now = set()
++        for fr in reported_frames or []:
++            if not isinstance(fr, dict):
++                continue
++            try:
++                t_rep = float(fr.get("t"))
++            except (TypeError, ValueError):
++                self.dropped.append({"look": look, "frame": str(fr)[:200], "why": "no time t"})
++                continue
++            t = min(sent, key=lambda x: abs(x - t_rep)) if sent else None
++            if t is None or abs(t - t_rep) > SNAP:
++                self.dropped.append({"look": look, "frame_t": t_rep, "why": "not one of the frames shown"})
++                continue
++            if t in seen_now:
++                continue
++            seen_now.add(t)
++            matched += 1
++            vis = {v for v in (_eid(x) for x in (fr.get("visible") or [])) if v}
++            self.frames[t] = {"visible": vis, "look": look}
++            for key in ("states", "actions"):
++                for trip in fr.get(key) or []:
++                    k = self._triplet(trip, look)
++                    if k:
++                        vis.update((k[0], k[2]))       # listing a relation means both are visible
++                        self._mark(k, t, "yes")
++            for trip in fr.get("unclear") or []:
++                k = self._triplet(trip, look)
++                if k and self.marks.get(k, {}).get(t) != "yes":
++                    self._mark(k, t, "unclear")
++        # frames shown but not reported: nothing can be said about them
++        for t in sent:
++            if t not in self.frames:
++                self.frames[t] = {"visible": set(), "look": look, "not_reported": True}
++        self._fill_absences()
++        return matched
++
++    def _mark(self, k, t, v):
++        if k not in self.marks:
++            self.marks[k] = {}
++            self.order.append(k)
++        self.marks[k][t] = v
++
++    def _fill_absences(self):
++        """Every frame that does not list a known relation: "no" when both entities are visible
++        there, else "unclear". Re-run after every look, so a relation first reported in look 3
++        also gets marks in the frames of looks 1 and 2."""
++        for k, m in self.marks.items():
++            for t, info in self.frames.items():
++                if t in m:
++                    continue
++                m[t] = "no" if (k[0] in info["visible"] and k[2] in info["visible"]) else "unclear"
++
++    def accept(self, items, look: int):
++        ids = {self.rid(k): k for k in self.order}
++        for a in items or []:
++            if not isinstance(a, dict):
++                continue
++            rid = str(a.get("id") or "").strip().upper()
++            if rid in ids:
++                self.accepted[rid] = str(a.get("why") or "").strip()[:300] or "accepted"
++            else:
++                self.dropped.append({"look": look, "accept": a, "why": "unknown notebook id"})
++
++    # ---------------------------------------------------------------- reading
++    def rid(self, k) -> str:
++        return f"R{self.order.index(k) + 1}"
++
++    def kind(self, k) -> str:
++        return "state" if is_spatial(k[1]) else "action"
++
++    def _all_times(self):
++        return sorted(self.frames)
++
++    def pieces(self, k):
++        """The pieces of one relation with their spans (the three rules) and statuses."""
++        kind = self.kind(k)
++        m = self.marks.get(k, {})
++        obs = sorted((t, v) for t, v in m.items() if v in ("yes", "no"))
++        allt = self._all_times()
++        out, cur = [], []
++        for t, v in obs:
++            if v == "yes":
++                if cur and kind == "action" and t - cur[-1] > ACTION_JOIN_GAP:
++                    out.append(cur)
++                    cur = []
++                cur.append(t)
++            elif cur:
++                out.append(cur)
++                cur = []
++        if cur:
++            out.append(cur)
++        res = []
++        for ys in out:
++            first, last = ys[0], ys[-1]
++            prev_no = max((t for t, v in obs if v == "no" and t < first), default=None)
++            next_no = min((t for t, v in obs if v == "no" and t > last), default=None)
++            prev_any = max((t for t in allt if t < first), default=None)
++            next_any = min((t for t in allt if t > last), default=None)
++            start, start_rough = self._edge(first, prev_no, prev_any, kind, -1)
++            end, end_rough = self._edge(last, next_no, next_any, kind, +1)
++            if len(ys) == 1 and kind == "action":
++                status = "seen once"
++            elif start_rough or end_rough:
++                status = "start/end rough"
++            else:
++                status = "confirmed"
++            res.append({"frames_yes": [round(x, 2) for x in ys], "first": round(first, 2), "last": round(last, 2),
++                        "start": round(start, 2), "end": round(end, 2), "status": status,
++                        "no_before": prev_no, "no_after": next_no})
++        return res
++
++    def _edge(self, t, no_t, any_t, kind, sign):
++        """Rule 1 / 2 / 3 for one edge. Returns (time, rough)."""
++        edge = 0.0 if sign < 0 else self.duration
++        ref = no_t if no_t is not None else any_t
++        if ref is None:                       # nothing observed beyond this frame: the video edge
++            gap = abs(t - edge)
++            if kind == "state" or gap <= MAX_HALF_GAP:
++                return edge, gap > ROUGH_GAP and kind == "action"
++            return t + sign * MAX_HALF_GAP, True
++        half = abs(t - ref) / 2.0
++        rough = abs(t - ref) > ROUGH_GAP
++        if kind == "action":
++            half = min(half, MAX_HALF_GAP)
++        return t + sign * half, rough
++
++    def open_items(self):
++        items = []
++        for k in self.order:
++            rid = self.rid(k)
++            if rid in self.accepted:
++                continue
++            for p in self.pieces(k):
++                if p["status"] != "confirmed" and (self.kind(k) == "action" or p["status"] == "start/end rough"):
++                    items.append((rid, k, p))
++        return items
++
++    def render(self, max_rows: int = 40) -> str:
++        """The compact notebook text shown to the agent."""
++        lines = ["ENTITIES: " + "; ".join(f"{e} = {v['category']} ({v['looks']})" if v["looks"] else f"{e} = {v['category']}"
++                                          for e, v in sorted(self.entities.items(), key=lambda x: int(x[0][1:])))]
++        rows = []
++        for k in self.order:
++            rid = self.rid(k)
++            ps = self.pieces(k)
++            if not ps:
++                continue
++            desc = ", ".join(
++                (f"{p['first']:g}" if p["first"] == p["last"] else f"{p['first']:g}-{p['last']:g}") + f" [{p['status']}]"
++                for p in ps)
++            acc = f"  ACCEPTED: {self.accepted[rid]}" if rid in self.accepted else ""
++            rows.append(f"{rid} {k[0]} {k[1]} {k[2]} ({self.kind(k)}): seen in frames {desc}{acc}")
++        if len(rows) > max_rows:
++            rows = rows[:max_rows] + [f"... {len(rows) - max_rows} more relations not shown"]
++        lines += rows or ["(nothing reported yet)"]
++        op = self.open_items()
++        lines.append("OPEN: " + ("; ".join(f"{rid} {p['first']:g}-{p['last']:g} s ({p['status']})" for rid, _, p in op[:25])
++                                 if op else "nothing"))
++        return "\n".join(lines)
++
++    def snapshot(self) -> dict:
++        """The notebook as JSON, for the logs and the steps report."""
++        return {
++            "entities": {e: dict(v) for e, v in self.entities.items()},
++            "relations": [{"id": self.rid(k), "subject": k[0], "predicate": k[1], "object": k[2], "kind": self.kind(k),
++                           "pieces": self.pieces(k), "accepted": self.accepted.get(self.rid(k))} for k in self.order],
++            "open": [{"id": rid, "first": p["first"], "last": p["last"], "status": p["status"]}
++                     for rid, _, p in self.open_items()],
++            "frames_seen": len(self.frames),
++        }
++
++    def to_graph(self) -> dict:
++        """The final graph (seconds) in the format the answer step writes: objects + relations_seconds."""
++        ids = sorted(self.entities, key=lambda e: int(e[1:]))
++        num = {e: i + 1 for i, e in enumerate(ids)}
++        objects = [{"object_id": num[e], "category": self.entities[e]["category"]} for e in ids]
++        rels = []
++        for k in self.order:
++            spans = [[p["start"], p["end"]] for p in self.pieces(k) if p["end"] > p["start"]]
++            if spans:
++                rels.append([num[k[0]], num[k[2]], k[1], spans])
++        return {"objects": objects, "relations_seconds": rels}
+diff --git a/videoseek/v7/prompts.py b/videoseek/v7/prompts.py
+new file mode 100644
+index 00000000..498ba760
+--- /dev/null
++++ b/videoseek/v7/prompts.py
+@@ -0,0 +1,72 @@
++"""Version 7 prompts: one call both LOOKS at the frames and DECIDES the next move."""
++from __future__ import annotations
++
++SYSTEM = """You are a video analyst building a temporal scene graph: every relation (subject, predicate, object) that is true in a video, with the times when it is true. You never see the whole video. Each call shows you some frames and lets you decide where to look next. You make every choice; the code only measures, keeps a notebook and counts the budget.
++
++Two kinds of relation:
++- STATES: long, constant spatial relations: on, in, next to, in front of, beside, over, sitting on, standing on, lying on, hanging from, wearing. They often last the whole video.
++- ACTIONS: things someone does: holding, touching, opening, closing, picking, caressing, ... They are often short (1-4 s) and repeated.
++
++Each call you also get:
++- CHANGE MAP: where the picture changes (peaks: usually where an action starts or stops) and where it is quiet. It is computed without a model, so a peak can also be camera motion, a cut or a light change.
++- NOTEBOOK: every relation reported so far, the frames it was seen in, and what is still OPEN (an action seen in one frame only; a start or end that is still rough).
++- BUDGET: looks and frames left for this video.
++
++Your next move (one per call):
++- "look": check up to 6 windows in ONE call. For each window give start and end (seconds), frames (3 to 10; spread evenly, both ends included) and a question. A long window with few frames is a quick scan; a short window with many frames is a close look. Make each window about 0.5-1 s wider on both sides than the moment you want, so its first and last frames show the moment before and after.
++- "answer": stop. The code builds the scene graph from the notebook.
++You may also "accept" open notebook items without looking again, with a short reason (for example "a paw touch lasts under 1 s; one frame is enough").
++Spend the budget where it changes the graph most: open actions first, then strong unchecked peaks, then long stretches with no frames. Answer when nothing important is open or the budget is spent.
++
++How to report the frames (the most important part):
++- For EVERY frame, give its time t exactly as labelled, the entity IDs visible in it, and EVERY state and action you can see in that frame, not only the ones you were asked about. Anything not listed in a frame counts as NOT happening in that frame when both entities are visible.
++- If a relation cannot be judged in a frame (hidden, blurry, out of view), list it under "unclear" for that frame.
++- Use entity IDs (E1, E2, ...) in triplets. Register every person, animal, object and surface that takes part in a relation, including floors, tables, sofas and walls. New entities go in "new_entities" with a category and a short description of their looks.
++- Use lowercase words. Prefer the reference categories and predicates when they fit. Put the one acting, or the thing resting, first: ["E1","holding","E3"], ["E3","on","E4"].
++- Do not guess beyond what the frames show.
++
++Reply with ONE JSON object and nothing else:
++{"new_entities": [{"id": "E1", "category": "adult", "looks": "man in a brown shirt"}],
++ "frames": [{"t": 12.3, "visible": ["E1", "E2"], "states": [["E1", "sitting on", "E4"]], "actions": [["E1", "holding", "E2"]], "unclear": []}],
++ "accept": [{"id": "R5", "why": "..."}],
++ "next": {"action": "look", "why": "...", "windows": [{"start": 10.0, "end": 14.0, "frames": 6, "question": "When does E1 start and stop holding E2?"}]}}
++or, to stop: "next": {"action": "answer", "why": "..."}"""
++
++OVERVIEW_TASK = """This is LOOK 1 (overview): the frames below are spread evenly over the whole video, both ends included.
++1. Register every person, animal, object and surface that takes part in a relation (new_entities, IDs E1, E2, ...).
++2. Report every frame as described (visible entities, states, actions, unclear).
++3. Decide your next move."""
++
++LOOK_TASK = """This is LOOK {n}: the frames below come from the windows you chose:
++{windows}
++Report every frame as described, answer each window's question through the frames you report, then decide your next move."""
++
++
++def frame_labels(items) -> str:
++    """items: [(image number, time, window label or None)] -> the text that names every image."""
++    out = []
++    for i, t, w in items:
++        out.append(f"Image {i}: t = {t:.1f} s" + (f" (window {w})" if w else ""))
++    return "\n".join(out)
++
++
++def user_prompt(task: str, vocab: str, subtitles: str, change_map: str, notebook: str, budget: str, labels: str) -> str:
++    parts = [
++        task,
++        "",
++        vocab,
++        "",
++        "CHANGE MAP\n" + change_map,
++        "",
++        "NOTEBOOK\n" + notebook,
++        "",
++        "BUDGET\n" + budget,
++    ]
++    if subtitles and subtitles.strip():
++        parts += ["", "Subtitles (context only, never visual evidence):\n" + subtitles.strip()[:3000]]
++    parts += ["", "The images follow in this order:", labels, "", "Reply with the JSON object only."]
++    return "\n".join(parts)
++
++
++REPAIR = ("Your last reply was not one valid JSON object. Return the SAME content as one valid JSON object with the keys "
++          "new_entities, frames, accept and next, and nothing else.\n\nYour last reply:\n{raw}")
+-- 
+2.43.0
+

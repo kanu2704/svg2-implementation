@@ -1,6 +1,6 @@
 ---
 title: "Version 7, step by step: one video from start to finish"
-subtitle: "1 Jan 2027. An idea, not built yet. This document follows one real video through the whole version 7 pipeline, in order. Every word is explained the first time it appears."
+subtitle: "1 Jan 2027. Built as patch 0008 for Aditi's repo (switch --v7); not run on real videos yet. This document follows one real video through the whole version 7 pipeline, in order. Every word is explained the first time it appears."
 ---
 
 # 1. What the system has to produce
@@ -239,11 +239,11 @@ Each window gets its own question, for example *"When does E1 start and stop car
 
 The code uses three fixed rules. They are **limits**, not choices:
 
-**Rule 1: an action's span.** It runs from half-way between the last frame **without** the action and the first frame **with** it, to half-way between the last frame with it and the next frame without it. Example, touching: it is not seen in the frame at 35.0 s, it is seen from 35.8 to 38.2 s, and it is not seen at 39.0 s. So its span is (35.0 + 35.8) / 2 = **35.4** s to (38.2 + 39.0) / 2 = **38.6** s.
+**Rule 1: an action's span.** It runs from half-way between the last frame **without** the action and the first frame **with** it, to half-way between the last frame with it and the next frame without it. Example, touching: it is not seen in the frame at 35.0 s, it is seen from 35.8 to 38.2 s, and it is not seen at 39.0 s. So its span is (35.0 + 35.8) / 2 = **35.4** s to (38.2 + 39.0) / 2 = **38.6** s. For actions, each side reaches at most **3 s** beyond the nearest frame where the action is seen, so a far-away neighbouring frame cannot make a span very long.
 
 **Rule 2: a state's span.** A state seen in two neighbouring frames, with no look reporting a break between them, is joined across the gap. "Dog lying on floor" is seen in every backbone frame and no look reports a break, so its span is the whole video, **0-86.6 s**. "Child sitting on floor" has a reported break while he leans over the dog, so it becomes **0-77.9 and 81.1-86.6 s**.
 
-**Rule 3: a single sighting is never thrown away.** If something was seen only once and never checked, it still becomes a short span using Rule 1 with its neighbouring frames. (In this video nothing is left that way.)
+**Rule 3: a single sighting is never thrown away.** If something was seen only once and never checked, it still becomes a short span using Rule 1 with its neighbouring frames. Example: had look 2 not checked the paw shake, it would have been seen only at 23.6 s, with neighbouring frames at 15.7 and 31.5 s. Half-way would give 19.7-27.6 s; with the 3 s cap it becomes **20.6-26.6 s** (tIoU 0.57 against the true 21.6-25.0 s). In this video nothing is left that way.
 
 **The scene graph that comes out** (the IDs are turned back into category words: E1 = child, E2 = dog, E4 = floor):
 

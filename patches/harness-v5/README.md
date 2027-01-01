@@ -8,6 +8,7 @@ Repo: Adeti1705/SceneGraphGeneration-ReActFramework. Both patches go on top of `
 | `0005-dedup-opencv.patch` | **Fix, on top of the pushed branch:** the near-duplicate check now reads videos with OpenCV (decord is not installed on the server, so before this fix it compared nothing) |
 | `0006-features-early-stop.patch` | **Fix, after 0005:** `scipy` added to the S8 install line (OWLv2 needs it); a feature shard now stops when its first 3 videos fail with the same error, and the progress line counts failed videos |
 | `0007-svg2test-final-and-overview-test.patch` | **After 0006:** SVG2test added to the final agent test (open vocabulary, `datasets/svg2test_gt.json`); S8 reads SVG2test labels from that file; `--overview_frames 6` and run steps `v5_ov6`, `compare5_overview` for the version 5 overview test |
+| `0008-version7-informed-agent-pilot40.patch` | **After 0007: version 7, the informed agent** (`--v7`, folder `videoseek/v7/`): code keeps a change map, a notebook and a budget; ONE call per look sees the frames and decides the next look; code builds the graph (rules 1-3). 40-video pilot list `scripts/v7_pilot40.txt`; run steps `setup7`, `v7`, `compare7`, `report7`, `publish7`; `tools/v7/steps_report.py` writes every step of every video to `results/v7_pilot40/`; `tests/test_v7.py` (no API calls) |
 | `0004-s8-frame-scorer.patch` | New folder **`s8_frame_scorer/`**: splits, near-duplicates, labels, sharded features, staged training (weights at 50% and 100% of each dataset), checks, photo tests, score files for Aditi. Run script `s8_frame_scorer/run_s8.sh`, `s8_frame_scorer/README.md` |
 
 Tested here: both apply cleanly on `9e44827` and give exactly the tested code. All three test suites pass:
@@ -59,3 +60,28 @@ On your Mac, in the same repo folder:
     git push
 
 On research2, only after the S8 queue says ALL DONE: `cd /media/nas_mount/kanupriya/sgg && git pull`.
+
+## Patch 0008: version 7 (after 0007)
+
+Tested here: applies cleanly on `07b5e63` (0007, the current `claude/harness-v5`); `python -m tests.test_v7` and
+`python -m tests.test_harness_smoke` pass (no API calls).
+
+On your Mac, in the same repo folder:
+
+    git checkout claude/harness-v5
+    git pull
+    git log --oneline -1            # must show 07b5e63 SVG2test in the final test; ...
+    curl -fsSL -o /tmp/0008.patch "https://raw.githubusercontent.com/kanu2704/svg2-implementation/claude/traser-implementation-guide-xlshit/patches/harness-v5/0008-version7-informed-agent-pilot40.patch"
+    git am /tmp/0008.patch
+    git log --oneline -2            # the version 7 commit on top of 07b5e63
+    git push
+
+Then the run (on the machine that runs the agent, in the repo folder; Aditi's setup):
+
+    git checkout claude/harness-v5 && git pull
+    bash scripts/run_harness_v5.sh setup7                 # tests, no API calls
+    bash scripts/run_harness_v5.sh v7 compare7 report7    # 40 videos: run, score, compare, write results/v7_pilot40
+    bash scripts/run_harness_v5.sh publish7               # commit + push results/v7_pilot40 to GitHub
+
+If the model refuses many images in one call, run with fewer per call (delete `output/dev7/v7` first):
+`V7_MAX=24 bash scripts/run_harness_v5.sh v7 compare7 report7`.
