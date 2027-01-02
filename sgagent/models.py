@@ -16,6 +16,9 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+# Aditi's repo: this folder itself if the agent runs inside it, else the folder next to ours
+ADITI = "." if Path("cli_backend.py").is_file() else "../scenegraphgeneration-reactframework"
+
 
 class CallFailed(Exception):
     pass
@@ -178,6 +181,6 @@ class Cached:
         self.model.close()
 
 
-def make(name, cache, aditi_repo="../scenegraphgeneration-reactframework", thinking="low"):
+def make(name, cache, aditi_repo=ADITI, thinking="low"):
     m = Sim(name) if name.split(":")[0] == "sim" else Agy(name, aditi_repo) if name.startswith("agy/") else OpenAIStyle(name, thinking)
     return Cached(m, cache)

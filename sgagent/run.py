@@ -135,7 +135,7 @@ def main(argv=None):
     ap.add_argument("--guide", choices=["on", "off"], default="on", help="tell the model how the dataset is labelled (prompts.GUIDE)")
     ap.add_argument("--data", default="data/sgagent", help="made by python -m sgagent.prepare")
     ap.add_argument("--out", default="runs/sgagent")
-    ap.add_argument("--aditi_repo", default="../scenegraphgeneration-reactframework", help="for agy and the judge")
+    ap.add_argument("--aditi_repo", default=models.ADITI, help="for agy and the judge")
     args = ap.parse_args(argv)
     methods, datasets = args.methods.split(","), args.datasets.split(",")
     if set(methods) - set(agent.METHODS) or set(datasets) - set(data.DATASETS):

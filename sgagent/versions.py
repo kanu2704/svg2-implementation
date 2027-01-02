@@ -97,7 +97,7 @@ def table(title, ids, versions, main_name):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--aditi_repo", default="../scenegraphgeneration-reactframework")
+    ap.add_argument("--aditi_repo", default=models.ADITI)
     ap.add_argument("--ours", nargs="*", default=[], help="run folders with PVSG results of stage 2")
     ap.add_argument("--judge_cache", nargs="*", default=[str(p) for p in Path("runs/sgagent").glob("judge_*.json")])
     ap.add_argument("--data", default="data/sgagent")

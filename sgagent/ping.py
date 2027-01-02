@@ -18,7 +18,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--model", required=True)
     ap.add_argument("--thinking", choices=["off", "low", "medium", "xhigh"], default="low")
-    ap.add_argument("--aditi_repo", default="../scenegraphgeneration-reactframework")
+    ap.add_argument("--aditi_repo", default=models.ADITI)
     a = ap.parse_args()
     want = [list(COLOURS)[i] for i in np.random.default_rng().integers(0, 4, 16)]
     pics = [base64.b64encode(cv2.imencode(".jpg", np.full((224, 224, 3), COLOURS[c], np.uint8))[1]).decode() for c in want]

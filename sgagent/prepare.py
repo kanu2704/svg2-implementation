@@ -98,6 +98,8 @@ def main():
     ap.add_argument("--data", default="data/sgagent")
     args = ap.parse_args()
     root = Path(args.data)
+    root.mkdir(parents=True, exist_ok=True)
+    (root / ".gitignore").write_text("*\n")          # videos never go into git, whichever repo this runs in
     for ds in args.datasets.split(","):
         ids = data.stage_ids(args.stage, ds)
         print(f"{ds}: {len(ids)} videos", flush=True)
