@@ -1,0 +1,869 @@
+From 08718ade460bb030875a6c1bf1a15b2674f3133a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 09:10:41 +0000
+Subject: [PATCH] Version 7.1 (--v7 --v7_1): peaks labelled against the
+ notebook before each look, exact timestamps, and an agentic grader call; run
+ steps v71, v71_nograder, compare71, report71, publish71
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01GQkCkULPPonDdWifCrN2xy
+---
+ docs/HARNESS_RUNBOOK.md    |  30 +++++++
+ evaluate_pvsg_benchmark.py |   7 ++
+ evaluate_scenegraph.py     |   4 +
+ scripts/run_harness_v5.sh  |  27 +++++-
+ tests/test_v71.py          | 174 ++++++++++++++++++++++++++++++++++++
+ tools/v7/steps_report.py   |  27 +++++-
+ videoseek/v7/agent.py      | 176 ++++++++++++++++++++++++++++++++++---
+ videoseek/v7/annotate.py   |  71 +++++++++++++++
+ videoseek/v7/prompts.py    |  79 +++++++++++++++++
+ 9 files changed, 578 insertions(+), 17 deletions(-)
+ create mode 100644 tests/test_v71.py
+ create mode 100644 videoseek/v7/annotate.py
+
+diff --git a/docs/HARNESS_RUNBOOK.md b/docs/HARNESS_RUNBOOK.md
+index 7d5d0a3..690f95d 100644
+--- a/docs/HARNESS_RUNBOOK.md
++++ b/docs/HARNESS_RUNBOOK.md
+@@ -270,3 +270,33 @@ The report stops if anything looks like an API key.
+ **Options:** `--v7_looks` (default 4), `--v7_frame_budget` (auto or a number),
+ `--v7_max_frames_per_look` (default 32). If the model refuses many images in one call:
+ `V7_MAX=24 bash scripts/run_harness_v5.sh v7` (use a new output folder, or delete `output/dev7/v7` first).
++
++## Version 7.1: labelled peaks, exact timestamps and an agentic grader (`--v7 --v7_1`)
++
++What changed from version 7, and why (pilot evidence in `notes/harness_plan_v2/Version7_1_explained.md`, kanu2704/svg2-implementation):
++
++1. **Labelled change map** (`videoseek/v7/annotate.py`, code only). Before every look, each peak is labelled against the
++   notebook: **split-check** (inside a gap of more than 3 s between two sightings of the same action, nothing checked
++   between), **flanking** (just outside an open action edge), **unexplained** (no frame within 2 s), **checked**.
++   In version 7 no window was ever chosen for a peak alone, and 13 strong peaks near a true action were never looked at.
++2. **Exact timestamps.** The agent (and the grader) give the exact frame times of each window; code only keeps them
++   inside the video, at least 0.25 s from any frame already used, and within the budget (the busiest window is thinned
++   first, keeping its first and last frame). In version 7, 17% of frames added nothing.
++3. **Agentic grader** (one extra call before each look). It sees the agent's proposal, the labelled map, the notebook,
++   the budget and up to 8 frames already seen near the proposal, and decides: keep, merge, drop or add windows with exact
++   timestamps, look again or answer. It can order one more look when the agent stops with useful peaks left (in
++   version 7, 12 of 16 videos ended with frames left). If the agent answers and no flanking, split-check or strong
++   unexplained peak is left, no grader call is made.
++4. **Unchanged:** the notebook rules (the plain half-way rule, the 3 s join, the final merge: in the pilot the merge was
++   right in 118 of 137 cases), the way frames are reported, the budget rule, the pilot list and the reports.
++
++```bash
++git pull
++bash scripts/run_harness_v5.sh setup7                           # tests (V7), no API calls
++python -m tests.test_v71                                        # tests (V7.1), no API calls
++bash scripts/run_harness_v5.sh v71 compare71 report71 publish71 # run, compare with V7 / V5 / V1, write and push results/v71_pilot40
++bash scripts/run_harness_v5.sh v71_nograder                     # ablation: V7.1 without the grader
++```
++
++Calls per video: about 2 to 3 more than version 7 (one grader call per look). The steps report shows, for every look, the
++labelled change map the agent saw and the grader's decision (what it saw, its reasons, the windows and timestamps it chose).
+diff --git a/evaluate_pvsg_benchmark.py b/evaluate_pvsg_benchmark.py
+index 2a72ae4..7a81ca5 100755
+--- a/evaluate_pvsg_benchmark.py
++++ b/evaluate_pvsg_benchmark.py
+@@ -156,6 +156,8 @@ def parse_args():
+     p.add_argument("--v7_frame_budget", default="auto", help="Version 7: frames per video (auto = 16 + 0.4 x seconds, 32..72).")
+     p.add_argument("--v7_max_frames_per_look", type=int, default=32, help="Version 7: at most this many frames in one call.")
+     p.add_argument("--v7_action_cap", type=float, default=None, help="Version 7: limit each side of an action span to this many seconds (default: none, plain half-way to the neighbouring frames).")
++    p.add_argument("--v7_1", action="store_true", help="Version 7.1 (with --v7): peaks labelled against the notebook before each look, exact timestamps, and an agentic grader call before each look.")
++    p.add_argument("--v7_no_grader", action="store_true", help="Version 7.1 without the grader call (ablation).")
+     p.add_argument("--video_list", default=None, help="Only these videos: a text file with one video id per line (# starts a comment), e.g. scripts/v7_pilot40.txt.")
+     return p.parse_args()
+ 
+@@ -298,6 +300,9 @@ def run_video_job(job_args):
+         cmd.extend(["--v7_looks", str(int(args_dict.get("v7_looks") or 4))])
+         cmd.extend(["--v7_frame_budget", str(args_dict.get("v7_frame_budget") or "auto")])
+         cmd.extend(["--v7_max_frames_per_look", str(int(args_dict.get("v7_max_frames_per_look") or 32))])
++        for flag in ("v7_1", "v7_no_grader"):
++            if args_dict.get(flag):
++                cmd.append(f"--{flag}")
+         if args_dict.get("v7_action_cap"):
+             cmd.extend(["--v7_action_cap", str(float(args_dict["v7_action_cap"]))])
+     if args_dict.get("verbose"):
+@@ -596,6 +601,8 @@ def main():
+         "v7_frame_budget": args.v7_frame_budget if args.v7 else None,
+         "v7_max_frames_per_look": int(args.v7_max_frames_per_look) if args.v7 else None,
+         "v7_action_cap": args.v7_action_cap if args.v7 else None,
++        "v7_1": bool(args.v7 and args.v7_1),
++        "v7_grader": bool(args.v7 and args.v7_1 and not args.v7_no_grader),
+     }
+     initial_counts = {
+         "videos_total": total_all_videos,
+diff --git a/evaluate_scenegraph.py b/evaluate_scenegraph.py
+index 2a6a8f2..245cc4b 100644
+--- a/evaluate_scenegraph.py
++++ b/evaluate_scenegraph.py
+@@ -101,6 +101,8 @@ def parse_args():
+     p.add_argument("--v7_frame_budget", default="auto", help="Version 7: frames per video; auto = 16 + 0.4 x seconds, between 32 and 72.")
+     p.add_argument("--v7_max_frames_per_look", type=int, default=32, help="Version 7: at most this many frames in one call (default 32).")
+     p.add_argument("--v7_action_cap", type=float, default=None, help="Version 7: limit each side of an action span to this many seconds (default: none, plain half-way to the neighbouring frames).")
++    p.add_argument("--v7_1", action="store_true", help="Version 7.1 (with --v7): peaks labelled against the notebook before each look, exact timestamps, and an agentic grader call before each look.")
++    p.add_argument("--v7_no_grader", action="store_true", help="Version 7.1 without the grader call (ablation).")
+     return p.parse_args()
+ 
+ 
+@@ -1224,6 +1226,8 @@ def main():
+         "v7_frame_budget": args.v7_frame_budget,
+         "v7_max_frames_per_look": args.v7_max_frames_per_look,
+         "v7_action_cap": args.v7_action_cap,
++        "v7_1": args.v7_1,
++        "v7_no_grader": args.v7_no_grader,
+     })
+ 
+     # Collect videos
+diff --git a/scripts/run_harness_v5.sh b/scripts/run_harness_v5.sh
+index 2cee94f..261e567 100755
+--- a/scripts/run_harness_v5.sh
++++ b/scripts/run_harness_v5.sh
+@@ -24,6 +24,8 @@
+ #   bash scripts/run_harness_v5.sh publish7                   # commit + push results/v7_pilot40 and the comparison tables
+ #   V7_SCORES=<S8 score folder> bash scripts/run_harness_v5.sh v7   # change map from S8 score files instead of the built-in scan
+ #   V7_MAX=24 bash scripts/run_harness_v5.sh v7               # if the model refuses 32 images in one call
++#   bash scripts/run_harness_v5.sh v71 compare71 report71 publish71   # version 7.1 (labelled peaks, exact timestamps, grader)
++#   bash scripts/run_harness_v5.sh v71_nograder                       # ablation: version 7.1 without the grader
+ #
+ # Settings you can change: WORKERS (parallel videos, 1 per API key), MODEL, JUDGE,
+ # JUDGE_KEYS (only checked by score_parallel.py; agy needs no real key), ALLOW_DIRTY=1,
+@@ -58,11 +60,13 @@ flags_for() {
+     v5_s8)        echo "--base_v5 --frame_select scores --frame_scores_dir ${S8_SCORES:?set S8_SCORES to the folder of S8 score files}" ;;
+     v5_best)      echo "--base_v5 ${BEST_FLAGS:?set BEST_FLAGS to the switches that were KEPT}" ;;
+     v7)           echo "--v7 --video_list scripts/v7_pilot40.txt ${V7_SCORES:+--frame_scores_dir $V7_SCORES} ${V7_MAX:+--v7_max_frames_per_look $V7_MAX}" ;;   # version 7 on the 40-video pilot
++    v71)          echo "--v7 --v7_1 --video_list scripts/v7_pilot40.txt ${V7_SCORES:+--frame_scores_dir $V7_SCORES} ${V7_MAX:+--v7_max_frames_per_look $V7_MAX}" ;;   # version 7.1 (labelled peaks, exact timestamps, grader)
++    v71_nograder) echo "--v7 --v7_1 --v7_no_grader --video_list scripts/v7_pilot40.txt ${V7_SCORES:+--frame_scores_dir $V7_SCORES} ${V7_MAX:+--v7_max_frames_per_look $V7_MAX}" ;;   # ablation: 7.1 without the grader
+     v7_dev80)     echo "--v7 ${V7_SCORES:+--frame_scores_dir $V7_SCORES} ${V7_MAX:+--v7_max_frames_per_look $V7_MAX}" ;;                                       # version 7 on all of dev80
+     *) return 1 ;;
+   esac
+ }
+-NAMES="ref ref2 v5_base v5_ov6 v5_s4 v5_s7_scout v5_s7 v5_s8 v5_best v7 v7_dev80"
++NAMES="ref ref2 v5_base v5_ov6 v5_s4 v5_s7_scout v5_s7 v5_s8 v5_best v7 v7_dev80 v71 v71_nograder"
+ 
+ check_clean() {
+   # Runs must be on a committed state, so run_info.json names the exact code (git_dirty: false).
+@@ -109,11 +113,28 @@ compare() {  # $1 = out, $2 = reference, rest = runs
+ 
+ for step in "$@"; do
+   case "$step" in
+-    list)  sed -n '2,30p' "$0" ;;
++    list)  sed -n '2,32p' "$0" ;;
+     setup) "$PY" -m tests.test_harness_smoke ;;
+-    setup7) "$PY" -m tests.test_v7 ;;
++    setup7) "$PY" -m tests.test_v7 && "$PY" -m tests.test_v71 ;;
+     v7)       run_agent v7 "$OUT7/v7" ./datasets vidor,epic_kitchen,ego4d "$GT" dev80 ;;
+     v7_dev80) run_agent v7_dev80 "$OUT7/v7_dev80" ./datasets vidor,epic_kitchen,ego4d "$GT" dev80 ;;
++    v71)          run_agent v71 "$OUT7/v71" ./datasets vidor,epic_kitchen,ego4d "$GT" dev80 ;;
++    v71_nograder) run_agent v71_nograder "$OUT7/v71_nograder" ./datasets vidor,epic_kitchen,ego4d "$GT" dev80 ;;
++    compare71)
++      # version 7.1 against version 7 (and the no-grader ablation), then against V5 and V1, on the same 40 videos
++      [[ -f "$OUT7/v71/metrics_report.json" ]] || { echo "run: bash scripts/run_harness_v5.sh v71"; exit 1; }
++      "$PY" -m tools.harness.compare_runs --reference "$OUT7/v7" --runs $(existing "$OUT7/v71" "$OUT7/v71_nograder") --videos "$PILOT" --out output/harness/compare71
++      "$PY" -m tools.harness.compare_runs --reference "$OUT5/base" --runs $(existing "$OUT/ref" "$OUT7/v7" "$OUT7/v71") --videos "$PILOT" --out output/harness/compare71_vs_v5 ;;
++    report71)
++      "$PY" -m tools.v7.steps_report --run "$OUT7/v71" --ref "$OUT7/v7" --videos "$PILOT" --compare output/harness/compare71 --out results/v71_pilot40 \
++        --full_every 3 --full_also 1155_5810255954,1011_8212773822
++      [[ -d output/harness/compare71_vs_v5 ]] && cp output/harness/compare71_vs_v5/results.md results/v71_pilot40/compare_vs_v5_v1.md
++      true ;;
++    publish71)
++      [[ -f results/v71_pilot40/README.md ]] || { echo "run: bash scripts/run_harness_v5.sh report71"; exit 1; }
++      git add results/v71_pilot40
++      git commit -m "Version 7.1 pilot results: 40 dev80 videos, every step, notebook and grader decision" || echo "(nothing new to commit)"
++      git push origin HEAD ;;
+     compare7)
+       # version 7 against the version 5 base and against Aditi's agent, on the SAME 40 videos
+       [[ -f "$OUT7/v7/metrics_report.json" ]] || { echo "run: bash scripts/run_harness_v5.sh v7"; exit 1; }
+diff --git a/tests/test_v71.py b/tests/test_v71.py
+new file mode 100644
+index 0000000..b42e66b
+--- /dev/null
++++ b/tests/test_v71.py
+@@ -0,0 +1,174 @@
++"""Smoke test for version 7.1 (--v7 --v7_1). No API calls: the model is faked.
++
++Run:  python -m tests.test_v71
++Checks: (a) peak labels (flanking, split-check, unexplained, checked) on the walkthrough's notebook;
++(b) a full run on the 40 s synthetic video: the labelled change map is in every prompt, the grader is called
++before each look, its windows and exact timestamps are the ones used, it can stop the run, its decisions are
++logged and in the steps report; (c) the no-grader ablation uses the agent's own exact timestamps;
++(d) exact timestamps are fitted to the budget and kept away from frames already used.
++"""
++import json
++import re
++import sys
++import tempfile
++from pathlib import Path
++from types import SimpleNamespace
++
++ROOT = Path(__file__).resolve().parent.parent
++sys.path.insert(0, str(ROOT))
++
++import videoseek.v7.agent as v7  # noqa: E402
++from videoseek.v7.annotate import label_peaks  # noqa: E402
++from videoseek.v7.notebook import Notebook  # noqa: E402
++from tests.test_harness_smoke import OBJS, PREDS, make_video  # noqa: E402
++from tests.test_v7 import truth  # noqa: E402
++
++
++def resp(text):
++    return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=text))], usage=None)
++
++
++def times_in(prompt):
++    return [float(x) for x in re.findall(r"Image \d+: t = ([0-9.]+) s", prompt)]
++
++
++ENTS = [{"id": "E1", "category": "adult", "looks": "person"}, {"id": "E2", "category": "cup", "looks": "red cup"},
++        {"id": "E3", "category": "table", "looks": ""}, {"id": "E4", "category": "floor", "looks": ""}]
++
++
++class Fake:
++    def __init__(self, grader_stops=True):
++        self.calls, self.prompts, self.systems, self.grader_stops = [], [], [], grader_stops
++        self.n_grader = 0
++
++    def __call__(self, messages=None, _purpose=None, **kw):
++        self.calls.append(_purpose)
++        self.systems.append(messages[0]["content"] if messages and messages[0]["role"] == "system" else "")
++        user = messages[-1]["content"]
++        text = user if isinstance(user, str) else " ".join(c.get("text", "") for c in user if isinstance(c, dict))
++        self.prompts.append(text)
++        if _purpose == "v7_overview":
++            return resp(json.dumps({"new_entities": ENTS, "frames": [truth(t) for t in times_in(text)], "accept": [],
++                                    "next": {"action": "look", "why": "agent: busy moments",
++                                             "windows": [{"start": 10, "end": 16, "timestamps": [10, 11, 12, 13, 14, 15, 16],
++                                                          "serves": ["P1"], "question": "holding?"}]}}))
++        if _purpose == "v7_grader":
++            self.n_grader += 1
++            if self.n_grader == 1:   # re-plan: dense around 12-14 and add 30-31
++                return resp(json.dumps({"reasoning": {"visual_assessment": "two busy moments", "budget_strategy": "spend now"},
++                                        "decision": "look",
++                                        "windows": [{"start": 11.5, "end": 14.5, "timestamps": [11.6, 12.1, 13.0, 13.9, 14.4],
++                                                     "serves": ["P1 UNEXPLAINED"], "question": "When does E1 hold E2?"},
++                                                    {"start": 29.5, "end": 31.5, "timestamps": [29.6, 30.1, 30.6, 31.0, 31.4],
++                                                     "serves": ["P3 UNEXPLAINED"], "question": "When does E1 pick E2?"}]}))
++            return resp(json.dumps({"reasoning": {"visual_assessment": "the 20 s peak is a scene change",
++                                                  "budget_strategy": "nothing useful left"},
++                                    "decision": "answer" if self.grader_stops else "look",
++                                    "windows": [] if self.grader_stops else [{"start": 19, "end": 21, "timestamps": [19.5, 20.5]}]}))
++        if _purpose == "v7_look":
++            return resp(json.dumps({"new_entities": [], "frames": [truth(t) for t in times_in(text)], "accept": [],
++                                    "next": {"action": "answer", "why": "agent: done"}}))
++        raise AssertionError(_purpose)
++
++
++def run(video, fake, extra=None):
++    v7.call_llm_api = fake
++    cfg = {"model_name": "fake", "api_base": "x", "api_key": "k", "vocab_mode": "reference",
++           "scenegraph_object_categories": OBJS, "scenegraph_predicates": PREDS, "scan_features": "pixels",
++           "v7": True, "v7_1": True, "v7_looks": 4, "v7_frame_budget": "auto", "v7_max_frames_per_look": 32}
++    cfg.update(extra or {})
++    a = v7.InformedAgentV7(cfg, str(video), output_dir=tempfile.mkdtemp())
++    return a, a.run()
++
++
++def spans_of(traj):
++    g = json.loads(traj.final_answer)
++    cats = {o["object_id"]: o["category"] for o in g["objects"]}
++    return {(cats[s], p, cats[o]): sp for s, o, p, sp in g["relations_seconds"]}
++
++
++def test_labels():
++    nb = Notebook(86.6)
++    nb.add_entities([{"id": "E1", "category": "child"}, {"id": "E2", "category": "dog"}, {"id": "E4", "category": "floor"}], 1)
++    bb = [0, 7.8, 15.8, 23.6, 31.4, 39.2, 47.2, 55.0, 62.8, 70.6, 78.6, 86.4]
++    acts = {23.6: [["E1", "touching", "E2"]], 0: [["E1", "hugging", "E2"]], 7.8: [["E1", "hugging", "E2"]]}
++    nb.add_look([{"t": t, "visible": ["E1", "E2", "E4"], "states": [["E2", "lying on", "E4"]], "actions": acts.get(t, [])} for t in bb], bb, 1)
++    peaks = [{"t": 21.0, "strength": "strong"}, {"t": 4.0, "strength": "strong"}, {"t": 43.0, "strength": "strong"},
++             {"t": 62.0, "strength": "weak"}]
++    lab = {p["t"]: p for p in label_peaks(peaks, nb)}
++    assert lab[21.0]["label"] == "flanking" and "before its start" in lab[21.0]["item"], lab[21.0]
++    assert lab[4.0]["label"] == "split-check" and "hugging" in lab[4.0]["item"], lab[4.0]
++    assert lab[43.0]["label"] == "unexplained", lab[43.0]
++    assert lab[62.0]["label"] == "checked", lab[62.0]
++    print("peak labels ok:", {t: p["label"] for t, p in lab.items()})
++
++
++def main():
++    tmp = Path(tempfile.mkdtemp())
++    video = tmp / "syn.mp4"
++    make_video(video)
++    test_labels()
++
++    fake = Fake()
++    a, traj = run(video, fake)
++    assert fake.calls == ["v7_overview", "v7_grader", "v7_look", "v7_grader"], fake.calls
++    assert "SPLIT-CHECK" in fake.systems[0] and "GRADER" in fake.systems[1], "v7.1 prompts"
++    assert "UNEXPLAINED" in fake.prompts[0] and "summary:" in fake.prompts[0], "labelled change map in the look prompt"
++    looks = a.harness_log["v7"]["looks"]
++    used = looks[1]["frame_times"]
++    assert used == [11.6, 12.1, 13.0, 13.9, 14.4, 29.6, 30.1, 30.6, 31.0, 31.4], used      # the grader's exact timestamps
++    assert "peak_labels_before" in looks[1] and looks[1]["windows"][0]["serves"] == ["P1 UNEXPLAINED"]
++    gr = a.harness_log["v7"]["grader"]
++    assert gr[0]["changed_the_agent_s_move"] and gr[1]["decided"]["action"] == "answer", gr
++    steps = [s["action"]["function"] for s in traj.to_dict()["steps"]]
++    assert steps == ["overview", "grade", "look", "grade", "answer"], steps
++    sp = spans_of(traj)
++    assert sp[("adult", "holding", "cup")][0][0] >= 11.0 and sp[("adult", "holding", "cup")][0][1] <= 15.0, sp
++    print("v7.1 run ok: calls", fake.calls, "| frames", used, "| holding", sp[("adult", "holding", "cup")])
++
++    # the grader can also order another look when the agent wants to stop
++    fake = Fake(grader_stops=False)
++    a, traj = run(video, fake, {"v7_looks": 3})
++    assert fake.calls.count("v7_look") == 2 and a.harness_log["v7"]["grader"][1]["decided"]["action"] == "look", fake.calls
++    print("grader can order one more look ok:", fake.calls)
++
++    # ablation: no grader -> the agent's own exact timestamps
++    fake = Fake()
++    a, traj = run(video, fake, {"v7_no_grader": True})
++    assert fake.calls == ["v7_overview", "v7_look"], fake.calls
++    used = a.harness_log["v7"]["looks"][1]["frame_times"]
++    assert used == [10.0, 11.0, 12.0, 13.0, 14.0, 15.0, 16.0] or all(abs(t - round(t)) < 0.06 for t in used), used
++    print("no-grader ablation ok:", used)
++
++    # guardrail: timestamps too close to seen frames are dropped, the busiest window is thinned to the budget
++    a.frames_used, a.looks_used = a.frames_max - 4, 1
++    wins, notes = a._plan_windows_v71({"windows": [{"start": 0, "end": 10, "timestamps": [0.05, 2, 3, 4, 5, 6, 7]},
++                                                   {"start": 30, "end": 31, "timestamps": [30.2, 30.8]}]})
++    assert sum(w["frames"] for w in wins) <= 4 and all(w["timestamps"][0] != 0.05 for w in wins), (wins, notes)
++    print("guardrail ok:", [(w["timestamps"]) for w in wins], notes)
++
++    # the steps report shows peak labels and grader decisions
++    import tools.v7.steps_report as rep
++    from videoseek.interpretability_log import build_video_info
++    fake = Fake()
++    a, traj = run(video, fake)
++    d = tmp / "run" / "vidor" / "syn"
++    d.mkdir(parents=True)
++    td = traj.to_dict()
++    (d / "trajectory.json").write_text(json.dumps(td))
++    (d / "harness_log.json").write_text(json.dumps(a.harness_log))
++    (d / "video_info.json").write_text(json.dumps(build_video_info("syn", "vidor", a.video_meta, td, 1.0, "answered")))
++    (d / "scenegraph_raw.json").write_text(traj.final_answer)
++    (d / "relation_diagnostics.json").write_text(json.dumps([{"ground_truth": {"subject": "adult", "predicate": "holding", "object": "cup", "spans": [[12, 14]]}}]))
++    (d / "evaluation.json").write_text(json.dumps({"lenient": {"0.5": {"recall": 1, "precision": 0.5}}}))
++    sys.argv = ["steps_report", "--run", str(tmp / "run"), "--out", str(tmp / "res")]
++    rep.main()
++    md = (tmp / "res" / "videos" / "vidor" / "syn" / "steps.md").read_text()
++    for part in ("Change map as the agent saw it", "**Grader**", "changed the agent's move", "(at 11.6, 12.1, 13, 13.9, 14.4)"):
++        assert part in md, part
++    print("steps report ok")
++    print("ALL V7.1 TESTS PASSED")
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/tools/v7/steps_report.py b/tools/v7/steps_report.py
+index 0f4a458..0b23a20 100644
+--- a/tools/v7/steps_report.py
++++ b/tools/v7/steps_report.py
+@@ -169,12 +169,19 @@ def video_md(vdir: Path, source: str, ref_eval=None):
+         ents = snap.get("entities") or ents
+         L.append(f"## Look {lk['look']} ({lk['kind']})\n")
+         L.append(f"**Why this look:** {lk.get('why_chosen') or '-'}\n")
++        if lk.get("peak_labels_before"):
++            L.append("**Change map as the agent saw it (peaks labelled against the notebook):**\n")
++            L.append("| Peak (s) | Strength | Label | Notebook item |")
++            L.append("|---|---|---|---|")
++            for pk in lk["peak_labels_before"]:
++                L.append(f"| {fmt_t(pk['t'])} | {pk.get('strength', '')} | {pk.get('label', '')} | {cell(pk.get('item') or '-')} |")
++            L.append("")
+         if lk.get("windows"):
+             L.append("| Window | Time (s) | Frames | Question | Asked for |")
+             L.append("|---|---|---|---|---|")
+             for w in lk["windows"]:
+                 rq = w.get("requested") or {}
+-                L.append(f"| {w['label']} | {fmt_t(w['start'])}-{fmt_t(w['end'])} | {w['frames']} | {cell(w.get('question') or '-')} | "
++                L.append(f"| {w['label']} | {fmt_t(w['start'])}-{fmt_t(w['end'])}" + (f" (at {', '.join(fmt_t(t) for t in w['timestamps'])})" if w.get('timestamps') else "") + f" | {w['frames']} | {cell(w.get('question') or '-')}" + (f" (serves {cell(', '.join(w['serves']))})" if w.get('serves') else "") + " | "
+                          f"{cell(rq.get('start'))}-{cell(rq.get('end'))} s, {cell(rq.get('frames'))} frames |")
+             notes = (lk["windows"][0].get("notes") or []) if lk["windows"] else []
+             if notes:
+@@ -203,6 +210,24 @@ def video_md(vdir: Path, source: str, ref_eval=None):
+             L.append("**Accepted without looking again:** " + "; ".join(f"{a.get('id')}: {a.get('why')}" for a in lk["accept"] if isinstance(a, dict)) + "\n")
+         nxt = lk.get("next") or {}
+         L.append(f"**Next move:** {nxt.get('action') or '(none)'}: {nxt.get('why') or '-'}\n")
++        for gr in [g for g in v7.get("grader", []) if g.get("after_look") == lk["look"]]:
++            if not gr.get("called"):
++                L.append(f"**Grader:** not called ({gr.get('why_no_call', '')}).\n")
++                continue
++            rep_ = gr.get("reply") or {}
++            rs = rep_.get("reasoning") or {}
++            dec = gr.get("decided") or {}
++            L.append(f"**Grader** (saw frames {', '.join(fmt_t(t) for t in gr.get('key_frames', []))} s): decision **{rep_.get('decision', '?')}**"
++                     + (" (changed the agent's move)" if gr.get("changed_the_agent_s_move") else " (kept the agent's move)") + "\n")
++            if rs:
++                L.append(f"- visual assessment: {cell(rs.get('visual_assessment', '-'))}")
++                L.append(f"- budget strategy: {cell(rs.get('budget_strategy', '-'))}")
++            for w in (dec.get("windows") or []) if dec.get("action") == "look" else []:
++                ts = ", ".join(fmt_t(t) for t in (w.get("timestamps") or []))
++                L.append(f"- window {cell(w.get('start'))}-{cell(w.get('end'))} s" + (f" at {ts} s" if ts else "")
++                         + (f", serves {cell(', '.join(map(str, w.get('serves') or [])))}" if w.get("serves") else "")
++                         + f": {cell(w.get('question') or '')}")
++            L.append("")
+         L.append(f"**Notebook after look {lk['look']}:**\n")
+         rels = snap.get("relations") or []
+         if rels:
+diff --git a/videoseek/v7/agent.py b/videoseek/v7/agent.py
+index 307aa71..1644c2a 100644
+--- a/videoseek/v7/agent.py
++++ b/videoseek/v7/agent.py
+@@ -36,11 +36,14 @@ from ..utils import (
+     stop_call_recording,
+ )
+ from . import prompts
++from .annotate import label_peaks, render as render_map
+ from .notebook import ACTION_JOIN_GAP, ROUGH_GAP, Notebook
+ 
+ MAX_WINDOWS = 6
+ MIN_WIN_FRAMES, MAX_WIN_FRAMES = 3, 10
+ QUIET_MIN = 8.0          # s: a stretch below the median change for this long is "quiet"
++MIN_SEP = 0.25           # s: (v7.1) an exact timestamp this close to a frame already used is dropped
++MAX_KEY_FRAMES = 8       # (v7.1) frames shown to the grader
+ 
+ 
+ def auto_frame_budget(duration: float) -> int:
+@@ -101,6 +104,9 @@ class InformedAgentV7:
+         self.trajectory_steps: list = []
+         self.frames_used = 0
+         self.looks_used = 0
++        self.v71 = bool(config.get("v7_1"))
++        self.grader_on = self.v71 and not bool(config.get("v7_no_grader"))
++        self.peaks, self.quiet, self.cuts, self.signal_source, self.plain_map = [], [], [], "", ""
+         self.harness_log: dict = {
+             "settings": {
+                 "agent": "v7 (informed agent, look and decide)",
+@@ -112,6 +118,7 @@ class InformedAgentV7:
+                           "action_max_half_gap_s": self.action_cap if self.action_cap else "none (plain half-way)",
+                           "rough_gap_s": ROUGH_GAP},
+                 "model": config.get("model_name"),
++                "v7_1": self.v71, "grader": self.grader_on,
+             },
+             "focus_uses": 0, "focus_clipped": 0, "frames_sent": 0, "post": None,
+             "v7": {"looks": []},
+@@ -138,6 +145,9 @@ class InformedAgentV7:
+             strong_thr = float(score.mean() + score.std())
+             info["strong"] = sorted(round(p, 1) for p in peaks if val[p] >= strong_thr)[:40]
+             info["weak"] = sorted(round(p, 1) for p in peaks if val[p] < strong_thr)[:20]
++            top = sorted(peaks, key=lambda p: -val[p])[:60]
++            self.peaks = sorted(({"t": round(p, 1), "strength": "strong" if val[p] >= strong_thr else "weak",
++                                  "score": round(val[p], 4)} for p in top), key=lambda x: x["t"])
+             med = float(np.median(score))
+             run = None
+             for t, s in zip(times, score):
+@@ -158,8 +168,16 @@ class InformedAgentV7:
+             f"scene cuts (s): {fmt(info['cuts'])}",
+             f"video length: {self.duration:g} s",
+         ])
++        self.quiet, self.cuts, self.signal_source, self.plain_map = info["quiet"], info["cuts"], source, text
+         return text, info
+ 
++    def _map_text(self):
++        """(v7.1) The change map with every peak labelled against the current notebook; else the plain map."""
++        if not self.v71:
++            return self.plain_map, None
++        labelled = label_peaks(self.peaks, self.notebook)
++        return render_map(labelled, self.quiet, self.cuts, self.signal_source, self.duration), labelled
++
+     # ------------------------------------------------------------------ helpers
+     def _budget_text(self, frames_now: int) -> str:
+         looks_after = self.looks_max - self.looks_used - 1
+@@ -173,14 +191,15 @@ class InformedAgentV7:
+         frames = self.vr.get_batch(idx).asnumpy()
+         return [f for f in frames], [i / self.source_fps for i in idx]
+ 
+-    def _call(self, prompt_text, frames, labels, purpose):
++    def _call(self, prompt_text, frames, labels, purpose, system=None):
+         content = _format_visual_content(frames, labels, prompt_text, self.config)
+         kw = dict(model_name=self.config["model_name"], api_base=self.config["api_base"], api_key=self.config["api_key"],
+                   api_version=self.config.get("api_version"),
+                   max_tokens=max(int(self.config.get("max_tokens") or 4096), 8192),
+                   reasoning_effort=self.config.get("reasoning_effort"), seed=self.config.get("seed", 42),
+                   temperature=self.config.get("temperature", 0.2))
+-        resp = call_llm_api(messages=[{"role": "system", "content": prompts.SYSTEM}, {"role": "user", "content": content}],
++        system = system or (prompts.SYSTEM_V71 if self.v71 else prompts.SYSTEM)
++        resp = call_llm_api(messages=[{"role": "system", "content": system}, {"role": "user", "content": content}],
+                             _purpose=purpose, **kw)
+         raw = get_message_content(resp) or ""
+         reply = parse_reply(raw)
+@@ -238,8 +257,129 @@ class InformedAgentV7:
+             notes.append(f"frames fitted to the budget: {total} asked, {sum(w['frames'] for w in wins)} given")
+         return wins, notes
+ 
++    def _plan_windows_v71(self, nxt: dict):
++        """(v7.1) Windows with EXACT timestamps (the agent's or the grader's). Code only enforces limits:
++        inside the video, at least MIN_SEP s from any frame already used, at most max_per_look per call and
++        the frames left, at most MAX_WINDOWS windows. A window without timestamps gets evenly spread frames."""
++        notes, wins, taken = [], [], list(self.notebook.frames)
++        for i, w in enumerate((nxt.get("windows") or [])[:MAX_WINDOWS]):
++            if not isinstance(w, dict):
++                continue
++            try:
++                s, e = float(w.get("start")), float(w.get("end"))
++            except (TypeError, ValueError):
++                notes.append(f"window {i + 1} has no usable start/end")
++                continue
++            s, e = sorted((max(0.0, min(s, self.t_last)), max(0.0, min(e, self.t_last))))
++            raw = w.get("timestamps")
++            if isinstance(raw, list) and raw:
++                ts = []
++                for t in raw:
++                    try:
++                        t = float(t)
++                    except (TypeError, ValueError):
++                        continue
++                    ts.append(min(max(t, 0.0), self.t_last))
++                source = "exact"
++            else:
++                if e - s < 0.5:
++                    e = min(self.t_last, s + 1.0)
++                    s = max(0.0, e - 1.0)
++                try:
++                    n = min(MAX_WIN_FRAMES, max(MIN_WIN_FRAMES, int(w.get("frames") or 6)))
++                except (TypeError, ValueError):
++                    n = 6
++                ts = list(np.linspace(s, e, n))
++                source = "evenly spread (no timestamps given)"
++            keep = []
++            for t in sorted(ts):
++                if all(abs(t - u) >= MIN_SEP for u in taken + keep):
++                    keep.append(round(t, 2))
++            if len(keep) < len(ts):
++                notes.append(f"window {i + 1}: {len(ts) - len(keep)} timestamp(s) dropped (too close to a frame already used)")
++            if not keep:
++                continue
++            wins.append({"label": chr(65 + len(wins)), "start": round(min(s, keep[0]), 2), "end": round(max(e, keep[-1]), 2),
++                         "frames": len(keep), "timestamps": keep, "timestamps_from": source,
++                         "serves": [str(x)[:80] for x in (w.get("serves") or [])][:6],
++                         "question": str(w.get("question") or "").strip()[:300],
++                         "requested": {k: w.get(k) for k in ("start", "end", "frames", "timestamps")}})
++            taken += keep
++        allowed = min(self.frames_max - self.frames_used, self.max_per_look)
++        total = sum(w["frames"] for w in wins)
++        while wins and sum(w["frames"] for w in wins) > allowed:
++            big = max(wins, key=lambda w: w["frames"])
++            if big["frames"] > 2:                      # thin the busiest window, keeping its first and last frame
++                mid = big["timestamps"][1:-1]
++                big["timestamps"].remove(mid[len(mid) // 2])
++                big["frames"] -= 1
++            else:
++                notes.append(f"window {wins[-1]['label']} dropped: budget")
++                wins.pop()
++        if total != sum(w["frames"] for w in wins):
++            notes.append(f"frames fitted to the budget: {total} asked, {sum(w['frames'] for w in wins)} given")
++        return wins, notes
++
++    def _grade(self, nxt: dict, map_text: str, labels):
++        """(v7.1) The agentic grader: a second call that sees the agent's proposal, the labelled change map, the
++        notebook, the budget and frames already seen near the proposal, and decides how the remaining frames are
++        spent (keep, merge, drop or add windows with exact timestamps; look again or answer). Code only checks limits
++        afterwards. If the agent wants to answer and no FLANKING / SPLIT-CHECK / strong UNEXPLAINED peak is left,
++        there is nothing to grade and no call is made."""
++        act = str(nxt.get("action") or "").strip().lower()
++        live = [p for p in (labels or []) if p["label"] in ("flanking", "split-check")
++                or (p["label"] == "unexplained" and p["strength"] == "strong")]
++        log = {"after_look": self.looks_used, "proposal": nxt, "called": False}
++        if act != "look" and not live:
++            log["why_no_call"] = "the agent answers and no useful peak is left"
++            self.harness_log["v7"].setdefault("grader", []).append(log)
++            return nxt
++        spots = []
++        for w in (nxt.get("windows") or []) if act == "look" else []:
++            try:
++                spots += [float(w.get("start")), float(w.get("end"))]
++            except (TypeError, ValueError):
++                pass
++        spots += [p["t"] for p in live]
++        seen = sorted(self.notebook.frames)
++        key = []
++        for t in spots:
++            if seen:
++                near = min(seen, key=lambda u: abs(u - t))
++                if near not in key:
++                    key.append(near)
++        key = sorted(key)[:MAX_KEY_FRAMES]
++        frames, real = self._frames_at(key) if key else ([], [])
++        flabels = [f"{t:.1f}s (already seen)" for t in real]
++        left_f, left_l = self.frames_max - self.frames_used, self.looks_max - self.looks_used
++        budget = (f"{left_l} look(s) and {left_f} frame(s) left (of {self.looks_max} looks / {self.frames_max} frames). "
++                  f"At most {min(self.max_per_look, left_f)} frames and {MAX_WINDOWS} windows in the next look; "
++                  f"timestamps at least {MIN_SEP} s from any frame already seen.")
++        text = prompts.GRADER_TASK.format(proposal=json.dumps(nxt, ensure_ascii=False)[:4000], change_map=map_text,
++                                          notebook=self.notebook.render(), budget=budget,
++                                          labels="\n".join(f"Image {i + 1}: t = {t:.1f} s" for i, t in enumerate(real)) or "(none)")
++        raw, reply, repaired = self._call(text, frames, flabels, "v7_grader", system=prompts.GRADER_SYSTEM)
++        log.update({"called": True, "key_frames": [round(t, 2) for t in real], "reply": reply, "repaired": repaired})
++        decided = nxt
++        if isinstance(reply, dict) and str(reply.get("decision") or "").lower() in ("look", "answer"):
++            why = json.dumps(reply.get("reasoning") or {}, ensure_ascii=False)[:600]
++            if reply["decision"].lower() == "look" and reply.get("windows"):
++                decided = {"action": "look", "why": f"grader: {why}", "windows": reply["windows"]}
++            elif reply["decision"].lower() == "answer":
++                decided = {"action": "answer", "why": f"grader: {why}"}
++        log["decided"] = decided
++        log["changed_the_agent_s_move"] = decided is not nxt
++        self.harness_log["v7"].setdefault("grader", []).append(log)
++        a = Action(function_name="grade", parameters={"decision": decided.get("action")}, function_id=f"grade:{self.looks_used}")
++        self.trajectory_steps.append(TrajectoryStep(
++            step_id=len(self.trajectory_steps) + 1, thought=str(decided.get("why") or ""), action=a,
++            observation=Observation(a, raw),
++            extra={"num_frames": 0, "frame_times": [], "key_frames": log["key_frames"], "vlm_prompt_full": text,
++                   "vlm_reply_full": raw, "decided": decided, "model_calls": drain_recorded_calls()}))
++        return decided
++
+     # ------------------------------------------------------------------ one look
+-    def _look(self, kind: str, times_by_window, windows, thought: str, change_text: str):
++    def _look(self, kind: str, times_by_window, windows, thought: str, change_text: str, peak_labels=None):
+         items, all_frames, labels, sent = [], [], [], []
+         for wlabel, times in times_by_window:
+             frames, real = self._frames_at(times)
+@@ -255,7 +395,10 @@ class InformedAgentV7:
+             task = prompts.OVERVIEW_TASK
+         else:
+             task = prompts.LOOK_TASK.format(n=self.looks_used + 1, windows="\n".join(
+-                f"window {w['label']}: {w['start']:g}-{w['end']:g} s, {w['frames']} frames, question: {w['question'] or '(none)'}"
++                f"window {w['label']}: {w['start']:g}-{w['end']:g} s, {w['frames']} frames"
++                + (f" at {', '.join(f'{t:g}' for t in w['timestamps'])} s" if w.get("timestamps") else "")
++                + (f", serves {', '.join(w['serves'])}" if w.get("serves") else "")
++                + f", question: {w['question'] or '(none)'}"
+                 for w in windows))
+         subs = convert_to_free_form_text_representation(self.subtitles, content_type="subtitle") if self.subtitles else ""
+         text = prompts.user_prompt(task, _ontology_guidance(self.config), subs, change_text,
+@@ -279,6 +422,8 @@ class InformedAgentV7:
+             "notebook_after": snap,
+         }
+         self.harness_log["v7"]["looks"].append(entry)
++        if peak_labels is not None:
++            entry["peak_labels_before"] = peak_labels
+         if not reply:
+             self.log_errors.append({"video": self.video_id, "step": self.looks_used,
+                                     "message": "v7: reply was not valid JSON (after one repair try)"})
+@@ -290,7 +435,7 @@ class InformedAgentV7:
+             "notebook_after": snap, "budget_after": entry["budget_after"], "next": nxt,
+             "model_calls": drain_recorded_calls(),
+         }
+-        self.trajectory_steps.append(TrajectoryStep(step_id=self.looks_used, thought=thought, action=action,
++        self.trajectory_steps.append(TrajectoryStep(step_id=len(self.trajectory_steps) + 1, thought=thought, action=action,
+                                                     observation=Observation(action, raw), extra=step_extra))
+         if self.verbose:
+             print(f"[V7 look {self.looks_used}] {kind}: {n} frames, {matched} reported; next = {nxt.get('action')}")
+@@ -305,9 +450,13 @@ class InformedAgentV7:
+             self.harness_log["v7"]["change_map"] = change_info
+             bb = list(np.linspace(0.0, self.t_last, self.n_backbone))
+             self.harness_log["v7"]["backbone"] = [round(float(t), 2) for t in bb]
++            map_text, labels = self._map_text()
+             nxt = self._look("overview", [(None, bb)], [], "Start: look at evenly spread frames over the whole video.",
+-                             change_text)
++                             map_text, labels)
+             while True:
++                map_text, labels = self._map_text()
++                if self.grader_on and self.looks_used < self.looks_max and self.frames_max - self.frames_used >= 1:
++                    nxt = self._grade(nxt, map_text, labels)
+                 act = str(nxt.get("action") or "").strip().lower()
+                 if act != "look":
+                     finish = "agent answered" if act == "answer" else "no valid next move (treated as answer)"
+@@ -315,22 +464,23 @@ class InformedAgentV7:
+                 if self.looks_used >= self.looks_max:
+                     finish = "budget: no looks left"
+                     break
+-                if self.frames_max - self.frames_used < MIN_WIN_FRAMES:
++                if self.frames_max - self.frames_used < (1 if self.v71 else MIN_WIN_FRAMES):
+                     finish = "budget: no frames left"
+                     break
+-                windows, notes = self._plan_windows(nxt)
++                windows, notes = self._plan_windows_v71(nxt) if self.v71 else self._plan_windows(nxt)
+                 if not windows:
+                     finish = "no usable windows (treated as answer)"
+                     break
+-                plan = [(w["label"], list(np.linspace(w["start"], w["end"], w["frames"]))) for w in windows]
++                plan = [(w["label"], w["timestamps"] if w.get("timestamps") else list(np.linspace(w["start"], w["end"], w["frames"])))
++                        for w in windows]
+                 for w in windows:
+                     w["notes"] = notes
+-                nxt = self._look("look", plan, windows, str(nxt.get("why") or ""), change_text)
++                nxt = self._look("look", plan, windows, str(nxt.get("why") or ""), map_text, labels)
+         except Exception as exc:  # keep what the notebook has; the video is logged, not lost
+             finish = f"error: {type(exc).__name__}: {exc}"
+             self.log_errors.append({"video": self.video_id, "step": self.looks_used, "message": finish})
+         finally:
+-            stop_call_recording()
++            self._leftover_calls = stop_call_recording()
+ 
+         graph = self.notebook.to_graph()
+         cleaned = _to_open_vocabulary_graph(json.loads(json.dumps(graph)), self.video_id, self.video_meta)
+@@ -348,8 +498,8 @@ class InformedAgentV7:
+         }
+         ans = Action(function_name="answer", parameters={}, function_id="answer:code")
+         self.trajectory_steps.append(TrajectoryStep(
+-            step_id=self.looks_used + 1, thought=f"Finish: {finish}. The code builds the graph from the notebook.",
++            step_id=len(self.trajectory_steps) + 1, thought=f"Finish: {finish}. The code builds the graph from the notebook.",
+             action=ans, observation=Observation(ans, final_answer),
+-            extra={"num_frames": 0, "frame_times": [], "model_calls": [], "notebook_after": self.notebook.snapshot()}))
++            extra={"num_frames": 0, "frame_times": [], "model_calls": list(getattr(self, "_leftover_calls", []) or []), "notebook_after": self.notebook.snapshot()}))
+         return Trajectory(question=query_instruction, steps=self.trajectory_steps, final_answer=final_answer,
+                           finish_reason="answer_tool")
+diff --git a/videoseek/v7/annotate.py b/videoseek/v7/annotate.py
+new file mode 100644
+index 0000000..94ac44b
+--- /dev/null
++++ b/videoseek/v7/annotate.py
+@@ -0,0 +1,71 @@
++"""Version 7.1: label every change-map peak against the notebook, before each look (code informs, never chooses).
++
++    flanking     just outside an open action edge (seen once, or start/end rough), with no checked
++                 frame of that relation between the edge and the peak: the start or end is probably here
++    split-check  inside a gap of more than 3 s between two sightings of the same action with no
++                 "not there" frame between them: did it stop and start again?
++    unexplained  no frame of any kind within NEAR s: a short action may be hiding here
++    checked      frames already cover it
++
++Each label names the notebook item it concerns, so the agent and the grader can tie a window to it.
++"""
++from __future__ import annotations
++
++NEAR = 2.0     # s: a peak with no frame this close is unexplained
++FLANK = 4.0    # s: how far outside an open edge a peak still counts as flanking
++
++
++def label_peaks(peaks, notebook):
++    """peaks: [{"t", "strength"}]. Returns the same list with "label" and "item" added."""
++    seen = sorted(notebook.frames)
++    open_by_key = {}
++    for rid, key, piece in notebook.open_items():
++        if notebook.kind(key) == "action":
++            open_by_key.setdefault(key, []).append((rid, piece))
++    out = []
++    for pk in peaks:
++        t = float(pk["t"])
++        lab, item = None, None
++        for key in notebook.order:                      # SPLIT-CHECK first: it explains both sightings
++            if notebook.kind(key) != "action":
++                continue
++            ys = sorted(u for u, m in notebook.marks[key].items() if m == "yes")
++            ns = [u for u, m in notebook.marks[key].items() if m == "no"]
++            for a, b in zip(ys, ys[1:]):
++                if b - a > 3.0 and a < t < b and not any(a < n < b for n in ns):
++                    lab = "split-check"
++                    item = f"{notebook.rid(key)} ({key[0]} {key[1]} {key[2]}), seen at {a:g} and {b:g} s, nothing checked between"
++                    break
++            if lab:
++                break
++        if not lab:
++            for key, items in open_by_key.items():
++                checked = [u for u, m in notebook.marks[key].items() if m in ("yes", "no")]
++                for rid, piece in items:
++                    first, last = piece["first"], piece["last"]
++                    before = 0 < first - t <= FLANK and not any(t <= u < first for u in checked)
++                    after = 0 < t - last <= FLANK and not any(last < u <= t for u in checked)
++                    if before or after:
++                        lab = "flanking"
++                        item = f"{rid} ({key[0]} {key[1]} {key[2]}), {'before its start' if before else 'after its end'} at {first if before else last:g} s"
++                        break
++                if lab:
++                    break
++        if not lab:
++            lab = "unexplained" if not any(abs(t - u) <= NEAR for u in seen) else "checked"
++        out.append({**pk, "label": lab, "item": item})
++    return out
++
++
++def render(labelled, quiet, cuts, source, duration):
++    """The change-map text the agent and the grader read."""
++    order = {"flanking": 0, "split-check": 1, "unexplained": 2, "checked": 3}
++    lines = [f"source: {source}; video length {duration:g} s"]
++    for i, p in enumerate(sorted(labelled, key=lambda p: p["t"]), 1):
++        extra = f": {p['item']}" if p.get("item") else (": no frame within 2 s" if p["label"] == "unexplained" else "")
++        lines.append(f"P{i} {p['t']:g} s {p['strength']} {p['label'].upper()}{extra}")
++    counts = {k: sum(p["label"] == k for p in labelled) for k in order}
++    lines.append("summary: " + ", ".join(f"{v} {k}" for k, v in counts.items()))
++    lines.append("quiet stretches: " + (", ".join(f"{a:g}-{b:g} s" for a, b in quiet) or "none"))
++    lines.append("scene cuts (s): " + (" ".join(f"{c:g}" for c in cuts[:40]) or "none"))
++    return "\n".join(lines)
+diff --git a/videoseek/v7/prompts.py b/videoseek/v7/prompts.py
+index 498ba76..4d168fe 100644
+--- a/videoseek/v7/prompts.py
++++ b/videoseek/v7/prompts.py
+@@ -70,3 +70,82 @@ def user_prompt(task: str, vocab: str, subtitles: str, change_map: str, notebook
+ 
+ REPAIR = ("Your last reply was not one valid JSON object. Return the SAME content as one valid JSON object with the keys "
+           "new_entities, frames, accept and next, and nothing else.\n\nYour last reply:\n{raw}")
++
++
++# ---------------------------------------------------------------------------------------------
++# Version 7.1 (--v7_1): labelled change map, exact timestamps, and an agentic grader
++# ---------------------------------------------------------------------------------------------
++SYSTEM_V71 = """[1] ROLE
++You build a temporal scene graph: every relation (subject, predicate, object) that is true in a video, with the times when it is true. You never see the whole video. Each call shows you some frames and lets you choose where to look next. You make every choice; code only measures, keeps a notebook and counts the budget.
++
++[2] RELATIONS
++- STATES: long, constant spatial relations: on, in, next to, in front of, beside, over, sitting on, standing on, lying on, hanging from, wearing.
++- ACTIONS: things someone does: holding, touching, opening, closing, picking, caressing, ... Often short (1-4 s) and repeated, sometimes long (holding, brushing).
++
++[3] WHAT YOU GET EACH CALL
++CHANGE MAP: where the picture changes. Code has labelled every peak against the notebook:
++  FLANKING     just outside the open start or end of an action: the real start or end is probably here
++  SPLIT-CHECK  inside a gap of more than 3 s between two sightings of the same action, nothing checked between: did it stop and start again?
++  UNEXPLAINED  no frame within 2 s: a short action may be hiding here
++  CHECKED      frames already cover it
++  A peak can also be camera motion, a cut or a light change: judge it from the frames you have seen.
++NOTEBOOK: every relation reported so far, the frames it was seen in, and what is OPEN (seen once; start/end rough).
++BUDGET: looks and frames left.
++
++[4] HOW TO CHOOSE THE NEXT LOOK
++Priority: FLANKING peaks of open actions > SPLIT-CHECK peaks > strong UNEXPLAINED peaks > open items with no peak > quiet stretches where people are close or mid-gesture (slow actions such as holding).
++Skip peaks you judge to be camera motion or cuts.
++Give EXACT timestamps: dense (about 0.3-0.5 s apart) where you expect the change, sparse elsewhere. Do not spread frames evenly over a window unless it has no peak and no open edge. Put a frame just before and just after the change you expect, so the start or end is pinned.
++Pacing: a busy video (many open items and peaks) spends early; a sparse one keeps frames for fine edges later.
++Unused budget is wasted: before answering, make sure no FLANKING or strong UNEXPLAINED peak is left that could hide a relation.
++
++[5] HOW TO REPORT THE FRAMES (the most important part)
++- For EVERY frame, give its time t exactly as labelled, the entity IDs visible in it, and EVERY state and action you can see in that frame, not only the ones you were asked about. Anything not listed in a frame counts as NOT happening in that frame when both entities are visible.
++- If a relation cannot be judged in a frame (hidden, blurry, out of view), list it under "unclear" for that frame.
++- Use entity IDs (E1, E2, ...) in triplets. Register every person, animal, object and surface that takes part in a relation, including floors, tables, sofas and walls. New entities go in "new_entities" with a category and a short description of their looks.
++- Use lowercase words. Prefer the reference categories and predicates when they fit. Put the one acting, or the thing resting, first: ["E1","holding","E3"], ["E3","on","E4"].
++- Do not guess beyond what the frames show.
++
++[6] REPLY WITH ONE JSON OBJECT AND NOTHING ELSE
++{"new_entities": [{"id": "E1", "category": "adult", "looks": "man in a brown shirt"}],
++ "frames": [{"t": 12.3, "visible": ["E1", "E2"], "states": [["E1", "sitting on", "E4"]], "actions": [["E1", "holding", "E2"]], "unclear": []}],
++ "accept": [{"id": "R5", "why": "..."}],
++ "next": {"action": "look", "why": "...",
++          "windows": [{"start": 44.0, "end": 47.5, "timestamps": [44.0, 44.8, 45.4, 46.0, 46.6, 47.5],
++                       "serves": ["P6 UNEXPLAINED"], "question": "What do E1 and E2 do around 46 s?"}]}}
++or, to stop: "next": {"action": "answer", "why": "..."}"""
++
++GRADER_SYSTEM = """You are the GRADER of a video scene-graph agent. The agent looks at a few frames per call and has just proposed its next move. You decide, from the evidence, how the remaining frames are best spent. You do not describe frames; you allocate them.
++
++You get: the agent's proposed next move (windows, or "answer"), the labelled CHANGE MAP, the NOTEBOOK (what is open), the BUDGET, and some frames the agent has already seen near the proposed windows.
++
++Judge:
++1. False alarms: if the frames show that a peak is camera motion, a cut, a light change or background movement, give it few or no frames.
++2. Value: which windows can change the graph most? Open actions with FLANKING peaks first, then SPLIT-CHECK peaks, then strong UNEXPLAINED peaks, then quiet stretches where people are close or mid-gesture.
++3. Timestamps: exact times, dense near the expected change, sparse elsewhere; each at least 0.25 s from any frame already seen.
++4. Consolidation: merge overlapping or touching windows; at most 6 windows and the frame limits given.
++5. Pacing: spend now if the video is busy and much is open; keep frames for fine edges later if it is sparse.
++6. Stopping: if the agent wants to answer but frames are left and a FLANKING or strong UNEXPLAINED peak could hide a relation, you may order one more look. If nothing useful is left, approve the answer.
++
++Reply with ONE JSON object and nothing else:
++{"reasoning": {"visual_assessment": "...", "budget_strategy": "..."},
++ "decision": "look" or "answer",
++ "windows": [{"start": 44.0, "end": 47.5, "timestamps": [44.0, 44.8, 45.4, 46.0, 46.6, 47.5],
++              "serves": ["P6 UNEXPLAINED"], "question": "What do E1 and E2 do around 46 s?"}]}"""
++
++GRADER_TASK = """AGENT'S PROPOSED NEXT MOVE
++{proposal}
++
++CHANGE MAP
++{change_map}
++
++NOTEBOOK
++{notebook}
++
++BUDGET
++{budget}
++
++The images below are frames the agent has already seen, near the proposed windows:
++{labels}
++
++Reply with the JSON object only."""
+-- 
+2.43.0
+

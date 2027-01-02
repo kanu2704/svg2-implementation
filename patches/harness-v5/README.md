@@ -11,6 +11,7 @@ Repo: Adeti1705/SceneGraphGeneration-ReActFramework. Both patches go on top of `
 | `0008-version7-informed-agent-pilot40.patch` | **After 0007: version 7, the informed agent** (`--v7`, folder `videoseek/v7/`): code keeps a change map, a notebook and a budget; ONE call per look sees the frames and decides the next look; code builds the graph (rules 1-3). 40-video pilot list `scripts/v7_pilot40.txt`; run steps `setup7`, `v7`, `compare7`, `report7`, `publish7`; `tools/v7/steps_report.py` writes every step of every video to `results/v7_pilot40/`; `tests/test_v7.py` (no API calls) |
 | `0009-v7-results-every-3rd-video.patch` | **After 0008 (already on `claude/harness-v5` as `30522c2`):** the full record (steps.md, every prompt, question, reply and notebook) for every 3rd pilot video plus 1155 and 1011 (16 videos); only the score files for the other 24; `publish7` pushes them |
 | `0010-v7-plain-half-way-rule.patch` | **After 0009 (already on GitHub as `1fa8f60`):** action spans back to the plain half-way rule (no 3 s limit); the limit stays as an option `--v7_action_cap`, off |
+| `0011-v7-1-labelled-peaks-timestamps-grader.patch` | **After the V7 pilot results (`25f9a46`): version 7.1** (`--v7 --v7_1`): peaks labelled against the notebook before each look, exact timestamps, an agentic grader call before each look (`--v7_no_grader` for the ablation); run steps `v71`, `v71_nograder`, `compare71`, `report71`, `publish71`; `tests/test_v71.py`. Explained in `notes/harness_plan_v2/Version7_1_explained.pdf` |
 | `0004-s8-frame-scorer.patch` | New folder **`s8_frame_scorer/`**: splits, near-duplicates, labels, sharded features, staged training (weights at 50% and 100% of each dataset), checks, photo tests, score files for Aditi. Run script `s8_frame_scorer/run_s8.sh`, `s8_frame_scorer/README.md` |
 
 Tested here: both apply cleanly on `9e44827` and give exactly the tested code. All three test suites pass:
@@ -116,3 +117,24 @@ On your Mac, in the same repo folder:
     curl -fsSL -o /tmp/0010.patch "https://raw.githubusercontent.com/kanu2704/svg2-implementation/claude/traser-implementation-guide-xlshit/patches/harness-v5/0010-v7-plain-half-way-rule.patch"
     git am /tmp/0010.patch
     git push
+
+## Patch 0011: version 7.1 (after `25f9a46`, the V7 pilot results)
+
+Tested here on top of `25f9a46`: applies cleanly and gives exactly the tested code; `python -m tests.test_v71`,
+`python -m tests.test_v7` and `python -m tests.test_harness_smoke` pass (no API calls).
+
+On your Mac, in your clone of Aditi's repo:
+
+    git checkout claude/harness-v5
+    git pull
+    git log --oneline -1            # must show 25f9a46 Version 7 pilot results: 40 dev80 videos ...
+    curl -fsSL -o /tmp/0011.patch "https://raw.githubusercontent.com/kanu2704/svg2-implementation/claude/traser-implementation-guide-xlshit/patches/harness-v5/0011-v7-1-labelled-peaks-timestamps-grader.patch"
+    git am /tmp/0011.patch
+    git push
+
+Then Aditi runs (results go straight to GitHub):
+
+    git checkout claude/harness-v5 && git pull
+    bash scripts/run_harness_v5.sh setup7
+    bash scripts/run_harness_v5.sh v71 compare71 report71 publish71
+    bash scripts/run_harness_v5.sh v71_nograder         # optional: the ablation without the grader
