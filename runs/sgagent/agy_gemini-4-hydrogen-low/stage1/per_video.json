@@ -1,0 +1,8994 @@
+{
+ "pvsg 0029_5290336869 base": {
+  "strict": [
+   9,
+   13,
+   1,
+   2,
+   0,
+   6,
+   0
+  ],
+  "ceiling": [
+   9,
+   9,
+   9,
+   2,
+   2,
+   1,
+   1
+  ],
+  "missed": [
+   "wrong_times",
+   "right",
+   "no_entity",
+   "other_word",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity"
+  ],
+  "extra": [
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "wrong_times",
+   "other_word"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 48,
+   "images_sent": 48,
+   "calls": 3
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   9,
+   13,
+   1,
+   2,
+   0,
+   6,
+   0
+  ]
+ },
+ "pvsg 0029_5290336869 change_map": {
+  "strict": [
+   9,
+   15,
+   1,
+   2,
+   0,
+   7,
+   0
+  ],
+  "ceiling": [
+   9,
+   9,
+   9,
+   2,
+   2,
+   2,
+   2
+  ],
+  "missed": [
+   "wrong_times",
+   "right",
+   "no_entity",
+   "wrong_times",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity"
+  ],
+  "extra": [
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times"
+  ],
+  "short_missed": [
+   "wrong_times",
+   "wrong_times"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 48,
+   "images_sent": 48,
+   "calls": 3
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   9,
+   15,
+   1,
+   2,
+   0,
+   7,
+   0
+  ]
+ },
+ "pvsg 0029_5290336869 double_check": {
+  "strict": [
+   9,
+   13,
+   1,
+   2,
+   0,
+   6,
+   0
+  ],
+  "ceiling": [
+   9,
+   9,
+   9,
+   2,
+   2,
+   1,
+   1
+  ],
+  "missed": [
+   "wrong_times",
+   "right",
+   "no_entity",
+   "other_word",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity"
+  ],
+  "extra": [
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "wrong_times",
+   "other_word"
+  ],
+  "check": [
+   2,
+   0
+  ],
+  "cost": {
+   "frames": 48,
+   "images_sent": 72,
+   "calls": 5
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   9,
+   13,
+   1,
+   2,
+   0,
+   6,
+   0
+  ]
+ },
+ "pvsg 1006_3858520659 base": {
+  "strict": [
+   9,
+   7,
+   2,
+   0,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   9,
+   9,
+   9,
+   0,
+   0,
+   0,
+   0
+  ],
+  "missed": [
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "right",
+   "right",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity"
+  ],
+  "extra": [
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 32,
+   "images_sent": 32,
+   "calls": 2
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   9,
+   7,
+   2,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "pvsg 1006_3858520659 change_map": {
+  "strict": [
+   9,
+   8,
+   2,
+   0,
+   0,
+   1,
+   0
+  ],
+  "ceiling": [
+   9,
+   9,
+   9,
+   0,
+   0,
+   0,
+   0
+  ],
+  "missed": [
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "right",
+   "right",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity"
+  ],
+  "extra": [
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 32,
+   "images_sent": 32,
+   "calls": 2
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   9,
+   8,
+   2,
+   0,
+   0,
+   1,
+   0
+  ]
+ },
+ "pvsg 1006_3858520659 double_check": {
+  "strict": [
+   9,
+   7,
+   2,
+   0,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   9,
+   9,
+   9,
+   0,
+   0,
+   0,
+   0
+  ],
+  "missed": [
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "right",
+   "right",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity"
+  ],
+  "extra": [
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 32,
+   "images_sent": 42,
+   "calls": 3
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   9,
+   7,
+   2,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "pvsg 1018_5618504780 base": {
+  "strict": [
+   11,
+   32,
+   3,
+   2,
+   2,
+   16,
+   2
+  ],
+  "ceiling": [
+   11,
+   11,
+   11,
+   2,
+   2,
+   1,
+   1
+  ],
+  "missed": [
+   "wrong_times",
+   "split_ids",
+   "wrong_times",
+   "split_ids",
+   "wrong_times",
+   "split_ids",
+   "right",
+   "split_ids",
+   "right",
+   "right",
+   "no_entity"
+  ],
+  "extra": [
+   "right",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "no_such_relation",
+   "right",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "right",
+   "right"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 32,
+   "images_sent": 32,
+   "calls": 2
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   11,
+   32,
+   4,
+   2,
+   2,
+   16,
+   1
+  ]
+ },
+ "pvsg 1018_5618504780 change_map": {
+  "strict": [
+   11,
+   25,
+   2,
+   2,
+   1,
+   9,
+   1
+  ],
+  "ceiling": [
+   11,
+   11,
+   11,
+   2,
+   2,
+   1,
+   1
+  ],
+  "missed": [
+   "wrong_times",
+   "split_ids",
+   "wrong_times",
+   "split_ids",
+   "wrong_times",
+   "split_ids",
+   "right",
+   "split_ids",
+   "wrong_times",
+   "right",
+   "no_entity"
+  ],
+  "extra": [
+   "right",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "no_such_relation",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "right",
+   "wrong_times"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 32,
+   "images_sent": 32,
+   "calls": 2
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   11,
+   25,
+   4,
+   2,
+   2,
+   9,
+   1
+  ]
+ },
+ "pvsg 1018_5618504780 double_check": {
+  "strict": [
+   11,
+   31,
+   3,
+   2,
+   2,
+   16,
+   2
+  ],
+  "ceiling": [
+   11,
+   11,
+   11,
+   2,
+   2,
+   1,
+   1
+  ],
+  "missed": [
+   "wrong_times",
+   "split_ids",
+   "wrong_times",
+   "split_ids",
+   "wrong_times",
+   "split_ids",
+   "right",
+   "split_ids",
+   "right",
+   "right",
+   "no_entity"
+  ],
+  "extra": [
+   "right",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "wrong_times",
+   "no_such_relation",
+   "wrong_times",
+   "no_such_relation",
+   "right",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "right",
+   "right"
+  ],
+  "check": [
+   2,
+   7
+  ],
+  "cost": {
+   "frames": 32,
+   "images_sent": 63,
+   "calls": 4
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   11,
+   31,
+   4,
+   2,
+   2,
+   16,
+   1
+  ]
+ },
+ "pvsg 1021_8575864864 base": {
+  "strict": [
+   9,
+   15,
+   1,
+   1,
+   0,
+   3,
+   0
+  ],
+  "ceiling": [
+   9,
+   9,
+   9,
+   1,
+   1,
+   1,
+   1
+  ],
+  "missed": [
+   "right",
+   "other_word",
+   "other_word",
+   "other_word",
+   "no_entity",
+   "not_reported",
+   "not_reported",
+   "not_reported",
+   "no_entity"
+  ],
+  "extra": [
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "other_word"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 48,
+   "images_sent": 48,
+   "calls": 4
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 16,
+  "lenient": [
+   9,
+   15,
+   2,
+   1,
+   0,
+   3,
+   0
+  ]
+ },
+ "pvsg 1021_8575864864 change_map": {
+  "strict": [
+   9,
+   14,
+   1,
+   1,
+   0,
+   1,
+   0
+  ],
+  "ceiling": [
+   9,
+   9,
+   9,
+   1,
+   1,
+   1,
+   1
+  ],
+  "missed": [
+   "right",
+   "other_word",
+   "other_word",
+   "other_word",
+   "no_entity",
+   "not_reported",
+   "not_reported",
+   "not_reported",
+   "no_entity"
+  ],
+  "extra": [
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "other_word"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 48,
+   "images_sent": 48,
+   "calls": 3
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   9,
+   14,
+   3,
+   1,
+   0,
+   1,
+   0
+  ]
+ },
+ "pvsg 1021_8575864864 double_check": {
+  "strict": [
+   9,
+   15,
+   1,
+   1,
+   0,
+   1,
+   0
+  ],
+  "ceiling": [
+   9,
+   9,
+   9,
+   1,
+   1,
+   1,
+   1
+  ],
+  "missed": [
+   "right",
+   "other_word",
+   "other_word",
+   "other_word",
+   "no_entity",
+   "not_reported",
+   "not_reported",
+   "not_reported",
+   "no_entity"
+  ],
+  "extra": [
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "other_word"
+  ],
+  "check": [
+   1,
+   0
+  ],
+  "cost": {
+   "frames": 48,
+   "images_sent": 70,
+   "calls": 6
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 16,
+  "lenient": [
+   9,
+   15,
+   3,
+   1,
+   0,
+   1,
+   0
+  ]
+ },
+ "pvsg 1023_5104630083 base": {
+  "strict": [
+   10,
+   13,
+   2,
+   1,
+   0,
+   3,
+   0
+  ],
+  "ceiling": [
+   10,
+   10,
+   8,
+   1,
+   0,
+   2,
+   0
+  ],
+  "missed": [
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "no_entity",
+   "no_entity",
+   "not_reported",
+   "right",
+   "right"
+  ],
+  "extra": [
+   "right",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "other_word"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 48,
+   "images_sent": 48,
+   "calls": 3
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   10,
+   13,
+   4,
+   1,
+   0,
+   3,
+   0
+  ]
+ },
+ "pvsg 1023_5104630083 change_map": {
+  "strict": [
+   10,
+   15,
+   2,
+   1,
+   0,
+   2,
+   0
+  ],
+  "ceiling": [
+   10,
+   9,
+   9,
+   1,
+   1,
+   1,
+   1
+  ],
+  "missed": [
+   "other_word",
+   "never_seen",
+   "other_word",
+   "other_word",
+   "other_word",
+   "no_entity",
+   "no_entity",
+   "not_reported",
+   "right",
+   "right"
+  ],
+  "extra": [
+   "no_such_relation",
+   "right",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "duplicate",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "other_word"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 48,
+   "images_sent": 48,
+   "calls": 3
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   10,
+   15,
+   4,
+   1,
+   0,
+   2,
+   0
+  ]
+ },
+ "pvsg 1023_5104630083 double_check": {
+  "strict": [
+   10,
+   13,
+   2,
+   1,
+   0,
+   2,
+   0
+  ],
+  "ceiling": [
+   10,
+   10,
+   8,
+   1,
+   0,
+   2,
+   0
+  ],
+  "missed": [
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "no_entity",
+   "no_entity",
+   "not_reported",
+   "right",
+   "right"
+  ],
+  "extra": [
+   "right",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "other_word"
+  ],
+  "check": [
+   6,
+   1
+  ],
+  "cost": {
+   "frames": 48,
+   "images_sent": 83,
+   "calls": 6
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   10,
+   13,
+   3,
+   1,
+   0,
+   2,
+   0
+  ]
+ },
+ "pvsg 1122_4999127441 base": {
+  "strict": [
+   9,
+   8,
+   2,
+   0,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   9,
+   9,
+   8,
+   0,
+   0,
+   0,
+   0
+  ],
+  "missed": [
+   "wrong_times",
+   "other_word",
+   "not_reported",
+   "right",
+   "other_word",
+   "no_entity",
+   "no_entity",
+   "right",
+   "no_entity"
+  ],
+  "extra": [
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "right"
+  ],
+  "short_missed": [],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 32,
+   "images_sent": 32,
+   "calls": 2
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   9,
+   8,
+   6,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "pvsg 1122_4999127441 change_map": {
+  "strict": [
+   9,
+   9,
+   1,
+   0,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   9,
+   9,
+   8,
+   0,
+   0,
+   0,
+   0
+  ],
+  "missed": [
+   "wrong_times",
+   "other_word",
+   "not_reported",
+   "right",
+   "other_word",
+   "no_entity",
+   "no_entity",
+   "not_reported",
+   "no_entity"
+  ],
+  "extra": [
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "no_such_relation",
+   "right"
+  ],
+  "short_missed": [],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 32,
+   "images_sent": 32,
+   "calls": 2
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   9,
+   9,
+   5,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "pvsg 1122_4999127441 double_check": {
+  "strict": [
+   9,
+   8,
+   3,
+   0,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   9,
+   9,
+   8,
+   0,
+   0,
+   0,
+   0
+  ],
+  "missed": [
+   "right",
+   "other_word",
+   "not_reported",
+   "right",
+   "other_word",
+   "no_entity",
+   "no_entity",
+   "right",
+   "no_entity"
+  ],
+  "extra": [
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "right"
+  ],
+  "short_missed": [],
+  "check": [
+   3,
+   0
+  ],
+  "cost": {
+   "frames": 32,
+   "images_sent": 41,
+   "calls": 3
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   9,
+   8,
+   7,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "pvsg 1203_6461150811 base": {
+  "strict": [
+   14,
+   18,
+   2,
+   1,
+   1,
+   7,
+   1
+  ],
+  "ceiling": [
+   14,
+   14,
+   14,
+   1,
+   1,
+   1,
+   1
+  ],
+  "missed": [
+   "other_word",
+   "other_word",
+   "other_word",
+   "no_entity",
+   "no_entity",
+   "other_word",
+   "no_entity",
+   "other_word",
+   "other_word",
+   "wrong_times",
+   "right",
+   "wrong_times",
+   "other_word",
+   "right"
+  ],
+  "extra": [
+   "duplicate",
+   "right",
+   "wrong_times",
+   "wrong_times",
+   "duplicate",
+   "right",
+   "no_such_relation",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "no_such_relation",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times"
+  ],
+  "short_missed": [
+   "right"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 32,
+   "images_sent": 32,
+   "calls": 2
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   14,
+   18,
+   4,
+   1,
+   1,
+   7,
+   2
+  ]
+ },
+ "pvsg 1203_6461150811 change_map": {
+  "strict": [
+   14,
+   13,
+   0,
+   1,
+   0,
+   5,
+   0
+  ],
+  "ceiling": [
+   14,
+   14,
+   14,
+   1,
+   1,
+   1,
+   1
+  ],
+  "missed": [
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "other_word",
+   "other_word"
+  ],
+  "extra": [
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "no_such_relation",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times"
+  ],
+  "short_missed": [
+   "wrong_times"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 32,
+   "images_sent": 32,
+   "calls": 3
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 16,
+  "lenient": [
+   14,
+   13,
+   1,
+   1,
+   0,
+   5,
+   0
+  ]
+ },
+ "pvsg 1203_6461150811 double_check": {
+  "strict": [
+   14,
+   16,
+   2,
+   1,
+   1,
+   5,
+   1
+  ],
+  "ceiling": [
+   14,
+   14,
+   14,
+   1,
+   1,
+   1,
+   1
+  ],
+  "missed": [
+   "other_word",
+   "other_word",
+   "other_word",
+   "no_entity",
+   "no_entity",
+   "other_word",
+   "no_entity",
+   "other_word",
+   "other_word",
+   "wrong_times",
+   "right",
+   "wrong_times",
+   "other_word",
+   "right"
+  ],
+  "extra": [
+   "duplicate",
+   "right",
+   "wrong_times",
+   "wrong_times",
+   "duplicate",
+   "right",
+   "no_such_relation",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "no_such_relation",
+   "wrong_times",
+   "wrong_times"
+  ],
+  "short_missed": [
+   "right"
+  ],
+  "check": [
+   3,
+   4
+  ],
+  "cost": {
+   "frames": 32,
+   "images_sent": 51,
+   "calls": 4
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   14,
+   16,
+   3,
+   1,
+   1,
+   5,
+   1
+  ]
+ },
+ "pvsg 6f874e09-ea55-460c-8796-0ceae180bebc base": {
+  "strict": [
+   5,
+   11,
+   1,
+   1,
+   0,
+   1,
+   0
+  ],
+  "ceiling": [
+   5,
+   5,
+   5,
+   1,
+   1,
+   1,
+   1
+  ],
+  "missed": [
+   "right",
+   "other_word",
+   "wrong_times",
+   "no_entity",
+   "wrong_times"
+  ],
+  "extra": [
+   "no_such_relation",
+   "wrong_times",
+   "right",
+   "no_such_relation",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "no_entity"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 48,
+   "images_sent": 48,
+   "calls": 3
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   5,
+   11,
+   3,
+   1,
+   0,
+   1,
+   0
+  ]
+ },
+ "pvsg 6f874e09-ea55-460c-8796-0ceae180bebc change_map": {
+  "strict": [
+   5,
+   7,
+   1,
+   1,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   5,
+   5,
+   5,
+   1,
+   1,
+   1,
+   1
+  ],
+  "missed": [
+   "right",
+   "other_word",
+   "wrong_times",
+   "no_entity",
+   "wrong_times"
+  ],
+  "extra": [
+   "right",
+   "wrong_times",
+   "no_such_relation",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "no_entity"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 48,
+   "images_sent": 48,
+   "calls": 3
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   5,
+   7,
+   3,
+   1,
+   0,
+   0,
+   0
+  ]
+ },
+ "pvsg 6f874e09-ea55-460c-8796-0ceae180bebc double_check": {
+  "strict": [
+   5,
+   11,
+   1,
+   1,
+   0,
+   1,
+   0
+  ],
+  "ceiling": [
+   5,
+   5,
+   5,
+   1,
+   1,
+   1,
+   1
+  ],
+  "missed": [
+   "right",
+   "other_word",
+   "wrong_times",
+   "no_entity",
+   "wrong_times"
+  ],
+  "extra": [
+   "no_such_relation",
+   "wrong_times",
+   "right",
+   "no_such_relation",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "no_entity"
+  ],
+  "check": [
+   1,
+   7
+  ],
+  "cost": {
+   "frames": 48,
+   "images_sent": 86,
+   "calls": 6
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   5,
+   11,
+   3,
+   1,
+   0,
+   1,
+   0
+  ]
+ },
+ "pvsg P06_01 base": {
+  "strict": [
+   9,
+   38,
+   5,
+   4,
+   2,
+   17,
+   2
+  ],
+  "ceiling": [
+   9,
+   9,
+   7,
+   4,
+   3,
+   5,
+   3
+  ],
+  "missed": [
+   "wrong_times",
+   "right",
+   "other_word",
+   "right",
+   "wrong_times",
+   "right",
+   "right",
+   "wrong_times",
+   "right"
+  ],
+  "extra": [
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "wrong_times",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "wrong_times",
+   "right",
+   "wrong_times",
+   "right"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 48,
+   "images_sent": 48,
+   "calls": 3
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   9,
+   38,
+   5,
+   4,
+   2,
+   17,
+   2
+  ]
+ },
+ "pvsg P06_01 change_map": {
+  "strict": [
+   9,
+   37,
+   3,
+   4,
+   0,
+   11,
+   0
+  ],
+  "ceiling": [
+   9,
+   8,
+   6,
+   4,
+   2,
+   4,
+   2
+  ],
+  "missed": [
+   "wrong_times",
+   "right",
+   "wrong_times",
+   "never_seen",
+   "wrong_times",
+   "wrong_times",
+   "right",
+   "wrong_times",
+   "right"
+  ],
+  "extra": [
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "wrong_times"
+  ],
+  "short_missed": [
+   "wrong_times",
+   "never_seen",
+   "wrong_times",
+   "wrong_times"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 48,
+   "images_sent": 48,
+   "calls": 3
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   9,
+   37,
+   4,
+   4,
+   0,
+   11,
+   0
+  ]
+ },
+ "pvsg P06_01 double_check": {
+  "strict": [
+   9,
+   36,
+   5,
+   4,
+   2,
+   14,
+   2
+  ],
+  "ceiling": [
+   9,
+   9,
+   7,
+   4,
+   3,
+   5,
+   3
+  ],
+  "missed": [
+   "wrong_times",
+   "right",
+   "other_word",
+   "right",
+   "other_word",
+   "right",
+   "right",
+   "wrong_times",
+   "right"
+  ],
+  "extra": [
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "wrong_times",
+   "right",
+   "other_word",
+   "right"
+  ],
+  "check": [
+   3,
+   3
+  ],
+  "cost": {
+   "frames": 48,
+   "images_sent": 92,
+   "calls": 6
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   9,
+   36,
+   5,
+   4,
+   2,
+   14,
+   2
+  ]
+ },
+ "pvsg P19_02 base": {
+  "strict": [
+   6,
+   13,
+   2,
+   3,
+   1,
+   2,
+   1
+  ],
+  "ceiling": [
+   6,
+   6,
+   6,
+   3,
+   3,
+   3,
+   3
+  ],
+  "missed": [
+   "right",
+   "other_word",
+   "wrong_times",
+   "not_reported",
+   "right",
+   "no_entity"
+  ],
+  "extra": [
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "wrong_times",
+   "not_reported",
+   "right"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 48,
+   "images_sent": 48,
+   "calls": 3
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   6,
+   13,
+   3,
+   3,
+   1,
+   2,
+   1
+  ]
+ },
+ "pvsg P19_02 change_map": {
+  "strict": [
+   6,
+   16,
+   0,
+   3,
+   0,
+   2,
+   0
+  ],
+  "ceiling": [
+   6,
+   6,
+   5,
+   3,
+   2,
+   2,
+   1
+  ],
+  "missed": [
+   "no_entity",
+   "other_word",
+   "wrong_times",
+   "not_reported",
+   "wrong_times",
+   "wrong_times"
+  ],
+  "extra": [
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "wrong_times",
+   "no_such_relation",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "wrong_times",
+   "not_reported",
+   "wrong_times"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 48,
+   "images_sent": 48,
+   "calls": 3
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   6,
+   16,
+   2,
+   3,
+   0,
+   2,
+   0
+  ]
+ },
+ "pvsg P19_02 double_check": {
+  "strict": [
+   6,
+   13,
+   2,
+   3,
+   1,
+   2,
+   1
+  ],
+  "ceiling": [
+   6,
+   6,
+   6,
+   3,
+   3,
+   3,
+   3
+  ],
+  "missed": [
+   "right",
+   "other_word",
+   "wrong_times",
+   "not_reported",
+   "right",
+   "no_entity"
+  ],
+  "extra": [
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "wrong_times",
+   "not_reported",
+   "right"
+  ],
+  "check": [
+   0,
+   3
+  ],
+  "cost": {
+   "frames": 48,
+   "images_sent": 81,
+   "calls": 6
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   6,
+   13,
+   3,
+   3,
+   1,
+   2,
+   1
+  ]
+ },
+ "pvsg P20_07 base": {
+  "strict": [
+   17,
+   34,
+   4,
+   6,
+   0,
+   5,
+   0
+  ],
+  "ceiling": [
+   17,
+   12,
+   9,
+   6,
+   0,
+   3,
+   0
+  ],
+  "missed": [
+   "right",
+   "wrong_times",
+   "right",
+   "other_word",
+   "right",
+   "not_reported",
+   "other_word",
+   "other_word",
+   "never_seen",
+   "never_seen",
+   "not_reported",
+   "never_seen",
+   "never_seen",
+   "wrong_times",
+   "right",
+   "not_reported",
+   "wrong_times"
+  ],
+  "extra": [
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times"
+  ],
+  "short_missed": [
+   "other_word",
+   "never_seen",
+   "never_seen",
+   "never_seen",
+   "not_reported",
+   "wrong_times"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 48,
+   "images_sent": 48,
+   "calls": 3
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   17,
+   34,
+   7,
+   6,
+   0,
+   5,
+   0
+  ]
+ },
+ "pvsg P20_07 change_map": {
+  "strict": [
+   17,
+   31,
+   4,
+   6,
+   0,
+   3,
+   0
+  ],
+  "ceiling": [
+   17,
+   15,
+   10,
+   6,
+   0,
+   4,
+   0
+  ],
+  "missed": [
+   "right",
+   "wrong_times",
+   "right",
+   "wrong_times",
+   "right",
+   "not_reported",
+   "other_word",
+   "other_word",
+   "not_reported",
+   "never_seen",
+   "not_reported",
+   "never_seen",
+   "not_reported",
+   "not_reported",
+   "right",
+   "other_word",
+   "not_reported"
+  ],
+  "extra": [
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "wrong_times",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "wrong_times",
+   "not_reported",
+   "never_seen",
+   "never_seen",
+   "other_word",
+   "not_reported"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 48,
+   "images_sent": 48,
+   "calls": 3
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   17,
+   31,
+   8,
+   6,
+   0,
+   3,
+   0
+  ]
+ },
+ "pvsg P20_07 double_check": {
+  "strict": [
+   17,
+   34,
+   4,
+   6,
+   0,
+   5,
+   0
+  ],
+  "ceiling": [
+   17,
+   12,
+   9,
+   6,
+   0,
+   3,
+   0
+  ],
+  "missed": [
+   "right",
+   "wrong_times",
+   "right",
+   "other_word",
+   "right",
+   "not_reported",
+   "other_word",
+   "other_word",
+   "never_seen",
+   "never_seen",
+   "not_reported",
+   "never_seen",
+   "never_seen",
+   "wrong_times",
+   "right",
+   "not_reported",
+   "wrong_times"
+  ],
+  "extra": [
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times"
+  ],
+  "short_missed": [
+   "other_word",
+   "never_seen",
+   "never_seen",
+   "never_seen",
+   "not_reported",
+   "wrong_times"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 48,
+   "images_sent": 86,
+   "calls": 6
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   17,
+   34,
+   8,
+   6,
+   0,
+   5,
+   1
+  ]
+ },
+ "pvsg P26_36 base": {
+  "strict": [
+   20,
+   44,
+   5,
+   8,
+   2,
+   6,
+   3
+  ],
+  "ceiling": [
+   20,
+   18,
+   16,
+   8,
+   5,
+   7,
+   5
+  ],
+  "missed": [
+   "no_entity",
+   "no_entity",
+   "not_reported",
+   "not_reported",
+   "no_entity",
+   "not_reported",
+   "never_seen",
+   "no_entity",
+   "right",
+   "right",
+   "right",
+   "wrong_times",
+   "no_entity",
+   "wrong_times",
+   "right",
+   "no_entity",
+   "right",
+   "not_reported",
+   "never_seen",
+   "wrong_times"
+  ],
+  "extra": [
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "no_entity",
+   "not_reported",
+   "right",
+   "wrong_times",
+   "right",
+   "not_reported",
+   "never_seen",
+   "wrong_times"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 64,
+   "images_sent": 64,
+   "calls": 4
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   20,
+   44,
+   6,
+   8,
+   2,
+   6,
+   3
+  ]
+ },
+ "pvsg P26_36 change_map": {
+  "strict": [
+   20,
+   42,
+   4,
+   8,
+   2,
+   11,
+   2
+  ],
+  "ceiling": [
+   20,
+   18,
+   16,
+   8,
+   5,
+   6,
+   5
+  ],
+  "missed": [
+   "no_entity",
+   "never_seen",
+   "not_reported",
+   "not_reported",
+   "no_entity",
+   "never_seen",
+   "not_reported",
+   "no_entity",
+   "right",
+   "right",
+   "right",
+   "right",
+   "no_entity",
+   "wrong_times",
+   "wrong_times",
+   "no_entity",
+   "wrong_times",
+   "other_word",
+   "not_reported",
+   "wrong_times"
+  ],
+  "extra": [
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "never_seen",
+   "never_seen",
+   "right",
+   "right",
+   "wrong_times",
+   "other_word",
+   "not_reported",
+   "wrong_times"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 64,
+   "images_sent": 64,
+   "calls": 4
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   20,
+   42,
+   6,
+   8,
+   2,
+   11,
+   3
+  ]
+ },
+ "pvsg P26_36 double_check": {
+  "strict": [
+   20,
+   42,
+   5,
+   8,
+   2,
+   6,
+   3
+  ],
+  "ceiling": [
+   20,
+   18,
+   16,
+   8,
+   5,
+   7,
+   5
+  ],
+  "missed": [
+   "no_entity",
+   "no_entity",
+   "not_reported",
+   "not_reported",
+   "no_entity",
+   "not_reported",
+   "never_seen",
+   "no_entity",
+   "right",
+   "right",
+   "right",
+   "other_word",
+   "no_entity",
+   "wrong_times",
+   "right",
+   "no_entity",
+   "right",
+   "not_reported",
+   "never_seen",
+   "wrong_times"
+  ],
+  "extra": [
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "no_entity",
+   "not_reported",
+   "right",
+   "other_word",
+   "right",
+   "not_reported",
+   "never_seen",
+   "wrong_times"
+  ],
+  "check": [
+   1,
+   3
+  ],
+  "cost": {
+   "frames": 64,
+   "images_sent": 109,
+   "calls": 7
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   20,
+   42,
+   6,
+   8,
+   2,
+   6,
+   3
+  ]
+ },
+ "pvsg b0df76ae-085a-4e4e-869a-61062dbb717f base": {
+  "strict": [
+   14,
+   15,
+   2,
+   1,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   14,
+   14,
+   12,
+   1,
+   0,
+   0,
+   0
+  ],
+  "missed": [
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "right",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "not_reported",
+   "no_entity",
+   "no_entity",
+   "not_reported",
+   "right"
+  ],
+  "extra": [
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "no_entity"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 64,
+   "images_sent": 64,
+   "calls": 4
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   14,
+   15,
+   5,
+   1,
+   0,
+   0,
+   0
+  ]
+ },
+ "pvsg b0df76ae-085a-4e4e-869a-61062dbb717f change_map": {
+  "strict": [
+   14,
+   11,
+   2,
+   1,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   14,
+   13,
+   11,
+   1,
+   0,
+   0,
+   0
+  ],
+  "missed": [
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "right",
+   "never_seen",
+   "no_entity",
+   "no_entity",
+   "wrong_times",
+   "not_reported",
+   "no_entity",
+   "no_entity",
+   "not_reported",
+   "right"
+  ],
+  "extra": [
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "never_seen"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 64,
+   "images_sent": 64,
+   "calls": 4
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   14,
+   11,
+   4,
+   1,
+   0,
+   0,
+   0
+  ]
+ },
+ "pvsg b0df76ae-085a-4e4e-869a-61062dbb717f double_check": {
+  "strict": [
+   14,
+   15,
+   2,
+   1,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   14,
+   14,
+   12,
+   1,
+   0,
+   0,
+   0
+  ],
+  "missed": [
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "right",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "not_reported",
+   "no_entity",
+   "no_entity",
+   "not_reported",
+   "right"
+  ],
+  "extra": [
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "no_entity"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 64,
+   "images_sent": 118,
+   "calls": 8
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   14,
+   15,
+   5,
+   1,
+   0,
+   0,
+   0
+  ]
+ },
+ "pvsg e58a1cd6-cf82-4477-b8a3-8f749ebceffe_2 base": {
+  "strict": [
+   3,
+   12,
+   1,
+   0,
+   0,
+   1,
+   0
+  ],
+  "ceiling": [
+   3,
+   3,
+   3,
+   0,
+   0,
+   0,
+   0
+  ],
+  "missed": [
+   "other_word",
+   "right",
+   "other_word"
+  ],
+  "extra": [
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 48,
+   "images_sent": 48,
+   "calls": 3
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   3,
+   12,
+   2,
+   0,
+   0,
+   1,
+   0
+  ]
+ },
+ "pvsg e58a1cd6-cf82-4477-b8a3-8f749ebceffe_2 change_map": {
+  "strict": [
+   3,
+   13,
+   1,
+   0,
+   0,
+   1,
+   0
+  ],
+  "ceiling": [
+   3,
+   3,
+   3,
+   0,
+   0,
+   0,
+   0
+  ],
+  "missed": [
+   "no_entity",
+   "right",
+   "other_word"
+  ],
+  "extra": [
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 48,
+   "images_sent": 48,
+   "calls": 3
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   3,
+   13,
+   2,
+   0,
+   0,
+   1,
+   0
+  ]
+ },
+ "pvsg e58a1cd6-cf82-4477-b8a3-8f749ebceffe_2 double_check": {
+  "strict": [
+   3,
+   12,
+   1,
+   0,
+   0,
+   1,
+   0
+  ],
+  "ceiling": [
+   3,
+   3,
+   3,
+   0,
+   0,
+   0,
+   0
+  ],
+  "missed": [
+   "other_word",
+   "right",
+   "other_word"
+  ],
+  "extra": [
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 48,
+   "images_sent": 77,
+   "calls": 5
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   3,
+   12,
+   2,
+   0,
+   0,
+   1,
+   0
+  ]
+ },
+ "pvsg f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11 base": {
+  "strict": [
+   14,
+   21,
+   5,
+   1,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   14,
+   13,
+   13,
+   1,
+   0,
+   0,
+   0
+  ],
+  "missed": [
+   "right",
+   "other_word",
+   "other_word",
+   "right",
+   "right",
+   "wrong_times",
+   "wrong_times",
+   "right",
+   "wrong_times",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "right"
+  ],
+  "extra": [
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "right",
+   "no_such_relation",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "wrong_times"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 64,
+   "images_sent": 64,
+   "calls": 4
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   14,
+   21,
+   7,
+   1,
+   0,
+   0,
+   0
+  ]
+ },
+ "pvsg f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11 change_map": {
+  "strict": [
+   14,
+   20,
+   6,
+   1,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   14,
+   13,
+   13,
+   1,
+   0,
+   0,
+   0
+  ],
+  "missed": [
+   "right",
+   "other_word",
+   "other_word",
+   "right",
+   "right",
+   "other_word",
+   "never_seen",
+   "right",
+   "right",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "right"
+  ],
+  "extra": [
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "right",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "never_seen"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 64,
+   "images_sent": 64,
+   "calls": 4
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   14,
+   20,
+   8,
+   1,
+   0,
+   0,
+   0
+  ]
+ },
+ "pvsg f1085fc6-4c8f-4ad2-9cd9-caa9dafe1b11 double_check": {
+  "strict": [
+   14,
+   21,
+   5,
+   1,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   14,
+   13,
+   13,
+   1,
+   0,
+   0,
+   0
+  ],
+  "missed": [
+   "right",
+   "other_word",
+   "other_word",
+   "right",
+   "right",
+   "wrong_times",
+   "wrong_times",
+   "right",
+   "wrong_times",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "right"
+  ],
+  "extra": [
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "right",
+   "no_such_relation",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "wrong_times"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 64,
+   "images_sent": 125,
+   "calls": 8
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   14,
+   21,
+   7,
+   1,
+   0,
+   0,
+   0
+  ]
+ },
+ "vidor 0003/6196496113 base": {
+  "strict": [
+   41,
+   21,
+   3,
+   4,
+   0,
+   3,
+   0
+  ],
+  "ceiling": [
+   41,
+   34,
+   27,
+   4,
+   0,
+   3,
+   1
+  ],
+  "missed": [
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "other_word",
+   "other_word",
+   "never_seen",
+   "right",
+   "wrong_times",
+   "other_word",
+   "other_word",
+   "not_reported",
+   "other_word",
+   "wrong_times",
+   "other_word",
+   "other_word",
+   "wrong_times",
+   "wrong_times",
+   "other_word",
+   "other_word",
+   "wrong_times",
+   "wrong_times",
+   "other_word",
+   "other_word",
+   "wrong_times",
+   "wrong_times",
+   "right",
+   "other_word",
+   "wrong_times",
+   "other_word",
+   "not_reported",
+   "other_word",
+   "wrong_times",
+   "other_word",
+   "other_word",
+   "right",
+   "never_seen",
+   "other_word",
+   "wrong_times",
+   "other_word",
+   "wrong_times",
+   "wrong_times"
+  ],
+  "extra": [
+   "duplicate",
+   "right",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "right",
+   "no_such_relation",
+   "wrong_times",
+   "no_such_relation",
+   "right",
+   "wrong_times",
+   "no_such_relation",
+   "wrong_times",
+   "wrong_times"
+  ],
+  "short_missed": [
+   "wrong_times",
+   "wrong_times",
+   "other_word",
+   "never_seen"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 24,
+   "images_sent": 24,
+   "calls": 2
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   41,
+   21,
+   4,
+   4,
+   0,
+   3,
+   1
+  ]
+ },
+ "vidor 0003/6196496113 change_map": {
+  "strict": [
+   41,
+   10,
+   5,
+   4,
+   1,
+   0,
+   0
+  ],
+  "ceiling": [
+   41,
+   28,
+   22,
+   4,
+   1,
+   0,
+   0
+  ],
+  "missed": [
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "other_word",
+   "right",
+   "never_seen",
+   "right",
+   "never_seen",
+   "other_word",
+   "other_word",
+   "not_reported",
+   "not_reported",
+   "never_seen",
+   "other_word",
+   "other_word",
+   "wrong_times",
+   "other_word",
+   "never_seen",
+   "not_reported",
+   "never_seen",
+   "not_reported",
+   "not_reported",
+   "other_word",
+   "other_word",
+   "other_word",
+   "right",
+   "never_seen",
+   "never_seen",
+   "right",
+   "never_seen",
+   "other_word",
+   "not_reported",
+   "never_seen",
+   "never_seen",
+   "other_word",
+   "right",
+   "not_reported",
+   "never_seen",
+   "not_reported",
+   "not_reported",
+   "not_reported"
+  ],
+  "extra": [
+   "duplicate",
+   "right",
+   "wrong_times",
+   "right",
+   "no_such_relation",
+   "wrong_times",
+   "no_such_relation",
+   "right",
+   "right",
+   "right"
+  ],
+  "short_missed": [
+   "wrong_times",
+   "wrong_times",
+   "right",
+   "never_seen"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 24,
+   "images_sent": 24,
+   "calls": 2
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   41,
+   10,
+   6,
+   4,
+   1,
+   0,
+   0
+  ]
+ },
+ "vidor 0003/6196496113 double_check": {
+  "strict": [
+   41,
+   21,
+   3,
+   4,
+   0,
+   3,
+   0
+  ],
+  "ceiling": [
+   41,
+   34,
+   27,
+   4,
+   0,
+   3,
+   1
+  ],
+  "missed": [
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "other_word",
+   "other_word",
+   "never_seen",
+   "right",
+   "wrong_times",
+   "other_word",
+   "other_word",
+   "not_reported",
+   "other_word",
+   "wrong_times",
+   "other_word",
+   "other_word",
+   "wrong_times",
+   "wrong_times",
+   "other_word",
+   "other_word",
+   "wrong_times",
+   "wrong_times",
+   "other_word",
+   "other_word",
+   "wrong_times",
+   "wrong_times",
+   "right",
+   "other_word",
+   "wrong_times",
+   "other_word",
+   "not_reported",
+   "other_word",
+   "wrong_times",
+   "other_word",
+   "other_word",
+   "right",
+   "never_seen",
+   "other_word",
+   "wrong_times",
+   "other_word",
+   "wrong_times",
+   "wrong_times"
+  ],
+  "extra": [
+   "duplicate",
+   "right",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "right",
+   "no_such_relation",
+   "wrong_times",
+   "no_such_relation",
+   "right",
+   "wrong_times",
+   "no_such_relation",
+   "wrong_times",
+   "wrong_times"
+  ],
+  "short_missed": [
+   "wrong_times",
+   "wrong_times",
+   "other_word",
+   "never_seen"
+  ],
+  "check": [
+   1,
+   1
+  ],
+  "cost": {
+   "frames": 24,
+   "images_sent": 33,
+   "calls": 3
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   41,
+   21,
+   4,
+   4,
+   0,
+   3,
+   1
+  ]
+ },
+ "vidor 0037/6807286538 base": {
+  "strict": [
+   32,
+   10,
+   2,
+   1,
+   0,
+   1,
+   0
+  ],
+  "ceiling": [
+   32,
+   32,
+   31,
+   1,
+   0,
+   1,
+   0
+  ],
+  "missed": [
+   "right",
+   "other_word",
+   "wrong_times",
+   "other_word",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "other_word",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "right",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "other_word",
+   "wrong_times",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity"
+  ],
+  "extra": [
+   "duplicate",
+   "duplicate",
+   "right",
+   "duplicate",
+   "wrong_times",
+   "wrong_times",
+   "no_such_relation",
+   "wrong_times",
+   "right",
+   "wrong_times"
+  ],
+  "short_missed": [
+   "other_word"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 8,
+   "images_sent": 8,
+   "calls": 1
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   32,
+   10,
+   4,
+   1,
+   0,
+   1,
+   0
+  ]
+ },
+ "vidor 0037/6807286538 change_map": {
+  "strict": [
+   32,
+   11,
+   4,
+   1,
+   0,
+   2,
+   0
+  ],
+  "ceiling": [
+   32,
+   32,
+   31,
+   1,
+   0,
+   1,
+   0
+  ],
+  "missed": [
+   "right",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "right",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "already_used",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "split_ids",
+   "right",
+   "right",
+   "already_used",
+   "wrong_times",
+   "already_used",
+   "wrong_times",
+   "wrong_times",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity"
+  ],
+  "extra": [
+   "duplicate",
+   "right",
+   "right",
+   "duplicate",
+   "duplicate",
+   "wrong_times",
+   "right",
+   "wrong_times",
+   "right",
+   "wrong_times",
+   "wrong_times"
+  ],
+  "short_missed": [
+   "wrong_times"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 8,
+   "images_sent": 8,
+   "calls": 1
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   32,
+   11,
+   6,
+   1,
+   0,
+   2,
+   0
+  ]
+ },
+ "vidor 0037/6807286538 double_check": {
+  "strict": [
+   32,
+   10,
+   3,
+   1,
+   0,
+   1,
+   0
+  ],
+  "ceiling": [
+   32,
+   32,
+   31,
+   1,
+   0,
+   1,
+   0
+  ],
+  "missed": [
+   "right",
+   "other_word",
+   "wrong_times",
+   "other_word",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "other_word",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "right",
+   "right",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "other_word",
+   "wrong_times",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity"
+  ],
+  "extra": [
+   "duplicate",
+   "duplicate",
+   "right",
+   "duplicate",
+   "right",
+   "wrong_times",
+   "no_such_relation",
+   "wrong_times",
+   "right",
+   "wrong_times"
+  ],
+  "short_missed": [
+   "other_word"
+  ],
+  "check": [
+   4,
+   0
+  ],
+  "cost": {
+   "frames": 8,
+   "images_sent": 16,
+   "calls": 2
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   32,
+   10,
+   5,
+   1,
+   0,
+   1,
+   0
+  ]
+ },
+ "vidor 0043/5737998057 base": {
+  "strict": [
+   12,
+   7,
+   0,
+   1,
+   0,
+   1,
+   0
+  ],
+  "ceiling": [
+   12,
+   12,
+   10,
+   1,
+   1,
+   1,
+   1
+  ],
+  "missed": [
+   "other_word",
+   "not_reported",
+   "not_reported",
+   "other_word",
+   "other_word",
+   "other_word",
+   "wrong_times",
+   "other_word",
+   "wrong_times",
+   "wrong_times",
+   "other_word",
+   "wrong_times"
+  ],
+  "extra": [
+   "wrong_times",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "not_reported"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 24,
+   "images_sent": 24,
+   "calls": 2
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   12,
+   7,
+   1,
+   1,
+   0,
+   1,
+   0
+  ]
+ },
+ "vidor 0043/5737998057 change_map": {
+  "strict": [
+   12,
+   4,
+   0,
+   1,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   12,
+   11,
+   9,
+   1,
+   0,
+   0,
+   0
+  ],
+  "missed": [
+   "other_word",
+   "never_seen",
+   "not_reported",
+   "other_word",
+   "other_word",
+   "other_word",
+   "not_reported",
+   "other_word",
+   "not_reported",
+   "not_reported",
+   "other_word",
+   "not_reported"
+  ],
+  "extra": [
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "never_seen"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 24,
+   "images_sent": 24,
+   "calls": 2
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   12,
+   4,
+   0,
+   1,
+   0,
+   0,
+   0
+  ]
+ },
+ "vidor 0043/5737998057 double_check": {
+  "strict": [
+   12,
+   7,
+   0,
+   1,
+   0,
+   1,
+   0
+  ],
+  "ceiling": [
+   12,
+   12,
+   10,
+   1,
+   1,
+   1,
+   1
+  ],
+  "missed": [
+   "other_word",
+   "not_reported",
+   "not_reported",
+   "other_word",
+   "other_word",
+   "other_word",
+   "wrong_times",
+   "other_word",
+   "wrong_times",
+   "wrong_times",
+   "other_word",
+   "wrong_times"
+  ],
+  "extra": [
+   "wrong_times",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "not_reported"
+  ],
+  "check": [
+   3,
+   0
+  ],
+  "cost": {
+   "frames": 24,
+   "images_sent": 33,
+   "calls": 3
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   12,
+   7,
+   1,
+   1,
+   0,
+   1,
+   0
+  ]
+ },
+ "vidor 0094/3036261707 base": {
+  "strict": [
+   9,
+   4,
+   3,
+   0,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   9,
+   9,
+   9,
+   0,
+   0,
+   0,
+   0
+  ],
+  "missed": [
+   "right",
+   "right",
+   "other_word",
+   "not_reported",
+   "not_reported",
+   "not_reported",
+   "right",
+   "not_reported",
+   "not_reported"
+  ],
+  "extra": [
+   "no_such_relation",
+   "right",
+   "right",
+   "right"
+  ],
+  "short_missed": [],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 24,
+   "images_sent": 24,
+   "calls": 2
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   9,
+   4,
+   4,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "vidor 0094/3036261707 change_map": {
+  "strict": [
+   9,
+   2,
+   1,
+   0,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   9,
+   9,
+   9,
+   0,
+   0,
+   0,
+   0
+  ],
+  "missed": [
+   "right",
+   "already_used",
+   "other_word",
+   "not_reported",
+   "not_reported",
+   "not_reported",
+   "not_reported",
+   "not_reported",
+   "not_reported"
+  ],
+  "extra": [
+   "no_such_relation",
+   "right"
+  ],
+  "short_missed": [],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 24,
+   "images_sent": 24,
+   "calls": 2
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   9,
+   2,
+   2,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "vidor 0094/3036261707 double_check": {
+  "strict": [
+   9,
+   4,
+   3,
+   0,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   9,
+   9,
+   9,
+   0,
+   0,
+   0,
+   0
+  ],
+  "missed": [
+   "right",
+   "right",
+   "other_word",
+   "not_reported",
+   "not_reported",
+   "not_reported",
+   "right",
+   "not_reported",
+   "not_reported"
+  ],
+  "extra": [
+   "no_such_relation",
+   "right",
+   "right",
+   "right"
+  ],
+  "short_missed": [],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 24,
+   "images_sent": 24,
+   "calls": 2
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   9,
+   4,
+   4,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "vidor 1005/6201570192 base": {
+  "strict": [
+   22,
+   6,
+   4,
+   4,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   22,
+   22,
+   20,
+   4,
+   4,
+   4,
+   4
+  ],
+  "missed": [
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "wrong_times",
+   "wrong_times",
+   "other_word",
+   "wrong_times",
+   "other_word",
+   "wrong_times",
+   "wrong_times",
+   "right",
+   "right",
+   "wrong_times",
+   "wrong_times",
+   "not_reported",
+   "wrong_times",
+   "not_reported",
+   "right",
+   "other_word",
+   "other_word",
+   "right"
+  ],
+  "extra": [
+   "wrong_times",
+   "wrong_times",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "short_missed": [
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 8,
+   "images_sent": 8,
+   "calls": 1
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   22,
+   6,
+   4,
+   4,
+   0,
+   0,
+   0
+  ]
+ },
+ "vidor 1005/6201570192 change_map": {
+  "strict": [
+   22,
+   10,
+   2,
+   4,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   22,
+   17,
+   8,
+   4,
+   2,
+   3,
+   2
+  ],
+  "missed": [
+   "other_word",
+   "other_word",
+   "other_word",
+   "never_seen",
+   "wrong_times",
+   "wrong_times",
+   "not_reported",
+   "wrong_times",
+   "other_word",
+   "not_reported",
+   "not_reported",
+   "never_seen",
+   "not_reported",
+   "wrong_times",
+   "right",
+   "never_seen",
+   "wrong_times",
+   "never_seen",
+   "wrong_times",
+   "wrong_times",
+   "other_word",
+   "right"
+  ],
+  "extra": [
+   "wrong_times",
+   "wrong_times",
+   "right",
+   "wrong_times",
+   "right",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "other_word",
+   "other_word",
+   "other_word",
+   "never_seen"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 8,
+   "images_sent": 8,
+   "calls": 1
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   22,
+   10,
+   3,
+   4,
+   0,
+   0,
+   0
+  ]
+ },
+ "vidor 1005/6201570192 double_check": {
+  "strict": [
+   22,
+   6,
+   4,
+   4,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   22,
+   22,
+   20,
+   4,
+   4,
+   4,
+   4
+  ],
+  "missed": [
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "wrong_times",
+   "wrong_times",
+   "other_word",
+   "wrong_times",
+   "other_word",
+   "wrong_times",
+   "wrong_times",
+   "right",
+   "right",
+   "wrong_times",
+   "wrong_times",
+   "not_reported",
+   "wrong_times",
+   "not_reported",
+   "right",
+   "other_word",
+   "other_word",
+   "right"
+  ],
+  "extra": [
+   "wrong_times",
+   "wrong_times",
+   "right",
+   "right",
+   "right",
+   "right"
+  ],
+  "short_missed": [
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 8,
+   "images_sent": 8,
+   "calls": 1
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   22,
+   6,
+   4,
+   4,
+   0,
+   0,
+   0
+  ]
+ },
+ "vidor 1007/2683325258 base": {
+  "strict": [
+   22,
+   15,
+   2,
+   6,
+   0,
+   1,
+   0
+  ],
+  "ceiling": [
+   22,
+   22,
+   18,
+   6,
+   5,
+   6,
+   5
+  ],
+  "missed": [
+   "right",
+   "other_word",
+   "right",
+   "other_word",
+   "other_word",
+   "other_word",
+   "wrong_times",
+   "no_entity",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "other_word",
+   "wrong_times",
+   "no_entity",
+   "no_entity",
+   "no_entity"
+  ],
+  "extra": [
+   "no_such_relation",
+   "right",
+   "right",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "wrong_times",
+   "no_such_relation",
+   "wrong_times",
+   "wrong_times"
+  ],
+  "short_missed": [
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "wrong_times",
+   "no_entity"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 16,
+   "images_sent": 16,
+   "calls": 1
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   22,
+   15,
+   3,
+   6,
+   0,
+   1,
+   0
+  ]
+ },
+ "vidor 1007/2683325258 change_map": {
+  "strict": [
+   22,
+   18,
+   1,
+   6,
+   0,
+   5,
+   0
+  ],
+  "ceiling": [
+   22,
+   22,
+   22,
+   6,
+   6,
+   6,
+   6
+  ],
+  "missed": [
+   "right",
+   "other_word",
+   "wrong_times",
+   "other_word",
+   "other_word",
+   "other_word",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "other_word",
+   "wrong_times",
+   "other_word",
+   "not_reported",
+   "not_reported"
+  ],
+  "extra": [
+   "no_such_relation",
+   "right",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "no_such_relation",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times"
+  ],
+  "short_missed": [
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "wrong_times",
+   "wrong_times"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 16,
+   "images_sent": 16,
+   "calls": 1
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   22,
+   18,
+   4,
+   6,
+   1,
+   5,
+   1
+  ]
+ },
+ "vidor 1007/2683325258 double_check": {
+  "strict": [
+   22,
+   15,
+   3,
+   6,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   22,
+   22,
+   18,
+   6,
+   5,
+   6,
+   5
+  ],
+  "missed": [
+   "right",
+   "other_word",
+   "right",
+   "other_word",
+   "other_word",
+   "other_word",
+   "wrong_times",
+   "no_entity",
+   "wrong_times",
+   "right",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "other_word",
+   "wrong_times",
+   "no_entity",
+   "no_entity",
+   "no_entity"
+  ],
+  "extra": [
+   "no_such_relation",
+   "right",
+   "right",
+   "wrong_times",
+   "duplicate",
+   "right",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "wrong_times",
+   "no_such_relation",
+   "wrong_times",
+   "wrong_times"
+  ],
+  "short_missed": [
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "wrong_times",
+   "no_entity"
+  ],
+  "check": [
+   4,
+   3
+  ],
+  "cost": {
+   "frames": 16,
+   "images_sent": 27,
+   "calls": 2
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   22,
+   15,
+   4,
+   6,
+   0,
+   0,
+   0
+  ]
+ },
+ "vidor 1007/8157245482 base": {
+  "strict": [
+   12,
+   8,
+   2,
+   2,
+   1,
+   2,
+   1
+  ],
+  "ceiling": [
+   12,
+   12,
+   12,
+   2,
+   2,
+   1,
+   1
+  ],
+  "missed": [
+   "other_word",
+   "right",
+   "other_word",
+   "not_reported",
+   "other_word",
+   "wrong_times",
+   "other_word",
+   "not_reported",
+   "right",
+   "wrong_times",
+   "other_word",
+   "not_reported"
+  ],
+  "extra": [
+   "right",
+   "wrong_times",
+   "no_such_relation",
+   "wrong_times",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "other_word",
+   "right"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 8,
+   "images_sent": 8,
+   "calls": 1
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   12,
+   8,
+   4,
+   2,
+   1,
+   2,
+   1
+  ]
+ },
+ "vidor 1007/8157245482 change_map": {
+  "strict": [
+   12,
+   10,
+   2,
+   2,
+   2,
+   1,
+   1
+  ],
+  "ceiling": [
+   12,
+   12,
+   12,
+   2,
+   2,
+   1,
+   1
+  ],
+  "missed": [
+   "right",
+   "right",
+   "other_word",
+   "no_entity",
+   "other_word",
+   "wrong_times",
+   "other_word",
+   "no_entity",
+   "no_entity",
+   "wrong_times",
+   "other_word",
+   "no_entity"
+  ],
+  "extra": [
+   "wrong_times",
+   "no_such_relation",
+   "right",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "right",
+   "right"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 8,
+   "images_sent": 8,
+   "calls": 1
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   12,
+   10,
+   5,
+   2,
+   2,
+   1,
+   1
+  ]
+ },
+ "vidor 1007/8157245482 double_check": {
+  "strict": [
+   12,
+   8,
+   2,
+   2,
+   1,
+   2,
+   1
+  ],
+  "ceiling": [
+   12,
+   12,
+   12,
+   2,
+   2,
+   1,
+   1
+  ],
+  "missed": [
+   "other_word",
+   "right",
+   "other_word",
+   "not_reported",
+   "other_word",
+   "wrong_times",
+   "other_word",
+   "not_reported",
+   "right",
+   "wrong_times",
+   "other_word",
+   "not_reported"
+  ],
+  "extra": [
+   "right",
+   "wrong_times",
+   "no_such_relation",
+   "wrong_times",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "other_word",
+   "right"
+  ],
+  "check": [
+   1,
+   0
+  ],
+  "cost": {
+   "frames": 8,
+   "images_sent": 13,
+   "calls": 2
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   12,
+   8,
+   4,
+   2,
+   1,
+   2,
+   1
+  ]
+ },
+ "vidor 1008/7824213108 base": {
+  "strict": [
+   8,
+   3,
+   3,
+   0,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   8,
+   8,
+   8,
+   0,
+   0,
+   0,
+   0
+  ],
+  "missed": [
+   "right",
+   "other_word",
+   "not_reported",
+   "right",
+   "not_reported",
+   "right",
+   "not_reported",
+   "not_reported"
+  ],
+  "extra": [
+   "right",
+   "right",
+   "right"
+  ],
+  "short_missed": [],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 24,
+   "images_sent": 24,
+   "calls": 2
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   8,
+   3,
+   3,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "vidor 1008/7824213108 change_map": {
+  "strict": [
+   8,
+   5,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   8,
+   8,
+   8,
+   0,
+   0,
+   0,
+   0
+  ],
+  "missed": [
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity"
+  ],
+  "extra": [
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 24,
+   "images_sent": 24,
+   "calls": 2
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   8,
+   5,
+   5,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "vidor 1008/7824213108 double_check": {
+  "strict": [
+   8,
+   3,
+   3,
+   0,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   8,
+   8,
+   8,
+   0,
+   0,
+   0,
+   0
+  ],
+  "missed": [
+   "right",
+   "other_word",
+   "not_reported",
+   "right",
+   "not_reported",
+   "right",
+   "not_reported",
+   "not_reported"
+  ],
+  "extra": [
+   "right",
+   "right",
+   "right"
+  ],
+  "short_missed": [],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 24,
+   "images_sent": 24,
+   "calls": 2
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   8,
+   3,
+   3,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "vidor 1010/4276702914 base": {
+  "strict": [
+   25,
+   4,
+   2,
+   1,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   25,
+   24,
+   23,
+   1,
+   0,
+   1,
+   0
+  ],
+  "missed": [
+   "not_reported",
+   "right",
+   "other_word",
+   "never_seen",
+   "right",
+   "other_word",
+   "other_word",
+   "not_reported",
+   "other_word",
+   "other_word",
+   "not_reported",
+   "other_word",
+   "other_word",
+   "not_reported",
+   "not_reported",
+   "other_word",
+   "other_word",
+   "other_word",
+   "not_reported",
+   "not_reported",
+   "not_reported",
+   "not_reported",
+   "not_reported",
+   "not_reported",
+   "not_reported"
+  ],
+  "extra": [
+   "right",
+   "right",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "never_seen"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 24,
+   "images_sent": 24,
+   "calls": 2
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   25,
+   4,
+   3,
+   1,
+   0,
+   0,
+   0
+  ]
+ },
+ "vidor 1010/4276702914 change_map": {
+  "strict": [
+   25,
+   7,
+   3,
+   1,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   25,
+   23,
+   23,
+   1,
+   0,
+   0,
+   0
+  ],
+  "missed": [
+   "never_seen",
+   "right",
+   "other_word",
+   "never_seen",
+   "right",
+   "other_word",
+   "right",
+   "not_reported",
+   "other_word",
+   "other_word",
+   "not_reported",
+   "other_word",
+   "other_word",
+   "not_reported",
+   "not_reported",
+   "other_word",
+   "other_word",
+   "other_word",
+   "not_reported",
+   "not_reported",
+   "not_reported",
+   "not_reported",
+   "not_reported",
+   "not_reported",
+   "not_reported"
+  ],
+  "extra": [
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "right"
+  ],
+  "short_missed": [
+   "never_seen"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 24,
+   "images_sent": 24,
+   "calls": 2
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   25,
+   7,
+   4,
+   1,
+   0,
+   0,
+   0
+  ]
+ },
+ "vidor 1010/4276702914 double_check": {
+  "strict": [
+   25,
+   4,
+   2,
+   1,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   25,
+   24,
+   23,
+   1,
+   0,
+   1,
+   0
+  ],
+  "missed": [
+   "not_reported",
+   "right",
+   "other_word",
+   "never_seen",
+   "right",
+   "other_word",
+   "other_word",
+   "not_reported",
+   "other_word",
+   "other_word",
+   "not_reported",
+   "other_word",
+   "other_word",
+   "not_reported",
+   "not_reported",
+   "other_word",
+   "other_word",
+   "other_word",
+   "not_reported",
+   "not_reported",
+   "not_reported",
+   "not_reported",
+   "not_reported",
+   "not_reported",
+   "not_reported"
+  ],
+  "extra": [
+   "right",
+   "right",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "never_seen"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 24,
+   "images_sent": 24,
+   "calls": 2
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   25,
+   4,
+   3,
+   1,
+   0,
+   0,
+   0
+  ]
+ },
+ "vidor 1014/3350647572 base": {
+  "strict": [
+   8,
+   3,
+   2,
+   2,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   8,
+   7,
+   6,
+   2,
+   1,
+   2,
+   1
+  ],
+  "missed": [
+   "right",
+   "never_seen",
+   "other_word",
+   "other_word",
+   "other_word",
+   "right",
+   "other_word",
+   "other_word"
+  ],
+  "extra": [
+   "right",
+   "right",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "other_word",
+   "other_word"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 24,
+   "images_sent": 24,
+   "calls": 2
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   8,
+   3,
+   2,
+   2,
+   0,
+   0,
+   0
+  ]
+ },
+ "vidor 1014/3350647572 change_map": {
+  "strict": [
+   8,
+   6,
+   2,
+   2,
+   0,
+   2,
+   0
+  ],
+  "ceiling": [
+   8,
+   7,
+   5,
+   2,
+   0,
+   0,
+   0
+  ],
+  "missed": [
+   "right",
+   "never_seen",
+   "other_word",
+   "other_word",
+   "other_word",
+   "right",
+   "other_word",
+   "other_word"
+  ],
+  "extra": [
+   "right",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "other_word",
+   "other_word"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 24,
+   "images_sent": 24,
+   "calls": 2
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   8,
+   6,
+   2,
+   2,
+   0,
+   2,
+   0
+  ]
+ },
+ "vidor 1014/3350647572 double_check": {
+  "strict": [
+   8,
+   3,
+   2,
+   2,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   8,
+   7,
+   6,
+   2,
+   1,
+   2,
+   1
+  ],
+  "missed": [
+   "right",
+   "never_seen",
+   "other_word",
+   "other_word",
+   "other_word",
+   "right",
+   "other_word",
+   "other_word"
+  ],
+  "extra": [
+   "right",
+   "right",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "other_word",
+   "other_word"
+  ],
+  "check": [
+   0,
+   1
+  ],
+  "cost": {
+   "frames": 24,
+   "images_sent": 27,
+   "calls": 3
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   8,
+   3,
+   2,
+   2,
+   0,
+   0,
+   0
+  ]
+ },
+ "vidor 1019/5484959983 base": {
+  "strict": [
+   9,
+   10,
+   2,
+   2,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   9,
+   8,
+   6,
+   2,
+   0,
+   1,
+   0
+  ],
+  "missed": [
+   "wrong_times",
+   "never_seen",
+   "other_word",
+   "wrong_times",
+   "right",
+   "other_word",
+   "wrong_times",
+   "right",
+   "other_word"
+  ],
+  "extra": [
+   "wrong_times",
+   "wrong_times",
+   "no_such_relation",
+   "right",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times"
+  ],
+  "short_missed": [
+   "wrong_times",
+   "other_word"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 24,
+   "images_sent": 24,
+   "calls": 2
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   9,
+   10,
+   2,
+   2,
+   0,
+   0,
+   0
+  ]
+ },
+ "vidor 1019/5484959983 change_map": {
+  "strict": [
+   9,
+   6,
+   2,
+   2,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   9,
+   8,
+   6,
+   2,
+   0,
+   1,
+   0
+  ],
+  "missed": [
+   "wrong_times",
+   "never_seen",
+   "other_word",
+   "other_word",
+   "right",
+   "other_word",
+   "wrong_times",
+   "right",
+   "wrong_times"
+  ],
+  "extra": [
+   "wrong_times",
+   "no_such_relation",
+   "right",
+   "right",
+   "wrong_times",
+   "wrong_times"
+  ],
+  "short_missed": [
+   "wrong_times",
+   "other_word"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 24,
+   "images_sent": 24,
+   "calls": 2
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   9,
+   6,
+   2,
+   2,
+   0,
+   0,
+   0
+  ]
+ },
+ "vidor 1019/5484959983 double_check": {
+  "strict": [
+   9,
+   10,
+   1,
+   2,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   9,
+   8,
+   6,
+   2,
+   0,
+   1,
+   0
+  ],
+  "missed": [
+   "wrong_times",
+   "never_seen",
+   "other_word",
+   "wrong_times",
+   "right",
+   "other_word",
+   "wrong_times",
+   "wrong_times",
+   "other_word"
+  ],
+  "extra": [
+   "wrong_times",
+   "wrong_times",
+   "no_such_relation",
+   "right",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times"
+  ],
+  "short_missed": [
+   "wrong_times",
+   "other_word"
+  ],
+  "check": [
+   0,
+   2
+  ],
+  "cost": {
+   "frames": 24,
+   "images_sent": 33,
+   "calls": 3
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   9,
+   10,
+   1,
+   2,
+   0,
+   0,
+   0
+  ]
+ },
+ "vidor 1106/4560347184 base": {
+  "strict": [
+   5,
+   8,
+   2,
+   1,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   5,
+   5,
+   5,
+   1,
+   1,
+   0,
+   0
+  ],
+  "missed": [
+   "wrong_times",
+   "wrong_times",
+   "right",
+   "right",
+   "already_used"
+  ],
+  "extra": [
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "duplicate",
+   "right",
+   "wrong_times",
+   "wrong_times"
+  ],
+  "short_missed": [
+   "wrong_times"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 8,
+   "images_sent": 8,
+   "calls": 1
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   5,
+   8,
+   2,
+   1,
+   0,
+   0,
+   0
+  ]
+ },
+ "vidor 1106/4560347184 change_map": {
+  "strict": [
+   5,
+   7,
+   2,
+   1,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   5,
+   5,
+   5,
+   1,
+   1,
+   1,
+   1
+  ],
+  "missed": [
+   "other_word",
+   "other_word",
+   "right",
+   "right",
+   "already_used"
+  ],
+  "extra": [
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "duplicate",
+   "right",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "other_word"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 8,
+   "images_sent": 8,
+   "calls": 1
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   5,
+   7,
+   2,
+   1,
+   0,
+   0,
+   0
+  ]
+ },
+ "vidor 1106/4560347184 double_check": {
+  "strict": [
+   5,
+   8,
+   2,
+   1,
+   0,
+   2,
+   0
+  ],
+  "ceiling": [
+   5,
+   5,
+   5,
+   1,
+   1,
+   0,
+   0
+  ],
+  "missed": [
+   "wrong_times",
+   "wrong_times",
+   "right",
+   "right",
+   "already_used"
+  ],
+  "extra": [
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "duplicate",
+   "right",
+   "wrong_times",
+   "wrong_times"
+  ],
+  "short_missed": [
+   "wrong_times"
+  ],
+  "check": [
+   5,
+   0
+  ],
+  "cost": {
+   "frames": 8,
+   "images_sent": 11,
+   "calls": 2
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   5,
+   8,
+   2,
+   1,
+   0,
+   2,
+   0
+  ]
+ },
+ "vidor 1107/9155351567 base": {
+  "strict": [
+   17,
+   8,
+   2,
+   0,
+   0,
+   4,
+   0
+  ],
+  "ceiling": [
+   17,
+   17,
+   17,
+   0,
+   0,
+   0,
+   0
+  ],
+  "missed": [
+   "right",
+   "other_word",
+   "no_entity",
+   "right",
+   "other_word",
+   "other_word",
+   "other_word",
+   "no_entity",
+   "other_word",
+   "other_word",
+   "no_entity",
+   "not_reported",
+   "not_reported",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity"
+  ],
+  "extra": [
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 16,
+   "images_sent": 16,
+   "calls": 1
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   17,
+   8,
+   3,
+   0,
+   0,
+   4,
+   0
+  ]
+ },
+ "vidor 1107/9155351567 change_map": {
+  "strict": [
+   17,
+   8,
+   2,
+   0,
+   0,
+   3,
+   0
+  ],
+  "ceiling": [
+   17,
+   17,
+   17,
+   0,
+   0,
+   0,
+   0
+  ],
+  "missed": [
+   "wrong_times",
+   "other_word",
+   "no_entity",
+   "right",
+   "other_word",
+   "other_word",
+   "other_word",
+   "no_entity",
+   "other_word",
+   "right",
+   "no_entity",
+   "not_reported",
+   "not_reported",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity"
+  ],
+  "extra": [
+   "no_such_relation",
+   "right",
+   "wrong_times",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 16,
+   "images_sent": 16,
+   "calls": 1
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   17,
+   8,
+   2,
+   0,
+   0,
+   3,
+   0
+  ]
+ },
+ "vidor 1107/9155351567 double_check": {
+  "strict": [
+   17,
+   8,
+   2,
+   0,
+   0,
+   4,
+   0
+  ],
+  "ceiling": [
+   17,
+   17,
+   17,
+   0,
+   0,
+   0,
+   0
+  ],
+  "missed": [
+   "right",
+   "other_word",
+   "no_entity",
+   "right",
+   "other_word",
+   "other_word",
+   "other_word",
+   "no_entity",
+   "other_word",
+   "other_word",
+   "no_entity",
+   "not_reported",
+   "not_reported",
+   "no_entity",
+   "no_entity",
+   "no_entity",
+   "no_entity"
+  ],
+  "extra": [
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 16,
+   "images_sent": 27,
+   "calls": 2
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   17,
+   8,
+   3,
+   0,
+   0,
+   4,
+   0
+  ]
+ },
+ "vidor 1122/11673419896 base": {
+  "strict": [
+   3,
+   3,
+   1,
+   0,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   3,
+   3,
+   3,
+   0,
+   0,
+   0,
+   0
+  ],
+  "missed": [
+   "right",
+   "other_word",
+   "other_word"
+  ],
+  "extra": [
+   "right",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 24,
+   "images_sent": 24,
+   "calls": 2
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   3,
+   3,
+   1,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "vidor 1122/11673419896 change_map": {
+  "strict": [
+   3,
+   5,
+   1,
+   0,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   3,
+   3,
+   3,
+   0,
+   0,
+   0,
+   0
+  ],
+  "missed": [
+   "wrong_times",
+   "other_word",
+   "right"
+  ],
+  "extra": [
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "right",
+   "no_such_relation"
+  ],
+  "short_missed": [],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 24,
+   "images_sent": 24,
+   "calls": 2
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   3,
+   5,
+   1,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "vidor 1122/11673419896 double_check": {
+  "strict": [
+   3,
+   3,
+   1,
+   0,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   3,
+   3,
+   3,
+   0,
+   0,
+   0,
+   0
+  ],
+  "missed": [
+   "right",
+   "other_word",
+   "other_word"
+  ],
+  "extra": [
+   "right",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 24,
+   "images_sent": 34,
+   "calls": 3
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   3,
+   3,
+   1,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "vidor 1203/2909879378 base": {
+  "strict": [
+   24,
+   11,
+   6,
+   3,
+   1,
+   2,
+   2
+  ],
+  "ceiling": [
+   24,
+   22,
+   21,
+   3,
+   2,
+   2,
+   2
+  ],
+  "missed": [
+   "right",
+   "right",
+   "other_word",
+   "never_seen",
+   "wrong_times",
+   "never_seen",
+   "wrong_times",
+   "right",
+   "wrong_times",
+   "not_reported",
+   "not_reported",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "other_word",
+   "right",
+   "not_reported",
+   "right",
+   "not_reported",
+   "right",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times"
+  ],
+  "extra": [
+   "right",
+   "wrong_times",
+   "right",
+   "right",
+   "wrong_times",
+   "right",
+   "wrong_times",
+   "wrong_times",
+   "right",
+   "no_such_relation",
+   "right"
+  ],
+  "short_missed": [
+   "right",
+   "wrong_times",
+   "wrong_times"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 8,
+   "images_sent": 8,
+   "calls": 1
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   24,
+   11,
+   6,
+   3,
+   1,
+   2,
+   2
+  ]
+ },
+ "vidor 1203/2909879378 change_map": {
+  "strict": [
+   24,
+   11,
+   6,
+   3,
+   2,
+   4,
+   3
+  ],
+  "ceiling": [
+   24,
+   23,
+   20,
+   3,
+   2,
+   3,
+   2
+  ],
+  "missed": [
+   "right",
+   "right",
+   "wrong_times",
+   "not_reported",
+   "wrong_times",
+   "never_seen",
+   "right",
+   "right",
+   "wrong_times",
+   "not_reported",
+   "not_reported",
+   "wrong_times",
+   "other_word",
+   "wrong_times",
+   "not_reported",
+   "not_reported",
+   "other_word",
+   "not_reported",
+   "right",
+   "not_reported",
+   "right",
+   "wrong_times",
+   "not_reported",
+   "not_reported"
+  ],
+  "extra": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "wrong_times",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "wrong_times"
+  ],
+  "short_missed": [
+   "right",
+   "wrong_times",
+   "right"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 8,
+   "images_sent": 8,
+   "calls": 1
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   24,
+   11,
+   6,
+   3,
+   2,
+   4,
+   3
+  ]
+ },
+ "vidor 1203/2909879378 double_check": {
+  "strict": [
+   24,
+   10,
+   7,
+   3,
+   1,
+   2,
+   2
+  ],
+  "ceiling": [
+   24,
+   22,
+   21,
+   3,
+   2,
+   2,
+   2
+  ],
+  "missed": [
+   "right",
+   "right",
+   "other_word",
+   "never_seen",
+   "wrong_times",
+   "never_seen",
+   "wrong_times",
+   "right",
+   "wrong_times",
+   "not_reported",
+   "not_reported",
+   "wrong_times",
+   "wrong_times",
+   "right",
+   "wrong_times",
+   "other_word",
+   "right",
+   "not_reported",
+   "right",
+   "not_reported",
+   "right",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times"
+  ],
+  "extra": [
+   "right",
+   "wrong_times",
+   "right",
+   "right",
+   "right",
+   "right",
+   "wrong_times",
+   "right",
+   "no_such_relation",
+   "right"
+  ],
+  "short_missed": [
+   "right",
+   "wrong_times",
+   "wrong_times"
+  ],
+  "check": [
+   5,
+   2
+  ],
+  "cost": {
+   "frames": 8,
+   "images_sent": 15,
+   "calls": 2
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   24,
+   10,
+   7,
+   3,
+   1,
+   2,
+   2
+  ]
+ },
+ "vidvrd ILSVRC2015_train_00091007 base": {
+  "strict": [
+   10,
+   10,
+   4,
+   8,
+   3,
+   0,
+   0
+  ],
+  "ceiling": [
+   10,
+   10,
+   10,
+   8,
+   8,
+   7,
+   7
+  ],
+  "missed": [
+   "other_word",
+   "right",
+   "right",
+   "other_word",
+   "other_word",
+   "other_word",
+   "wrong_times",
+   "right",
+   "right",
+   "other_word"
+  ],
+  "extra": [
+   "wrong_times",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "right"
+  ],
+  "short_missed": [
+   "other_word",
+   "right",
+   "right",
+   "other_word",
+   "other_word",
+   "other_word",
+   "right",
+   "other_word"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 24,
+   "images_sent": 24,
+   "calls": 2
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   10,
+   10,
+   4,
+   8,
+   3,
+   0,
+   0
+  ]
+ },
+ "vidvrd ILSVRC2015_train_00091007 change_map": {
+  "strict": [
+   10,
+   8,
+   2,
+   8,
+   1,
+   0,
+   0
+  ],
+  "ceiling": [
+   10,
+   7,
+   4,
+   8,
+   3,
+   6,
+   3
+  ],
+  "missed": [
+   "other_word",
+   "right",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "wrong_times",
+   "right",
+   "never_seen",
+   "never_seen"
+  ],
+  "extra": [
+   "no_such_relation",
+   "wrong_times",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "other_word",
+   "right",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "never_seen",
+   "never_seen"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 24,
+   "images_sent": 24,
+   "calls": 2
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   10,
+   8,
+   4,
+   8,
+   3,
+   0,
+   0
+  ]
+ },
+ "vidvrd ILSVRC2015_train_00091007 double_check": {
+  "strict": [
+   10,
+   10,
+   4,
+   8,
+   3,
+   0,
+   0
+  ],
+  "ceiling": [
+   10,
+   10,
+   10,
+   8,
+   8,
+   7,
+   7
+  ],
+  "missed": [
+   "other_word",
+   "right",
+   "right",
+   "other_word",
+   "other_word",
+   "other_word",
+   "wrong_times",
+   "right",
+   "right",
+   "other_word"
+  ],
+  "extra": [
+   "wrong_times",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "right"
+  ],
+  "short_missed": [
+   "other_word",
+   "right",
+   "right",
+   "other_word",
+   "other_word",
+   "other_word",
+   "right",
+   "other_word"
+  ],
+  "check": [
+   1,
+   0
+  ],
+  "cost": {
+   "frames": 24,
+   "images_sent": 33,
+   "calls": 3
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   10,
+   10,
+   4,
+   8,
+   3,
+   0,
+   0
+  ]
+ },
+ "vidvrd ILSVRC2015_train_00117019 base": {
+  "strict": [
+   2,
+   5,
+   0,
+   2,
+   0,
+   1,
+   0
+  ],
+  "ceiling": [
+   2,
+   2,
+   2,
+   2,
+   2,
+   2,
+   2
+  ],
+  "missed": [
+   "other_word",
+   "other_word"
+  ],
+  "extra": [
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "other_word",
+   "other_word"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 8,
+   "images_sent": 8,
+   "calls": 1
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   2,
+   5,
+   1,
+   2,
+   1,
+   1,
+   1
+  ]
+ },
+ "vidvrd ILSVRC2015_train_00117019 change_map": {
+  "strict": [
+   2,
+   7,
+   0,
+   2,
+   0,
+   3,
+   0
+  ],
+  "ceiling": [
+   2,
+   2,
+   2,
+   2,
+   2,
+   2,
+   2
+  ],
+  "missed": [
+   "other_word",
+   "other_word"
+  ],
+  "extra": [
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "other_word",
+   "other_word"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 8,
+   "images_sent": 8,
+   "calls": 1
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   2,
+   7,
+   2,
+   2,
+   2,
+   3,
+   2
+  ]
+ },
+ "vidvrd ILSVRC2015_train_00117019 double_check": {
+  "strict": [
+   2,
+   5,
+   0,
+   2,
+   0,
+   1,
+   0
+  ],
+  "ceiling": [
+   2,
+   2,
+   2,
+   2,
+   2,
+   2,
+   2
+  ],
+  "missed": [
+   "other_word",
+   "other_word"
+  ],
+  "extra": [
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "other_word",
+   "other_word"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 8,
+   "images_sent": 8,
+   "calls": 1
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   2,
+   5,
+   1,
+   2,
+   1,
+   1,
+   1
+  ]
+ },
+ "vidvrd ILSVRC2015_train_00253032 base": {
+  "strict": [
+   3,
+   2,
+   0,
+   1,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   3,
+   3,
+   3,
+   1,
+   1,
+   0,
+   0
+  ],
+  "missed": [
+   "other_word",
+   "other_word",
+   "other_word"
+  ],
+  "extra": [
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "other_word"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 8,
+   "images_sent": 8,
+   "calls": 1
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   3,
+   2,
+   2,
+   1,
+   0,
+   0,
+   0
+  ]
+ },
+ "vidvrd ILSVRC2015_train_00253032 change_map": {
+  "strict": [
+   3,
+   3,
+   1,
+   1,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   3,
+   3,
+   3,
+   1,
+   1,
+   0,
+   0
+  ],
+  "missed": [
+   "other_word",
+   "right",
+   "other_word"
+  ],
+  "extra": [
+   "no_such_relation",
+   "no_such_relation",
+   "right"
+  ],
+  "short_missed": [
+   "other_word"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 8,
+   "images_sent": 8,
+   "calls": 1
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   3,
+   3,
+   2,
+   1,
+   0,
+   0,
+   0
+  ]
+ },
+ "vidvrd ILSVRC2015_train_00253032 double_check": {
+  "strict": [
+   3,
+   2,
+   0,
+   1,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   3,
+   3,
+   3,
+   1,
+   1,
+   0,
+   0
+  ],
+  "missed": [
+   "other_word",
+   "other_word",
+   "other_word"
+  ],
+  "extra": [
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "other_word"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 8,
+   "images_sent": 8,
+   "calls": 1
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   3,
+   2,
+   2,
+   1,
+   0,
+   0,
+   0
+  ]
+ },
+ "vidvrd ILSVRC2015_train_00256012 base": {
+  "strict": [
+   30,
+   12,
+   8,
+   9,
+   2,
+   4,
+   2
+  ],
+  "ceiling": [
+   30,
+   30,
+   30,
+   9,
+   9,
+   7,
+   7
+  ],
+  "missed": [
+   "right",
+   "right",
+   "already_used",
+   "wrong_times",
+   "right",
+   "right",
+   "already_used",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "other_word",
+   "already_used",
+   "already_used",
+   "wrong_times",
+   "other_word",
+   "right",
+   "right",
+   "other_word",
+   "already_used",
+   "wrong_times",
+   "other_word",
+   "right",
+   "right",
+   "other_word",
+   "other_word",
+   "wrong_times",
+   "wrong_times",
+   "already_used",
+   "wrong_times"
+  ],
+  "extra": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "wrong_times"
+  ],
+  "short_missed": [
+   "right",
+   "right",
+   "already_used",
+   "already_used",
+   "other_word",
+   "already_used",
+   "wrong_times",
+   "other_word",
+   "other_word"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 16,
+   "images_sent": 16,
+   "calls": 1
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   30,
+   12,
+   8,
+   9,
+   2,
+   4,
+   2
+  ]
+ },
+ "vidvrd ILSVRC2015_train_00256012 change_map": {
+  "strict": [
+   30,
+   11,
+   5,
+   9,
+   0,
+   1,
+   0
+  ],
+  "ceiling": [
+   30,
+   30,
+   30,
+   9,
+   9,
+   7,
+   7
+  ],
+  "missed": [
+   "right",
+   "other_word",
+   "right",
+   "right",
+   "wrong_times",
+   "other_word",
+   "already_used",
+   "already_used",
+   "wrong_times",
+   "wrong_times",
+   "other_word",
+   "other_word",
+   "wrong_times",
+   "other_word",
+   "other_word",
+   "other_word",
+   "right",
+   "right",
+   "other_word",
+   "wrong_times",
+   "other_word",
+   "other_word",
+   "already_used",
+   "already_used",
+   "other_word",
+   "other_word",
+   "wrong_times",
+   "wrong_times",
+   "already_used",
+   "wrong_times"
+  ],
+  "extra": [
+   "right",
+   "right",
+   "no_such_relation",
+   "right",
+   "right",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "wrong_times",
+   "other_word",
+   "wrong_times",
+   "other_word",
+   "other_word",
+   "wrong_times",
+   "other_word",
+   "other_word",
+   "other_word"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 16,
+   "images_sent": 16,
+   "calls": 1
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   30,
+   11,
+   7,
+   9,
+   1,
+   1,
+   0
+  ]
+ },
+ "vidvrd ILSVRC2015_train_00256012 double_check": {
+  "strict": [
+   30,
+   12,
+   8,
+   9,
+   2,
+   4,
+   2
+  ],
+  "ceiling": [
+   30,
+   30,
+   30,
+   9,
+   9,
+   7,
+   7
+  ],
+  "missed": [
+   "right",
+   "right",
+   "already_used",
+   "wrong_times",
+   "right",
+   "right",
+   "already_used",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "wrong_times",
+   "other_word",
+   "already_used",
+   "already_used",
+   "wrong_times",
+   "other_word",
+   "right",
+   "right",
+   "other_word",
+   "already_used",
+   "wrong_times",
+   "other_word",
+   "right",
+   "right",
+   "other_word",
+   "other_word",
+   "wrong_times",
+   "wrong_times",
+   "already_used",
+   "wrong_times"
+  ],
+  "extra": [
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "wrong_times",
+   "wrong_times"
+  ],
+  "short_missed": [
+   "right",
+   "right",
+   "already_used",
+   "already_used",
+   "other_word",
+   "already_used",
+   "wrong_times",
+   "other_word",
+   "other_word"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 16,
+   "images_sent": 21,
+   "calls": 2
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   30,
+   12,
+   8,
+   9,
+   2,
+   4,
+   2
+  ]
+ },
+ "vidvrd ILSVRC2015_train_00527009 base": {
+  "strict": [
+   5,
+   5,
+   0,
+   3,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   5,
+   5,
+   5,
+   3,
+   3,
+   3,
+   3
+  ],
+  "missed": [
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word"
+  ],
+  "extra": [
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "other_word",
+   "other_word",
+   "other_word"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 8,
+   "images_sent": 8,
+   "calls": 1
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   5,
+   5,
+   4,
+   3,
+   2,
+   0,
+   0
+  ]
+ },
+ "vidvrd ILSVRC2015_train_00527009 change_map": {
+  "strict": [
+   5,
+   0,
+   0,
+   3,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   5,
+   0,
+   0,
+   3,
+   0,
+   0,
+   0
+  ],
+  "missed": [
+   "never_seen",
+   "never_seen",
+   "never_seen",
+   "never_seen",
+   "never_seen"
+  ],
+  "extra": [],
+  "short_missed": [
+   "never_seen",
+   "never_seen",
+   "never_seen"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 8,
+   "images_sent": 8,
+   "calls": 1
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   5,
+   0,
+   0,
+   3,
+   0,
+   0,
+   0
+  ]
+ },
+ "vidvrd ILSVRC2015_train_00527009 double_check": {
+  "strict": [
+   5,
+   5,
+   0,
+   3,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   5,
+   5,
+   5,
+   3,
+   3,
+   3,
+   3
+  ],
+  "missed": [
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word"
+  ],
+  "extra": [
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "other_word",
+   "other_word",
+   "other_word"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 8,
+   "images_sent": 8,
+   "calls": 1
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   5,
+   5,
+   4,
+   3,
+   2,
+   0,
+   0
+  ]
+ },
+ "vidvrd ILSVRC2015_train_00661004 base": {
+  "strict": [
+   4,
+   5,
+   0,
+   4,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   4,
+   4,
+   0,
+   4,
+   0,
+   4,
+   0
+  ],
+  "missed": [
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word"
+  ],
+  "extra": [
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 24,
+   "images_sent": 24,
+   "calls": 2
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   4,
+   5,
+   2,
+   4,
+   2,
+   0,
+   0
+  ]
+ },
+ "vidvrd ILSVRC2015_train_00661004 change_map": {
+  "strict": [
+   4,
+   5,
+   0,
+   4,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   4,
+   4,
+   0,
+   4,
+   0,
+   4,
+   0
+  ],
+  "missed": [
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word"
+  ],
+  "extra": [
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 24,
+   "images_sent": 24,
+   "calls": 2
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   4,
+   5,
+   2,
+   4,
+   2,
+   0,
+   0
+  ]
+ },
+ "vidvrd ILSVRC2015_train_00661004 double_check": {
+  "strict": [
+   4,
+   5,
+   0,
+   4,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   4,
+   4,
+   0,
+   4,
+   0,
+   4,
+   0
+  ],
+  "missed": [
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word"
+  ],
+  "extra": [
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 24,
+   "images_sent": 24,
+   "calls": 2
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   4,
+   5,
+   2,
+   4,
+   2,
+   0,
+   0
+  ]
+ },
+ "vidvrd ILSVRC2015_train_00893000 base": {
+  "strict": [
+   14,
+   12,
+   0,
+   10,
+   0,
+   2,
+   0
+  ],
+  "ceiling": [
+   14,
+   14,
+   14,
+   10,
+   10,
+   10,
+   10
+  ],
+  "missed": [
+   "wrong_times",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word"
+  ],
+  "extra": [
+   "no_such_relation",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "wrong_times",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 8,
+   "images_sent": 8,
+   "calls": 1
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   14,
+   12,
+   5,
+   10,
+   5,
+   2,
+   1
+  ]
+ },
+ "vidvrd ILSVRC2015_train_00893000 change_map": {
+  "strict": [
+   14,
+   19,
+   0,
+   10,
+   0,
+   2,
+   0
+  ],
+  "ceiling": [
+   14,
+   14,
+   14,
+   10,
+   10,
+   8,
+   8
+  ],
+  "missed": [
+   "wrong_times",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word"
+  ],
+  "extra": [
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "wrong_times",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 8,
+   "images_sent": 8,
+   "calls": 1
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   14,
+   19,
+   5,
+   10,
+   5,
+   2,
+   0
+  ]
+ },
+ "vidvrd ILSVRC2015_train_00893000 double_check": {
+  "strict": [
+   14,
+   12,
+   0,
+   10,
+   0,
+   2,
+   0
+  ],
+  "ceiling": [
+   14,
+   14,
+   14,
+   10,
+   10,
+   10,
+   10
+  ],
+  "missed": [
+   "wrong_times",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word"
+  ],
+  "extra": [
+   "no_such_relation",
+   "wrong_times",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "wrong_times",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 8,
+   "images_sent": 14,
+   "calls": 2
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   14,
+   12,
+   5,
+   10,
+   5,
+   2,
+   1
+  ]
+ },
+ "vidvrd ILSVRC2015_train_00976000 base": {
+  "strict": [
+   12,
+   8,
+   0,
+   4,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   12,
+   10,
+   9,
+   4,
+   2,
+   2,
+   2
+  ],
+  "missed": [
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "never_seen",
+   "never_seen",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word"
+  ],
+  "extra": [
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "other_word",
+   "other_word",
+   "never_seen",
+   "never_seen"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 16,
+   "images_sent": 16,
+   "calls": 1
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   12,
+   8,
+   8,
+   4,
+   0,
+   0,
+   0
+  ]
+ },
+ "vidvrd ILSVRC2015_train_00976000 change_map": {
+  "strict": [
+   12,
+   10,
+   0,
+   4,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   12,
+   12,
+   12,
+   4,
+   4,
+   4,
+   4
+  ],
+  "missed": [
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word"
+  ],
+  "extra": [
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 16,
+   "images_sent": 16,
+   "calls": 1
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   12,
+   10,
+   6,
+   4,
+   1,
+   0,
+   0
+  ]
+ },
+ "vidvrd ILSVRC2015_train_00976000 double_check": {
+  "strict": [
+   12,
+   8,
+   0,
+   4,
+   0,
+   0,
+   0
+  ],
+  "ceiling": [
+   12,
+   10,
+   9,
+   4,
+   2,
+   2,
+   2
+  ],
+  "missed": [
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "never_seen",
+   "never_seen",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word"
+  ],
+  "extra": [
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "other_word",
+   "other_word",
+   "never_seen",
+   "never_seen"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 16,
+   "images_sent": 21,
+   "calls": 2
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   12,
+   8,
+   8,
+   4,
+   2,
+   0,
+   0
+  ]
+ },
+ "vidvrd ILSVRC2015_train_00994000 base": {
+  "strict": [
+   15,
+   11,
+   5,
+   8,
+   1,
+   1,
+   1
+  ],
+  "ceiling": [
+   15,
+   15,
+   15,
+   8,
+   8,
+   8,
+   8
+  ],
+  "missed": [
+   "right",
+   "right",
+   "other_word",
+   "wrong_times",
+   "wrong_times",
+   "other_word",
+   "wrong_times",
+   "other_word",
+   "right",
+   "other_word",
+   "right",
+   "other_word",
+   "wrong_times",
+   "right",
+   "other_word"
+  ],
+  "extra": [
+   "right",
+   "no_such_relation",
+   "right",
+   "wrong_times",
+   "no_such_relation",
+   "wrong_times",
+   "right",
+   "wrong_times",
+   "right",
+   "wrong_times",
+   "right"
+  ],
+  "short_missed": [
+   "other_word",
+   "wrong_times",
+   "other_word",
+   "wrong_times",
+   "other_word",
+   "right",
+   "other_word",
+   "other_word"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 16,
+   "images_sent": 16,
+   "calls": 1
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   15,
+   11,
+   5,
+   8,
+   1,
+   1,
+   1
+  ]
+ },
+ "vidvrd ILSVRC2015_train_00994000 change_map": {
+  "strict": [
+   15,
+   9,
+   5,
+   8,
+   1,
+   0,
+   0
+  ],
+  "ceiling": [
+   15,
+   13,
+   13,
+   8,
+   8,
+   7,
+   7
+  ],
+  "missed": [
+   "right",
+   "right",
+   "other_word",
+   "right",
+   "right",
+   "other_word",
+   "wrong_times",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "never_seen",
+   "right"
+  ],
+  "extra": [
+   "right",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "right",
+   "wrong_times",
+   "right"
+  ],
+  "short_missed": [
+   "other_word",
+   "right",
+   "other_word",
+   "wrong_times",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 16,
+   "images_sent": 16,
+   "calls": 1
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   15,
+   9,
+   6,
+   8,
+   1,
+   0,
+   0
+  ]
+ },
+ "vidvrd ILSVRC2015_train_00994000 double_check": {
+  "strict": [
+   15,
+   11,
+   6,
+   8,
+   1,
+   1,
+   1
+  ],
+  "ceiling": [
+   15,
+   15,
+   15,
+   8,
+   8,
+   8,
+   8
+  ],
+  "missed": [
+   "right",
+   "right",
+   "other_word",
+   "wrong_times",
+   "right",
+   "other_word",
+   "wrong_times",
+   "other_word",
+   "right",
+   "other_word",
+   "right",
+   "other_word",
+   "wrong_times",
+   "right",
+   "other_word"
+  ],
+  "extra": [
+   "right",
+   "no_such_relation",
+   "right",
+   "right",
+   "no_such_relation",
+   "wrong_times",
+   "right",
+   "wrong_times",
+   "right",
+   "wrong_times",
+   "right"
+  ],
+  "short_missed": [
+   "other_word",
+   "wrong_times",
+   "other_word",
+   "wrong_times",
+   "other_word",
+   "right",
+   "other_word",
+   "other_word"
+  ],
+  "check": [
+   1,
+   3
+  ],
+  "cost": {
+   "frames": 16,
+   "images_sent": 24,
+   "calls": 2
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   15,
+   11,
+   7,
+   8,
+   2,
+   1,
+   1
+  ]
+ },
+ "vidvrd ILSVRC2015_val_00142000 base": {
+  "strict": [
+   23,
+   12,
+   2,
+   3,
+   1,
+   1,
+   0
+  ],
+  "ceiling": [
+   23,
+   23,
+   23,
+   3,
+   3,
+   2,
+   2
+  ],
+  "missed": [
+   "not_reported",
+   "other_word",
+   "right",
+   "other_word",
+   "right",
+   "other_word",
+   "not_reported",
+   "not_reported",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word"
+  ],
+  "extra": [
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "not_reported",
+   "right",
+   "other_word"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 8,
+   "images_sent": 8,
+   "calls": 1
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   23,
+   12,
+   5,
+   3,
+   0,
+   1,
+   0
+  ]
+ },
+ "vidvrd ILSVRC2015_val_00142000 change_map": {
+  "strict": [
+   23,
+   12,
+   2,
+   3,
+   1,
+   1,
+   0
+  ],
+  "ceiling": [
+   23,
+   23,
+   23,
+   3,
+   3,
+   3,
+   3
+  ],
+  "missed": [
+   "not_reported",
+   "other_word",
+   "right",
+   "other_word",
+   "right",
+   "other_word",
+   "not_reported",
+   "not_reported",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word"
+  ],
+  "extra": [
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "not_reported",
+   "right",
+   "other_word"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 8,
+   "images_sent": 8,
+   "calls": 1
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   23,
+   12,
+   5,
+   3,
+   0,
+   1,
+   0
+  ]
+ },
+ "vidvrd ILSVRC2015_val_00142000 double_check": {
+  "strict": [
+   23,
+   12,
+   2,
+   3,
+   1,
+   1,
+   0
+  ],
+  "ceiling": [
+   23,
+   23,
+   23,
+   3,
+   3,
+   2,
+   2
+  ],
+  "missed": [
+   "not_reported",
+   "other_word",
+   "right",
+   "other_word",
+   "right",
+   "other_word",
+   "not_reported",
+   "not_reported",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word",
+   "other_word"
+  ],
+  "extra": [
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "right",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation",
+   "no_such_relation"
+  ],
+  "short_missed": [
+   "not_reported",
+   "right",
+   "other_word"
+  ],
+  "check": [
+   0,
+   0
+  ],
+  "cost": {
+   "frames": 8,
+   "images_sent": 11,
+   "calls": 2
+  },
+  "off_list": 0,
+  "bad_json": 0,
+  "skipped_frames": 0,
+  "lenient": [
+   23,
+   12,
+   5,
+   3,
+   0,
+   1,
+   0
+  ]
+ }
+}
