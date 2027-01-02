@@ -12,19 +12,19 @@ from pathlib import Path
 
 import numpy as np
 
-from . import data, score
+from . import data, models, score
 from .run import difference
 
 EARLIER = [   # name, branch, folder
     ("Aditi's agent, train run", "main", "output/pvsg_train_pure_react_hydrogen_low"),
-    ("Aditi's agent, ref", "outs", "output/dev/ref"),
-    ("Aditi's agent, ref2", "outs", "output/dev/ref2"),
-    ("Version 2 base", "outs", "output/dev/base"),
-    ("Version 2, s1_static", "outs", "output/dev/s1_static"),
-    ("Version 2, s2_spatial3", "outs", "output/dev/s2_spatial3"),
-    ("Version 2, s4_focus2", "outs", "output/dev/s4_focus2"),
-    ("Version 5 base", "outs", "output/dev5/base"),
-    ("Version 7 (change map)", "hv5", "results/v7_pilot40/videos"),
+    ("Aditi's agent, ref", "aditi/outputs", "output/dev/ref"),
+    ("Aditi's agent, ref2", "aditi/outputs", "output/dev/ref2"),
+    ("Version 2 base", "aditi/outputs", "output/dev/base"),
+    ("Version 2, s1_static", "aditi/outputs", "output/dev/s1_static"),
+    ("Version 2, s2_spatial3", "aditi/outputs", "output/dev/s2_spatial3"),
+    ("Version 2, s4_focus2", "aditi/outputs", "output/dev/s4_focus2"),
+    ("Version 5 base", "aditi/outputs", "output/dev5/base"),
+    ("Version 7 (change map)", "claude/harness-v5", "results/v7_pilot40/videos"),
 ]
 LIMITS = (0.1, 0.3, 0.5)
 
@@ -32,7 +32,7 @@ LIMITS = (0.1, 0.3, 0.5)
 def git(repo, *args):
     r = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True)
     if r.returncode:
-        raise SystemExit(f"git {' '.join(args[:2])} failed in {repo}: {r.stderr.strip()[:300]}\nTry: git -C {repo} fetch origin")
+        raise SystemExit(f"git {' '.join(args[:2])} failed in {repo}: {r.stderr.strip()[:300]}\nTry: git -C {repo} fetch origin \"+refs/heads/*:refs/remotes/origin/*\"")
     return r.stdout
 
 
@@ -130,11 +130,17 @@ def main():
     last = None
     for folder in a.ours:
         for method in ("base", "double_check", "change_map"):
-            got = {}
+            got, bad = {}, 0
             for i in recs:
                 f = Path(folder) / method / "pvsg" / f"{i}.json"
                 if f.is_file():
-                    got[i] = numbers(json.loads(f.read_text())["graph"], recs[i], vocab, judge)
+                    r = json.loads(f.read_text())
+                    if models.damaged(r):
+                        bad += 1
+                    else:
+                        got[i] = numbers(r["graph"], recs[i], vocab, judge)
+            if bad:
+                print(f"{folder} {method}: {bad} videos left out, Gemini did not answer there. Finish the run first (same command again).")
             if got:
                 name = f"Ours: {method}" + (", guide" if "_guide" in folder else "")
                 versions[name] = got

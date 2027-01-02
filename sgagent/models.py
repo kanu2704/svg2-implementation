@@ -21,6 +21,20 @@ class CallFailed(Exception):
     pass
 
 
+class QuotaReached(CallFailed):
+    """The account's allowance is used up: stop, and go on later."""
+
+
+def is_notice(text):
+    """agy sends its own errors as an ordinary reply that starts with a warning sign. That is never the model's answer."""
+    return (text or "").lstrip().startswith("\u26a0")
+
+
+def damaged(result):
+    """True if an agy error was stored as an answer in this result (by earlier code)."""
+    return any(not e.get("blocked") and (is_notice(e["reply"]) or is_notice(e.get("repair_reply"))) for e in result["log"])
+
+
 BLOCKED = "blocked by content safety filters"       # what agy answers when the provider refuses a request
 
 
@@ -112,6 +126,7 @@ class Cached:
         self.model, self.folder, self.tries = model, Path(folder), tries
         self.settings, self.blind = model.settings, isinstance(model, Sim)      # blind: needs no pictures
         self.locks, self.guard = {}, threading.Lock()
+        self.quota = None                            # the message, once the allowance is used up
 
     def ask(self, system, user, images, info=None):
         h = hashlib.sha256(json.dumps([self.settings, system, user], sort_keys=True).encode())
@@ -125,8 +140,12 @@ class Cached:
             lock = self.locks.setdefault(key, threading.Lock())
         with lock:
             if path.is_file():
-                return {**json.loads(path.read_text()), "cached": True, "call": key[:16]}
+                old = json.loads(path.read_text())
+                if not is_notice(old["text"]):       # earlier code stored such notices: ask again
+                    return {**old, "cached": True, "call": key[:16]}
             for n in range(self.tries):
+                if self.quota:
+                    raise QuotaReached(self.quota)
                 t0 = time.time()
                 try:
                     r = self.model.ask(system, user, images, info)
@@ -134,10 +153,15 @@ class Cached:
                         if n == 0:
                             continue
                         return {**r, "blocked": True, "seconds": round(time.time() - t0, 1), "cached": False, "call": key[:16]}
+                    if is_notice(r["text"]):
+                        raise CallFailed(r["text"].strip())
                     if not r["text"].strip():
                         raise CallFailed("empty reply")
                     break
                 except Exception as e:
+                    if "quota reached" in str(e).lower():
+                        self.quota = str(e)[:300]
+                        raise QuotaReached(self.quota) from e
                     final = n + 1 == self.tries or any(c in str(e) for c in ("HTTP 400", "HTTP 401", "HTTP 403", "HTTP 404"))
                     print(f"  call failed ({type(e).__name__}: {str(e)[:200]})" + ("" if final else ", trying again"), flush=True)
                     if final:

@@ -28,7 +28,9 @@ def fingerprint():
 def one(record, method, model, vocab, args, out):
     path = out / method / record["dataset"] / f"{data.file_id(record['id'])}.json"
     if path.is_file():
-        return json.loads(path.read_text())
+        r = json.loads(path.read_text())
+        if not models.damaged(r):
+            return r                                 # else: an agy error was stored as an answer by earlier code, so redo it
     vp = data.video_path(args.data, record)
     video = frames.Video(vp) if vp.is_file() or not args.model.startswith("sim") else None
     r = agent.run(record, video, model, method, vocab, args.guide == "on")
@@ -164,6 +166,8 @@ def main(argv=None):
             key = (rec["dataset"], rec["id"], m)
             try:
                 results[key] = one(rec, m, model, vocabs[rec["dataset"]], args, out)
+            except models.QuotaReached:
+                return
             except Exception as e:
                 failed[key] = f"{type(e).__name__}: {str(e)[:200]}"
                 print(f"  FAILED {' '.join(key)}: {failed[key]}", flush=True)
@@ -172,6 +176,11 @@ def main(argv=None):
     try:
         with ThreadPoolExecutor(args.workers) as ex:
             list(ex.map(video_job, records.values()))
+        if model.quota:                              # no report: half-read videos would give wrong scores
+            whole = sum(all((d, i, m) in results for m in methods) for d, i in records)
+            print(f"\nSTOPPED, no scores yet: {model.quota}\n{whole} of {len(records)} videos are finished and saved. "
+                  "Run the same command again after the reset; it goes on from here.")
+            return 2
         table = analyse(results, records, vocabs, None, out)
         if args.judge:
             try:

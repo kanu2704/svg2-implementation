@@ -170,6 +170,56 @@ def test_guide_and_blocked_calls(tmp_path):
     assert reply == {} and entry["blocked"] and c.n == 2 and not list(tmp_path.rglob("*.json"))
 
 
+def test_quota_notice_is_never_an_answer(tmp_path):
+    note, good = "\u26a0 Individual quota reached. Resets in 2h8m28s.", '{"frames": []}'
+
+    class Model:
+        settings, n, text = {"model": "fake"}, 0, good
+
+        def ask(self, *a):
+            self.n += 1
+            return {"text": self.text, "usage": {}}
+    m = Model()
+    models.Cached(m, tmp_path).ask("s", "u", ["i"])
+    stored = next(tmp_path.rglob("*.json"))
+    stored.write_text(json.dumps({"text": note}))                      # what earlier code stored
+    m.text, c = note, models.Cached(m, tmp_path)
+    for u in ("u", "other"):
+        with pytest.raises(models.QuotaReached):
+            c.ask("s", u, ["i"])
+    assert m.n == 2 and len(list(tmp_path.rglob("*.json"))) == 1       # asked once, then stopped; nothing new stored
+    m.text = good
+    assert models.Cached(m, tmp_path).ask("s", "u", ["i"])["text"] == good and json.loads(stored.read_text())["text"] == good
+
+
+def test_run_stops_on_quota_and_redoes_damaged_videos(tmp_path, monkeypatch, capsys):
+    from sgagent import run
+    if not (Path("data/sgagent/pvsg/pvsg.json")).is_file():
+        pytest.skip("videos not downloaded")
+    args = ["--model", "sim", "--datasets", "pvsg", "--limit", "3", "--methods", "base", "--workers", "1", "--out", str(tmp_path)]
+    assert run.main(args) == 0
+    files = sorted(tmp_path.rglob("base/pvsg/*.json"))
+    whole = [f.read_text() for f in files]
+    d = json.loads(whole[1])
+    d["log"][0]["reply"] = "\u26a0 Individual quota reached."
+    files[1].write_text(json.dumps(d))
+    real = models.make
+
+    def spent(*a, **k):
+        m = real(*a, **k)
+
+        def ask(*x):
+            m.quota = "Individual quota reached"
+            raise models.QuotaReached(m.quota)
+        m.ask = ask
+        return m
+    monkeypatch.setattr(models, "make", spent)
+    assert run.main(args) == 2 and "2 of 3 videos are finished" in capsys.readouterr().out
+    monkeypatch.setattr(models, "make", real)
+    assert run.main(args) == 0
+    assert json.loads(files[1].read_text())["graph"] == json.loads(whole[1])["graph"] and "quota" not in files[1].read_text()
+
+
 @pytest.mark.skipif(not (ADITI / "evaluate_scenegraph.py").is_file(), reason="Aditi's repo not found")
 def test_same_scores_as_aditis_evaluator(tmp_path):
     class Fake:                                       # a judge that calls "ball" and "toy" synonyms, all else a mismatch
