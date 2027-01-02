@@ -48,6 +48,19 @@ python -m sgagent.ping --model Qwen/Qwen3.8-27B
 ```bash
 python -m sgagent.run --stage 1 --model Qwen/Qwen3.8-27B --judge agy/gemini-helium-low
 ```
+Or hosted by Hugging Face (needs a token with "inference providers" permission; `:deepinfra` fixes the host, so every call runs on the same copy of the model):
+```bash
+export QWEN_BASE_URL=https://router.huggingface.co/v1
+```
+```bash
+read -s QWEN_API_KEY && export QWEN_API_KEY
+```
+```bash
+python -m sgagent.ping --model Qwen/Qwen3.8-27B:deepinfra
+```
+```bash
+python -m sgagent.run --stage 1 --model Qwen/Qwen3.8-27B:deepinfra --judge agy/gemini-helium-low
+```
 Your own GPU server for it:
 ```bash
 vllm serve Qwen/Qwen3.8-27B --max-model-len 65536 --limit-mm-per-prompt '{"image": 16}'
