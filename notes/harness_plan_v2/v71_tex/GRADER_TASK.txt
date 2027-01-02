@@ -1,0 +1,16 @@
+AGENT'S PROPOSED NEXT MOVE
+{proposal}
+
+CHANGE MAP
+{change_map}
+
+NOTEBOOK
+{notebook}
+
+BUDGET
+{budget}
+
+The images below are frames the agent has already seen, near the proposed windows:
+{labels}
+
+Reply with the JSON object only.

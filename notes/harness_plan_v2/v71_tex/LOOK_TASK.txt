@@ -1,0 +1,3 @@
+This is LOOK {n}: the frames below come from the windows you chose:
+{windows}
+Report every frame as described, answer each window's question through the frames you report, then decide your next move.

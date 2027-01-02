@@ -1,0 +1,4 @@
+Your last reply was not one valid JSON object. Return the SAME content as one valid JSON object with the keys new_entities, frames, accept and next, and nothing else.
+
+Your last reply:
+{raw}

@@ -1,0 +1,4 @@
+This is LOOK 1 (overview): the frames below are spread evenly over the whole video, both ends included.
+1. Register every person, animal, object and surface that takes part in a relation (new_entities, IDs E1, E2, ...).
+2. Report every frame as described (visible entities, states, actions, unclear).
+3. Decide your next move.

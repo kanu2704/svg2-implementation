@@ -1,0 +1,19 @@
+<TASK: look 1 or look n text>
+
+<REFERENCE WORDS: categories and predicates>
+
+CHANGE MAP
+<LABELLED CHANGE MAP>
+
+NOTEBOOK
+<NOTEBOOK>
+
+BUDGET
+<BUDGET>
+
+The images follow in this order:
+Image 1: t = 0.0 s
+Image 2: t = 6.0 s
+...
+
+Reply with the JSON object only.
