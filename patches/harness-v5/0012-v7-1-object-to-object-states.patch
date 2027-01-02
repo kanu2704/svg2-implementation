@@ -1,0 +1,52 @@
+From 970ced7743c46b39efed41f3d517c5d4575c33c1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 10:53:14 +0000
+Subject: [PATCH] Version 7.1: ask for object-to-object states (sofa on floor,
+ cup on table) in every frame and register large objects in look 1
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01GQkCkULPPonDdWifCrN2xy
+---
+ tests/test_v71.py       | 1 +
+ videoseek/v7/prompts.py | 5 +++--
+ 2 files changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/tests/test_v71.py b/tests/test_v71.py
+index b42e66b..d88ecc0 100644
+--- a/tests/test_v71.py
++++ b/tests/test_v71.py
+@@ -113,6 +113,7 @@ def main():
+     a, traj = run(video, fake)
+     assert fake.calls == ["v7_overview", "v7_grader", "v7_look", "v7_grader"], fake.calls
+     assert "SPLIT-CHECK" in fake.systems[0] and "GRADER" in fake.systems[1], "v7.1 prompts"
++    assert "between OBJECTS" in fake.systems[0] and "object to object" in fake.systems[0], "object-to-object states asked for"
+     assert "UNEXPLAINED" in fake.prompts[0] and "summary:" in fake.prompts[0], "labelled change map in the look prompt"
+     looks = a.harness_log["v7"]["looks"]
+     used = looks[1]["frame_times"]
+diff --git a/videoseek/v7/prompts.py b/videoseek/v7/prompts.py
+index 4d168fe..3f04792 100644
+--- a/videoseek/v7/prompts.py
++++ b/videoseek/v7/prompts.py
+@@ -80,6 +80,7 @@ You build a temporal scene graph: every relation (subject, predicate, object) th
+ 
+ [2] RELATIONS
+ - STATES: long, constant spatial relations: on, in, next to, in front of, beside, over, sitting on, standing on, lying on, hanging from, wearing.
++  States are also between OBJECTS, with no person in them: sofa on floor, cup on table, picture on wall, bag next to chair, lamp beside bed. List these too.
+ - ACTIONS: things someone does: holding, touching, opening, closing, picking, caressing, ... Often short (1-4 s) and repeated, sometimes long (holding, brushing).
+ 
+ [3] WHAT YOU GET EACH CALL
+@@ -100,9 +101,9 @@ Pacing: a busy video (many open items and peaks) spends early; a sparse one keep
+ Unused budget is wasted: before answering, make sure no FLANKING or strong UNEXPLAINED peak is left that could hide a relation.
+ 
+ [5] HOW TO REPORT THE FRAMES (the most important part)
+-- For EVERY frame, give its time t exactly as labelled, the entity IDs visible in it, and EVERY state and action you can see in that frame, not only the ones you were asked about. Anything not listed in a frame counts as NOT happening in that frame when both entities are visible.
++- For EVERY frame, give its time t exactly as labelled, the entity IDs visible in it, and EVERY state (person to object AND object to object) and action you can see in that frame, not only the ones you were asked about. Anything not listed in a frame counts as NOT happening in that frame when both entities are visible.
+ - If a relation cannot be judged in a frame (hidden, blurry, out of view), list it under "unclear" for that frame.
+-- Use entity IDs (E1, E2, ...) in triplets. Register every person, animal, object and surface that takes part in a relation, including floors, tables, sofas and walls. New entities go in "new_entities" with a category and a short description of their looks.
++- Use entity IDs (E1, E2, ...) in triplets. Register every person, animal, object and surface that takes part in a relation, including floors, tables, sofas and walls. In look 1, also register the large objects and surfaces in the scene (furniture, floor, walls, vehicles) and report how they stand to each other. New entities go in "new_entities" with a category and a short description of their looks.
+ - Use lowercase words. Prefer the reference categories and predicates when they fit. Put the one acting, or the thing resting, first: ["E1","holding","E3"], ["E3","on","E4"].
+ - Do not guess beyond what the frames show.
+ 
+-- 
+2.43.0
+

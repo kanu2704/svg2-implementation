@@ -130,6 +130,8 @@ On your Mac, in your clone of Aditi's repo:
     git log --oneline -1            # must show 25f9a46 Version 7 pilot results: 40 dev80 videos ...
     curl -fsSL -o /tmp/0011.patch "https://raw.githubusercontent.com/kanu2704/svg2-implementation/claude/traser-implementation-guide-xlshit/patches/harness-v5/0011-v7-1-labelled-peaks-timestamps-grader.patch"
     git am /tmp/0011.patch
+    curl -fsSL -o /tmp/0012.patch "https://raw.githubusercontent.com/kanu2704/svg2-implementation/claude/traser-implementation-guide-xlshit/patches/harness-v5/0012-v7-1-object-to-object-states.patch"
+    git am /tmp/0012.patch          # 0012: V7.1 also asks for object-to-object states
     git push
 
 Then Aditi runs (results go straight to GitHub):
