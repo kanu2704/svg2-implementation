@@ -85,6 +85,13 @@ python -m sgagent.compare runs/sgagent/agy_gemini-4-hydrogen-low/stage1 runs/sga
 ```
 In the paper: say that the guide exists, and give it to every method that is compared.
 
+## All versions on the 80 PVSG tuning videos
+
+```bash
+python -m sgagent.versions --aditi_repo ../scenegraphgeneration-reactframework --ours runs/sgagent/agy_gemini-4-hydrogen-low/stage2
+```
+Strict and lenient F1, precision, recall at three time limits, short actions, actions, states, objects, for every earlier version and ours. No model calls.
+
 ## Good to know
 
 - **No test video can be reached:** `splits.json` holds tuning videos only. VidOR and VidVRD are the 40 + 40 of Aditi's `build_splits.py` (seed 0). The PVSG Stage 1 videos leave out the 40 used to design version 7.
