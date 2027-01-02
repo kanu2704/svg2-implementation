@@ -76,6 +76,15 @@ Stop and restart at any time: finished videos and calls are kept. After changing
 - `<method>/<dataset>/<video>.md`: one readable page per video: frames, entities, the ✓✗? timeline before and after the check, every true relation with its reason.
 - `<method>/<dataset>/<video>.json`: everything, with every prompt and raw reply.
 
+## Labelling guide and comparing two runs
+
+`--guide on` (default) adds a few lines on how each dataset is labelled (`prompts.GUIDE`), measured on training videos outside our tuning videos; `--guide off` is the first Stage 1 run.
+Results go to a folder ending in `_guide`, so the two never mix. Compare them video by video:
+```bash
+python -m sgagent.compare runs/sgagent/agy_gemini-4-hydrogen-low/stage1 runs/sgagent/agy_gemini-4-hydrogen-low_guide/stage1
+```
+In the paper: say that the guide exists, and give it to every method that is compared.
+
 ## Good to know
 
 - **No test video can be reached:** `splits.json` holds tuning videos only. VidOR and VidVRD are the 40 + 40 of Aditi's `build_splits.py` (seed 0). The PVSG Stage 1 videos leave out the 40 used to design version 7.

@@ -21,6 +21,9 @@ class CallFailed(Exception):
     pass
 
 
+BLOCKED = "blocked by content safety filters"       # what agy answers when the provider refuses a request
+
+
 class Agy:
     def __init__(self, name, aditi_repo):
         if not (Path(aditi_repo) / "cli_backend.py").is_file():
@@ -127,6 +130,10 @@ class Cached:
                 t0 = time.time()
                 try:
                     r = self.model.ask(system, user, images, info)
+                    if BLOCKED in r["text"][:200]:       # tried twice, never stored; the frames stay unread and are reported
+                        if n == 0:
+                            continue
+                        return {**r, "blocked": True, "seconds": round(time.time() - t0, 1), "cached": False, "call": key[:16]}
                     if not r["text"].strip():
                         raise CallFailed("empty reply")
                     break

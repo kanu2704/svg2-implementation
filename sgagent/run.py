@@ -31,7 +31,7 @@ def one(record, method, model, vocab, args, out):
         return json.loads(path.read_text())
     vp = data.video_path(args.data, record)
     video = frames.Video(vp) if vp.is_file() or not args.model.startswith("sim") else None
-    r = agent.run(record, video, model, method, vocab)
+    r = agent.run(record, video, model, method, vocab, args.guide == "on")
     r["code"] = args.code
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
@@ -55,7 +55,8 @@ def analyse(results, records, vocabs, judge, out):
         t = {"strict": score.counts(gt, pred, pairs), "ceiling": score.counts(gt, best, score.match(gt, best)), "missed": missed, "extra": extra,
              "short_missed": [m for m, g in zip(missed, gt) if g[4]], "check": explain.check_quality(r, rec), "cost": r["cost"],
              "off_list": sum("not in the word list" in p["what"] for p in r["notebook"]["problems"]),
-             "bad_json": sum(not (e["parsed"] or e.get("repaired")) for e in r["log"]),
+             "bad_json": sum(not (e["parsed"] or e.get("repaired") or e.get("blocked")) for e in r["log"]),
+             "blocked": sum(bool(e.get("blocked")) for e in r["log"]),
              "skipped_frames": sum(x is None for x in r["notebook"]["visible"].values())}
         if judge:
             t["lenient"] = score.counts(gt, pred, score.match(gt, pred, judge(gt, pred) if gt and pred else {}))
@@ -73,7 +74,7 @@ def difference(a, b, key):
 
 
 def report(table, methods, datasets, failed, args, notes=()):
-    out = [f"# Stage {args.stage}: {args.model}", "", f"Code {args.code['commit']}{' + uncommitted changes' if args.code['changed_files'] else ''}. "
+    out = [f"# Stage {args.stage}: {args.model}, labelling guide {args.guide}", "", f"Code {args.code['commit']}{' + uncommitted changes' if args.code['changed_files'] else ''}. "
            "Tuning videos only. F1 at tIoU 0.5; each dataset is scored with its own word lists. "
            "The range in brackets is a 95% range over videos; if it includes 0, the difference may be chance.", ""]
     for n in notes:
@@ -115,7 +116,7 @@ def report(table, methods, datasets, failed, args, notes=()):
         if "double_check" in methods:
             g, b = np.sum(get("double_check", "check"), 0)
             out.append(f"Double-check: of the marks it put in doubt (\"?\") that the labels can judge, {g} were really wrong and {b} were right.")
-        out += ["Model replies: " + "; ".join(f"{m}: {sum(get(m, 'bad_json'))} unreadable, {sum(get(m, 'skipped_frames'))} frames skipped, {sum(get(m, 'off_list'))} words not in the list" for m in methods), ""]
+        out += ["Model replies: " + "; ".join(f"{m}: {sum(get(m, 'bad_json'))} unreadable, {sum(get(m, 'blocked'))} blocked by the provider's safety filter, {sum(get(m, 'skipped_frames'))} frames skipped, {sum(get(m, 'off_list'))} words not in the list" for m in methods), ""]
     return "\n".join(out)
 
 
@@ -129,6 +130,7 @@ def main(argv=None):
     ap.add_argument("--workers", type=int, default=2, help="videos at the same time")
     ap.add_argument("--judge", help="word judge for the lenient score, e.g. agy/gemini-helium-low")
     ap.add_argument("--thinking", choices=["off", "low", "medium", "xhigh"], default="low", help="Qwen only")
+    ap.add_argument("--guide", choices=["on", "off"], default="on", help="tell the model how the dataset is labelled (prompts.GUIDE)")
     ap.add_argument("--data", default="data/sgagent", help="made by python -m sgagent.prepare")
     ap.add_argument("--out", default="runs/sgagent")
     ap.add_argument("--aditi_repo", default="../scenegraphgeneration-reactframework", help="for agy and the judge")
@@ -150,6 +152,7 @@ def main(argv=None):
         if gone:
             raise SystemExit(f"{len(gone)} videos are missing (first: {gone[0]}). Run: python -m sgagent.prepare --stage {args.stage}")
     safe = re.sub(r"[^\w.-]+", "_", args.model) + (f"_thinking-{args.thinking}" if "/" in args.model and not args.model.startswith("agy/") else "")
+    safe += "_guide" if args.guide == "on" else ""
     out, cache = Path(args.out) / safe / f"stage{args.stage}", Path(args.out) / "cache"
     model = models.make(args.model, cache, args.aditi_repo, args.thinking)
     judge_model = None

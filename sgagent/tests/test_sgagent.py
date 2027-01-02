@@ -153,6 +153,23 @@ def test_cache_shares_the_first_reading(tmp_path):
         M.time.sleep = real
 
 
+def test_guide_and_blocked_calls(tmp_path):
+    from sgagent import prompts
+    for d, v in V.items():
+        a, b = prompts.look_system(v), prompts.look_system(v, True)
+        assert prompts.GUIDE[d] in b and prompts.GUIDE[d] not in a and b.replace(prompts.GUIDE[d] + "\n\n", "") == a
+
+    class Refuses:
+        settings, n = {"model": "fake"}, 0
+
+        def ask(self, *a):
+            self.n += 1
+            return {"text": "The response was blocked by content safety filters.", "usage": {}}
+    c, log = Refuses(), []
+    reply, entry = agent.ask(models.Cached(c, tmp_path), "s", "u", ["i"], {"kind": "look", "times": [1]}, log)
+    assert reply == {} and entry["blocked"] and c.n == 2 and not list(tmp_path.rglob("*.json"))
+
+
 @pytest.mark.skipif(not (ADITI / "evaluate_scenegraph.py").is_file(), reason="Aditi's repo not found")
 def test_same_scores_as_aditis_evaluator(tmp_path):
     class Fake:                                       # a judge that calls "ball" and "toy" synonyms, all else a mismatch

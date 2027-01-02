@@ -30,6 +30,10 @@ def parse(text):
 def ask(model, system, user, images, info, log):
     """One call, one repair call if the reply is not JSON. Everything sent and received goes into the log."""
     r = model.ask(system, user, images, info)
+    if r.get("blocked"):                            # the provider refused these pictures: nothing to read or repair
+        log.append({"kind": info["kind"], "times": info["times"], "prompt": user, "reply": r["text"], "images": len(info["times"]), "usage": r.get("usage"),
+                    "parsed": False, "blocked": True})
+        return {}, log[-1]
     reply = parse(r["text"])
     entry = {"kind": info["kind"], "times": info["times"], "prompt": user, "reply": r["text"], "images": len(info["times"]),
              **{k: r.get(k) for k in ("usage", "seconds", "cached", "call", "finish")}, "parsed": reply is not None}
@@ -47,7 +51,7 @@ def chunks(xs, n=F.FRAMES_PER_LOOK):
     return [xs[len(xs) * i // k:len(xs) * (i + 1) // k] for i in range(k)]
 
 
-def run(record, video, model, method, vocab):
+def run(record, video, model, method, vocab, guide=False):
     """video: frames.Video, or None with the sim model (no pictures needed). Returns the result to save."""
     assert method in METHODS, method
     duration = video.duration if video else record["duration"]
@@ -67,7 +71,7 @@ def run(record, video, model, method, vocab):
 
     for i, ts in enumerate(parts, 1):
         info = {"kind": "look", "part": i, "times": ts, "record": record}
-        reply, entry = ask(model, P.look_system(vocab), P.look_user(i, len(parts), ts, nb.text()),
+        reply, entry = ask(model, P.look_system(vocab, guide), P.look_user(i, len(parts), ts, nb.text()),
                            [shots[t] for t in ts if t in shots], info, log)
         entry["frames_reported"] = nb.add_look(reply, ts)
     first = nb.timeline()
@@ -93,7 +97,7 @@ def run(record, video, model, method, vocab):
 
     return {
         "dataset": record["dataset"], "id": record["id"], "method": method, "model": model.settings, "duration": duration,
-        "frames": times, "change_peaks": peaks, "graph": nb.graph(),
+        "guide": guide, "frames": times, "change_peaks": peaks, "graph": nb.graph(),
         "cost": {"frames": len(times), "images_sent": sum(e["images"] for e in log), "calls": len(log) + sum("repair_reply" in e for e in log)},
         "notebook": {"entities": nb.entities, "visible": {str(t): None if v is None else sorted(v) for t, v in sorted(nb.visible.items())},
                      "timeline_first": first, "timeline": nb.timeline(),
