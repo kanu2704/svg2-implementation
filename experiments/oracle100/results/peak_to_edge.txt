@@ -1,0 +1,32 @@
+clip                      short 1-4 s  recall  41.6%  random  23.9%  gain +17.7 [+12.6,+22.5]  precision 43%  peaks/video 10.7  edges 791
+      vidor          recall 38%  random 27%  edges 210
+      epic_kitchen   recall 41%  random 22%  edges 449
+      ego4d          recall 49%  random 25%  edges 132
+clip                      all actions  recall  40.1%  random  23.5%  gain +16.5 [+13.0,+19.7]  precision 43%  peaks/video 10.7  edges 1886
+flow                      short 1-4 s  recall  48.9%  random  30.3%  gain +18.6 [+14.0,+22.9]  precision 42%  peaks/video 13.6  edges 791
+      vidor          recall 35%  random 28%  edges 210
+      epic_kitchen   recall 56%  random 31%  edges 449
+      ego4d          recall 48%  random 31%  edges 132
+flow                      all actions  recall  48.5%  random  29.8%  gain +18.8 [+15.4,+21.8]  precision 42%  peaks/video 13.6  edges 1886
+pixel                     short 1-4 s  recall  37.7%  random  22.9%  gain +14.8 [+8.7,+19.7]  precision 44%  peaks/video 10.3  edges 791
+      vidor          recall 27%  random 21%  edges 210
+      epic_kitchen   recall 44%  random 24%  edges 449
+      ego4d          recall 33%  random 23%  edges 132
+pixel                     all actions  recall  38.0%  random  22.9%  gain +15.1 [+11.3,+18.5]  precision 44%  peaks/video 10.3  edges 1886
+
+Same number of peaks for every signal (fewest of the three, per video):
+clip matched              short 1-4 s  recall  37.0%  random  20.9%  gain +16.1 [+10.9,+20.9]  precision 45%  peaks/video 9.3  edges 791
+      vidor          recall 29%  random 20%  edges 210
+      epic_kitchen   recall 40%  random 21%  edges 449
+      ego4d          recall 41%  random 23%  edges 132
+clip matched              all actions  recall  36.0%  random  20.7%  gain +15.3 [+11.8,+18.4]  precision 45%  peaks/video 9.3  edges 1886
+flow matched              short 1-4 s  recall  35.5%  random  21.2%  gain +14.4 [+9.8,+18.5]  precision 44%  peaks/video 9.3  edges 791
+      vidor          recall 25%  random 19%  edges 210
+      epic_kitchen   recall 40%  random 21%  edges 449
+      ego4d          recall 37%  random 23%  edges 132
+flow matched              all actions  recall  34.4%  random  20.5%  gain +13.9 [+10.6,+16.9]  precision 44%  peaks/video 9.3  edges 1886
+pixel matched             short 1-4 s  recall  34.0%  random  20.5%  gain +13.5 [+7.7,+18.6]  precision 44%  peaks/video 9.3  edges 791
+      vidor          recall 22%  random 19%  edges 210
+      epic_kitchen   recall 40%  random 20%  edges 449
+      ego4d          recall 33%  random 23%  edges 132
+pixel matched             all actions  recall  34.6%  random  20.3%  gain +14.3 [+10.4,+17.5]  precision 44%  peaks/video 9.3  edges 1886
