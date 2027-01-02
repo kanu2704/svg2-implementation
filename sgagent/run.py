@@ -140,8 +140,11 @@ def main(argv=None):
 
     vocabs, records = {d: data.Vocab(d) for d in datasets}, {}
     for d in datasets:
-        for r in data.load(d, args.data, args.stage)[:args.limit]:
-            records[d, r["id"]] = r
+        try:
+            rows = data.load(d, args.data, args.stage)[:args.limit]
+        except FileNotFoundError as e:
+            raise SystemExit(f"missing {e.filename}. Run first: python -m sgagent.prepare --stage {args.stage}")
+        records.update({(d, r["id"]): r for r in rows})
     if not args.model.startswith("sim"):
         gone = [str(data.video_path(args.data, r)) for r in records.values() if not data.video_path(args.data, r).is_file()]
         if gone:
