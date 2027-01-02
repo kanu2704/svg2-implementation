@@ -2,4 +2,4 @@ third_party/
 data/
 *.mp4
 *.parquet
-__pycache__/
+__pycache__/runs/
